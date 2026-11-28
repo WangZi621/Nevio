@@ -27,6 +27,17 @@ What the Worker enforces, whatever the page does:
 - No patient information is collected or accepted. Cloudflare signs HIPAA business associate
   agreements only on enterprise plans, so keep it that way.
 
+## Live now
+
+- API: `https://nevio-api.nevio-health.workers.dev` (Cloudflare account's `workers.dev` subdomain: `nevio-health`)
+- Database: D1 `nevio-signups` (id in `wrangler.jsonc`)
+- Bot check: a Turnstile widget "Nevio pilot form" for `wangzi621.github.io`, managed mode, shown only when
+  Cloudflare needs a click; the Worker also requires the token's action to be `pilot`
+- Secrets set: `IP_SALT`, `TURNSTILE_SECRET`. Not yet: `RESEND_API_KEY`, `NOTIFY_EMAIL`, so for now the page
+  also sends the team the usual email copy through FormSubmit (`EMAIL_COPY` in `index.html`)
+- See signups: Cloudflare dashboard, Storage & databases, D1, `nevio-signups`, Explore data (or the
+  commands under "Day to day"). The `/admin` view stays off until Cloudflare Access is set up.
+
 ## One-time setup (about 20 minutes)
 
 You need a free Cloudflare account. Run these from `api/`:
@@ -81,8 +92,10 @@ npx wrangler secret put NOTIFY_EMAIL
 Without your own domain, Resend only delivers to the address you signed up with, which is all this
 needs. Once Nevio has a domain, verify it in Resend and set `NOTIFY_FROM` to an address on it.
 
-Once emails arrive, the FormSubmit backup can go: set `FORM_ENDPOINT` to `""` in `index.html` (that
-also takes the personal address out of the page source).
+Once those emails arrive, set `EMAIL_COPY` to `false` in `index.html`, so the team gets one email per
+request, not two. To also drop the FormSubmit backup and take the personal address out of the page
+source, set `FORM_ENDPOINT` to `""` and run `node api/configure-page.mjs --hashes`. Update
+`privacy.html` (and its version, with `POLICY_VERSION`) when the email service changes.
 
 ### Bot protection with Turnstile (recommended)
 

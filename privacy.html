@@ -61,9 +61,8 @@ a:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 
   <h2>Who handles it for us</h2>
   <ul>
-    <li><strong>Cloudflare</strong> runs the service that receives the form and the database that stores requests, and may check that the form was sent by a person (Cloudflare Turnstile).</li>
-    <li><strong>Resend</strong> emails new requests to the Nevio team.</li>
-    <li><strong>FormSubmit</strong> is a backup: if our database can't be reached, it emails your request to the team instead.</li>
+    <li><strong>Cloudflare</strong> runs the service that receives the form and the database that stores requests, and checks that the form was sent by a person (Cloudflare Turnstile).</li>
+    <li><strong>FormSubmit</strong> emails the team a copy of each request. If our database or Cloudflare's check can't be reached, it sends your request to the team on its own.</li>
   </ul>
   <p>Only the Nevio team can see requests. Viewing them requires signing in.</p>
 

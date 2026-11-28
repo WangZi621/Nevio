@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WQQTqIua/ZRfRM1JSQWhqTDnLIMDft+kY3FimzNFAbs=' 'sha256-xeQffgsdZxkJNCEhDB9Hn4+AyWyRonwJmK/P9geJL2s='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WQQTqIua/ZRfRM1JSQWhqTDnLIMDft+kY3FimzNFAbs=' 'sha256-AJwxHgpbhpHblJMQsMiNIky3AqJmBUX7N3zob4IcVZg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | Know which skin spots need a dermatologist first</title>
@@ -1038,10 +1038,13 @@ const CONTACT_EMAIL = "";
 // SIGNUP_API: the Nevio signup API (api/ in this repo, a Cloudflare Worker with a D1 database), e.g.
 // "https://nevio-api.<account>.workers.dev/v1/signup". Requests are stored there first; if it can't be
 // reached, the page falls back to FORM_ENDPOINT, then to the copy box. Add its origin to connect-src.
-const SIGNUP_API = "";
+const SIGNUP_API = "https://nevio-api.nevio-health.workers.dev/v1/signup";
 // TURNSTILE_SITEKEY: Cloudflare Turnstile site key. When set, the form shows Cloudflare's check that a
 // person is sending it. Also add https://challenges.cloudflare.com to script-src and frame-src.
-const TURNSTILE_SITEKEY = "";
+const TURNSTILE_SITEKEY = "0x4AAAAAAGXcqGUkJ4n0dPk_";
+// EMAIL_COPY: after the API stores a request, also email it to the team through FORM_ENDPOINT. Turn off
+// (or empty FORM_ENDPOINT) once the API sends the team's emails itself (RESEND_API_KEY in api/).
+const EMAIL_COPY = true;
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -1866,7 +1869,8 @@ function loadTurnstile() {
   loadTurnstile.done = true;
   $('#ts-field').hidden = false;
   window.nevioTurnstile = () => {
-    tsWidget = window.turnstile.render('#ts-box', { sitekey: TURNSTILE_SITEKEY, action: 'pilot', theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark' });
+    // interaction-only: nothing shows unless Cloudflare needs the person to click
+    tsWidget = window.turnstile.render('#ts-box', { sitekey: TURNSTILE_SITEKEY, action: 'pilot', appearance: 'interaction-only', theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark' });
   };
   const sc = document.createElement('script');
   sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=nevioTurnstile';
@@ -1880,22 +1884,43 @@ const tsReset = () => { if (tsWidget !== null && window.turnstile) window.turnst
 // Returns 'ok', 'verify' (Cloudflare's check failed), 'slow' (no answer in time) or 'fail'.
 async function send(d) {
   if (SIGNUP_API) {
-    const r = await sendApi(d);
-    if (r === 'ok' || r === 'verify') return r;
+    let token;
+    if (TURNSTILE_SITEKEY) {
+      loadTurnstile();
+      token = await waitForToken(6000);
+      // the check could not run here (a clinic network blocking it, or offline): use the email backup
+      if (!token) return sendEmail(d);
+    }
+    const r = await sendApi(d, token);
+    if (r === 'ok') {
+      // until the API emails the team itself, send them the usual email copy too
+      if (FORM_ENDPOINT && EMAIL_COPY) sendEmail(d).catch(() => {});
+      return 'ok';
+    }
+    if (r === 'verify') return r;
     if (r === 'refused') return 'fail';
     // the API could not be reached: fall back to the email service
   }
   return sendEmail(d);
 }
+async function waitForToken(ms) {
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    const t = tsToken();
+    if (t) return t;
+    await new Promise(r => setTimeout(r, 250));
+  }
+  return tsToken() || '';
+}
 // The signup API: 'ok', 'verify', 'refused' (it answered no) or 'down' (no answer).
-async function sendApi(d) {
+async function sendApi(d, token) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 15000);
   try {
     const r = await fetch(SIGNUP_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...d, turnstile: tsToken() }),
+      body: JSON.stringify({ ...d, turnstile: token }),
       credentials: 'omit',
       signal: ctl.signal,
     });

@@ -55,6 +55,22 @@ test('Turnstile decides whether a signup is stored', async () => {
     assert.equal((await worker.fetch(req({ ...body, turnstile: undefined }), e, { waitUntil() {} })).status, 400, 'no token');
     assert.equal(seen.length, calls, 'no token: Cloudflare not even asked');
 
+    answer = { success: true, hostname: 'example.com' };
+    e = env();
+    assert.equal((await worker.fetch(req(body), e, { waitUntil() {} })).status, 400, 'a dummy test token (example.com) never passes');
+
+    answer = { success: true };
+    e = env();
+    assert.equal((await worker.fetch(req(body), e, { waitUntil() {} })).status, 400, 'no hostname: refused');
+
+    answer = { success: true, hostname: 'wangzi621.github.io', action: 'other' };
+    e = { ...env(), TURNSTILE_ACTION: 'pilot' };
+    assert.equal((await worker.fetch(req(body), e, { waitUntil() {} })).status, 400, 'wrong action: refused');
+
+    answer = { success: true, hostname: 'wangzi621.github.io', action: 'pilot' };
+    e = { ...env(), TURNSTILE_ACTION: 'pilot' };
+    assert.equal((await worker.fetch(req(body), e, { waitUntil() {} })).status, 201, 'right site and action: stored');
+
     answer = 'throw';
     e = env();
     r = await worker.fetch(req(body), e, { waitUntil() {} });

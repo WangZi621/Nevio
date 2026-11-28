@@ -3,6 +3,7 @@
 //
 //   node api/configure-page.mjs --api https://nevio-api.<account>.workers.dev [--turnstile <site key>]
 //   node api/configure-page.mjs --off            (back to email only)
+//   node api/configure-page.mjs --hashes         (after editing an inline script: refresh its hashes only)
 //
 // It edits index.html in place and prints what changed.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -10,6 +11,21 @@ import { createHash } from 'node:crypto';
 
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
+const file = new URL('../index.html', import.meta.url);
+const scriptHashes = html => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+
+// --hashes: after editing an inline script, refresh only its hashes and keep every other source
+if (args.includes('--hashes')) {
+  let html = readFileSync(file, 'utf8');
+  const m = html.match(/script-src ([^;"]*);/);
+  if (!m) throw new Error('could not find script-src');
+  const others = m[1].split(/\s+/).filter(t => t && !t.startsWith("'sha256-"));
+  const hashes = scriptHashes(html);
+  html = html.replace(m[0], `script-src ${[...hashes, ...others].join(' ')};`);
+  writeFileSync(file, html);
+  console.log(`index.html: ${hashes.length} script hashes updated; kept ${others.join(' ') || 'no other sources'}.`);
+  process.exit(0);
+}
 const off = args.includes('--off');
 const api = off ? '' : opt('--api');
 const sitekey = off ? '' : (opt('--turnstile') ?? null);
@@ -23,7 +39,6 @@ if (api) {
   if (u.protocol !== 'https:' && u.hostname !== '127.0.0.1' && u.hostname !== 'localhost') throw new Error('the API must be https');
   origin = u.origin;
 }
-const file = new URL('../index.html', import.meta.url);
 let s = readFileSync(file, 'utf8');
 const swap = (re, to, what) => { if (!re.test(s)) throw new Error(`could not find ${what}`); s = s.replace(re, to); };
 
@@ -39,7 +54,7 @@ swap(/connect-src [^;"]*;/, `connect-src https://formsubmit.co${origin ? ` ${ori
 // frame-src: Turnstile's frame only when it is on
 swap(/frame-src [^;"]*;/, `frame-src ${ts ? 'https://challenges.cloudflare.com' : "'none'"};`, 'frame-src');
 // script-src: the hashes of the inline scripts, plus Turnstile's script only when it is on
-const hashes = [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+const hashes = scriptHashes(s);
 swap(/script-src [^;"]*;/, `script-src ${hashes.join(' ')}${ts ? ' https://challenges.cloudflare.com' : ''};`, 'script-src');
 
 writeFileSync(file, s);

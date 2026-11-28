@@ -69,10 +69,8 @@ Form guards to keep: input reaches the page only as text (`textContent`, `.value
 
 Visitors have no accounts or passwords, and there is no patient data. The attack surface is the page's own scripts, the pilot form and the signup API in `api/`. The team signs in to see signups through Cloudflare Access (one-time codes by email), and the Worker verifies the Access token itself (`api/README.md`).
 
-- Each page carries a Content-Security-Policy meta tag. In `index.html`, `script-src` lists the SHA-256 of each inline `<script>`. **If you change any inline script, recompute the hashes or every script on the page stops running.** From the repo root:
-  `python3 -c "import re,hashlib,base64;s=open('index.html').read();print(' '.join(\"'sha256-\"+base64.b64encode(hashlib.sha256(m.encode()).digest()).decode()+\"'\" for m in re.findall(r'<script>(.*?)</script>',s,re.S)))"`
-  and put the output in place of the old hashes. Then load the page and check the console shows no "Refused to execute" errors.
-- No third-party scripts, styles, fonts, analytics or embeds. If one is ever needed, it has to be added to the CSP on purpose (and pinned with `integrity`). If the form service changes, change `connect-src` too.
+- Each page carries a Content-Security-Policy meta tag. In `index.html`, `script-src` lists the SHA-256 of each inline `<script>` (plus Cloudflare's Turnstile host while Turnstile is on). **If you change any inline script, refresh the hashes or every script on the page stops running:** run `node api/configure-page.mjs --hashes` from the repo root. It keeps every other source in the policy. Then load the page and check the console shows no "Refused to execute" errors. Don't hand-edit the policy's sources; `configure-page.mjs` sets them.
+- No third-party scripts, styles, fonts, analytics or embeds, except Cloudflare's Turnstile check, which loads only once someone starts on the form. Anything else has to be added to the CSP on purpose (and pinned with `integrity`). If the form service changes, change `connect-src` too.
 - `innerHTML` only ever takes constants written in the page script. Anything a visitor types, or anything from the URL or storage, goes in as text.
 - The head script hides the page and breaks out if it is framed by another site (GitHub Pages can't send `frame-ancestors`). Keep it.
 - No inline event handlers (`onclick=`) or `javascript:` links; the CSP blocks them.

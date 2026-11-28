@@ -8,5 +8,5 @@ Pilot form: requests are stored by the signup API in `api/` (Cloudflare Worker +
 `api/README.md`, then point the page at it with `node api/configure-page.mjs --api <url>`. Until then the
 form emails requests through FORM_ENDPOINT (FormSubmit). Privacy notice: `privacy.html`.
 
-Security: see SECURITY.md. If you edit an inline script in index.html, update the script hashes in its
-Content-Security-Policy meta tag (the command is in CLAUDE.md), or the page's scripts will not run.
+Security: see SECURITY.md. If you edit an inline script in index.html, run `node api/configure-page.mjs --hashes`
+to refresh the script hashes in its Content-Security-Policy, or the page's scripts will not run.

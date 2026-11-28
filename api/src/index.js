@@ -152,11 +152,15 @@ async function verifyTurnstile(env, token, ip) {
   } catch {
     return 'unavailable';
   }
-  if (!res || res.success !== true) return false;
-  // the token must have been issued on one of our own sites (test keys report "example.com")
-  if (res.hostname && res.hostname !== 'example.com') {
-    const hosts = allowedOrigins(env).map(o => { try { return new URL(o).hostname; } catch { return ''; } });
-    if (!hosts.includes(res.hostname)) return false;
+  // Cloudflare must accept the token, it must have been issued on one of our own sites (dummy test
+  // tokens report "example.com", so they never pass here), and for our form's action.
+  const hosts = allowedOrigins(env).map(o => { try { return new URL(o).hostname; } catch { return ''; } });
+  const why = !res || res.success !== true ? 'rejected'
+    : !res.hostname || !hosts.includes(res.hostname) ? 'hostname'
+    : env.TURNSTILE_ACTION && res.action !== env.TURNSTILE_ACTION ? 'action' : '';
+  if (why) {
+    console.warn('turnstile failed', why, JSON.stringify({ codes: res && res['error-codes'], hostname: res && res.hostname, action: res && res.action }));
+    return false;
   }
   return true;
 }
