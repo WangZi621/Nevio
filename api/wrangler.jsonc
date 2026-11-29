@@ -24,9 +24,7 @@
     "RATE_LIMIT_PER_HOUR": "5",
     // The Turnstile action the page sends; tokens for any other action are refused.
     "TURNSTILE_ACTION": "pilot",
-    // Cloudflare Access for the team's admin view (see api/README.md). Empty = admin view off.
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "MODE": "public"
   },
   // Secrets, set with `npx wrangler secret put NAME` and never committed:
   //   IP_SALT            random string used to hash network addresses for rate limits (required)
@@ -34,5 +32,25 @@
   //   RESEND_API_KEY     Resend key for new-signup emails to the team (optional)
   //   NOTIFY_EMAIL       where new-signup emails go (optional)
   //   NOTIFY_FROM        sender, e.g. "Nevio <signups@your-domain>" (optional)
-  "triggers": { "crons": ["17 4 * * *"] }
+  "triggers": { "crons": ["17 4 * * *"] },
+
+  // The team's view of signups: the same code as a second Worker, `npx wrangler deploy --env admin`.
+  // Turn on Cloudflare Access for its whole workers.dev address, then fill in the two Access values.
+  "env": {
+    "admin": {
+      "name": "nevio-admin",
+      "workers_dev": true,
+      "d1_databases": [
+        { "binding": "DB", "database_name": "nevio-signups", "database_id": "2cdf8fed-7ba9-45cd-88d6-3121d9a87e91", "migrations_dir": "migrations" }
+      ],
+      "vars": {
+        "MODE": "admin",
+        // From the Access application: your team domain (like nevio.cloudflareaccess.com) and its
+        // Audience (AUD) tag. Until both are set, every admin page answers "not found".
+        "ACCESS_TEAM_DOMAIN": "",
+        "ACCESS_AUD": ""
+      },
+      "triggers": { "crons": [] }
+    }
+  }
 }

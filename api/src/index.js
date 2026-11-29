@@ -1,9 +1,12 @@
 // Nevio signup API: a Cloudflare Worker that stores pilot requests from the website in D1.
+// The same code runs as two Workers sharing one database:
 //
-//   POST /v1/signup          a pilot request from an allowed site origin (JSON)
-//   GET  /v1/health          liveness check
-//   GET  /admin              the team's view of signups (Cloudflare Access sign-in required)
-//   GET  /admin/signups.csv  the same as a CSV download
+//   nevio-api (public)                     nevio-admin (MODE=admin, behind Cloudflare Access)
+//   POST /v1/signup  a pilot request       GET /             the team's view of signups
+//   GET  /v1/health  liveness check        GET /signups.csv  the same as a CSV download
+//
+// The public Worker has no admin routes at all, and the admin Worker takes no signups, so turning on
+// Cloudflare Access for the whole admin Worker never puts a sign-in in front of the public form.
 //
 // Everything a visitor sends is validated here again, whatever the page already checked:
 // the page is not trusted. No patient information is collected or accepted.
@@ -38,6 +41,11 @@ export default {
 async function route(request, env, ctx) {
   const url = new URL(request.url);
   if (url.pathname === '/v1/health') return request.method === 'GET' ? json({ ok: true }) : json({ ok: false, error: 'method' }, 405);
+  if (env.MODE === 'admin') {
+    if (['/', '/admin', '/admin/'].includes(url.pathname)) return admin(request, env, 'page');
+    if (['/signups.csv', '/admin/signups.csv'].includes(url.pathname)) return admin(request, env, 'csv');
+    return json({ ok: false, error: 'not_found' }, 404);
+  }
   if (url.pathname === '/v1/signup') {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: cors ? 204 : 403, headers: { ...BASE_HEADERS, ...(cors || {}) } });
@@ -45,7 +53,6 @@ async function route(request, env, ctx) {
     if (!cors) return json({ ok: false, error: 'origin' }, 403);
     return signup(request, env, ctx, cors);
   }
-  if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return admin(request, env, url);
   return json({ ok: false, error: 'not_found' }, 404);
 }
 
@@ -191,7 +198,7 @@ async function notify(env, d, createdAt) {
 }
 
 // ---- the team's view: Cloudflare Access signs people in, and the Worker checks the token itself ----
-async function admin(request, env, url) {
+async function admin(request, env, what) {
   const headers = { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'", 'X-Robots-Tag': 'noindex' };
   if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD || !ACCESS_DOMAIN_RE.test(env.ACCESS_TEAM_DOMAIN)) return json({ ok: false, error: 'not_found' }, 404);
   if (request.method !== 'GET') return json({ ok: false, error: 'method' }, 405);
@@ -204,12 +211,11 @@ async function admin(request, env, url) {
   const { results } = await env.DB.prepare(
     'SELECT created_at, name, role, organization, email, location, message, consent_updates, status FROM signups ORDER BY created_at DESC LIMIT 1000'
   ).all();
-  if (url.pathname === '/admin/signups.csv') {
+  if (what === 'csv') {
     return new Response(toCsv(results), {
       headers: { ...BASE_HEADERS, ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="nevio-signups.csv"' },
     });
   }
-  if (url.pathname !== '/admin' && url.pathname !== '/admin/') return json({ ok: false, error: 'not_found' }, 404);
   return new Response(adminPage(results, who.email), { headers: { ...BASE_HEADERS, ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
@@ -258,7 +264,7 @@ function adminPage(rows, who) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nevio signups</title>
 <style>body{margin:0;padding:32px;background:#05080A;color:#EAF0EE;font:15px/1.5 system-ui,sans-serif}h1{font-weight:500;font-size:28px;margin:0 0 4px}p{color:#A5B2B0;margin:0 0 24px}a{color:#D7F25A}
 table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid rgba(226,240,236,.12)}th{color:#A5B2B0;font-weight:500}td:nth-child(7){max-width:32em;white-space:pre-wrap}</style></head>
-<body><h1>Pilot requests</h1><p>${rows.length} shown, newest first. Signed in as ${esc(who || 'team')}. <a href="/admin/signups.csv">Download CSV</a></p>
+<body><h1>Pilot requests</h1><p>${rows.length} shown, newest first. Signed in as ${esc(who || 'team')}. <a href="/signups.csv">Download CSV</a></p>
 <table><thead><tr><th>Received (UTC)</th><th>Name</th><th>Role</th><th>Organization</th><th>Email</th><th>City and state</th><th>Message</th><th>Updates</th><th>Status</th></tr></thead><tbody>${body}</tbody></table></body></html>`;
 }
 

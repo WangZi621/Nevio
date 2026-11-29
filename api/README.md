@@ -9,7 +9,7 @@ browser ──POST /v1/signup──▶ Worker ──▶ D1 database (signups)
    │                          ├─▶ Turnstile check (optional, bot protection)
    │                          └─▶ Resend email to the team (optional)
    └─ if the API can't be reached: FormSubmit email, then a copy-and-send box
-team ──Cloudflare Access sign-in──▶ /admin (table) and /admin/signups.csv
+team ──Cloudflare Access sign-in──▶ nevio-admin Worker: / (table) and /signups.csv
 ```
 
 What the Worker enforces, whatever the page does:
@@ -36,7 +36,9 @@ What the Worker enforces, whatever the page does:
 - Secrets set: `IP_SALT`, `TURNSTILE_SECRET`. Not yet: `RESEND_API_KEY`, `NOTIFY_EMAIL`, so for now the page
   also sends the team the usual email copy through FormSubmit (`EMAIL_COPY` in `index.html`)
 - See signups: Cloudflare dashboard, Storage & databases, D1, `nevio-signups`, Explore data (or the
-  commands under "Day to day"). The `/admin` view stays off until Cloudflare Access is set up.
+  commands under "Day to day"). The team's view (`nevio-admin`) stays closed until Cloudflare Access is set up.
+- Deploys: `.github/workflows/api.yml` tests every change to `api/` and deploys both Workers when `main`
+  changes, once the repository has the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
 
 ## One-time setup (about 20 minutes)
 
@@ -111,21 +113,22 @@ node api/configure-page.mjs --api https://nevio-api.<account>.workers.dev --turn
 
 ### The team's sign-in and admin view
 
-In the dashboard, Workers, `nevio-api`, Settings, Domains & Routes, turn on Cloudflare Access for the
-`workers.dev` address and allow the team's emails. Access shows a sign-in page (a one-time code by
-email) before anything under the Worker is reached. Then copy two values from the Access
-application into `wrangler.jsonc` and deploy again:
+The team's view is a second Worker, `nevio-admin`: the same code with `MODE=admin`, sharing the
+database. It has no signup route, and the public `nevio-api` has no admin route, so Cloudflare Access
+can lock the whole admin Worker without ever putting a sign-in in front of the public form.
 
-- `ACCESS_TEAM_DOMAIN`: your team domain, like `nevio.cloudflareaccess.com`
-- `ACCESS_AUD`: the application's Audience (AUD) tag
+1. Cloudflare dashboard, Zero Trust: pick a team name (it becomes `<team>.cloudflareaccess.com`) and
+   the Free plan (up to 50 users; Cloudflare asks for a card but doesn't charge it).
+2. Deploy the admin Worker once (`npx wrangler deploy --env admin`, or let the GitHub workflow do it).
+3. Workers & Pages, `nevio-admin`, Settings, Domains & Routes: turn on Cloudflare Access for its
+   `workers.dev` address, and allow only the team's email addresses.
+4. Copy the team domain and the Access application's Audience (AUD) tag into `ACCESS_TEAM_DOMAIN` and
+   `ACCESS_AUD` under `env.admin.vars` in `wrangler.jsonc`, and deploy again.
 
-The Worker also checks the Access token itself, so `/admin` stays closed even if Access is
-misconfigured. Then open `https://nevio-api.<account>.workers.dev/admin`, or download
-`/admin/signups.csv`.
-
-Note: Access in front of the whole `workers.dev` address would also put a sign-in in front of
-`/v1/signup`. Protect only the `/admin` path (an Access application with path `/admin`), or put the
-API on a custom domain later.
+The Worker checks the Access token's signature, audience, issuer and expiry itself, so the view stays
+closed even if Access is misconfigured, and answers "not found" until both values are set. Then open
+`https://nevio-admin.nevio-health.workers.dev/` (sign in with a one-time code by email), or download
+`/signups.csv`.
 
 ## Day to day
 

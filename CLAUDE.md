@@ -21,7 +21,7 @@ Who the site is for, in order: competition judges (Conrad and Diamond Challenge,
 - `img/specimens/*.webp` are 480 px crops of the app's eight biopsy-confirmed ISIC samples (CC BY: MSK and Dr. Cristian Navarrete et al.; credits in the footer).
 - One typeface, Host Grotesk (variable, SIL OFL), self-hosted in `assets/fonts/` (latin and latin-ext subsets). No Google Fonts request.
 - `privacy.html` is the privacy notice the form's consent box links to (static, no script). It must describe exactly what the form and `api/` do.
-- `api/` is the signup backend: a Cloudflare Worker with a D1 database, its tests, and a setup guide (`api/README.md`). It is the only part with a package manager (`api/package.json`, wrangler); the site itself stays dependency-free. Never commit `api/.dev.vars`, `api/node_modules` or `api/.wrangler`.
+- `api/` is the signup backend: a Cloudflare Worker with a D1 database, its tests, and a setup guide (`api/README.md`). The same code runs as two Workers: `nevio-api` (public, signups only) and `nevio-admin` (`MODE=admin`, the team's view, behind Cloudflare Access). `.github/workflows/api.yml` tests every change to `api/` and deploys both when `main` changes, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. Never put a token anywhere else. It is the only part with a package manager (`api/package.json`, wrangler); the site itself stays dependency-free. Never commit `api/.dev.vars`, `api/node_modules` or `api/.wrangler`.
 - `PRODUCT.md` holds product truth for design work; `.impeccable/surfaces/index-html.md` holds the page's direction contract. Read both before redesigning.
 
 Keep it static and dependency-free unless Jason asks otherwise. It has to load fast on a clinic computer and a phone.
