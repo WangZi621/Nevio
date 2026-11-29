@@ -1,14 +1,14 @@
 # Security policy
 
 This repository is the public website for Nevio, served by GitHub Pages at
-https://wangzi621.github.io/Nevio/, and the small signup API in `api/` (a Cloudflare Worker with a
+https://nevio.systems (formerly wangzi621.github.io/Nevio), and the small signup API in `api/` (a Cloudflare Worker with a
 D1 database) that stores pilot requests. Visitors have no accounts or passwords. The site never
 receives patient photos or patient information: the research app that reads photos runs on the
 clinic's own device and is a separate project.
 
 ## Reporting a problem
 
-Please report security problems privately through GitHub:
+Please report security problems privately: email security@nevio.systems, or use GitHub:
 https://github.com/WangZi621/Nevio/security/advisories/new
 
 Do not open a public issue for a security problem. `/.well-known/security.txt` points to this

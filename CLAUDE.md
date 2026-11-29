@@ -1,7 +1,7 @@
 # Nevio website: notes for Claude Code and other agents
 
 This repo is the public marketing site for Nevio, served by GitHub Pages from `main` at the repo root:
-https://wangzi621.github.io/Nevio/
+https://nevio.systems (the `CNAME` file; the old wangzi621.github.io/Nevio address redirects there)
 
 The full project context (business plan, model details, team, open questions and the design brief) is in a private Google Doc, "NEVIO_CONTEXT (read this first)", in Jason's Drive folder "Nevio project hub". Ask Jason for it. This file keeps only what is safe in a public repo.
 
@@ -17,12 +17,12 @@ Who the site is for, in order: competition judges (Conrad and Diamond Challenge,
 - Images in `img/`. `og.jpg` is the 1200 x 630 share image (a render of the hero; retake it if the hero changes). `mark.svg` is the logo mark and favicon.
 - `img/app-*.webp` are real screenshots of the research app (github.com/WangZi621/SkinCancer-AI, `docs/`), run locally at 390 px wide on sample ISIC_5700648 and cropped so the app's current Stryde name never shows. Retake them the same way if the app changes or is renamed.
 - `.nojekyll` so Pages serves files as they are (including `.well-known/`).
-- `404.html` is the not-found page (absolute `/Nevio/` paths, no script). `SECURITY.md` and `.well-known/security.txt` say how to report a security problem; renew the security.txt `Expires` date before it passes (it is set to Nov 28, 2027). `_headers` holds real security headers for a host that reads it (Cloudflare Pages, Netlify); GitHub Pages ignores it.
+- `404.html` is the not-found page (root-relative paths, no script). `SECURITY.md` and `.well-known/security.txt` say how to report a security problem; renew the security.txt `Expires` date before it passes (it is set to Nov 28, 2027). `_headers` holds real security headers for a host that reads it (Cloudflare Pages, Netlify); GitHub Pages ignores it.
 - `img/specimens/*.webp` are 480 px crops of the app's eight biopsy-confirmed ISIC samples (CC BY: MSK and Dr. Cristian Navarrete et al.; credits in the footer).
 - One typeface, Host Grotesk (variable, SIL OFL), self-hosted in `assets/fonts/` (latin and latin-ext subsets). No Google Fonts request.
 - `privacy.html` is the privacy notice the form's consent box links to (static, no script). It must describe exactly what the form and `api/` do.
 - `api/` is the signup backend: a Cloudflare Worker with a D1 database, its tests, and a setup guide (`api/README.md`). The same code runs as two Workers: `nevio-api` (public, signups only) and `nevio-admin` (`MODE=admin`, the team's view, behind Cloudflare Access). `.github/workflows/api.yml` tests every change to `api/` and deploys both when `main` changes, using the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets. Never put a token anywhere else. It is the only part with a package manager (`api/package.json`, wrangler); the site itself stays dependency-free. Never commit `api/.dev.vars`, `api/node_modules` or `api/.wrangler`.
-- `infra/nevio.systems.zone` is the DNS for the company domain, nevio.systems (bought Nov 29, 2026 at name.com; DNS moving to Cloudflare). The site moves there only once DNS is live (a `CNAME` file plus the absolute URLs; see `api/README.md`). Don't add `CNAME` before that, or the site goes offline.
+- `infra/nevio.systems.zone` is the DNS for the company domain, nevio.systems (bought Nov 29, 2026 at name.com; DNS moving to Cloudflare). DNS is on Cloudflare (all website records DNS only, so GitHub issues the HTTPS certificate), and the site has served from it since Nov 29, 2026. Email Routing forwards hello@, jason@, privacy@, security@ and signups@ to Jason's inbox; `hello@nevio.systems` is the public contact (footer, `CONTACT_EMAIL`).
 - `PRODUCT.md` holds product truth for design work; `.impeccable/surfaces/index-html.md` holds the page's direction contract. Read both before redesigning.
 
 Keep it static and dependency-free unless Jason asks otherwise. It has to load fast on a clinic computer and a phone.
@@ -100,7 +100,7 @@ On Nov 26, 2026, after rejecting several directions as vibecoded or generic, Jas
 
 ## How to check your work
 
-- github.io is the live site; changes appear a minute or two after a push to `main`.
+- https://nevio.systems is the live site; changes appear a minute or two after a push to `main`.
 - Check every in-page `#anchor` resolves, the mobile menu opens and closes, the toggle switches both ways, and the form shows its success and fallback states.
 - Look at it at 375 px and at a desktop width before calling it done. Add `?intro=off` to skip the intro in screenshots.
 - Check the browser console shows no Content-Security-Policy violations, and that the form sends nothing when submitted within 2 seconds of load or with the trap field filled.

@@ -22,7 +22,7 @@
     // Signups older than this are deleted every night. Keep in step with privacy.html.
     "RETENTION_DAYS": "730",
     // The privacy notice version people agree to. Change it when privacy.html changes.
-    "POLICY_VERSION": "2026-11-28",
+    "POLICY_VERSION": "2026-11-29",
     "RATE_LIMIT_PER_HOUR": "5",
     // The Turnstile action the page sends; tokens for any other action are refused.
     "TURNSTILE_ACTION": "pilot",

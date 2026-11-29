@@ -31,7 +31,7 @@ What the Worker enforces, whatever the page does:
 
 - API: `https://nevio-api.nevio-health.workers.dev` (Cloudflare account's `workers.dev` subdomain: `nevio-health`)
 - Database: D1 `nevio-signups` (id in `wrangler.jsonc`)
-- Bot check: a Turnstile widget "Nevio pilot form" for `wangzi621.github.io`, managed mode, shown only when
+- Bot check: a Turnstile widget "Nevio pilot form" for `nevio.systems` (and the old github.io address), managed mode, shown only when
   Cloudflare needs a click; the Worker also requires the token's action to be `pilot`
 - Secrets set: `IP_SALT`, `TURNSTILE_SECRET`. Not yet: `RESEND_API_KEY`, `NOTIFY_EMAIL`, so for now the page
   also sends the team the usual email copy through FormSubmit (`EMAIL_COPY` in `index.html`)
@@ -142,9 +142,9 @@ closed even if Access is misconfigured, and answers "not found" until both value
   with Resend's SMTP server once the domain is verified in Resend.
 - `ALLOWED_ORIGINS` already lists `https://nevio.systems` and `https://www.nevio.systems`, and the deploy
   workflow adds them to the Turnstile widget (`sync-turnstile.mjs`; the token needs Turnstile Edit).
-- The site moves to the domain only once DNS is live: then add a `CNAME` file containing
-  `nevio.systems` at the repo root, and switch the absolute URLs (`og:url`, `og:image`, `404.html`'s
-  `/Nevio/` paths, `security.txt`). Adding `CNAME` before DNS works would take the site offline.
+- The site serves from https://nevio.systems (the `CNAME` file) since Nov 29, 2026; the old github.io
+  address redirects there. Email Routing forwards hello@, jason@, privacy@, security@ and signups@ to
+  the team's inbox.
 
 ## Day to day
 

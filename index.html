@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WQQTqIua/ZRfRM1JSQWhqTDnLIMDft+kY3FimzNFAbs=' 'sha256-AJwxHgpbhpHblJMQsMiNIky3AqJmBUX7N3zob4IcVZg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WQQTqIua/ZRfRM1JSQWhqTDnLIMDft+kY3FimzNFAbs=' 'sha256-8o6RChJbTkMyMd0NsVqFDKn9BFgujXiAUQEENNLpOjs=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | Know which skin spots need a dermatologist first</title>
@@ -10,8 +10,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Nevio | Know which skin spots need a dermatologist first">
 <meta property="og:description" content="A dermoscopic photo and a few patient details suggest who should see a dermatologist first. Runs on the clinic's device; photos never leave the room.">
-<meta property="og:url" content="https://wangzi621.github.io/Nevio/">
-<meta property="og:image" content="https://wangzi621.github.io/Nevio/img/og.jpg">
+<meta property="og:url" content="https://nevio.systems/">
+<link rel="canonical" href="https://nevio.systems/">
+<meta property="og:image" content="https://nevio.systems/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1016,7 +1017,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
         <p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271 and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098 and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p>
       </div>
       <div>
-        <p>Questions? Use the <a href="#pilot">pilot request form</a>.</p>
+        <p>Questions? Use the <a href="#pilot">pilot request form</a>, or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
         <p><a href="privacy.html">Privacy notice</a></p>
         <p>&copy; 2026 Nevio. Pennsylvania, USA.</p>
         <p>Type <kbd>scan</kbd> or <kbd>abcde</kbd> anywhere on the page.</p>
@@ -1034,7 +1035,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
 // If the service's host changes, change connect-src in the Content-Security-Policy at the top too.
 const FORM_ENDPOINT = "https://formsubmit.co/ajax/jasonxiao421@gmail.com";
 // CONTACT_EMAIL: shown only if a request can't be sent, so people can email it instead.
-const CONTACT_EMAIL = "";
+const CONTACT_EMAIL = "hello@nevio.systems";
 // SIGNUP_API: the Nevio signup API (api/ in this repo, a Cloudflare Worker with a D1 database), e.g.
 // "https://nevio-api.<account>.workers.dev/v1/signup". Requests are stored there first; if it can't be
 // reached, the page falls back to FORM_ENDPOINT, then to the copy box. Add its origin to connect-src.
