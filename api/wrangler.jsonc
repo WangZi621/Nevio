@@ -4,6 +4,8 @@
   "main": "src/index.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
+  // No per-version preview addresses: only the one workers.dev address exists, so nothing sits outside Access.
+  "preview_urls": false,
   "observability": { "enabled": true },
   "d1_databases": [
     {
@@ -36,20 +38,22 @@
   "triggers": { "crons": ["17 4 * * *"] },
 
   // The team's view of signups: the same code as a second Worker, `npx wrangler deploy --env admin`.
-  // Turn on Cloudflare Access for its whole workers.dev address, then fill in the two Access values.
+  // Cloudflare Access ("Nevio signups" application, "Nevio team" policy) guards its whole workers.dev
+  // address, and the Worker checks the Access token itself with the two values below.
   "env": {
     "admin": {
       "name": "nevio-admin",
       "workers_dev": true,
+      "preview_urls": false,
       "d1_databases": [
         { "binding": "DB", "database_name": "nevio-signups", "database_id": "2cdf8fed-7ba9-45cd-88d6-3121d9a87e91", "migrations_dir": "migrations" }
       ],
       "vars": {
         "MODE": "admin",
-        // From the Access application: your team domain (like nevio.cloudflareaccess.com) and its
-        // Audience (AUD) tag. Until both are set, every admin page answers "not found".
-        "ACCESS_TEAM_DOMAIN": "",
-        "ACCESS_AUD": ""
+        // The Zero Trust team domain and the "Nevio signups" Access application's Audience (AUD) tag.
+        // Neither is secret. If either is emptied, every admin page answers "not found".
+        "ACCESS_TEAM_DOMAIN": "nevioteam.cloudflareaccess.com",
+        "ACCESS_AUD": "60d822059b22cbb197b79051187683d8ea24b53b8dfaad01917390eac0efb6c0"
       },
       "triggers": { "crons": [] }
     }

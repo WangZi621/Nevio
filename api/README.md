@@ -36,7 +36,10 @@ What the Worker enforces, whatever the page does:
 - Secrets set: `IP_SALT`, `TURNSTILE_SECRET`. Not yet: `RESEND_API_KEY`, `NOTIFY_EMAIL`, so for now the page
   also sends the team the usual email copy through FormSubmit (`EMAIL_COPY` in `index.html`)
 - See signups: Cloudflare dashboard, Storage & databases, D1, `nevio-signups`, Explore data (or the
-  commands under "Day to day"). The team's view (`nevio-admin`) stays closed until Cloudflare Access is set up.
+  commands under "Day to day"), or the team's view: https://nevio-admin.nevio-health.workers.dev/ (CSV at
+  `/signups.csv`), behind Cloudflare Access. Zero Trust team `nevioteam`; Access application "Nevio signups";
+  reusable policy "Nevio team" (add teammates' emails there); sign-in by email one-time code or Cloudflare
+  account. Preview URLs are off for both Workers, so nothing outside Access serves the admin code.
 - Deploys: `.github/workflows/api.yml` tests every change to `api/` and deploys both Workers when `main`
   changes, once the repository has the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
 
