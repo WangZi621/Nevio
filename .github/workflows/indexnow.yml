@@ -1,0 +1,25 @@
+# Tells IndexNow search engines (Bing, and the services that use its index) when public pages change,
+# so they recrawl right away. The key is public by design: it only proves we control nevio.systems.
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'privacy.html', 'sitemap.xml', 'llms.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait for GitHub Pages to publish
+        run: sleep 90
+      - name: Submit the changed pages
+        run: |
+          curl -sS -o /dev/null -w "IndexNow answered %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
+            -H 'Content-Type: application/json; charset=utf-8' \
+            --data '{"host":"nevio.systems","key":"b4e4b824a92c86d383cd28e3e0acf211","keyLocation":"https://nevio.systems/b4e4b824a92c86d383cd28e3e0acf211.txt","urlList":["https://nevio.systems/","https://nevio.systems/privacy.html","https://nevio.systems/llms.txt"]}'

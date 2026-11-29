@@ -1,0 +1,11 @@
+# nevio.systems: the site is one page plus its privacy notice. The repository's source and notes are
+# served too, but there is nothing in them for search results.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /infra/
+Disallow: /.impeccable/
+Disallow: /_headers
+Disallow: /*.md$
+
+Sitemap: https://nevio.systems/sitemap.xml
