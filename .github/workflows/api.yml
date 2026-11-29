@@ -1,6 +1,6 @@
 # Tests the signup API on every change to api/, and deploys it to Cloudflare when main changes.
 # Needs two repository secrets (Settings > Secrets and variables > Actions):
-#   CLOUDFLARE_API_TOKEN   a token with Workers Scripts Edit and D1 Edit for the Nevio account
+#   CLOUDFLARE_API_TOKEN   a token with Workers Scripts Edit, D1 Edit and Turnstile Edit for the Nevio account
 #   CLOUDFLARE_ACCOUNT_ID  the account id (Cloudflare dashboard, Account home, right-hand side)
 # Without them the tests still run and the deploy step is skipped.
 name: Signup API
@@ -8,7 +8,7 @@ name: Signup API
 on:
   push:
     branches: [main]
-    paths: ['api/**', '.github/workflows/api.yml']
+    paths: ['api/**', 'index.html', '.github/workflows/api.yml']
   pull_request:
     paths: ['api/**', '.github/workflows/api.yml']
   workflow_dispatch:
@@ -95,6 +95,9 @@ jobs:
       - name: Deploy the team's admin view (nevio-admin)
         if: steps.gate.outputs.go == 'true'
         run: npx wrangler deploy --env admin
+      - name: Keep the Turnstile widget's hostnames in step with ALLOWED_ORIGINS
+        if: steps.gate.outputs.go == 'true'
+        run: node sync-turnstile.mjs
       - name: Check the live API
         if: steps.gate.outputs.go == 'true'
         run: curl -sf https://nevio-api.nevio-health.workers.dev/v1/health

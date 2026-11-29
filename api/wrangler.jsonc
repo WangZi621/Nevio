@@ -16,7 +16,7 @@
   ],
   "vars": {
     // Sites allowed to send signups (comma separated, exact origins, no trailing slash).
-    "ALLOWED_ORIGINS": "https://wangzi621.github.io",
+    "ALLOWED_ORIGINS": "https://wangzi621.github.io,https://nevio.systems,https://www.nevio.systems",
     // Signups older than this are deleted every night. Keep in step with privacy.html.
     "RETENTION_DAYS": "730",
     // The privacy notice version people agree to. Change it when privacy.html changes.
@@ -24,6 +24,8 @@
     "RATE_LIMIT_PER_HOUR": "5",
     // The Turnstile action the page sends; tokens for any other action are refused.
     "TURNSTILE_ACTION": "pilot",
+    // Sender of the team's new-signup emails (needs nevio.systems verified in Resend).
+    "NOTIFY_FROM": "Nevio signups <signups@nevio.systems>",
     "MODE": "public"
   },
   // Secrets, set with `npx wrangler secret put NAME` and never committed:
@@ -31,7 +33,6 @@
   //   TURNSTILE_SECRET   Cloudflare Turnstile secret key (turns on bot checks)
   //   RESEND_API_KEY     Resend key for new-signup emails to the team (optional)
   //   NOTIFY_EMAIL       where new-signup emails go (optional)
-  //   NOTIFY_FROM        sender, e.g. "Nevio <signups@your-domain>" (optional)
   "triggers": { "crons": ["17 4 * * *"] },
 
   // The team's view of signups: the same code as a second Worker, `npx wrangler deploy --env admin`.

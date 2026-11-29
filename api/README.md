@@ -130,6 +130,19 @@ closed even if Access is misconfigured, and answers "not found" until both value
 `https://nevio-admin.nevio-health.workers.dev/` (sign in with a one-time code by email), or download
 `/signups.csv`.
 
+## The nevio.systems domain
+
+- `infra/nevio.systems.zone` holds the site's DNS records (GitHub Pages, plus a monitoring-only DMARC
+  record). Import it in Cloudflare (nevio.systems, DNS, Records, Import and Export) with proxying off.
+- Email: Cloudflare Email Routing forwards addresses like `hello@nevio.systems` to a personal inbox (free).
+  It adds its own MX and SPF records. To reply from the address in Gmail, add it under "Send mail as"
+  with Resend's SMTP server once the domain is verified in Resend.
+- `ALLOWED_ORIGINS` already lists `https://nevio.systems` and `https://www.nevio.systems`, and the deploy
+  workflow adds them to the Turnstile widget (`sync-turnstile.mjs`; the token needs Turnstile Edit).
+- The site moves to the domain only once DNS is live: then add a `CNAME` file containing
+  `nevio.systems` at the repo root, and switch the absolute URLs (`og:url`, `og:image`, `404.html`'s
+  `/Nevio/` paths, `security.txt`). Adding `CNAME` before DNS works would take the site offline.
+
 ## Day to day
 
 See the newest requests without the admin view:
