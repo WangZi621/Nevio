@@ -93,6 +93,15 @@
     </section>
   </div>
 
+  <section class="d-trace" id="d-trace" aria-labelledby="d-th" hidden>
+    <div class="d-trace-head">
+      <h2 id="d-th">Inside the model, for this photo</h2>
+      <button class="btn btn-ghost" type="button" id="d-skip">Show the result now</button>
+    </div>
+    <p class="d-note">Every tile below was computed from this photo, on this device: the four strongest channels of each layer in the image branch, where the model looked, the patient branch, and the layers that combine them into three scores.</p>
+    <div class="tr-rows" id="d-rows"></div>
+  </section>
+
   <section class="d-result" id="d-result" aria-labelledby="d-rh" hidden>
     <h2 id="d-rh" tabindex="-1">Result</h2>
     <p id="d-compare"></p>

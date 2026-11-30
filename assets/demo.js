@@ -90,6 +90,37 @@ function triage([mel, ben, oth]) {
   return { level: 'routine', title: 'Routine follow-up' };
 }
 
+// Intermediate layers the research model exposes as extra outputs (app: tools/add_explain_outputs.py).
+// Conv layers are NCHW: [1, channels, height, width].
+const P = 'model_1/efficientnetb4_fbn/efficientnetb4/';
+const LAYER = {
+  stem: P + 'stem_activation/mul_1_prequant', b2: P + 'block2d_add/add_prequant', b3: P + 'block3d_add/add_prequant',
+  b4: P + 'block4f_add/add_prequant', b5: P + 'block5f_add/add_prequant', b6: P + 'block6h_add/add_prequant',
+  top: P + 'top_activation/mul_1_prequant', att: 'model_1/reshape_1/Reshape_prequant', gem: 'model_1/gem_pool/Pow_1',
+  m1: 'model_1/dense_10/mul_1_prequant', m2: 'model_1/dense_11/mul_1_prequant', m3: 'model_1/dense_12/mul_1_prequant',
+  cat: 'model_1/concatenate_1/concat_prequant', h1: 'model_1/dense_13/mul_1_prequant', h2: 'model_1/dense_14/mul_1_prequant',
+  h3: 'model_1/dense_15/mul_1_prequant',
+};
+// The stages of the trace, in the order the model computes them. kind: map (feature maps), att, vec, in, meta, out.
+const ROWS = [
+  { label: 'Image branch, EfficientNet-B4', stages: [
+    { key: 'in', kind: 'in', name: 'What it sees', dims: '380 x 380 x 3' },
+    { key: 'stem', kind: 'map', name: 'Stem' }, { key: 'b2', kind: 'map', name: 'Block 2' }, { key: 'b3', kind: 'map', name: 'Block 3' },
+    { key: 'b4', kind: 'map', name: 'Block 4' }, { key: 'b5', kind: 'map', name: 'Block 5' }, { key: 'b6', kind: 'map', name: 'Block 6' },
+    { key: 'top', kind: 'map', name: 'Top' }, { key: 'att', kind: 'att', name: 'Where it looked', dims: '12 x 12, weighted by attention' },
+    { key: 'gem', kind: 'vec', name: 'Pooled' },
+  ] },
+  { label: 'Patient branch', stages: [
+    { key: 'meta', kind: 'meta', name: 'Patient details', dims: '17 numbers' },
+    { key: 'm1', kind: 'vec', name: 'Dense' }, { key: 'm2', kind: 'vec', name: 'Dense' }, { key: 'm3', kind: 'vec', name: 'Dense' },
+  ] },
+  { label: 'Combined', stages: [
+    { key: 'cat', kind: 'vec', name: 'Joined' }, { key: 'h1', kind: 'vec', name: 'Dense' }, { key: 'h2', kind: 'vec', name: 'Dense' },
+    { key: 'h3', kind: 'vec', name: 'Dense' }, { key: 'out', kind: 'out', name: 'Three scores', dims: 'melanoma, other skin cancer, benign' },
+  ] },
+];
+const RAMP = [[11, 28, 51], [20, 94, 120], [34, 181, 160], [125, 214, 106], [215, 242, 90], [255, 251, 214]];
+
 // The eight samples and the patient details recorded for them in the ISIC Archive.
 const SAMPLES = [
   { id: '5700648', biopsy: 'Melanoma in situ', group: 'Melanoma', by: 'Memorial Sloan Kettering Cancer Center', patient: { age: 65, sex: 'female', site: 'head/neck', melanocytic: 'yes' } },
@@ -110,7 +141,9 @@ const el = {
   fill: $('#d-fill'), clear: $('#d-clear'), run: $('#d-run'), runLabel: $('#d-run-label'),
   status: $('#d-status'), bar: $('#d-progress'), result: $('#d-result'), compare: $('#d-compare'),
   word: $('#d-word'), biopsy: $('#d-biopsy'), timing: $('#d-timing'),
+  trace: $('#d-trace'), rows: $('#d-rows'), skip: $('#d-skip'),
 };
+const fmt = (n) => n.toLocaleString('en-US');
 let current = null;
 let session = null;
 let loading = null;
@@ -123,6 +156,7 @@ function pickSample(s, focus) {
   el.photo.alt = `Dermoscopic photo ISIC_${s.id} from the ISIC Archive`;
   el.credit.textContent = `ISIC_${s.id}, ${s.by}, CC BY 4.0. Biopsy result hidden until the model has run.`;
   el.result.hidden = true;
+  el.trace.hidden = true;
   el.status.textContent = '';
   if (focus) el.run.focus({ preventScroll: true });
 }
@@ -221,16 +255,164 @@ async function tensorFor(s) {
   return tensors.get(s.id);
 }
 
-async function predict(tensor, meta) {
+function feeds(tensor, meta) {
   const imageName = session.inputNames.find((n) => /image/i.test(n)) || session.inputNames[0];
   const metaName = session.inputNames.find((n) => n !== imageName);
-  const outName = session.outputNames[0];
-  const out = await session.run({
+  return {
     [imageName]: new ort.Tensor('float32', tensor, [1, INPUT, INPUT, 3]),
     [metaName]: new ort.Tensor('float32', meta, [1, 17]),
-  }, [outName]);
+  };
+}
+async function predict(tensor, meta) {
+  const outName = session.outputNames[0];
+  const out = await session.run(feeds(tensor, meta), [outName]);
   return Array.from(out[outName].data);
 }
+// One forward pass that also returns every layer in LAYER.
+async function trace(tensor, meta) {
+  const outName = session.outputNames[0];
+  const out = await session.run(feeds(tensor, meta), [...Object.values(LAYER), outName]);
+  const layers = {};
+  for (const [k, name] of Object.entries(LAYER)) layers[k] = { data: out[name].data, dims: out[name].dims };
+  return { layers, probs: Array.from(out[outName].data) };
+}
+
+// ---------------------------------------------------------------- drawing the trace
+function canvasFor(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// The four channels with the highest mean activation, each as a grayscale map.
+function drawMaps(canvas, { data, dims }) {
+  const [, C, H, W] = dims, n = H * W, means = new Float32Array(C);
+  for (let c = 0; c < C; c++) { let sum = 0; const o = c * n; for (let i = 0; i < n; i++) sum += data[o + i]; means[c] = sum / n; }
+  const top = Array.from(means.keys()).sort((a, b) => means[b] - means[a]).slice(0, 4);
+  const ctx = canvas.getContext('2d'), half = canvas.width / 2, tile = canvasFor(W, H), tctx = tile.getContext('2d');
+  ctx.imageSmoothingEnabled = H >= 48;
+  top.forEach((c, k) => {
+    const o = c * n; let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < n; i++) { const v = data[o + i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+    const img = tctx.createImageData(W, H), span = hi - lo || 1;
+    for (let i = 0; i < n; i++) { const g = Math.round(((data[o + i] - lo) / span) * 255); img.data.set([g, g, g, 255], i * 4); }
+    tctx.putImageData(img, 0, 0);
+    ctx.drawImage(tile, (k % 2) * half, Math.floor(k / 2) * half, half - 1, half - 1);
+  });
+}
+function rampAt(t) {
+  const x = Math.min(0.9999, Math.max(0, t)) * (RAMP.length - 1), i = Math.floor(x), f = x - i;
+  return RAMP[i].map((v, j) => Math.round(v + (RAMP[i + 1][j] - v) * f));
+}
+// The top layer's 12 x 12 maps weighted by the attention module, on the attention ramp, over the input.
+function drawAttention(canvas, layers, tensor) {
+  const [, C, H, W] = layers.top.dims, n = H * W, att = layers.att.data, top = layers.top.data, map = new Float32Array(n);
+  for (let c = 0; c < C; c++) { const w = att[c], o = c * n; for (let i = 0; i < n; i++) map[i] += w * top[o + i]; }
+  // Scale by the 10th to 98th percentile so one hot corner doesn't flatten the rest of the map.
+  const sorted = Array.from(map).sort((x, y) => x - y);
+  const lo = sorted[Math.floor(n * 0.1)], hi = sorted[Math.min(n - 1, Math.floor(n * 0.98))];
+  const small = canvasFor(W, H), sctx = small.getContext('2d'), img = sctx.createImageData(W, H);
+  for (let i = 0; i < n; i++) { const t = Math.min(1, Math.max(0, (map[i] - lo) / (hi - lo || 1))); img.data.set([...rampAt(t), Math.round(70 + t * 170)], i * 4); }
+  sctx.putImageData(img, 0, 0);
+  drawInput(canvas, tensor, 0.6);
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(small, 0, 0, canvas.width, canvas.height);
+}
+function drawInput(canvas, tensor, alpha = 1) {
+  const src = canvasFor(INPUT, INPUT), sctx = src.getContext('2d'), img = sctx.createImageData(INPUT, INPUT);
+  for (let i = 0, j = 0; i < INPUT * INPUT; i++, j += 3) img.data.set([tensor[j], tensor[j + 1], tensor[j + 2], 255], i * 4);
+  sctx.putImageData(img, 0, 0);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#05080A';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+  ctx.globalAlpha = 1;
+}
+// A vector of activations as a strip of columns, one per unit, brightness by value.
+function drawVector(canvas, values) {
+  const ctx = canvas.getContext('2d'), N = values.length, w = canvas.width, h = canvas.height;
+  let lo = Infinity, hi = -Infinity;
+  for (const v of values) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  ctx.fillStyle = '#05080A';
+  ctx.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x++) {
+    const a = Math.floor((x / w) * N), b = Math.max(a + 1, Math.floor(((x + 1) / w) * N));
+    let m = -Infinity;
+    for (let i = a; i < b; i++) if (values[i] > m) m = values[i];
+    const g = Math.round(40 + ((m - lo) / (hi - lo || 1)) * 215);
+    ctx.fillStyle = `rgb(${g},${g},${g})`;
+    ctx.fillRect(x, 0, 1, h);
+  }
+}
+function drawScores(canvas, probs) {
+  const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height, order = [0, 2, 1], gap = 6, bh = (h - gap * 2) / 3;
+  ctx.fillStyle = '#05080A';
+  ctx.fillRect(0, 0, w, h);
+  order.forEach((i, k) => {
+    ctx.fillStyle = 'rgba(226,240,236,0.12)';
+    ctx.fillRect(0, k * (bh + gap), w, bh);
+    ctx.fillStyle = k === 0 ? '#D7F25A' : '#A5B2B0';
+    ctx.fillRect(0, k * (bh + gap), Math.max(2, w * probs[i]), bh);
+  });
+}
+
+function buildTrace(result, tensor, meta) {
+  el.rows.replaceChildren();
+  const stages = [];
+  for (const row of ROWS) {
+    const r = document.createElement('div');
+    r.className = 'tr-row';
+    const label = document.createElement('p');
+    label.className = 'tr-label';
+    label.textContent = row.label;
+    const list = document.createElement('div');
+    list.className = 'tr-stages';
+    for (const st of row.stages) {
+      const fig = document.createElement('figure');
+      fig.className = `tr-stage tr-${st.kind}`;
+      const square = st.kind === 'map' || st.kind === 'att' || st.kind === 'in';
+      const c = square ? canvasFor(160, 160) : canvasFor(240, 40);
+      c.setAttribute('aria-hidden', 'true');
+      const L = result.layers[st.key];
+      if (st.kind === 'map') drawMaps(c, L);
+      else if (st.kind === 'att') drawAttention(c, result.layers, tensor);
+      else if (st.kind === 'in') drawInput(c, tensor);
+      else if (st.kind === 'vec') drawVector(c, L.data);
+      else if (st.kind === 'meta') drawVector(c, meta);
+      else if (st.kind === 'out') drawScores(c, result.probs);
+      let dims = st.dims;
+      if (!dims && st.kind === 'map') dims = `${L.dims[2]} x ${L.dims[3]} x ${fmt(L.dims[1])}`;
+      if (!dims && st.kind === 'vec') dims = `${fmt(L.data.length)} units`;
+      const cap = document.createElement('figcaption');
+      const b = document.createElement('b');
+      b.textContent = st.name;
+      const span = document.createElement('span');
+      span.textContent = dims;
+      cap.append(b, span);
+      fig.append(c, cap);
+      list.append(fig);
+      stages.push(fig);
+    }
+    r.append(label, list);
+    el.rows.append(r);
+  }
+  return stages;
+}
+
+// Shows the stages one after another (the computing is already done), unless reduced motion is on or skipped.
+let replay = null;
+function playTrace(stages) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const order = [...stages.slice(0, 10).map((s, i) => [s, i * 160]), ...stages.slice(10, 14).map((s, i) => [s, i * 160 + 80]), ...stages.slice(14).map((s, i) => [s, 1700 + i * 170])];
+  const total = reduce ? 0 : 1700 + 5 * 170 + 250;
+  return new Promise((resolve) => {
+    const timers = [];
+    const finish = () => { timers.forEach(clearTimeout); for (const s of stages) s.classList.add('on'); el.skip.hidden = true; replay = null; resolve(); };
+    replay = finish;
+    el.skip.hidden = reduce;
+    if (reduce) return finish();
+    for (const [s, t] of order) timers.push(setTimeout(() => s.classList.add('on'), t));
+    timers.push(setTimeout(finish, total));
+  });
+}
+el.skip.addEventListener('click', () => { if (replay) replay(); });
 
 const pct = (p) => `${Math.round(p * 100)}%`;
 function show(slot, probs) {
@@ -252,20 +434,29 @@ el.run.addEventListener('click', async () => {
   if (!current) return;
   el.run.disabled = true;
   el.result.hidden = true;
+  if (replay) replay();
   try {
     if (!session) {
       if (!('WebAssembly' in window)) throw new Error('This browser cannot run the model (no WebAssembly).');
       await loadModel();
     }
-    el.status.textContent = 'Scoring on this device';
+    el.status.textContent = 'Running on this device';
     const s = current;
     const tensor = await tensorFor(s);
     const patient = readDetails();
-    const t0 = performance.now();
-    const photoOnly = await predict(tensor, encodeMetadata(UNKNOWN));
     const both = detailsGiven(patient);
-    const withDetails = both ? await predict(tensor, encodeMetadata(patient)) : null;
+    const meta = encodeMetadata(both ? patient : UNKNOWN);
+    const t0 = performance.now();
+    const traced = await trace(tensor, meta);
+    const photoOnly = both ? await predict(tensor, encodeMetadata(UNKNOWN)) : traced.probs;
+    const withDetails = both ? traced.probs : null;
     const ms = performance.now() - t0;
+    if (current !== s) return;
+    el.status.textContent = '';
+    el.trace.hidden = false;
+    const stages = buildTrace(traced, tensor, meta);
+    el.trace.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    await playTrace(stages);
     if (current !== s) return;
     el.result.hidden = false;
     show('photo', photoOnly);
@@ -275,8 +466,7 @@ el.run.addEventListener('click', async () => {
       ? 'Photo only, then with the details you entered. Same photo, same model.'
       : 'Photo only. Add patient details to see how they change the scores.';
     el.biopsy.textContent = `${s.biopsy} (${s.group.toLowerCase()})`;
-    el.timing.textContent = `${both ? 'Two runs' : 'One run'} in ${(ms / 1000).toFixed(1)} s on this device. Nothing was uploaded.`;
-    el.status.textContent = '';
+    el.timing.textContent = `Computed in ${(ms / 1000).toFixed(1)} s on this device (${both ? 'two runs' : 'one run'}). The trace replays each layer so you can follow it. Nothing was uploaded.`;
     el.result.querySelector('h2').focus({ preventScroll: false });
   } catch (err) {
     el.status.textContent = `${err && err.message ? err.message : 'Something went wrong.'} Try again, or use a recent version of Chrome, Edge, Safari or Firefox.`;
