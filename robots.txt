@@ -20,6 +20,9 @@ User-agent: PerplexityBot
 User-agent: Perplexity-User
 User-agent: Meta-ExternalAgent
 User-agent: MistralAI-User
+User-agent: Amazonbot
+User-agent: YouBot
+User-agent: CCBot
 User-agent: *
 Allow: /
 Disallow: /api/

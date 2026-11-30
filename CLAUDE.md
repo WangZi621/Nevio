@@ -14,7 +14,7 @@ Who the site is for, in order: competition judges (Conrad and Diamond Challenge,
 ## Stack
 
 - One static `index.html` (HTML, CSS and vanilla JS inline). No build step, no framework, no package manager.
-- Images in `img/`. `og.jpg` is the 1200 x 630 share image (a render of the hero; retake it if the hero changes). `mark.svg` is the logo mark and favicon.
+- Images in `img/`. `og.jpg` is the 1200 x 630 share image (a render of the hero; retake it if the hero changes). `mark.svg` is the logo mark and favicon; `favicon.ico`, `apple-touch-icon.png` (root) and `img/logo-512.png` (the logo in every page's Organization data) are renders of it, so regenerate them if the mark changes.
 - `img/app-*.webp` are real screenshots of the research app (github.com/WangZi621/SkinCancer-AI, `docs/`), run locally at 390 px wide on sample ISIC_5700648 and cropped so the app's current Stryde name never shows. Retake them the same way if the app changes or is renamed.
 - `.nojekyll` so Pages serves files as they are (including `.well-known/`).
 - `404.html` is the not-found page (root-relative paths, no script). `SECURITY.md` and `.well-known/security.txt` say how to report a security problem; renew the security.txt `Expires` date before it passes (it is set to Nov 28, 2027). `_headers` holds real security headers for a host that reads it (Cloudflare Pages, Netlify); GitHub Pages ignores it.

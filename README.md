@@ -1,7 +1,28 @@
-# Nevio website
+# Nevio: AI skin lesion triage for primary care clinics
 
-Static site: the home page (index.html) plus plain reading pages (research.html, pilot.html, about.html,
-privacy.html) that share assets/page.css. No build step.
+**Website: [nevio.systems](https://nevio.systems)**
+
+Nevio is a research-stage AI skin lesion triage tool for primary care clinics. A clinician photographs a skin
+spot through a clip-on dermatoscope and enters up to 17 patient details. Nevio returns three scores (melanoma,
+other skin cancer, benign) and one suggestion: Refer urgently, Refer for review, or Routine follow-up. The model
+runs in the browser on the clinic's own computer or phone, so photos never leave the room. It is not FDA-cleared
+and it does not diagnose; the clinician decides.
+
+On 9,080 biopsy-confirmed ISIC images held out from training, Nevio's melanoma score reached an AUC of 0.940,
+with 90.0% sensitivity and 81.5% specificity at a 27.8% cutoff. That is a held-out test set, not a clinical
+study. [How Nevio was built and tested](https://nevio.systems/research.html) has the model, the data, the
+results and their limits.
+
+- First place in Computer Science, 2026 Delaware Valley Science Fair
+- Paper accepted to IEEE HealthCom 2026
+- Free research pilots for primary care practices and community health centers in southeastern Pennsylvania,
+  starting 2027: [nevio.systems/pilot.html](https://nevio.systems/pilot.html)
+- Contact: hello@nevio.systems
+
+## This repository
+
+The public website. Static site: the home page (index.html) plus plain reading pages (research.html, pilot.html,
+about.html, privacy.html) that share assets/page.css. No build step.
 
 Deploy: GitHub Pages, Settings > Pages > Deploy from branch > main / (root).
 
