@@ -47,7 +47,8 @@ All results come from one held-out split of 9,080 biopsy-confirmed ISIC images (
   - Feature maps from seven layers of the image branch for the case photo (four strongest channels per layer, grayscale strips in `img/model/`, dims in `LAYERS`).
 - The evidence grids are natural frequencies of the approved numbers: 180 of 200 melanomas flagged (90.0%), 163 of 200 other spots left unflagged (81.5%). Each grid stands for 200 images in those proportions, not 200 actual images.
 - Recognition: first place in Computer Science at the 2026 Delaware Valley Science Fair; paper accepted to IEEE HealthCom 2026.
-- Team roles: Jason (CEO and CTO), Daisy (CMO), Kenny (COO), James (CFO). First names only unless Jason says otherwise.
+- Also recognized by Thermo Fisher Scientific, Johnson & Johnson and Merck (Jason, Nov 30, 2026: they gave the project award money). Say "recognized by", in plain text: never "partners", "affiliates", "backed by" or "funded by", and no company logos (their trademark rules don't allow logos that suggest endorsement). If Jason gives the exact award names, use those. The home page shows these names in the moving "Recognized by" strip under the hero.
+- Team roles: Jason (CEO and CTO), Daisy (CMO), Kenny (COO), James (CFO). First names only unless Jason says otherwise. Their portraits are `img/team/<name>.webp` (400 x 500 crops of school photos Jason supplied on Nov 30, 2026), shown in grayscale that turns to color on hover.
 
 ## Never put on the site
 
