@@ -14,7 +14,7 @@ study. [How Nevio was built and tested](https://nevio.systems/research.html) has
 results and their limits.
 
 - First place in Computer Science, 2026 Delaware Valley Science Fair
-- Paper accepted to IEEE HealthCom 2026
+- Paper accepted to IEEE HealthCom 2026 and presented in New York, October 2026
 - Free research pilots for primary care practices and community health centers in southeastern Pennsylvania,
   starting 2027: [nevio.systems/pilot.html](https://nevio.systems/pilot.html)
 - Contact: hello@nevio.systems

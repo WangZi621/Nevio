@@ -466,6 +466,11 @@ html.intro-done .intro { display: none; }
 .people .face { display: block; width: 100%; max-width: 220px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-bottom: 20px; border-radius: 8px; background: var(--raised); filter: grayscale(1) contrast(1.05); transition: filter 500ms var(--ease); }
 @media (hover: hover) { .people li:hover .face { filter: none; } }
 .team-more { margin-top: 28px; font-size: 16px; }
+.event { margin: 40px 0 0; max-width: 460px; }
+.event-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.event img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; background: var(--raised); filter: grayscale(1) contrast(1.05); transition: filter 500ms var(--ease); }
+@media (hover: hover) { .event img:hover { filter: none; } }
+.event figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 /* Recognized by: a slow strip of names (text, not logos), paused on hover, focus or the Pause control */
 .recog { border-block: 1px solid var(--line); }
 .recog-in { position: relative; display: flex; align-items: center; gap: 24px; max-width: var(--max); margin: 0 auto; padding: 22px var(--side); }
@@ -966,9 +971,18 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
       <p class="story">For years, Jason's mom waited, even with good insurance, to learn whether a growth on her leg was dangerous. Nevio started as his research project to shorten that wait. The four of us met at a summer camp and build it together.</p>
       <ul class="honors">
         <li>First place, Computer Science, 2026 Delaware Valley Science Fair</li>
-        <li>Paper accepted to IEEE HealthCom 2026</li>
+        <li>Paper accepted to IEEE HealthCom 2026 and presented in New York</li>
         <li>Recognized by Thermo Fisher Scientific, Johnson &amp; Johnson and Merck</li>
       </ul>
+      <figure class="event">
+        <div class="event-grid">
+          <img src="img/event/healthcom-banner.webp" width="480" height="640" loading="lazy" alt="IEEE HealthCom 2026 welcome banner at the conference venue in New York">
+          <img src="img/event/healthcom-sign.webp" width="480" height="640" loading="lazy" alt="Jason holding the IEEE HealthCom 2026 conference sign with another attendee">
+          <img src="img/event/healthcom-poster.webp" width="480" height="640" loading="lazy" alt="Jason beside the research poster at IEEE HealthCom 2026">
+          <img src="img/event/healthcom-reading.webp" width="480" height="640" loading="lazy" alt="Jason and an attendee at the research poster during the poster session">
+        </div>
+        <figcaption>Presenting the research behind Nevio at IEEE HealthCom 2026 in New York, October 19 to 21, 2026.</figcaption>
+      </figure>
       <p class="team-more"><a href="about.html">More about us</a></p>
     </div>
     <ul class="people">

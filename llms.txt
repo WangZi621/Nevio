@@ -23,7 +23,7 @@ ISIC_5700648, a biopsy-confirmed melanoma in situ from the ISIC Archive (Memoria
 ## Recognition
 
 - First place in Computer Science at the 2026 Delaware Valley Science Fair.
-- Paper accepted to IEEE HealthCom 2026.
+- Paper accepted to IEEE HealthCom 2026 and presented at the conference in New York, October 19 to 21, 2026.
 - Recognized by Thermo Fisher Scientific, Johnson & Johnson and Merck.
 
 ## Team
