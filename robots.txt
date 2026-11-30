@@ -1,4 +1,4 @@
-# nevio.systems: the public pages are the home page, research, pilot, about and the privacy notice.
+# nevio.systems: the public pages are the home page, the live demo, research, pilot, about and the privacy notice.
 # The repository's source and notes are served too, but there is nothing in them for search results.
 #
 # Search engines and AI assistants are welcome to read and cite the public pages. The crawlers below
@@ -30,6 +30,8 @@ Disallow: /infra/
 Disallow: /.impeccable/
 Disallow: /.github/
 Disallow: /_headers
+Disallow: /assets/model/
+Disallow: /assets/ort/
 Disallow: /*.md$
 
 Sitemap: https://nevio.systems/sitemap.xml

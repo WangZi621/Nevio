@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Nevio live: the research model on biopsy-confirmed photos | Nevio</title>
+<meta name="description" content="Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos. Add patient details, see the three scores and the triage suggestion. Nothing is uploaded.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://nevio.systems/demo.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nevio">
+<meta property="og:title" content="Try Nevio live on biopsy-confirmed photos">
+<meta property="og:description" content="The research model runs in your browser. Pick a photo, add details, see how soon it would suggest a referral.">
+<meta property="og:url" content="https://nevio.systems/demo.html">
+<meta property="og:image" content="https://nevio.systems/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Nevio: know which skin spots need a dermatologist first, over an illustrated skin cross-section">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05080A">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/img/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/page.css">
+<link rel="stylesheet" href="/assets/demo.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"WebPage","@id":"https://nevio.systems/demo.html#webpage","url":"https://nevio.systems/demo.html","name":"Try Nevio live: the research model on biopsy-confirmed photos","description":"Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos. Add patient details, see the three scores and the triage suggestion. Nothing is uploaded.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"inLanguage":"en","dateModified":"2026-11-30"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Try it live","item":"https://nevio.systems/demo.html"}]}]}</script>
+<script type="module" src="/assets/demo.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="head">
+  <div class="head-in">
+    <a class="brand" href="/" aria-label="Nevio home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="mk-ring" cx="24" cy="24" r="18.5" stroke-width="3"/><path class="mk-line" d="M10 28.5h28" stroke-width="3" stroke-linecap="round"/><circle class="mk-dot" cx="24" cy="19.5" r="4"/></svg>
+      <span>nevio</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="/demo.html" aria-current="page">Try it</a>
+      <a href="/research.html">Research</a>
+      <a href="/pilot.html">Pilot</a>
+      <a href="/about.html">About</a>
+    </nav>
+    <a class="btn" href="/#pilot">Request a pilot</a>
+  </div>
+</header>
+
+<main id="main" class="demo">
+  <p class="crumbs"><a href="/">Nevio</a> / Try it live</p>
+  <h1>Try the model on biopsy-confirmed photos</h1>
+  <p class="lead">Pick one of eight public photos from the ISIC Archive, add patient details if you like, and run the same research model the pilot app uses. It runs in this browser. Nothing is uploaded.</p>
+  <p class="notice">Sample photos only. This demo doesn't take uploads and is not for use on patients. Nevio is research-stage, not FDA-cleared, and does not diagnose.</p>
+
+  <noscript><p class="notice">The live demo needs JavaScript. The <a href="/research.html#specimens">research page</a> lists the model's real outputs on these eight photos.</p></noscript>
+
+  <div class="demo-grid">
+    <section class="d-step" aria-labelledby="d-h1">
+      <h2 id="d-h1">1. Pick a photo</h2>
+      <div class="d-pick">
+        <div class="d-samples" id="d-samples" role="group" aria-label="Sample photos"></div>
+        <figure class="d-lensbox">
+          <div class="d-lens" id="d-lens"><img id="d-photo" src="/img/specimens/ISIC_5700648.webp" width="480" height="480" alt="Dermoscopic photo ISIC_5700648 from the ISIC Archive"></div>
+          <figcaption id="d-credit"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="d-step" aria-labelledby="d-h2">
+      <h2 id="d-h2">2. Add patient details <span class="opt">(optional)</span></h2>
+      <div class="d-fields">
+        <label class="d-field"><span>Age</span><input id="d-age" type="number" inputmode="numeric" min="1" max="110" step="1" placeholder="Not given"></label>
+        <label class="d-field"><span>Sex</span><select id="d-sex"><option value="">Not given</option><option value="female">Female</option><option value="male">Male</option></select></label>
+        <label class="d-field"><span>Body site</span><select id="d-site"><option value="">Not given</option><option value="head/neck">Head or neck</option><option value="anterior torso">Chest or abdomen</option><option value="lateral torso">Side of torso</option><option value="posterior torso">Back</option><option value="upper extremity">Arm</option><option value="lower extremity">Leg</option><option value="palms/soles">Palm or sole</option><option value="oral/genital">Mouth or genitals</option></select></label>
+        <label class="d-field"><span>Looks like a mole</span><select id="d-mole"><option value="">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+        <label class="d-field"><span>Diameter in mm</span><input id="d-size" type="number" inputmode="decimal" min="0.5" max="100" step="0.1" placeholder="Not measured"></label>
+        <label class="d-field"><span>Skin type</span><select id="d-skin"><option value="">Not given</option><option value="1">Fitzpatrick I</option><option value="2">Fitzpatrick II</option><option value="3">Fitzpatrick III</option><option value="4">Fitzpatrick IV</option><option value="5">Fitzpatrick V</option><option value="6">Fitzpatrick VI</option></select></label>
+      </div>
+      <div class="d-row">
+        <button class="btn btn-ghost" type="button" id="d-fill">Use the recorded details</button>
+        <button class="btn btn-ghost" type="button" id="d-clear">Clear</button>
+      </div>
+    </section>
+
+    <section class="d-step d-go" aria-labelledby="d-h3">
+      <h2 id="d-h3">3. Run the model</h2>
+      <button class="btn" type="button" id="d-run"><span id="d-run-label">Run the model</span></button>
+      <progress id="d-progress" max="1" hidden></progress>
+      <p class="d-status" id="d-status" role="status" aria-live="polite"></p>
+      <p class="d-note">The first run downloads the model (about 21 MB) and its runtime (about 14 MB), so it can take a moment on a slow connection.</p>
+    </section>
+  </div>
+
+  <section class="d-result" id="d-result" aria-labelledby="d-rh" hidden>
+    <h2 id="d-rh" tabindex="-1">Result</h2>
+    <p id="d-compare"></p>
+    <div class="d-runs">
+      <div class="d-run" data-slot="photo">
+        <h3>Photo only</h3>
+        <div class="d-bar" data-k="mel"><span class="k">Melanoma</span><span class="track"><span class="fill"></span><span class="cut" title="27.8% cutoff"></span></span><span class="v"></span></div>
+        <div class="d-bar" data-k="oth"><span class="k">Other skin cancer</span><span class="track"><span class="fill"></span></span><span class="v"></span></div>
+        <div class="d-bar" data-k="ben"><span class="k">Benign</span><span class="track"><span class="fill"></span></span><span class="v"></span></div>
+        <p class="d-sugg">Suggestion: <span class="t"></span></p>
+      </div>
+      <div class="d-run" data-slot="details" hidden>
+        <h3>With your details</h3>
+        <div class="d-bar" data-k="mel"><span class="k">Melanoma</span><span class="track"><span class="fill"></span><span class="cut" title="27.8% cutoff"></span></span><span class="v"></span></div>
+        <div class="d-bar" data-k="oth"><span class="k">Other skin cancer</span><span class="track"><span class="fill"></span></span><span class="v"></span></div>
+        <div class="d-bar" data-k="ben"><span class="k">Benign</span><span class="track"><span class="fill"></span></span><span class="v"></span></div>
+        <p class="d-sugg">Suggestion: <span class="t"></span></p>
+      </div>
+    </div>
+    <p class="d-key">The line on the melanoma bar is the 27.8% cutoff: at or above it, Nevio suggests an urgent referral.</p>
+    <p class="d-biopsy">Biopsy result: <strong id="d-biopsy"></strong></p>
+    <p class="d-note" id="d-timing"></p>
+  </section>
+
+  <section class="d-next" aria-labelledby="d-nh">
+    <h2 id="d-nh">See it with your own patients</h2>
+    <p>That happens in a free research pilot, with your clinicians making every decision and photos staying on your clinic's devices. For primary care practices and community health centers in southeastern Pennsylvania, starting 2027.</p>
+    <div class="actions">
+      <a class="btn" href="" data-booking hidden>Book a 15-minute call</a>
+      <a class="btn" href="/#pilot" data-booking-alt>Request a free pilot</a>
+      <a class="btn btn-ghost" href="/research.html">How it was tested</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
+      <p>Dermoscopic images via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271 and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098 and ISIC_6991057 by Dr. Cristian Navarrete et al. The model runs with ONNX Runtime Web (MIT, Microsoft).</p>
+    </div>
+    <div>
+      <ul class="foot-nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/demo.html">Try it</a></li>
+        <li><a href="/research.html">Research</a></li>
+        <li><a href="/pilot.html">Pilot</a></li>
+        <li><a href="/about.html">About</a></li>
+        <li><a href="/privacy.html">Privacy notice</a></li>
+      </ul>
+      <p>Questions? Write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
+      <p>&copy; 2026 Nevio. Pennsylvania, USA.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

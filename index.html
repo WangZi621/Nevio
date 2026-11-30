@@ -430,6 +430,8 @@ html.intro-done .intro { display: none; }
 .limits li { color: var(--text-2); padding-left: 20px; position: relative; }
 .limits li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1px; background: var(--muted); }
 .limits .more { margin-top: 20px; color: var(--text-2); }
+[hidden] { display: none !important; }
+.pilot-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 @media (max-width: 859px) {
   .arrays, .ev-more { grid-template-columns: minmax(0, 1fr); }
   .arrays > div { grid-template-rows: none; grid-row: auto; display: block; }
@@ -705,6 +707,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
     </a>
     <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav class="nav" id="nav" aria-label="Main">
+      <a href="demo.html">Try it</a>
       <a href="#case">The case</a>
       <a href="#how">How it works</a>
       <a href="#evidence">Evidence</a>
@@ -726,7 +729,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
       <p class="hero-sub">Nevio reads a dermoscopic photo together with the patient's details and suggests how soon to refer. It runs on the clinic's own computer or phone. The clinician decides.</p>
       <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
-        <a class="btn btn-ghost" href="#case">See a real case</a>
+        <a class="btn btn-ghost" href="demo.html">Try it live</a>
       </div>
     </div>
   </div>
@@ -1012,6 +1015,10 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
     <div class="pilot-head">
       <h2 class="h2" id="pilot-h">Request a free research pilot</h2>
       <p class="lead">For primary care practices and community health centers in southeastern Pennsylvania, starting 2027. No cost and no commitment.</p>
+      <div class="pilot-actions">
+        <a class="btn btn-led" href="" data-booking hidden>Book a 15-minute call</a>
+        <a class="btn btn-ghost" href="demo.html">Try it live first</a>
+      </div>
     </div>
 
     <div class="form-card">
@@ -1079,7 +1086,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
       </div>
       <div>
         <p>Questions? Use the <a href="#pilot">pilot request form</a>, or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
-        <p class="foot-links"><a href="research.html">Research</a><a href="pilot.html">Pilot</a><a href="about.html">About</a><a href="privacy.html">Privacy notice</a></p>
+        <p class="foot-links"><a href="demo.html">Try it live</a><a href="research.html">Research</a><a href="pilot.html">Pilot</a><a href="about.html">About</a><a href="privacy.html">Privacy notice</a></p>
         <p>&copy; 2026 Nevio. Pennsylvania, USA.</p>
         <p>Type <kbd>scan</kbd> or <kbd>abcde</kbd> anywhere on the page.</p>
       </div>
