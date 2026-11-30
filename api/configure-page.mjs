@@ -4,7 +4,6 @@
 //   node api/configure-page.mjs --api https://nevio-api.<account>.workers.dev [--turnstile <site key>]
 //   node api/configure-page.mjs --off            (back to email only)
 //   node api/configure-page.mjs --hashes         (after editing an inline script: refresh its hashes only)
-//   node api/configure-page.mjs --booking <link> (show the Book a call buttons, linking to Cal.com, Calendly...; --booking off hides them)
 //
 // It edits index.html in place and prints what changed.
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -14,27 +13,6 @@ const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const file = new URL('../index.html', import.meta.url);
 const scriptHashes = html => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
-
-// --booking <https link> | --booking off: point every "Book a 15-minute call" button (data-booking) at a
-// scheduling page such as Cal.com or Calendly, or hide them again. It is a plain link, so no CSP change.
-if (args.includes('--booking')) {
-  const v = opt('--booking');
-  let url = '';
-  if (v && v !== 'off') {
-    const u = new URL(v);
-    if (u.protocol !== 'https:') throw new Error('the booking link must be https');
-    url = u.href.replace(/"/g, '%22');
-  }
-  for (const name of ['index.html', 'demo.html', 'pilot.html']) {
-    const f = new URL(`../${name}`, import.meta.url);
-    const html = readFileSync(f, 'utf8');
-    let n = 0;
-    const out = html.replace(/(<a class="[^"]*" href=")[^"]*(" data-booking)(?: hidden)?>/g, (_, a, b) => { n++; return `${a}${url}${b}${url ? '' : ' hidden'}>`; });
-    writeFileSync(f, out);
-    console.log(`${name}: ${n} booking button${n === 1 ? '' : 's'} ${url ? `now link to ${url}` : 'hidden'}.`);
-  }
-  process.exit(0);
-}
 
 // --hashes: after editing an inline script, refresh only its hashes and keep every other source
 if (args.includes('--hashes')) {
