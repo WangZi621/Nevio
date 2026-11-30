@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WQQTqIua/ZRfRM1JSQWhqTDnLIMDft+kY3FimzNFAbs=' 'sha256-8o6RChJbTkMyMd0NsVqFDKn9BFgujXiAUQEENNLpOjs=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WQQTqIua/ZRfRM1JSQWhqTDnLIMDft+kY3FimzNFAbs=' 'sha256-JiFMnUgxZPtwW65qSozVrGttXhh4lbjKwe395X+5e6w=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -23,7 +23,7 @@
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/mark.svg","email":"hello@nevio.systems","description":"Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. It reads a dermoscopic photo and up to 17 patient details and suggests how soon to refer. It is not FDA-cleared and does not diagnose.","address":{"@type":"PostalAddress","addressRegion":"PA","addressCountry":"US"}},{"@type":"WebSite","@id":"https://nevio.systems/#website","url":"https://nevio.systems/","name":"Nevio","publisher":{"@id":"https://nevio.systems/#org"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://nevio.systems/#webpage","url":"https://nevio.systems/","name":"Nevio | AI skin lesion triage for primary care clinics","description":"Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"primaryImageOfPage":"https://nevio.systems/img/og.jpg","inLanguage":"en"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/mark.svg","email":"hello@nevio.systems","description":"Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. It reads a dermoscopic photo and up to 17 patient details and suggests how soon to refer. It is not FDA-cleared and does not diagnose.","address":{"@type":"PostalAddress","addressRegion":"PA","addressCountry":"US"},"award":["First place in Computer Science, 2026 Delaware Valley Science Fair","Paper accepted to IEEE HealthCom 2026"],"knowsAbout":["Skin lesion triage","Dermoscopy","Melanoma","Basal cell carcinoma","Squamous cell carcinoma","Machine learning in medical imaging"]},{"@type":"WebSite","@id":"https://nevio.systems/#website","url":"https://nevio.systems/","name":"Nevio","publisher":{"@id":"https://nevio.systems/#org"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://nevio.systems/#webpage","url":"https://nevio.systems/","name":"Nevio | AI skin lesion triage for primary care clinics","description":"Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"primaryImageOfPage":"https://nevio.systems/img/og.jpg","inLanguage":"en","significantLink":["https://nevio.systems/research.html","https://nevio.systems/pilot.html","https://nevio.systems/about.html"]}]}</script>
 <script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}try{var t=localStorage.getItem('nevio-theme');if(t==='light')document.documentElement.dataset.theme='light';}catch(e){}document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
 <style>
 @font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("assets/fonts/host-grotesk-latin.woff2") format("woff2");
@@ -427,6 +427,7 @@ html.intro-done .intro { display: none; }
 .limits ul { display: grid; gap: 14px; margin-top: 18px; }
 .limits li { color: var(--text-2); padding-left: 20px; position: relative; }
 .limits li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1px; background: var(--muted); }
+.limits .more { margin-top: 20px; color: var(--text-2); }
 @media (max-width: 859px) {
   .arrays, .ev-more { grid-template-columns: minmax(0, 1fr); }
   .arrays > div { grid-template-rows: none; grid-row: auto; display: block; }
@@ -535,6 +536,7 @@ html:not(.js) #f-submit { display: none; }
 .foot-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: 32px 48px; padding-block: 40px 56px; }
 .site-foot .brand { align-self: start; }
 .site-foot p + p { margin-top: 12px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 kbd { font: inherit; font-size: 13px; color: var(--text); padding: 1px 6px; border-radius: 4px; background: rgba(226, 240, 236, 0.06); box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 0 var(--line-2); }
 @media (max-width: 860px) { .foot-grid { grid-template-columns: minmax(0, 1fr); padding-block: 32px 40px; } }
 
@@ -893,6 +895,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
           <li>The cutoff was set on those same test images, so a fully separate test set comes next, followed by testing in clinics.</li>
           <li>Public skin image collections have few images of darker skin, so ours does too. Fixing that is a main goal of the pilots.</li>
         </ul>
+        <p class="more"><a href="research.html">Read the full research summary</a></p>
       </div>
     </div>
   </div>
@@ -1022,7 +1025,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
       </div>
       <div>
         <p>Questions? Use the <a href="#pilot">pilot request form</a>, or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
-        <p><a href="privacy.html">Privacy notice</a></p>
+        <p class="foot-links"><a href="research.html">Research</a><a href="pilot.html">Pilot</a><a href="about.html">About</a><a href="privacy.html">Privacy notice</a></p>
         <p>&copy; 2026 Nevio. Pennsylvania, USA.</p>
         <p>Type <kbd>scan</kbd> or <kbd>abcde</kbd> anywhere on the page.</p>
       </div>
@@ -1339,9 +1342,9 @@ else {
     const move = q('.intro-in').animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})` }], { duration: 720, easing: MOVE, fill: 'forwards' });
     anims.push(move);
     anims.push(q('.intro-bg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 160, easing: 'ease', fill: 'forwards' }));
-    setTimeout(enterHero, 280);
+    setTimeout(enterHero, 120); // the headline starts to arrive while the mark is still in flight
     move.onfinish = endIntro;
-  }, 1350);
+  }, 1150);
   const skip = () => { clearTimeout(fly); anims.forEach(x => x.cancel()); endIntro(); };
   ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, skip, { once: true, passive: true }));
   setTimeout(endIntro, 4200);

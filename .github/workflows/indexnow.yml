@@ -5,7 +5,7 @@ name: IndexNow
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'privacy.html', 'sitemap.xml', 'llms.txt']
+    paths: ['*.html', 'sitemap.xml', 'llms.txt', 'assets/page.css']
   workflow_dispatch:
 
 permissions:
@@ -18,8 +18,12 @@ jobs:
     steps:
       - name: Wait for GitHub Pages to publish
         run: sleep 90
-      - name: Submit the changed pages
+      - name: Submit every page in the sitemap
         run: |
+          # Every <loc> in the sitemap, plus llms.txt; IndexNow takes up to 10,000 URLs a call.
+          urls=$(curl -fsS https://nevio.systems/sitemap.xml | grep -o '<loc>[^<]*</loc>' | sed -e 's/<loc>//' -e 's#</loc>##')
+          list=$( (echo "$urls"; echo "https://nevio.systems/llms.txt") | grep '^https://nevio\.systems/' | jq -R . | jq -sc .)
+          echo "Submitting: $list"
           curl -sS -o /dev/null -w "IndexNow answered %{http_code}\n" -X POST https://api.indexnow.org/indexnow \
             -H 'Content-Type: application/json; charset=utf-8' \
-            --data '{"host":"nevio.systems","key":"b4e4b824a92c86d383cd28e3e0acf211","keyLocation":"https://nevio.systems/b4e4b824a92c86d383cd28e3e0acf211.txt","urlList":["https://nevio.systems/","https://nevio.systems/privacy.html","https://nevio.systems/llms.txt"]}'
+            --data "{\"host\":\"nevio.systems\",\"key\":\"b4e4b824a92c86d383cd28e3e0acf211\",\"keyLocation\":\"https://nevio.systems/b4e4b824a92c86d383cd28e3e0acf211.txt\",\"urlList\":$list}"

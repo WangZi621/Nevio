@@ -2,6 +2,8 @@
 
 > Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. A clinician takes a dermoscopic photo of a skin spot and enters up to 17 patient details. Nevio returns three scores (melanoma, other skin cancer, benign) and one suggestion: Refer urgently, Refer for review, or Routine follow-up. It runs on the clinic's own device, so photos never leave the room. It is not FDA-cleared and it does not diagnose; the clinician decides.
 
+Nevio is based in Pennsylvania, USA. It offers free research pilots to primary care practices and community health centers in southeastern Pennsylvania, starting 2027.
+
 ## Results
 
 All results come from one held-out split of 9,080 biopsy-confirmed ISIC images (36,320 used for training). It is not a clinical study.
@@ -10,18 +12,33 @@ All results come from one held-out split of 9,080 biopsy-confirmed ISIC images (
 - Three-class AUC 93.2% (an AUC, not accuracy). Three-class accuracy 78.6%.
 - Melanoma sensitivity 90.0% and specificity 81.5% at a 27.8% cutoff.
 - Model: an EfficientNet-B4 image branch plus a 17-feature patient branch, about 21 MB, running in the browser with ONNX Runtime Web, offline after the first load.
+- Classes: melanoma; other skin cancer (basal and squamous cell carcinoma); benign.
+
+Limits: the 27.8% cutoff was set on the same test images, so a fully separate test set comes next, then testing in clinics. Public skin image collections have few images of darker skin, so Nevio's data does too; testing on more skin tones is a main goal of the pilots.
+
+## A real case
+
+ISIC_5700648, a biopsy-confirmed melanoma in situ from the ISIC Archive (Memorial Sloan Kettering Cancer Center, CC BY 4.0). Photo only: 6% melanoma, 75% other skin cancer, 18% benign, Refer for review. With the details looks like a mole, age 65, female, head or neck: 82% melanoma, 2% other skin cancer, 17% benign, Refer urgently.
 
 ## Recognition
 
 - First place in Computer Science at the 2026 Delaware Valley Science Fair.
 - Paper accepted to IEEE HealthCom 2026.
 
-## Pilots
+## Team
 
-Free research pilots for primary care practices and community health centers in southeastern Pennsylvania, starting 2027.
+Jason (CEO and CTO), Daisy (CMO), Kenny (COO), James (CFO).
 
-## Links
+## Pages
 
 - [Nevio](https://nevio.systems/): a real case, the evidence, the team and the pilot request form
-- [Privacy notice](https://nevio.systems/privacy.html)
-- Contact: hello@nevio.systems
+- [How Nevio was built and tested](https://nevio.systems/research.html): the model, the data, the results with their limits, and real outputs on eight biopsy-confirmed images
+- [Free research pilot](https://nevio.systems/pilot.html): who can join, how a pilot runs, what a clinic needs, and questions clinics ask
+- [About Nevio](https://nevio.systems/about.html): why it started, the team and contacts
+- [Privacy notice](https://nevio.systems/privacy.html): what the pilot request form keeps and for how long
+
+## Contact
+
+- General, clinics and press: hello@nevio.systems
+- Privacy: privacy@nevio.systems
+- Security: security@nevio.systems

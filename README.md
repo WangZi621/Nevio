@@ -1,6 +1,7 @@
 # Nevio website
 
-Static one-page site (index.html). No build step.
+Static site: the home page (index.html) plus plain reading pages (research.html, pilot.html, about.html,
+privacy.html) that share assets/page.css. No build step.
 
 Deploy: GitHub Pages, Settings > Pages > Deploy from branch > main / (root).
 
