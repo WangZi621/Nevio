@@ -51,6 +51,7 @@ a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1
 @media (hover: hover) { .btn:hover { background: var(--lime-hi); } }
 .head .btn { min-height: 40px; padding: 0 16px; font-size: 15px; }
 @media (max-width: 420px) { .nav { gap: 12px !important; font-size: 14px; } }
+@media (max-width: 400px) { .head-in { flex-wrap: wrap; row-gap: 0; padding: 8px 0 4px; min-height: 0; } .nav { width: 100%; margin-left: 0; justify-content: space-between; } .nav a { white-space: nowrap; } }
 @media (max-width: 640px) {
   .head .btn { display: none; }
   .head-in { gap: 16px; }
@@ -153,3 +154,21 @@ figcaption { font-size: 14px; color: var(--muted); }
 .foot-nav { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 14px; padding: 0; list-style: none; }
 .foot-nav li { margin: 0; }
 @media (max-width: 720px) { .foot-in { grid-template-columns: 1fr; } }
+
+/* Small motion: pages crossfade into each other, the content rises in once on load, links and buttons answer the pointer */
+@view-transition { navigation: auto; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+main > * { animation: rise 640ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+main > :nth-child(2) { animation-delay: 40ms; } main > :nth-child(3) { animation-delay: 80ms; } main > :nth-child(4) { animation-delay: 120ms; }
+main > :nth-child(5) { animation-delay: 160ms; } main > :nth-child(n+6) { animation-delay: 200ms; }
+a { transition: text-decoration-color 160ms ease, color 160ms ease; }
+.btn { transition: background-color 160ms ease, box-shadow 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) { .btn:hover { transform: translateY(-1px); } }
+.btn:active { transform: translateY(1px) scale(0.99); }
+a, button, summary, label, select { -webkit-tap-highlight-color: transparent; }
+button, .btn { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  main > * { animation: none; }
+  .btn, .btn:hover, .btn:active { transform: none; transition: none; }
+}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-aXnyLt+7OJQ+iSpHZSeKk4UxvSS8kbQN3aNJsgKvZso=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-lv0kOH2zCTiG5OodEE0KYOAlPEYfJGNRv/a7+Hh1oeY=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -188,6 +188,11 @@ html[data-theme="light"] .theme-btn svg { transform: scaleX(-1); }
   .nav a:last-child { border-bottom: 0; }
   .js .nav { opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 120ms ease, transform 120ms ease, visibility 0s 120ms; }
   .js .site-head.is-open .nav { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms var(--ease), transform 200ms var(--ease), visibility 0s; }
+  .js .nav > * { opacity: 0; transform: translateY(10px); transition: opacity 260ms var(--ease), transform 360ms var(--ease); }
+  .js .site-head.is-open .nav > * { opacity: 1; transform: none; }
+  .js .site-head.is-open .nav > :nth-child(2) { transition-delay: 30ms; } .js .site-head.is-open .nav > :nth-child(3) { transition-delay: 60ms; }
+  .js .site-head.is-open .nav > :nth-child(4) { transition-delay: 90ms; } .js .site-head.is-open .nav > :nth-child(5) { transition-delay: 120ms; }
+  .js .site-head.is-open .nav > :nth-child(6) { transition-delay: 150ms; } .js .site-head.is-open .nav > :nth-child(7) { transition-delay: 180ms; }
   html:not(.js) .nav { display: none; }
 }
 html:not(.js) .menu-btn, html:not(.js) .theme-btn, html:not(.js) .nav-theme { display: none; }
@@ -515,8 +520,7 @@ summary::-webkit-details-marker { display: none; }
 .plus::after { transform: rotate(90deg); }
 details[open] .plus::after { transform: rotate(0deg); }
 details p { padding-bottom: 22px; color: var(--text-2); max-width: 34em; }
-details::details-content { block-size: 0; overflow: hidden; transition: block-size 240ms var(--ease), content-visibility 240ms allow-discrete; }
-details[open]::details-content { block-size: auto; }
+details.closing .plus::after { transform: rotate(90deg); }
 @media (max-width: 899px) { .pilot-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "form" "faq"; gap: 40px; } }
 
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
@@ -677,7 +681,18 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
 @media (max-width: 900px) { .run-steps { grid-template-columns: minmax(0, 1fr); padding-top: 0; padding-left: 28px; } .run-steps::before, .run-steps::after { right: auto; bottom: 0; width: 2px; height: auto; } .run-steps::after { transform: scaleY(var(--p, 0)); transform-origin: top; } }
 .pilot { padding-top: clamp(64px, 7vw, 104px); }
 
+/* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos colour on touch */
+@view-transition { navigation: auto; }
+.js .rv { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--rd, 0ms); }
+.js .rv.in { opacity: 1; transform: none; }
+.people .face.live, .event img.live { filter: none; }
+a, button, summary, label, select { -webkit-tap-highlight-color: transparent; }
+button, summary, .btn { touch-action: manipulation; }
+@media (hover: hover) { .btn-led:hover, .btn-ghost:hover { transform: translateY(-1px); } .btn:active { transform: translateY(1px) scale(0.99); } }
+
 @media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .js .rv { opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; }
   .js:not(.entered) .hero-top > * { opacity: 1; transform: none; filter: none; }
@@ -2084,6 +2099,95 @@ $('#fb-copy').addEventListener('click', () => {
   const manual = () => { ta.focus(); ta.select(); note.textContent = 'Press Ctrl+C or Cmd+C to copy.'; };
   try { navigator.clipboard.writeText(ta.value).then(() => { note.textContent = 'Copied.'; }, manual); } catch (err) { manual(); }
 });
+
+// ---- small motion: the FAQ slides, a mouse wheel glides, sections rise into place, photos colour on touch ----
+(() => {
+  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  // FAQ answers slide open and shut in every browser; without JavaScript, <details> still opens at once.
+  for (const d of $$('.faq-list details')) {
+    const sum = d.querySelector('summary'), body = d.querySelector('p');
+    let anim = null;
+    sum.addEventListener('click', e => {
+      if (reduce.matches || !d.animate) return;
+      e.preventDefault();
+      const opening = !d.open || d.classList.contains('closing');
+      if (anim) anim.cancel();
+      const start = d.offsetHeight;
+      d.style.overflow = 'hidden';
+      let end;
+      if (opening) { d.classList.remove('closing'); d.open = true; end = d.offsetHeight; }
+      else { d.open = false; end = d.offsetHeight; d.open = true; d.classList.add('closing'); }
+      anim = d.animate({ height: [`${start}px`, `${end}px`] }, { duration: opening ? 440 : 320, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+      if (opening && body) body.animate({ opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: 420, easing: EASE });
+      anim.onfinish = () => { if (!opening) { d.open = false; d.classList.remove('closing'); } d.style.overflow = ''; anim = null; };
+      anim.oncancel = () => { d.style.overflow = ''; };
+    });
+  }
+
+  // A mouse wheel glides instead of jumping. Trackpads and touch screens keep their own momentum,
+  // anything that scrolls on its own (a text box, a strip) scrolls natively, and reduced motion turns it off.
+  if (fine.matches) {
+    let target = scrollY, cur = scrollY, raf = 0, lastT = 0;
+    const recent = []; // the last few positions the glide set; scroll events can arrive a frame or two late
+    const inScroller = el => {
+      for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+        const oy = getComputedStyle(n).overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return true;
+      }
+      return false;
+    };
+    // Time-based easing (about 110 ms per e-fold), so the glide takes the same time on fast and slow screens.
+    const step = t => {
+      const dt = lastT ? Math.min(64, t - lastT) : 16.7;
+      lastT = t;
+      cur += (target - cur) * (1 - Math.exp(-dt / 110));
+      if (Math.abs(target - cur) < 0.6) cur = target;
+      recent.push(cur); if (recent.length > 4) recent.shift();
+      window.scrollTo({ top: cur, behavior: 'instant' });
+      raf = cur === target ? 0 : requestAnimationFrame(step);
+      if (!raf) lastT = 0;
+    };
+    window.addEventListener('wheel', e => {
+      if (reduce.matches || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const notched = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
+      if (!notched || inScroller(e.target) || head.classList.contains('is-open')) { if (raf) { cancelAnimationFrame(raf); raf = 0; } return; }
+      e.preventDefault();
+      if (!raf) target = cur = scrollY;
+      const px = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+      target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + px));
+      if (!raf) { lastT = 0; raf = requestAnimationFrame(step); }
+    }, { passive: false });
+    // Any other scrolling (keys, scrollbar, links) takes over at once: the page is somewhere the glide didn't put it.
+    window.addEventListener('scroll', () => {
+      if (raf && recent.some(v => Math.abs(scrollY - v) <= 2)) return;
+      if (raf) { cancelAnimationFrame(raf); raf = 0; lastT = 0; }
+      recent.length = 0;
+      target = cur = scrollY;
+    }, { passive: true });
+  }
+
+  if (!('IntersectionObserver' in window)) return;
+  // Headings and cards below the fold rise into place the first time they come into view.
+  if (!reduce.matches) {
+    const groups = [
+      ...$$('main section:not(.hero) .h2'), ...$$('main section:not(.hero) .sec-head .lead'),
+      $$('.people li'), $$('.facts > div'), $$('.sheet > div'), $$('.honors li'), $$('.faq-list details'),
+      ...$$('.event, .limits, .form-card'),
+    ];
+    const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+    for (const g of groups) {
+      (Array.isArray(g) ? g : [g]).forEach((el, i) => {
+        if (!el || el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it be
+        el.classList.add('rv');
+        el.style.setProperty('--rd', `${Math.min(i, 6) * 70}ms`);
+        rise.observe(el);
+      });
+    }
+  }
+  // No hover on touch screens: team and conference photos turn to colour while they sit mid-screen.
+  const tint = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) e.target.classList.toggle('live', e.isIntersecting); }), { rootMargin: '-30% 0px -30% 0px' });
+  $$('.people .face, .event img').forEach(i => tint.observe(i));
+})();
 }
 </script>
 </body>
