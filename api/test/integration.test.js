@@ -64,7 +64,7 @@ test('a valid request is stored once, cleaned, and injection is just text', { sk
   assert.equal(rows[0].message, '<script>alert(1)</script>\nline two');
   assert.equal(rows[0].consent_contact, 1);
   assert.equal(rows[0].consent_updates, 1);
-  assert.equal(rows[0].policy_version, '2026-11-29');
+  assert.equal(rows[0].policy_version, '2026-12-01');
   assert.equal(rows[0].source, ORIGIN);
   assert.equal(rows[0].status, 'new');
   assert.ok(sql("SELECT count(*) AS n FROM sqlite_master WHERE name = 'signups'")[0].n === 1, 'table still there');

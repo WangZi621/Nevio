@@ -1,5 +1,6 @@
-# Security headers for a host that reads a _headers file (Cloudflare Pages, Netlify).
-# GitHub Pages ignores this file and cannot set headers, so the pages also carry a CSP meta tag.
+# Security headers. GitHub Pages ignores this file; since Dec 1, 2026 a Cloudflare Transform Rule sends the
+# same headers (HSTS and nosniff come from Cloudflare's HSTS setting). Keep the two in step.
+# The pages also carry a CSP meta tag.
 # The meta tag holds the script hashes; this header adds what a meta tag cannot (frame-ancestors).
 # Both policies apply, so a resource must pass both.
 /*

@@ -1,7 +1,8 @@
 ; DNS records for nevio.systems, to import into Cloudflare in one go:
 ; Cloudflare dashboard, nevio.systems, DNS, Records, Import and Export, Import.
-; Leave "Proxy imported DNS records" UNTICKED: GitHub Pages issues the site's HTTPS certificate
-; itself and needs these records to point straight at it.
+; These were imported DNS only so GitHub Pages could issue its certificate. Since Dec 1, 2026 the
+; website records (A, AAAA, www) are PROXIED in Cloudflare (SSL Full), so Cloudflare can add the
+; security headers GitHub Pages can't send. See CLAUDE.md for the settings that must stay off.
 ; Email Routing adds its own MX and SPF records when you turn it on, so they are not here.
 $ORIGIN nevio.systems.
 $TTL 3600
@@ -16,6 +17,10 @@ $TTL 3600
 @        IN AAAA   2606:50c0:8002::153
 @        IN AAAA   2606:50c0:8003::153
 www      IN CNAME  wangzi621.github.io.
+
+; Certificates: only Let's Encrypt (GitHub Pages) may issue; Cloudflare adds its own CAs for the proxied cert
+@        IN CAA    0 issue "letsencrypt.org"
+@        IN CAA    0 iodef "mailto:security@nevio.systems"
 
 ; Email: ask receiving servers to report mail that fails checks, without rejecting it yet
 _dmarc   IN TXT    "v=DMARC1; p=none"

@@ -1,0 +1,13 @@
+# Weekly pull requests for security and version updates. The site itself has no dependencies;
+# only the signup API (api/) and the GitHub Actions workflows do.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /api
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

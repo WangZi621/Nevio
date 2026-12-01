@@ -49,8 +49,8 @@ if (sitekey !== null) {
 }
 const ts = /const TURNSTILE_SITEKEY = "([^"]+)";/.test(s);
 
-// connect-src: FormSubmit (the email backup) plus the API's origin
-swap(/connect-src [^;"]*;/, `connect-src https://formsubmit.co${origin ? ` ${origin}` : ''};`, 'connect-src');
+// connect-src: this site, FormSubmit (the email backup) plus the API's origin
+swap(/connect-src [^;"]*;/, `connect-src 'self' https://formsubmit.co${origin ? ` ${origin}` : ''};`, 'connect-src');
 // frame-src: Turnstile's frame only when it is on
 swap(/frame-src [^;"]*;/, `frame-src ${ts ? 'https://challenges.cloudflare.com' : "'none'"};`, 'frame-src');
 // script-src: the hashes of the inline scripts, plus Turnstile's script only when it is on
