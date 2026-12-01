@@ -473,14 +473,14 @@ html.intro-done .intro { display: none; }
 .event img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; background: var(--raised); filter: grayscale(1) contrast(1.05); transition: filter 500ms var(--ease); }
 @media (hover: hover) { .event img:hover { filter: none; } }
 .event figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-/* Recognized by: a slow strip of names (text, not logos), paused on hover, focus or the Pause control */
+/* Awards from: a slow strip of the companies' names (text, not logos), paused on hover, focus or the Pause control */
 .recog { border-block: 1px solid var(--line); }
-.recog-in { position: relative; display: flex; align-items: center; gap: 24px; max-width: var(--max); margin: 0 auto; padding: 22px var(--side); }
+.recog-in { position: relative; display: flex; align-items: center; gap: 24px; max-width: var(--max); margin: 0 auto; padding: 28px var(--side); }
 .recog-label { flex: none; font-size: 14px; color: var(--muted); }
 .recog-track { position: relative; flex: 1 1 auto; min-width: 0; display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .recog-list { flex: none; display: flex; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; animation: recog 46s linear infinite; }
-.recog-list li { display: flex; align-items: center; white-space: nowrap; font-weight: 500; font-size: clamp(18px, 1.7vw, 24px); letter-spacing: -0.02em; color: var(--text-2); }
-.recog-list li::after { content: ""; width: 5px; height: 5px; margin: 0 clamp(24px, 3vw, 44px); border-radius: 50%; background: var(--muted); }
+.recog-list li { display: flex; align-items: center; white-space: nowrap; font-weight: 500; font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -0.035em; color: var(--text); }
+.recog-list li::after { content: ""; width: 6px; height: 6px; margin: 0 clamp(28px, 4vw, 64px); border-radius: 50%; background: var(--muted); }
 @keyframes recog { to { transform: translateX(-100%); } }
 .recog-in:hover .recog-list, .recog-in:focus-within .recog-list, .recog-toggle:checked ~ .recog-track .recog-list { animation-play-state: paused; }
 .recog-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
@@ -742,14 +742,14 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
   </div>
 </section>
 
-<section class="recog" aria-label="Recognized by">
+<section class="recog" aria-label="Awards from">
   <div class="recog-in">
-    <p class="recog-label">Recognized by</p>
+    <p class="recog-label">Awards from</p>
     <input class="recog-toggle" type="checkbox" id="recog-pause" aria-label="Pause the moving names">
     <label class="recog-btn" for="recog-pause"><span class="when-on">Pause</span><span class="when-off">Play</span></label>
     <div class="recog-track">
-      <ul class="recog-list"><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li><li>Delaware Valley Science Fair</li><li>IEEE HealthCom 2026</li></ul>
-      <ul class="recog-list" aria-hidden="true"><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li><li>Delaware Valley Science Fair</li><li>IEEE HealthCom 2026</li></ul>
+      <ul class="recog-list"><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li></ul>
+      <ul class="recog-list" aria-hidden="true"><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li></ul>
     </div>
   </div>
 </section>
@@ -975,7 +975,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
       <ul class="honors">
         <li>First place, Computer Science, 2026 Delaware Valley Science Fair</li>
         <li>Paper accepted to IEEE HealthCom 2026 and presented in New York</li>
-        <li>Recognized by Thermo Fisher Scientific, Johnson &amp; Johnson and Merck</li>
+        <li>Awards from Thermo Fisher Scientific, Johnson &amp; Johnson and Merck</li>
       </ul>
       <figure class="event">
         <div class="event-grid">

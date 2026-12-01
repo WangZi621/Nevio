@@ -156,6 +156,7 @@ function pickSample(s, focus) {
   el.photo.src = `/img/specimens/ISIC_${s.id}.webp`;
   el.photo.alt = `Dermoscopic photo ISIC_${s.id} from the ISIC Archive`;
   el.credit.textContent = `ISIC_${s.id}, ${s.by}, CC BY 4.0. Biopsy result hidden until the model has run.`;
+  writeDetails(s.patient); // the recorded details are the default, so a first click gets the full picture
   el.result.hidden = true;
   el.trace.hidden = true;
   el.status.textContent = '';
@@ -527,8 +528,8 @@ el.run.addEventListener('click', async () => {
     const box = el.result.querySelector('[data-slot="details"]');
     if (withDetails) show('details', withDetails); else box.hidden = true;
     el.compare.textContent = withDetails
-      ? 'Photo only, then with the details you entered. Same photo, same model.'
-      : 'Photo only. Add patient details to see how they change the scores.';
+      ? 'With the patient details above, then from the photo alone. Same photo, same model.'
+      : 'From the photo alone. Reset the recorded details to see how they change the scores.';
     el.biopsy.textContent = `${s.biopsy} (${s.group.toLowerCase()})`;
     el.timing.textContent = `Computed in ${(ms / 1000).toFixed(1)} s on this device (${both ? 'two runs' : 'one run'}). The trace replays each layer so you can follow it. Nothing was uploaded.`;
     el.result.querySelector('h2').focus({ preventScroll: false });

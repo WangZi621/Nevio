@@ -102,3 +102,4 @@ main.demo .lead { max-width: 46em; }
 .tr-nums span { min-width: 4.2em; }
 .tr-stage figcaption .pk { color: var(--accent-text); font-size: 12px; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .tr-bar i { transition: none; } }
+.d-fillnote { margin: -8px 0 16px; }

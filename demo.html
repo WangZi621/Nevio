@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Try Nevio live: the research model on biopsy-confirmed photos | Nevio</title>
-<meta name="description" content="Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos. Add patient details, see the three scores and the triage suggestion. Nothing is uploaded.">
+<meta name="description" content="Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos, with their recorded patient details. See the three scores and the triage suggestion. Nothing is uploaded.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://nevio.systems/demo.html">
 <meta property="og:type" content="website">
@@ -27,7 +27,7 @@
 <link rel="preload" href="/assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/page.css">
 <link rel="stylesheet" href="/assets/demo.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"WebPage","@id":"https://nevio.systems/demo.html#webpage","url":"https://nevio.systems/demo.html","name":"Try Nevio live: the research model on biopsy-confirmed photos","description":"Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos. Add patient details, see the three scores and the triage suggestion. Nothing is uploaded.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"inLanguage":"en","dateModified":"2026-11-30"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Try it live","item":"https://nevio.systems/demo.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"WebPage","@id":"https://nevio.systems/demo.html#webpage","url":"https://nevio.systems/demo.html","name":"Try Nevio live: the research model on biopsy-confirmed photos","description":"Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos, with their recorded patient details. See the three scores and the triage suggestion. Nothing is uploaded.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"inLanguage":"en","dateModified":"2026-11-30"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Try it live","item":"https://nevio.systems/demo.html"}]}]}</script>
 <script type="module" src="/assets/demo.js"></script>
 </head>
 <body>
@@ -51,7 +51,7 @@
 <main id="main" class="demo">
   <p class="crumbs"><a href="/">Nevio</a> / Try it live</p>
   <h1>Try the model on biopsy-confirmed photos</h1>
-  <p class="lead">Pick one of eight public photos from the ISIC Archive, add patient details if you like, and run the same research model the pilot app uses. It runs in this browser. Nothing is uploaded.</p>
+  <p class="lead">Pick one of eight public photos from the ISIC Archive and run the same research model the pilot app uses. Each photo comes with the patient details recorded for it; change any of them to see how the answer moves. It runs in this browser. Nothing is uploaded.</p>
   <p class="notice">Sample photos only. This demo doesn't take uploads and is not for use on patients. Nevio is research-stage, not FDA-cleared, and does not diagnose.</p>
 
   <noscript><p class="notice">The live demo needs JavaScript. The <a href="/research.html#specimens">research page</a> lists the model's real outputs on these eight photos.</p></noscript>
@@ -69,7 +69,8 @@
     </section>
 
     <section class="d-step" aria-labelledby="d-h2">
-      <h2 id="d-h2">2. Add patient details <span class="opt">(optional)</span></h2>
+      <h2 id="d-h2">2. Patient details</h2>
+      <p class="d-note d-fillnote">Filled in from the ISIC Archive record for this photo. Change or clear any of them.</p>
       <div class="d-fields">
         <label class="d-field"><span>Age</span><input id="d-age" type="number" inputmode="numeric" min="1" max="110" step="1" placeholder="Not given"></label>
         <label class="d-field"><span>Sex</span><select id="d-sex"><option value="">Not given</option><option value="female">Female</option><option value="male">Male</option></select></label>
@@ -79,7 +80,7 @@
         <label class="d-field"><span>Skin type</span><select id="d-skin"><option value="">Not given</option><option value="1">Fitzpatrick I</option><option value="2">Fitzpatrick II</option><option value="3">Fitzpatrick III</option><option value="4">Fitzpatrick IV</option><option value="5">Fitzpatrick V</option><option value="6">Fitzpatrick VI</option></select></label>
       </div>
       <div class="d-row">
-        <button class="btn btn-ghost" type="button" id="d-fill">Use the recorded details</button>
+        <button class="btn btn-ghost" type="button" id="d-fill">Reset to the recorded details</button>
         <button class="btn btn-ghost" type="button" id="d-clear">Clear</button>
       </div>
     </section>
@@ -114,15 +115,15 @@
     <h2 id="d-rh" tabindex="-1">Result</h2>
     <p id="d-compare"></p>
     <div class="d-runs">
-      <div class="d-run" data-slot="photo">
-        <h3>Photo only</h3>
+      <div class="d-run" data-slot="details" hidden>
+        <h3>With the patient&#39;s details</h3>
         <div class="d-bar" data-k="mel"><span class="k">Melanoma</span><span class="track"><span class="fill"></span><span class="cut" title="27.8% cutoff"></span></span><span class="v"></span></div>
         <div class="d-bar" data-k="oth"><span class="k">Other skin cancer</span><span class="track"><span class="fill"></span></span><span class="v"></span></div>
         <div class="d-bar" data-k="ben"><span class="k">Benign</span><span class="track"><span class="fill"></span></span><span class="v"></span></div>
         <p class="d-sugg">Suggestion: <span class="t"></span></p>
       </div>
-      <div class="d-run" data-slot="details" hidden>
-        <h3>With your details</h3>
+      <div class="d-run" data-slot="photo">
+        <h3>Photo only</h3>
         <div class="d-bar" data-k="mel"><span class="k">Melanoma</span><span class="track"><span class="fill"></span><span class="cut" title="27.8% cutoff"></span></span><span class="v"></span></div>
         <div class="d-bar" data-k="oth"><span class="k">Other skin cancer</span><span class="track"><span class="fill"></span></span><span class="v"></span></div>
         <div class="d-bar" data-k="ben"><span class="k">Benign</span><span class="track"><span class="fill"></span></span><span class="v"></span></div>
