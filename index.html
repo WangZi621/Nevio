@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-WQQTqIua/ZRfRM1JSQWhqTDnLIMDft+kY3FimzNFAbs=' 'sha256-JiFMnUgxZPtwW65qSozVrGttXhh4lbjKwe395X+5e6w=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Ksg+DXspZ+j4R9Xdf25xl/pjN5lfmEcGAlUqGUKRgXI=' 'sha256-Q3T6RaAaxmugEByvuWxxhS37KoIIDqDyN2AcxK7P6SQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems","description":"Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. It reads a dermoscopic photo and up to 17 patient details and suggests how soon to refer. It is not FDA-cleared and does not diagnose.","address":{"@type":"PostalAddress","addressRegion":"PA","addressCountry":"US"},"award":["First place in Computer Science, 2026 Delaware Valley Science Fair","Paper accepted to IEEE HealthCom 2026"],"knowsAbout":["Skin lesion triage","Dermoscopy","Melanoma","Basal cell carcinoma","Squamous cell carcinoma","Machine learning in medical imaging"]},{"@type":"WebSite","@id":"https://nevio.systems/#website","url":"https://nevio.systems/","name":"Nevio","publisher":{"@id":"https://nevio.systems/#org"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://nevio.systems/#webpage","url":"https://nevio.systems/","name":"Nevio | AI skin lesion triage for primary care clinics","description":"Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"primaryImageOfPage":"https://nevio.systems/img/og.jpg","inLanguage":"en","significantLink":["https://nevio.systems/research.html","https://nevio.systems/pilot.html","https://nevio.systems/about.html"]}]}</script>
-<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}try{var t=localStorage.getItem('nevio-theme');if(t==='light')document.documentElement.dataset.theme='light';}catch(e){}document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
+<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}var t=null;try{t=localStorage.getItem('nevio-theme');}catch(e){}if(t==='light'||(t!=='dark'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.dataset.theme='light';document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
 <style>
 @font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("assets/fonts/host-grotesk-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -473,14 +473,16 @@ html.intro-done .intro { display: none; }
 .event img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; background: var(--raised); filter: grayscale(1) contrast(1.05); transition: filter 500ms var(--ease); }
 @media (hover: hover) { .event img:hover { filter: none; } }
 .event figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-/* Awards from: a slow strip of the companies' names (text, not logos), paused on hover, focus or the Pause control */
+/* Awards and presentations: a slow strip (company names as text; the IEEE HealthCom logo on a white chip), paused on hover, focus or the Pause control */
 .recog { border-block: 1px solid var(--line); }
 .recog-in { position: relative; display: flex; align-items: center; gap: 24px; max-width: var(--max); margin: 0 auto; padding: 28px var(--side); }
-.recog-label { flex: none; font-size: 14px; color: var(--muted); }
 .recog-track { position: relative; flex: 1 1 auto; min-width: 0; display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .recog-list { flex: none; display: flex; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; animation: recog 46s linear infinite; }
 .recog-list li { display: flex; align-items: center; white-space: nowrap; font-weight: 500; font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -0.035em; color: var(--text); }
 .recog-list li::after { content: ""; width: 6px; height: 6px; margin: 0 clamp(28px, 4vw, 64px); border-radius: 50%; background: var(--muted); }
+.recog-list li.k { margin-right: clamp(16px, 1.6vw, 24px); font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.recog-list li.k::after { display: none; }
+.recog-list li.logo img { display: block; width: auto; height: clamp(30px, 3vw, 42px); padding: 8px 12px; border-radius: 6px; background: #FFFFFF; box-shadow: inset 0 0 0 1px rgba(10, 20, 18, 0.12); box-sizing: content-box; }
 @keyframes recog { to { transform: translateX(-100%); } }
 .recog-in:hover .recog-list, .recog-in:focus-within .recog-list, .recog-toggle:checked ~ .recog-track .recog-list { animation-play-state: paused; }
 .recog-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
@@ -488,7 +490,7 @@ html.intro-done .intro { display: none; }
 .recog-toggle:focus-visible + .recog-btn { outline: 2px solid var(--focus); outline-offset: 3px; }
 .recog-btn .when-off, .recog-toggle:checked + .recog-btn .when-on { display: none; }
 .recog-toggle:checked + .recog-btn .when-off { display: inline; }
-@media (max-width: 640px) { .recog-in { flex-wrap: wrap; gap: 12px 16px; } .recog-label { flex: 1 1 auto; } .recog-track { order: 4; flex-basis: 100%; } }
+@media (max-width: 640px) { .recog-in { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) {
   .recog-list { animation: none; flex-wrap: wrap; row-gap: 8px; }
   .recog-list[aria-hidden="true"], .recog-btn { display: none; }
@@ -742,14 +744,13 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
   </div>
 </section>
 
-<section class="recog" aria-label="Awards from">
+<section class="recog" aria-label="Awards and presentations">
   <div class="recog-in">
-    <p class="recog-label">Awards from</p>
     <input class="recog-toggle" type="checkbox" id="recog-pause" aria-label="Pause the moving names">
     <label class="recog-btn" for="recog-pause"><span class="when-on">Pause</span><span class="when-off">Play</span></label>
     <div class="recog-track">
-      <ul class="recog-list"><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li></ul>
-      <ul class="recog-list" aria-hidden="true"><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li></ul>
+      <ul class="recog-list"><li class="k">Awards from</li><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li><li class="k">Presented at</li><li class="logo"><img src="img/logos/ieee-healthcom.webp" width="480" height="98" alt="IEEE HealthCom 2026"></li></ul>
+      <ul class="recog-list" aria-hidden="true"><li class="k">Awards from</li><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li><li class="k">Presented at</li><li class="logo"><img src="img/logos/ieee-healthcom.webp" width="480" height="98" alt=""></li></ul>
     </div>
   </div>
 </section>
@@ -1638,7 +1639,7 @@ const SPECIMENS = {"5700648":{"photo":[0.0644,0.1817,0.7539],"details":[0.8167,0
 const SITE_RUNS = {"none":{"p":[0.719,0.2663,0.0147],"t":"Refer urgently"},"anterior torso":{"p":[0.5709,0.4106,0.0185],"t":"Refer urgently"},"head/neck":{"p":[0.8167,0.1653,0.018],"t":"Refer urgently"},"lateral torso":{"p":[0.5671,0.4156,0.0173],"t":"Refer urgently"},"lower extremity":{"p":[0.7147,0.2674,0.0179],"t":"Refer urgently"},"oral/genital":{"p":[0.6792,0.3067,0.0141],"t":"Refer urgently"},"palms/soles":{"p":[0.8673,0.1222,0.0105],"t":"Refer urgently"},"posterior torso":{"p":[0.5562,0.4276,0.0162],"t":"Refer urgently"},"upper extremity":{"p":[0.7441,0.2362,0.0196],"t":"Refer urgently"}};
 const LAYERS = {"stem":{"C":48,"H":190,"W":190,"channels":[32,24,27,40]},"b2":{"C":32,"H":95,"W":95,"channels":[2,19,13,10]},"b3":{"C":56,"H":48,"W":48,"channels":[6,44,34,3]},"b4":{"C":112,"H":24,"W":24,"channels":[71,5,25,66]},"b5":{"C":160,"H":24,"W":24,"channels":[133,76,12,49]},"b6":{"C":272,"H":12,"W":12,"channels":[233,201,127,119]},"top":{"C":1792,"H":12,"W":12,"channels":[3,912,1403,1675]}};
 
-// ---- theme: dark by default, light as lab paper; remembered on this device ----
+// ---- theme: follows the system setting until the visitor picks one with the toggle, then remembered here ----
 const themeMeta = document.querySelector('meta[name="theme-color"]');
 function applyTheme(light) {
   if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
@@ -1647,6 +1648,9 @@ function applyTheme(light) {
   window.dispatchEvent(new Event('nevio-theme'));
 }
 applyTheme(document.documentElement.dataset.theme === 'light');
+const systemLight = matchMedia('(prefers-color-scheme: light)');
+const savedTheme = () => { try { return localStorage.getItem('nevio-theme'); } catch (err) { return null; } };
+systemLight.addEventListener('change', e => { if (!savedTheme()) applyTheme(e.matches); });
 $$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
   const light = document.documentElement.dataset.theme !== 'light';
   try { localStorage.setItem('nevio-theme', light ? 'light' : 'dark'); } catch (err) { /* private mode */ }
