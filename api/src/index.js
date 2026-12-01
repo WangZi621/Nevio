@@ -2,8 +2,8 @@
 // The same code runs as two Workers sharing one database:
 //
 //   nevio-api (public)                     nevio-admin (MODE=admin, behind Cloudflare Access)
-//   POST /v1/signup  a pilot request       GET /             the team's view of signups
-//   GET  /v1/health  liveness check        GET /signups.csv  the same as a CSV download
+//   POST /v1/signup  a pilot request       the team's pilot pipeline: requests, replies, pilot sites
+//   GET  /v1/health  liveness check        (routes in admin.js)
 //
 // The public Worker has no admin routes at all, and the admin Worker takes no signups, so turning on
 // Cloudflare Access for the whole admin Worker never puts a sign-in in front of the public form.
@@ -11,18 +11,15 @@
 // Everything a visitor sends is validated here again, whatever the page already checked:
 // the page is not trusted. No patient information is collected or accepted.
 
+import { BASE_HEADERS, EMAIL_RE, cleanLine, cleanText, json, toCsv as csvOf } from './util.js';
+import { adminRoute, SIGNUP_COLS } from './admin.js';
+
+export { cleanLine, cleanText, EMAIL_RE };
+export const toCsv = rows => csvOf(rows, SIGNUP_COLS);
 export const ROLES = ['Physician', 'Nurse practitioner', 'Physician assistant', 'Nurse', 'Practice manager', 'Medical director', 'Researcher'];
 export const LIMITS = { name: 120, role: 60, organization: 160, email: 160, location: 120, message: 2000 };
-export const EMAIL_RE = /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[^@\s.]{2,}$/;
 const MAX_BODY = 16 * 1024;
 const ACCESS_DOMAIN_RE = /^[a-z0-9-]+\.cloudflareaccess\.com$/;
-
-const BASE_HEADERS = {
-  'Cache-Control': 'no-store',
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer',
-  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
-};
 
 export default {
   async fetch(request, env, ctx) {
@@ -41,11 +38,7 @@ export default {
 async function route(request, env, ctx) {
   const url = new URL(request.url);
   if (url.pathname === '/v1/health') return request.method === 'GET' ? json({ ok: true }) : json({ ok: false, error: 'method' }, 405);
-  if (env.MODE === 'admin') {
-    if (['/', '/admin', '/admin/'].includes(url.pathname)) return admin(request, env, 'page');
-    if (['/signups.csv', '/admin/signups.csv'].includes(url.pathname)) return admin(request, env, 'csv');
-    return json({ ok: false, error: 'not_found' }, 404);
-  }
+  if (env.MODE === 'admin') return admin(request, env, url);
   if (url.pathname === '/v1/signup') {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: cors ? 204 : 403, headers: { ...BASE_HEADERS, ...(cors || {}) } });
@@ -73,8 +66,6 @@ function corsHeaders(request, env) {
 }
 
 // ---- cleaning and validation (mirrors the page, but this is the one that counts) ----
-export const cleanLine = v => String(v).replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029]+/g, ' ').replace(/\s+/g, ' ').trim();
-export const cleanText = v => String(v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, '').trim();
 
 export function validate(body) {
   const bad = [];
@@ -198,25 +189,15 @@ async function notify(env, d, createdAt) {
 }
 
 // ---- the team's view: Cloudflare Access signs people in, and the Worker checks the token itself ----
-async function admin(request, env, what) {
-  const headers = { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'", 'X-Robots-Tag': 'noindex' };
+async function admin(request, env, url) {
   if (!env.ACCESS_TEAM_DOMAIN || !env.ACCESS_AUD || !ACCESS_DOMAIN_RE.test(env.ACCESS_TEAM_DOMAIN)) return json({ ok: false, error: 'not_found' }, 404);
-  if (request.method !== 'GET') return json({ ok: false, error: 'method' }, 405);
+  if (url.pathname === '/v1/signup') return json({ ok: false, error: 'not_found' }, 404);
   const token = request.headers.get('Cf-Access-Jwt-Assertion');
   if (!token) return json({ ok: false, error: 'sign_in_required' }, 401);
   let who;
   try { who = await verifyAccessJwt(token, env); } catch { who = null; }
   if (!who) return json({ ok: false, error: 'forbidden' }, 403);
-
-  const { results } = await env.DB.prepare(
-    'SELECT created_at, name, role, organization, email, location, message, consent_updates, status FROM signups ORDER BY created_at DESC LIMIT 1000'
-  ).all();
-  if (what === 'csv') {
-    return new Response(toCsv(results), {
-      headers: { ...BASE_HEADERS, ...headers, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="nevio-signups.csv"' },
-    });
-  }
-  return new Response(adminPage(results, who.email), { headers: { ...BASE_HEADERS, ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
+  return adminRoute(request, env, url, who.email);
 }
 
 const jwks = { at: 0, keys: null };
@@ -247,42 +228,18 @@ export async function verifyAccessJwt(token, env, fetchImpl = fetch) {
 }
 export function resetJwksCache() { jwks.at = 0; jwks.keys = null; }
 
-export function toCsv(rows) {
-  const cols = ['created_at', 'name', 'role', 'organization', 'email', 'location', 'message', 'consent_updates', 'status'];
-  // a cell that starts like a formula is prefixed so spreadsheets show it as text
-  const cell = v => {
-    let s = v === null || v === undefined ? '' : String(v);
-    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-    return `"${s.replace(/"/g, '""')}"`;
-  };
-  return [cols.join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))].join('\r\n') + '\r\n';
-}
-
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function adminPage(rows, who) {
-  const body = rows.map(r => `<tr><td>${esc(r.created_at.slice(0, 16).replace('T', ' '))}</td><td>${esc(r.name)}</td><td>${esc(r.role)}</td><td>${esc(r.organization)}</td><td>${esc(r.email)}</td><td>${esc(r.location)}</td><td>${esc(r.message)}</td><td>${r.consent_updates ? 'yes' : 'no'}</td><td>${esc(r.status)}</td></tr>`).join('');
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nevio signups</title>
-<style>body{margin:0;padding:32px;background:#05080A;color:#EAF0EE;font:15px/1.5 system-ui,sans-serif}h1{font-weight:500;font-size:28px;margin:0 0 4px}p{color:#A5B2B0;margin:0 0 24px}a{color:#D7F25A}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid rgba(226,240,236,.12)}th{color:#A5B2B0;font-weight:500}td:nth-child(7){max-width:32em;white-space:pre-wrap}</style></head>
-<body><h1>Pilot requests</h1><p>${rows.length} shown, newest first. Signed in as ${esc(who || 'team')}. <a href="/signups.csv">Download CSV</a></p>
-<table><thead><tr><th>Received (UTC)</th><th>Name</th><th>Role</th><th>Organization</th><th>Email</th><th>City and state</th><th>Message</th><th>Updates</th><th>Status</th></tr></thead><tbody>${body}</tbody></table></body></html>`;
-}
-
 // ---- nightly: delete signups past the retention period and old rate-limit rows ----
 export async function purge(env) {
   const days = Math.max(30, Number(env.RETENTION_DAYS || 730));
   const cutoff = new Date(Date.now() - days * 86400000).toISOString();
   await env.DB.prepare('DELETE FROM signups WHERE created_at < ?1').bind(cutoff).run();
+  // closed pilot sites, two years after they closed (the study-record period in 21 CFR 812.140)
+  const closedCutoff = new Date(Date.now() - 730 * 86400000).toISOString();
+  await env.DB.prepare("DELETE FROM sites WHERE status = 'closed' AND closed_at != '' AND closed_at < ?1").bind(closedCutoff).run();
   await env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?1').bind(Math.floor(Date.now() / 3600000) - 24).run();
 }
 
 // ---- helpers ----
-function json(obj, status = 200, extra) {
-  return new Response(JSON.stringify(obj), {
-    status,
-    headers: { ...BASE_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'", ...(extra || {}) },
-  });
-}
 async function hmacHex(secret, msg) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));

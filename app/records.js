@@ -1,0 +1,157 @@
+// Case records for the Nevio pilot: what a case holds, and the study export.
+//
+// A case never holds a name, a date of birth, a record number or a photo. The export is de-identified
+// the HIPAA Safe Harbor way: the only date is the year, and an age of 90 or more is written "90+".
+// The clinic keeps its own link from case ID to patient, in the patient's record.
+
+export const LEVELS = ['routine', 'review', 'urgent'];
+export const LEVEL_LABEL = { urgent: 'Refer urgently', review: 'Refer for review', routine: 'Routine follow-up' };
+export const SITES = [
+  ['head/neck', 'Head or neck'], ['anterior torso', 'Chest or abdomen'], ['lateral torso', 'Side of torso'],
+  ['posterior torso', 'Back'], ['upper extremity', 'Arm'], ['lower extremity', 'Leg'],
+  ['palms/soles', 'Palm or sole'], ['oral/genital', 'Mouth or genitals'],
+];
+export const DIAGNOSES = [['melanoma', 'Melanoma'], ['other', 'Other skin cancer'], ['benign', 'Benign'], ['unsure', 'Unsure']];
+export const BIOPSY = [
+  ['not_done', 'Not done'], ['pending', 'Waiting for the result'], ['melanoma', 'Melanoma'],
+  ['bcc', 'Basal cell carcinoma'], ['scc', 'Squamous cell carcinoma'], ['other_cancer', 'Other skin cancer'], ['benign', 'Benign'],
+];
+export const DERM_SEEN = [['pending', 'Not yet'], ['yes', 'Yes'], ['no', 'No, and not planned']];
+
+// The study export, in this order. data-dictionary.md in the pilot kit describes each column.
+export const COLUMNS = [
+  'case_id', 'site', 'device', 'clinician', 'year', 'model',
+  'age', 'sex', 'body_site', 'looks_like_mole', 'diameter_mm', 'skin_type',
+  'photo_quality_ok', 'photo_quality_override', 'sharpness', 'brightness', 'contrast',
+  'nevio_melanoma', 'nevio_other', 'nevio_benign', 'nevio_suggestion',
+  'photo_only_melanoma', 'photo_only_other', 'photo_only_benign', 'photo_only_suggestion',
+  'clinician_first', 'clinician_final',
+  'derm_seen', 'derm_urgency', 'derm_diagnosis', 'biopsy',
+];
+
+const ENUMS = {
+  sex: ['', 'female', 'male'],
+  body_site: ['', ...SITES.map(([v]) => v)],
+  looks_like_mole: ['', 'yes', 'no', 'unsure'],
+  nevio_suggestion: LEVELS, photo_only_suggestion: ['', ...LEVELS],
+  clinician_first: LEVELS, clinician_final: LEVELS,
+  derm_seen: ['', ...DERM_SEEN.map(([v]) => v)],
+  derm_urgency: ['', ...LEVELS],
+  derm_diagnosis: ['', ...DIAGNOSES.map(([v]) => v)],
+  biopsy: ['', ...BIOPSY.map(([v]) => v)],
+  photo_quality_ok: ['', '0', '1'], photo_quality_override: ['', '0', '1'],
+};
+const NUMBERS = ['diameter_mm', 'sharpness', 'brightness', 'contrast', 'nevio_melanoma', 'nevio_other', 'nevio_benign', 'photo_only_melanoma', 'photo_only_other', 'photo_only_benign'];
+export const CASE_ID_RE = /^S\d{2,3}-[A-Z]{2}-\d{4,6}$/;
+export const SITE_RE = /^S\d{2,3}$/;
+
+export const caseId = (site, device, seq) => `${site}-${device}-${String(seq).padStart(4, '0')}`;
+
+// One case as an export row (strings), de-identified.
+export function toRow(c) {
+  const r = {};
+  for (const k of COLUMNS) r[k] = '';
+  Object.assign(r, {
+    case_id: c.case_id, site: c.site, device: c.device, clinician: c.clinician || '',
+    year: c.created ? String(new Date(c.created).getUTCFullYear()) : (c.year || ''),
+    model: c.model || '',
+    age: Number.isFinite(c.age) ? (c.age >= 90 ? '90+' : String(c.age)) : '',
+    sex: c.sex || '', body_site: c.body_site || '', looks_like_mole: c.looks_like_mole || '',
+    diameter_mm: num(c.diameter_mm, 1), skin_type: Number.isFinite(c.skin_type) ? String(c.skin_type) : '',
+    photo_quality_ok: bool(c.photo_quality_ok), photo_quality_override: bool(c.photo_quality_override),
+    sharpness: num(c.sharpness, 1), brightness: num(c.brightness, 1), contrast: num(c.contrast, 1),
+    nevio_melanoma: num(c.nevio_melanoma, 4), nevio_other: num(c.nevio_other, 4), nevio_benign: num(c.nevio_benign, 4),
+    nevio_suggestion: c.nevio_suggestion || '',
+    photo_only_melanoma: num(c.photo_only_melanoma, 4), photo_only_other: num(c.photo_only_other, 4), photo_only_benign: num(c.photo_only_benign, 4),
+    photo_only_suggestion: c.photo_only_suggestion || '',
+    clinician_first: c.clinician_first || '', clinician_final: c.clinician_final || '',
+    derm_seen: c.derm_seen || '', derm_urgency: c.derm_urgency || '', derm_diagnosis: c.derm_diagnosis || '', biopsy: c.biopsy || '',
+  });
+  return r;
+}
+const num = (v, d) => (Number.isFinite(v) ? String(Number(v.toFixed(d))) : '');
+const bool = v => (v === true ? '1' : v === false ? '0' : '');
+
+// A cell that starts like a formula is prefixed so spreadsheets show it as text.
+const cell = v => {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+export function toCsv(cases) {
+  return [COLUMNS.join(','), ...cases.map(c => { const r = toRow(c); return COLUMNS.map(k => cell(r[k])).join(','); })].join('\r\n') + '\r\n';
+}
+
+// RFC 4180 CSV, tolerant of a byte order mark and of LF line endings.
+export function parseCsv(text) {
+  const rows = [];
+  let row = [], field = '', q = false, i = 0;
+  const s = String(text).replace(/^\uFEFF/, '');
+  while (i < s.length) {
+    const ch = s[i];
+    if (q) {
+      if (ch === '"') { if (s[i + 1] === '"') { field += '"'; i += 2; continue; } q = false; i++; continue; }
+      field += ch; i++; continue;
+    }
+    if (ch === '"') { q = true; i++; continue; }
+    if (ch === ',') { row.push(field); field = ''; i++; continue; }
+    if (ch === '\r' || ch === '\n') {
+      row.push(field); field = '';
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      row = [];
+      i += ch === '\r' && s[i + 1] === '\n' ? 2 : 1;
+      continue;
+    }
+    field += ch; i++;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+
+// Reads a study export back into cases. Rows that don't fit the format are skipped and counted.
+export function fromCsv(text) {
+  const rows = parseCsv(text);
+  if (!rows.length) return { cases: [], skipped: 0, error: 'The file is empty.' };
+  const head = rows[0].map(h => h.trim());
+  if (!head.includes('case_id') || !head.includes('nevio_suggestion')) return { cases: [], skipped: 0, error: "This isn't a Nevio pilot export." };
+  const cases = [];
+  let skipped = 0;
+  for (const raw of rows.slice(1)) {
+    const r = {};
+    head.forEach((h, j) => { r[h] = (raw[j] ?? '').trim().replace(/^'(?=[=+\-@])/, ''); });
+    const c = fromRow(r);
+    if (c) cases.push(c); else skipped++;
+  }
+  return { cases, skipped, error: '' };
+}
+
+export function fromRow(r) {
+  if (!CASE_ID_RE.test(r.case_id || '') || !SITE_RE.test(r.site || '')) return null;
+  for (const [k, allowed] of Object.entries(ENUMS)) if (r[k] !== undefined && !allowed.includes(r[k])) return null;
+  const c = {
+    case_id: r.case_id, site: r.site, device: r.device || r.case_id.split('-')[1], clinician: (r.clinician || '').slice(0, 8),
+    year: /^\d{4}$/.test(r.year || '') ? r.year : '', model: (r.model || '').slice(0, 40),
+    sex: r.sex || '', body_site: r.body_site || '', looks_like_mole: r.looks_like_mole || '',
+    nevio_suggestion: r.nevio_suggestion, photo_only_suggestion: r.photo_only_suggestion || '',
+    clinician_first: r.clinician_first, clinician_final: r.clinician_final,
+    derm_seen: r.derm_seen || '', derm_urgency: r.derm_urgency || '', derm_diagnosis: r.derm_diagnosis || '', biopsy: r.biopsy || '',
+    photo_quality_ok: r.photo_quality_ok === '1' ? true : r.photo_quality_ok === '0' ? false : undefined,
+    photo_quality_override: r.photo_quality_override === '1',
+  };
+  const age = r.age === '90+' ? 90 : Number.parseInt(r.age, 10);
+  if (Number.isFinite(age) && age >= 0 && age <= 120) c.age = age;
+  const skin = Number.parseInt(r.skin_type, 10);
+  if (skin >= 1 && skin <= 6) c.skin_type = skin;
+  for (const k of NUMBERS) {
+    const v = Number.parseFloat(r[k]);
+    if (r[k] !== '' && r[k] !== undefined && Number.isFinite(v)) c[k] = v;
+  }
+  return c;
+}
+
+// Merges case lists by case ID; a later list wins, so a newer export replaces an older one.
+export function mergeCases(...lists) {
+  const by = new Map();
+  for (const list of lists) for (const c of list) by.set(c.case_id, c);
+  return [...by.values()].sort((a, b) => a.case_id.localeCompare(b.case_id));
+}

@@ -130,8 +130,31 @@ can lock the whole admin Worker without ever putting a sign-in in front of the p
 
 The Worker checks the Access token's signature, audience, issuer and expiry itself, so the view stays
 closed even if Access is misconfigured, and answers "not found" until both values are set. Then open
-`https://nevio-admin.nevio-health.workers.dev/` (sign in with a one-time code by email), or download
-`/signups.csv`.
+`https://nevio-admin.nevio-health.workers.dev/` (sign in with a one-time code by email).
+
+### The pilot pipeline (src/admin.js)
+
+The admin view is where the team runs every pilot, from request to results. Plain HTML forms, no script;
+every POST must come from the admin's own origin, and every value is escaped.
+
+- **Requests** (`/`): each pilot request by stage: New, Replied, Call held, Letter of interest, Enrolled,
+  Not now. Open one (`/r/<id>`) to set its stage, keep notes (never patient information), draft a reply
+  in your mail app (first reply, after the call, not now), enroll the clinic, or delete the request when
+  someone asks.
+- **Sites** (`/sites`, `/s/<code>`): enrolling makes the clinic pilot site S01, S02 and so on. Its page
+  has the checklist (IRB protocol number, app users, the drafted welcome email, setup visit, monthly
+  export, close), its status (Setting up, Active, Closed) and notes.
+- **Playbook** (`/playbook`): every step in order, linking the documents in `pilot-kit/`.
+- CSV downloads at `/signups.csv` and `/sites.csv`.
+
+Migration `0002_pipeline.sql` adds the notes, stage and site columns and the `sites` table; the deploy
+workflow applies migrations before it deploys. The nightly purge also deletes closed sites two years
+after they close.
+
+App access: the pilot app at `https://nevio.systems/app/` sits behind a second Access application,
+**Nevio pilot app** (path `nevio.systems/app`, 30-day sessions), with the **Nevio team** policy and a
+**Nevio pilot sites** policy. To let a site's clinicians in, add their work emails (listed on the site's
+page) to the Nevio pilot sites policy: Zero Trust, Access, Policies.
 
 ## The nevio.systems domain
 
@@ -154,10 +177,10 @@ See the newest requests without the admin view:
 npx wrangler d1 execute nevio-signups --remote --command "SELECT created_at, name, organization, email, status FROM signups ORDER BY created_at DESC LIMIT 20"
 ```
 
-Mark one as contacted:
+Set a stage without the admin view (new, replied, call, interested, enrolled, declined):
 
 ```bash
-npx wrangler d1 execute nevio-signups --remote --command "UPDATE signups SET status = 'contacted' WHERE email = 'name@clinic.org'"
+npx wrangler d1 execute nevio-signups --remote --command "UPDATE signups SET status = 'replied' WHERE email = 'name@clinic.org'"
 ```
 
 Someone asks to be deleted (the privacy notice promises this):

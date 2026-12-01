@@ -21,8 +21,16 @@ results and their limits.
 
 ## This repository
 
-The public website. Static site: the home page (index.html) plus plain reading pages (research.html, pilot.html,
-about.html, privacy.html) that share assets/page.css. No build step.
+The public website, and the pilot's working parts. No build step.
+
+- The site: the home page (index.html), the live demo (demo.html) and plain reading pages (research.html,
+  pilot.html, about.html, privacy.html, terms.html, accessibility.html) that share assets/page.css.
+- `app/`: the Nevio pilot app for clinicians at enrolled sites, at https://nevio.systems/app/ behind a
+  Cloudflare Access sign-in. It installs like an app, works offline, keeps cases on the device, and shows
+  whether Nevio is working from the sites' de-identified exports. Tests: `node --test app/test/*.test.mjs`.
+- `api/`: the pilot request API and the team's pilot pipeline (Cloudflare Workers + D1).
+- `pilot-kit/`: the study protocol outline, IRB checklist, letter of interest, participant information,
+  training guide and data dictionary.
 
 Deploy: GitHub Pages, Settings > Pages > Deploy from branch > main / (root).
 

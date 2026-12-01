@@ -1,0 +1,637 @@
+// Nevio pilot app: for clinicians at enrolled study sites. Runs entirely on this device.
+//
+//   Set up      site code, optional clinician code, the two study checks
+//   New case    consent and photo (quality checked), details, the clinician's own decision, Nevio's
+//               suggestion, the clinician's final decision, then a case ID for the patient's record
+//   Cases       every case on this device; open one to add the dermatologist's decision and biopsy
+//   Results     is Nevio working: this device's cases, plus any sites' export files loaded here
+//   Data        the monthly de-identified export, a full backup for the clinic, restore, erase
+//
+// Text from the person using the app only ever reaches the page as text (textContent, .value).
+import { loadModel, toTensor, encodeMetadata, UNKNOWN, predict, triage } from '/assets/nevio-model.js';
+import { checkPhoto } from './quality.js';
+import * as store from './store.js';
+import { LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
+import { analyse, describe, truthOf, MIN_N } from './stats.js';
+
+const APP_VERSION = '2026-12-01';
+const MODEL_NAME = 'nevio-research-v3';
+const MODEL_URL = '/assets/model/nevio-research-v3.onnx';
+const PRACTICE = { id: '5700648', patient: { age: 65, sex: 'female', site: 'head/neck', melanocytic: 'yes' } };
+
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+function h(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return n;
+}
+const pct = v => (Number.isFinite(v) ? `${Math.round(v * 100)}%` : '');
+const label = (list, v) => (list.find(([k]) => k === v) || [, ''])[1];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+let settings = null;
+let W = null;            // the case being recorded
+let extra = [];          // export files loaded into Results: [{ name, cases }]
+let current = '';        // the view on screen
+
+// ---------------------------------------------------------------- start
+boot();
+async function boot() {
+  fillSelect($('#c-site'), SITES);
+  fillSelect($('#o-seen'), DERM_SEEN);
+  fillSelect($('#o-diag'), DIAGNOSES, true);
+  fillSelect($('#o-biopsy'), BIOPSY, true);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
+    navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'cached') showReady(); });
+  }
+  try {
+    settings = await store.getSettings();
+  } catch {
+    $('#booting').textContent = "This browser won't let Nevio store cases (private browsing can do this). Open it in a normal window.";
+    return;
+  }
+  $('#booting').hidden = true;
+  wire();
+  route();
+}
+
+function fillSelect(sel, list, keepFirst = false) {
+  if (!keepFirst && sel.id !== 'c-site') sel.replaceChildren();
+  for (const [v, l] of list) sel.append(h('option', { value: v, text: l }));
+}
+
+// ---------------------------------------------------------------- routing
+const TITLES = { setup: 'Set up', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help' };
+let skipReset = false;
+
+async function route() {
+  const [name = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/');
+  if (current === 'new' && W && W.dirty && !W.saved && name !== 'new' && name !== 'practice') {
+    if (!confirm("Leave this case? It hasn't been saved.")) { skipReset = true; location.hash = W.practice ? '#/practice' : '#/new'; return; }
+  }
+  if (!settings) return show('setup');
+  switch (name) {
+    case 'new': case 'practice':
+      if (!skipReset) startCase(name === 'practice');
+      skipReset = false;
+      return show('new');
+    case 'case': return openCase(decodeURIComponent(arg));
+    case 'results': await renderResults(); return show('results');
+    case 'data': renderData(); return show('data');
+    case 'help': $('#versions').textContent = `App ${APP_VERSION}, model ${MODEL_NAME}, site ${settings.site}, device ${settings.device}.`; return show('help');
+    case 'setup': return show('setup');
+    default: await renderCases(); return show('cases');
+  }
+}
+
+function show(name) {
+  current = name;
+  for (const v of $$('.view')) v.hidden = v.id !== `v-${name}`;
+  const nav = $('#nav');
+  nav.hidden = !settings;
+  for (const a of $$('a', nav)) {
+    const on = a.dataset.nav === name || (name === 'case' && a.dataset.nav === 'cases');
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  const chip = $('#site-chip');
+  chip.hidden = !settings;
+  if (settings) chip.textContent = `Site ${settings.site}${settings.clinician ? `, ${settings.clinician}` : ''}`;
+  document.title = `${TITLES[name] || 'Nevio'} | Nevio pilot`;
+  window.scrollTo(0, 0);
+  $('#main').focus({ preventScroll: true });
+}
+
+// ---------------------------------------------------------------- setup
+function wire() {
+  window.addEventListener('hashchange', route);
+  window.addEventListener('beforeunload', e => { if (W && W.dirty && !W.saved) { e.preventDefault(); e.returnValue = ''; } });
+
+  $('#setup-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const site = $('#s-site').value.trim().toUpperCase();
+    const clinician = $('#s-clin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    const err = $('#setup-error');
+    const fail = (msg, focus) => { err.textContent = msg; err.hidden = false; focus.focus(); };
+    if (!SITE_RE.test(site)) return fail('Enter your site code, like S01. It is in the welcome email.', $('#s-site'));
+    if (!$('#s-irb').checked || !$('#s-trained').checked) return fail('Both checks are needed before the first patient.', $('#s-irb').checked ? $('#s-trained') : $('#s-irb'));
+    err.hidden = true;
+    const old = settings || {};
+    settings = { site, clinician, device: old.device || deviceTag(), seq: old.site === site ? old.seq || 0 : 0, created: old.created || new Date().toISOString(), irb: true, trained: true };
+    await store.saveSettings(settings);
+    store.persist();
+    location.hash = '#/cases';
+    route();
+  });
+
+  // cases list filters
+  for (const b of $$('.filters .chip')) b.addEventListener('click', () => {
+    for (const x of $$('.filters .chip')) x.setAttribute('aria-pressed', String(x === b));
+    renderCases();
+  });
+
+  // new case
+  $('#c-camera').addEventListener('change', e => usePhoto(e.target.files[0]));
+  $('#c-file').addEventListener('change', e => usePhoto(e.target.files[0]));
+  $('#q-override').addEventListener('change', e => { if (W) { W.override = e.target.checked; W.dirty = true; } });
+  $('#c-consent').addEventListener('change', () => { if (W) W.dirty = true; });
+  $('#case-form').addEventListener('input', () => { if (W) W.dirty = true; });
+  $('#case-form').addEventListener('submit', e => { e.preventDefault(); next(); });
+  $('#back').addEventListener('click', () => goStep(W.step - 1));
+  $('#saved-print').addEventListener('click', () => printNote(W.saved));
+  // "New case" while already on #/new (say, right after saving one) changes no address, so start it here
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href="#/new"], a[href="#/practice"]');
+    if (!a || location.hash !== a.getAttribute('href')) return;
+    e.preventDefault();
+    if (W && W.dirty && !W.saved && !confirm("Leave this case? It hasn't been saved.")) return;
+    startCase(a.getAttribute('href') === '#/practice');
+    show('new');
+  });
+
+  // one case
+  $('#outcome-form').addEventListener('submit', saveOutcome);
+  $('#case-print').addEventListener('click', () => printNote(openRecord));
+  $('#case-delete').addEventListener('click', () => { $('#case-delete-yes').hidden = false; $('#case-delete-yes').focus(); });
+  $('#case-delete-yes').addEventListener('click', async () => { await store.deleteCase(openRecord.case_id); location.hash = '#/cases'; });
+
+  // results
+  $('#src-files').addEventListener('change', loadFiles);
+  $('#src-clear').addEventListener('click', async () => { extra = []; $('#src-error').hidden = true; await renderResults(); });
+  $('#res-print').addEventListener('click', () => window.print());
+
+  // data
+  $('#d-export').addEventListener('click', exportStudy);
+  $('#d-backup').addEventListener('click', backup);
+  $('#d-restore').addEventListener('change', restoreBackup);
+  $('#d-erase').addEventListener('click', () => { $('#d-erase-yes').hidden = false; $('#d-erase-yes').focus(); });
+  $('#d-erase-yes').addEventListener('click', async () => { await store.eraseAll(); settings = null; location.hash = '#/setup'; route(); });
+
+  // install
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; showInstall(); });
+  window.addEventListener('appinstalled', () => { installPrompt = null; showInstall(); });
+  $('#install-btn').addEventListener('click', async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; showInstall(); });
+  window.addEventListener('afterprint', () => document.body.classList.remove('print-note'));
+}
+
+function deviceTag() {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const b = crypto.getRandomValues(new Uint8Array(2));
+  return letters[b[0] % letters.length] + letters[b[1] % letters.length];
+}
+
+// ---------------------------------------------------------------- cases
+let installPrompt = null;
+async function renderCases() {
+  const all = await store.allCases();
+  const done = c => !!truthOf(c);
+  const filter = ($('.filters .chip[aria-pressed="true"]') || {}).dataset?.filter || 'all';
+  $('#n-all').textContent = all.length;
+  $('#n-open').textContent = all.filter(c => !done(c)).length;
+  $('#n-done').textContent = all.filter(done).length;
+  const list = all.filter(c => filter === 'all' || (filter === 'open' ? !done(c) : done(c)));
+  const body = $('#cases-body');
+  body.replaceChildren(...list.map(c => h('tr', {},
+    h('td', {}, h('a', { href: `#/case/${c.case_id}`, text: c.case_id })),
+    h('td', { text: c.created ? new Date(c.created).toLocaleDateString() : c.year || '' }),
+    h('td', {}, h('span', { class: `tag ${c.nevio_suggestion}`, text: LEVEL_LABEL[c.nevio_suggestion] || '' })),
+    h('td', {}, h('span', { class: `tag ${c.clinician_final}`, text: LEVEL_LABEL[c.clinician_final] || '' })),
+    h('td', done(c) ? { text: outcomeText(c) } : { class: 'pending', text: 'Needs an outcome' }),
+  )));
+  $('#cases-table').hidden = !list.length;
+  $('#cases-empty').hidden = all.length > 0;
+  showReady();
+  showInstall();
+}
+
+function outcomeText(c) {
+  if (c.biopsy && !['not_done', 'pending'].includes(c.biopsy)) return `Biopsy: ${label(BIOPSY, c.biopsy).toLowerCase()}`;
+  if (c.derm_diagnosis) return `Dermatologist: ${label(DIAGNOSES, c.derm_diagnosis).toLowerCase()}`;
+  return '';
+}
+
+async function showReady() {
+  const line = $('#ready');
+  if (!line) return;
+  let cached = false;
+  try { cached = !!(window.caches && (await caches.match(MODEL_URL))); } catch { /* no cache access */ }
+  line.textContent = cached
+    ? 'Ready to work without internet. Cases are stored on this device only.'
+    : 'Getting ready to work without internet: the model downloads once (about 35 MB). Stay online for the first case.';
+}
+
+function showInstall() {
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const box = $('#install');
+  box.hidden = standalone;
+  if (standalone) return;
+  $('#install-btn').hidden = !installPrompt;
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const safari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(ua);
+  $('#install-hint').textContent = installPrompt ? '' : ios
+    ? 'Tap Share, then Add to Home Screen.'
+    : safari ? 'In Safari, choose File, then Add to Dock.' : 'In Chrome or Edge, choose Install in the address bar or the browser menu.';
+}
+
+// ---------------------------------------------------------------- new case
+function startCase(practice) {
+  if (W && W.url) URL.revokeObjectURL(W.url);
+  W = { practice, step: 1, dirty: false, saved: null, override: false };
+  $('#case-form').reset();
+  $('#case-form').hidden = false;
+  $('#saved').hidden = true;
+  $('#preview').hidden = true;
+  $('#result').hidden = true;
+  $('#practice-note').hidden = !practice;
+  $('#h-new').textContent = practice ? 'Practice case' : 'New case';
+  const consent = $('#c-consent');
+  consent.disabled = practice;
+  consent.checked = practice;
+  $('#photo-pick').hidden = practice;
+  for (const e of $$('[id^="e-"]')) e.hidden = true;
+  goStep(1, false);
+  if (practice) {
+    fetch(`/img/demo/ISIC_${PRACTICE.id}.jpg`).then(r => r.blob()).then(b => usePhoto(b, true));
+    writeDetails(PRACTICE.patient);
+  }
+}
+
+function writeDetails(p) {
+  $('#c-age').value = p.age ?? '';
+  $('#c-sex').value = p.sex || '';
+  $('#c-site').value = p.site || '';
+  $('#c-mole').value = p.melanocytic && p.melanocytic !== 'unsure' ? p.melanocytic : '';
+  $('#c-size').value = p.diameterMm ?? '';
+  $('#c-skin').value = p.fitzpatrick ?? '';
+}
+function readDetails() {
+  const p = {};
+  const age = Number.parseInt($('#c-age').value, 10);
+  if (Number.isFinite(age)) p.age = age;
+  p.sex = $('#c-sex').value || 'unknown';
+  if ($('#c-site').value) p.site = $('#c-site').value;
+  p.melanocytic = $('#c-mole').value || 'unsure';
+  const size = Number.parseFloat($('#c-size').value);
+  if (Number.isFinite(size)) p.diameterMm = size;
+  const skin = Number.parseInt($('#c-skin').value, 10);
+  if (skin >= 1 && skin <= 6) p.fitzpatrick = skin;
+  return p;
+}
+
+async function usePhoto(file, practice = false) {
+  if (!file) return;
+  const err = $('#e-1');
+  err.hidden = true;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch {
+    err.textContent = "This photo can't be read here. Use a JPEG or PNG photo.";
+    err.hidden = false;
+    return;
+  }
+  if (W.url) URL.revokeObjectURL(W.url);
+  W.url = URL.createObjectURL(file);
+  W.bitmap = bitmap;
+  W.tensor = toTensor(bitmap);
+  W.quality = checkPhoto(bitmap);
+  W.probs = null;
+  W.dirty = !practice;
+  $('#c-img').src = W.url;
+  $('#quality').replaceChildren(...W.quality.checks.map(c => h('li', { class: c.ok ? '' : 'bad' }, c.label, c.ok ? null : h('span', { text: c.note }))));
+  $('#q-override-row').hidden = W.quality.ok;
+  $('#q-override').checked = false;
+  W.override = false;
+  $('#preview').hidden = false;
+}
+
+function goStep(n, focus = true) {
+  W.step = n;
+  for (const s of $$('.step')) s.hidden = Number(s.dataset.step) !== n;
+  for (const li of $$('#steps li')) {
+    const k = Number(li.dataset.step);
+    li.className = k < n ? 'done' : k === n ? 'now' : '';
+    if (k === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  }
+  $('#back').hidden = n === 1;
+  $('#next').textContent = n === 5 ? (W.practice ? 'Finish practice' : 'Save case') : 'Next';
+  $('#next').disabled = n === 4 && !W.probs;
+  if (n === 4) runNevio();
+  if (n === 5) $('#first-was').textContent = `Your decision before Nevio: ${LEVEL_LABEL[W.first]}. Nevio suggested: ${LEVEL_LABEL[triage(W.probs).level]}.`;
+  if (focus) $(`.step[data-step="${n}"] h2`).focus();
+}
+
+function stepError(n, msg) {
+  const e = $(`#e-${n}`);
+  e.textContent = msg || '';
+  e.hidden = !msg;
+  return !msg;
+}
+
+async function next() {
+  const n = W.step;
+  if (n === 1) {
+    if (!$('#c-consent').checked) return stepError(1, "Confirm the patient's consent first.");
+    if (!W.bitmap) return stepError(1, 'Add a photo of the spot.');
+    if (!W.quality.ok && !W.override) return stepError(1, 'Retake the photo, or tick "Use this photo anyway".');
+    stepError(1);
+  }
+  if (n === 2) {
+    const age = $('#c-age').value, size = $('#c-size').value;
+    if (age !== '' && !(Number(age) >= 1 && Number(age) <= 110 && Number.isInteger(Number(age)))) return stepError(2, 'Age must be a whole number from 1 to 110, or left blank.');
+    if (size !== '' && !(Number(size) >= 0.5 && Number(size) <= 100)) return stepError(2, 'Diameter must be from 0.5 to 100 mm, or left blank.');
+    stepError(2);
+    const sig = JSON.stringify(readDetails());
+    if (sig !== W.sig) { W.sig = sig; W.probs = null; }
+  }
+  if (n === 3) {
+    const v = ($('input[name="first"]:checked') || {}).value;
+    if (!v) return stepError(3, 'Choose what you would do without Nevio.');
+    stepError(3);
+    W.first = v;
+  }
+  if (n === 4 && !W.probs) return;
+  if (n === 5) {
+    const v = ($('input[name="final"]:checked') || {}).value;
+    if (!v) return stepError(5, 'Choose your final decision.');
+    stepError(5);
+    W.final = v;
+    return save();
+  }
+  goStep(n + 1);
+}
+
+async function runNevio() {
+  if (W.probs) { renderScores(); return; }
+  const status = $('#run-status'), bar = $('#run-progress'), err = $('#e-4');
+  err.hidden = true;
+  $('#result').hidden = true;
+  try {
+    if (!('WebAssembly' in window)) throw new Error('This browser cannot run Nevio (no WebAssembly). Use a recent Chrome, Edge, Safari or Firefox.');
+    status.textContent = 'Getting Nevio ready on this device';
+    const session = await loadModel({
+      onProgress(loaded, total) { bar.hidden = false; bar.value = Math.min(1, loaded / total); status.textContent = `Downloading Nevio, ${(loaded / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`; },
+      onPreparing() { bar.removeAttribute('value'); status.textContent = 'Preparing Nevio on this device'; },
+    });
+    bar.hidden = true;
+    status.textContent = 'Scoring on this device';
+    const p = readDetails();
+    const given = encodeMetadata(p).some((v, i) => v !== encodeMetadata(UNKNOWN)[i]);
+    const step = W.step;
+    W.probs = await predict(session, W.tensor, encodeMetadata(given ? p : UNKNOWN));
+    W.photoOnly = given ? await predict(session, W.tensor, encodeMetadata(UNKNOWN)) : W.probs;
+    W.details = p;
+    status.textContent = '';
+    if (W.step === step) { renderScores(); $('#next').disabled = false; }
+  } catch (e) {
+    bar.hidden = true;
+    status.textContent = '';
+    err.textContent = `${e && e.message ? e.message : 'Nevio could not run.'} Go back and try again.`;
+    err.hidden = false;
+  }
+}
+
+function renderScores() {
+  const t = triage(W.probs);
+  const word = $('#r-word');
+  word.className = `suggestion ${t.level}`;
+  word.textContent = t.title;
+  for (const row of $$('#r-bars .bar-row')) {
+    const v = W.probs[Number(row.dataset.k)];
+    $('.v', row).textContent = pct(v);
+    const fill = $('.fill', row);
+    fill.style.width = reduceMotion.matches ? `${v * 100}%` : '0%';
+    if (!reduceMotion.matches) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = `${v * 100}%`; }));
+  }
+  const po = W.photoOnly, same = po === W.probs;
+  $('#r-photo-only').textContent = same ? 'No patient details were given, so this is from the photo alone.'
+    : `From the photo alone: melanoma ${pct(po[0])}, other skin cancer ${pct(po[2])}, benign ${pct(po[1])} (${LEVEL_LABEL[triage(po).level]}).`;
+  $('#result').hidden = false;
+}
+
+async function save() {
+  const p = W.details, q = W.quality, t = triage(W.probs), tp = triage(W.photoOnly);
+  const build = (s, seq) => {
+    const now = new Date().toISOString();
+    return {
+      case_id: caseId(s.site, s.device, seq), site: s.site, device: s.device, clinician: s.clinician || '',
+      created: now, updated: now, model: MODEL_NAME, app: APP_VERSION,
+      age: p.age, sex: p.sex === 'unknown' ? '' : p.sex, body_site: p.site || '', looks_like_mole: p.melanocytic || 'unsure',
+      diameter_mm: p.diameterMm, skin_type: p.fitzpatrick,
+      photo_quality_ok: q.ok, photo_quality_override: !q.ok && W.override,
+      sharpness: q.metrics.sharpness, brightness: q.metrics.mean, contrast: q.metrics.contrast,
+      nevio_melanoma: W.probs[0], nevio_benign: W.probs[1], nevio_other: W.probs[2], nevio_suggestion: t.level,
+      photo_only_melanoma: W.photoOnly[0], photo_only_benign: W.photoOnly[1], photo_only_other: W.photoOnly[2], photo_only_suggestion: tp.level,
+      clinician_first: W.first, clinician_final: W.final,
+      derm_seen: 'pending', derm_urgency: '', derm_diagnosis: '', biopsy: '',
+    };
+  };
+  let rec;
+  if (W.practice) {
+    rec = { ...build(settings, 0), case_id: 'PRACTICE' };
+  } else {
+    try {
+      rec = await store.addCase(build);
+    } catch (e) {
+      return stepError(5, `The case wasn't saved: ${e && e.message ? e.message : 'storage failed'}. Try again.`);
+    }
+  }
+  W.saved = rec;
+  W.dirty = false;
+  $('#case-form').hidden = true;
+  $('#saved').hidden = false;
+  $('#saved-title').textContent = W.practice ? 'Practice finished' : 'Case saved';
+  $('#saved-id').textContent = W.practice ? 'PRACTICE' : rec.case_id;
+  $('#saved p').textContent = W.practice
+    ? "Nothing was saved. In a real case, you'd write the case ID shown here in the patient's record, then add the outcome later."
+    : "Write this case ID in the patient's record. You'll need it to add the dermatologist's decision and the biopsy result.";
+  $('#saved-new').textContent = W.practice ? 'Start a real case' : 'Next patient';
+  $('#saved h2').focus();
+}
+
+// ---------------------------------------------------------------- one case
+let openRecord = null;
+async function openCase(id) {
+  const c = CASE_ID_RE.test(id) ? await store.getCase(id) : null;
+  if (!c) { location.hash = '#/cases'; return; }
+  openRecord = c;
+  $('#h-case').textContent = c.case_id;
+  const details = [
+    Number.isFinite(c.age) ? `${c.age} years` : null, c.sex || null, label(SITES, c.body_site) || null,
+    c.looks_like_mole && c.looks_like_mole !== 'unsure' ? `looks like a mole: ${c.looks_like_mole}` : null,
+    Number.isFinite(c.diameter_mm) ? `${c.diameter_mm} mm` : null, c.skin_type ? `Fitzpatrick ${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][c.skin_type]}` : null,
+  ].filter(Boolean).join(', ') || 'None given';
+  const rows = [
+    ['Recorded', c.created ? new Date(c.created).toLocaleString() : c.year],
+    ['Clinician', c.clinician || 'Not given'],
+    ['Nevio', `${LEVEL_LABEL[c.nevio_suggestion]}: melanoma ${pct(c.nevio_melanoma)}, other skin cancer ${pct(c.nevio_other)}, benign ${pct(c.nevio_benign)}`],
+    ['Photo alone', `${LEVEL_LABEL[c.photo_only_suggestion] || ''}: melanoma ${pct(c.photo_only_melanoma)}`],
+    ['Decision before Nevio', LEVEL_LABEL[c.clinician_first]],
+    ['Final decision', LEVEL_LABEL[c.clinician_final]],
+    ['Details', details],
+    ['Photo checks', c.photo_quality_ok ? 'Passed' : c.photo_quality_override ? 'Used despite a failed check' : 'Not recorded'],
+  ];
+  $('#case-facts').replaceChildren(...rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
+  $('#o-seen').value = c.derm_seen || 'pending';
+  $('#o-urgency').value = c.derm_urgency || '';
+  $('#o-diag').value = c.derm_diagnosis || '';
+  $('#o-biopsy').value = c.biopsy || '';
+  $('#o-status').textContent = '';
+  $('#case-delete-yes').hidden = true;
+  show('case');
+}
+
+async function saveOutcome(e) {
+  e.preventDefault();
+  const c = { ...openRecord, derm_seen: $('#o-seen').value, derm_urgency: $('#o-urgency').value, derm_diagnosis: $('#o-diag').value, biopsy: $('#o-biopsy').value, updated: new Date().toISOString() };
+  await store.putCase(c);
+  openRecord = c;
+  $('#o-status').textContent = truthOf(c) ? 'Outcome saved. This case now counts in the results.' : 'Saved. Add the biopsy result or the diagnosis when you have it.';
+}
+
+function printNote(c) {
+  if (!c) return;
+  const facts = [
+    ['Case ID', c.case_id], ['Date', c.created ? new Date(c.created).toLocaleDateString() : ''], ['Site', c.site],
+    ['Clinician', c.clinician || ''], ['Nevio suggested', LEVEL_LABEL[c.nevio_suggestion]], ["Clinician's decision", LEVEL_LABEL[c.clinician_final]],
+  ];
+  $('#note-facts').replaceChildren(...facts.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
+  $('#note-scores').textContent = `Nevio's scores: melanoma ${pct(c.nevio_melanoma)}, other skin cancer ${pct(c.nevio_other)}, benign ${pct(c.nevio_benign)}. An urgent referral is suggested at 27.8% melanoma or above.`;
+  document.body.classList.add('print-note');
+  window.print();
+}
+
+// ---------------------------------------------------------------- results
+async function loadFiles(e) {
+  const err = $('#src-error');
+  err.hidden = true;
+  const problems = [];
+  for (const f of e.target.files) {
+    if (f.size > 20 * 1048576) { problems.push(`${f.name} is too large.`); continue; }
+    const r = fromCsv(await f.text());
+    if (r.error) problems.push(`${f.name}: ${r.error}`);
+    else {
+      extra = extra.filter(x => x.name !== f.name).concat({ name: f.name, cases: r.cases });
+      if (r.skipped) problems.push(`${f.name}: ${r.skipped} row${r.skipped === 1 ? '' : 's'} didn't fit the format and were left out.`);
+    }
+  }
+  e.target.value = '';
+  if (problems.length) { err.textContent = problems.join(' '); err.hidden = false; }
+  await renderResults();
+}
+
+async function renderResults() {
+  const mine = await store.allCases();
+  const cases = mergeCases(mine, ...extra.map(x => x.cases));
+  const sites = new Set(cases.map(c => c.site));
+  $('#src-line').textContent = extra.length
+    ? `${cases.length} cases: this device's ${mine.length} and ${extra.length} export file${extra.length === 1 ? '' : 's'}, from ${sites.size} site${sites.size === 1 ? '' : 's'}.`
+    : `${mine.length} case${mine.length === 1 ? '' : 's'} on this device. Add the sites' export files to see the whole pilot.`;
+  $('#src-clear').hidden = !extra.length;
+  const a = analyse(cases);
+  const out = $('#res-body');
+  if (!a.total) { out.replaceChildren(h('p', { class: 'm', text: 'No cases yet. Results appear here as cases and their outcomes are added.' })); return; }
+
+  const sec = (title, ...kids) => h('section', { class: 'res-section' }, h('h2', { text: title }), ...kids);
+  const big = (v, l) => h('div', {}, h('b', { text: v }), h('span', { text: l }));
+  const table = (head, rows) => h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, head.map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, rows.map(r => h('tr', {}, r.map((x, i) => h(i ? 'td' : 'th', i ? { text: x } : { scope: 'row', text: x })))))));
+  const who = [['Nevio', 'nevio'], ['Clinicians, before Nevio', 'first'], ['Clinicians, final decision', 'final']];
+  const kappa = k => (!k.n ? 'No dermatologist decisions yet' : k.n < MIN_N ? `${k.n} case${k.n === 1 ? '' : 's'} (too few to estimate)` : `${k.kappa.toFixed(2)} (${k.n} cases; exact match ${Math.round(k.agree * 100)}%)`);
+  const ch = a.changes;
+
+  out.replaceChildren(
+    sec('Cases',
+      h('div', { class: 'big' }, big(a.total, 'cases recorded'), big(a.known, 'with an outcome'), big(a.byBiopsy, 'confirmed by biopsy'), big(a.awaiting, 'waiting for an outcome')),
+      h('p', { class: 'm', text: `With an outcome: ${a.classes.melanoma} melanoma, ${a.classes.other} other skin cancer, ${a.classes.benign} benign. ${a.byDerm} ${a.byDerm === 1 ? 'relies' : 'rely'} on the dermatologist's diagnosis, without a biopsy.` }),
+    ),
+    sec('Melanoma: refer urgently',
+      h('p', { text: 'Sensitivity is the share of melanomas sent urgently. Specificity is the share of everything else not sent urgently. This is the pilot\'s main measure.' }),
+      table(['', 'Sensitivity', 'Specificity'], who.map(([l, k]) => [l, describe(a.deciders[k].melanoma.sens), describe(a.deciders[k].melanoma.spec)])),
+    ),
+    sec('Any skin cancer: referred at all',
+      h('p', { text: 'A referral, urgent or for review, for any skin cancer; benign spots left to routine follow-up.' }),
+      table(['', 'Sensitivity', 'Specificity'], who.map(([l, k]) => [l, describe(a.deciders[k].cancer.sens), describe(a.deciders[k].cancer.spec)])),
+    ),
+    sec('Did Nevio change decisions?',
+      h('p', { text: ch.withBoth ? `Clinicians changed ${ch.changed} of ${ch.withBoth} decisions after seeing Nevio's suggestion, ${ch.towardNevio} of them to match it.` : 'No decisions recorded yet.' }),
+      ch.changed ? h('p', { text: `Of the changes with an outcome, ${ch.better} became right for what the spot turned out to be and ${ch.worse} became wrong.${ch.unknown ? ` ${ch.unknown} are still waiting for an outcome.` : ''}` }) : null,
+    ),
+    sec('Agreement with dermatologists',
+      h('p', { class: 'm', text: 'Weighted kappa against the dermatologist\'s view of how urgently each spot needed seeing: 1 is full agreement, 0 is what chance alone would give.' }),
+      table(['', 'Weighted kappa'], who.map(([l, k]) => [l, kappa(a.agreement[k])])),
+    ),
+    sec('By skin type',
+      h('p', { class: 'm', text: 'Public image collections have few photos of darker skin, so this is the table to watch.' }),
+      table(['Fitzpatrick', 'Cases', 'With an outcome', 'Melanoma sensitivity', 'Any cancer sensitivity'], a.bySkin.map(g => [g.label, String(g.cases), String(g.n), describe(g.melanoma.sens), describe(g.cancer.sens)])),
+    ),
+    h('p', { class: 'm', text: `Each figure shows a 95% confidence interval once at least ${MIN_N} cases count toward it. Small pilots give wide intervals; read them before the headline number.` }),
+  );
+}
+
+// ---------------------------------------------------------------- data
+function renderData() {
+  const s = settings;
+  $('#d-facts').replaceChildren(...[
+    ['Site', s.site], ['Device', s.device], ['Clinician code', s.clinician || 'Not given'],
+    ['Set up', new Date(s.created).toLocaleDateString()], ['Last export', s.lastExport ? new Date(s.lastExport).toLocaleDateString() : 'Never'],
+  ].flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
+  $('#d-export-note').textContent = '';
+  $('#d-status').textContent = '';
+  $('#d-erase-yes').hidden = true;
+}
+
+function download(name, type, text) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = h('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+const stamp = () => new Date().toISOString().slice(0, 10).replace(/-/g, '');
+
+async function exportStudy() {
+  const cases = await store.allCases();
+  download(`nevio-pilot-${settings.site}-${settings.device}-${stamp()}.csv`, 'text/csv', toCsv(cases.slice().reverse()));
+  settings = { ...settings, lastExport: new Date().toISOString() };
+  await store.saveSettings(settings);
+  renderData();
+  $('#d-export-note').textContent = `Exported ${cases.length} case${cases.length === 1 ? '' : 's'}. Send the file as your study agreement says.`;
+}
+
+async function backup() {
+  const cases = await store.allCases();
+  const { site, device, clinician, seq, created } = settings;
+  download(`nevio-pilot-backup-${site}-${device}-${stamp()}.json`, 'application/json', JSON.stringify({ format: 'nevio-pilot-backup', version: 1, saved: new Date().toISOString(), settings: { site, device, clinician, seq, created }, cases }, null, 1));
+  $('#d-status').textContent = `Backed up ${cases.length} case${cases.length === 1 ? '' : 's'}. Keep the file at the clinic.`;
+}
+
+async function restoreBackup(e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  const status = $('#d-status');
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    if (!data || data.format !== 'nevio-pilot-backup' || !Array.isArray(data.cases)) throw new Error("This isn't a Nevio pilot backup.");
+    const ok = data.cases.filter(c => c && CASE_ID_RE.test(c.case_id) && SITE_RE.test(c.site) && LEVEL_LABEL[c.nevio_suggestion]);
+    // restoring onto a fresh device (say, after it was erased): carry on as the backed-up device
+    const s = data.settings || {};
+    const mine = (await store.allCases()).filter(c => c.device === settings.device);
+    if (!mine.length && s.site === settings.site && /^[A-Z]{2}$/.test(s.device || '')) {
+      settings = { ...settings, device: s.device, seq: Math.max(0, Number(s.seq) || 0) };
+      await store.saveSettings(settings);
+    }
+    const added = await store.restore(ok, null);
+    settings = await store.getSettings();
+    status.textContent = `Restored ${added} case${added === 1 ? '' : 's'}${ok.length < data.cases.length ? `; ${data.cases.length - ok.length} didn't fit the format` : ''}.`;
+  } catch (err) {
+    status.textContent = err instanceof SyntaxError ? "This file can't be read as a backup." : err.message;
+  }
+}
