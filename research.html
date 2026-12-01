@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/page.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"TechArticle","@id":"https://nevio.systems/research.html#article","headline":"How Nevio was built and tested","description":"Nevio's skin lesion triage model, tested on 9,080 biopsy-confirmed ISIC images it never saw: melanoma AUC 0.940, 90.0% sensitivity and 81.5% specificity at a 27.8% cutoff, three-class AUC 93.2% and three-class accuracy 78.6%. It is not a clinical study.","author":{"@id":"https://nevio.systems/#org"},"publisher":{"@id":"https://nevio.systems/#org"},"datePublished":"2026-11-30","dateModified":"2026-11-30","image":"https://nevio.systems/img/og.jpg","mainEntityOfPage":"https://nevio.systems/research.html","inLanguage":"en","isPartOf":{"@id":"https://nevio.systems/#website"},"about":[{"@type":"Thing","name":"Melanoma","sameAs":"https://en.wikipedia.org/wiki/Melanoma"},{"@type":"Thing","name":"Basal-cell carcinoma","sameAs":"https://en.wikipedia.org/wiki/Basal-cell_carcinoma"},{"@type":"Thing","name":"Squamous-cell skin cancer","sameAs":"https://en.wikipedia.org/wiki/Squamous-cell_skin_cancer"},{"@type":"Thing","name":"Dermatoscopy","sameAs":"https://en.wikipedia.org/wiki/Dermatoscopy"},{"@type":"Thing","name":"Triage","sameAs":"https://en.wikipedia.org/wiki/Triage"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Research","item":"https://nevio.systems/research.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"TechArticle","@id":"https://nevio.systems/research.html#article","headline":"How Nevio was built and tested","description":"Nevio's skin lesion triage model, tested on 9,080 biopsy-confirmed ISIC images it never saw: melanoma AUC 0.940, 90.0% sensitivity and 81.5% specificity at a 27.8% cutoff, three-class AUC 93.2% and three-class accuracy 78.6%. It is not a clinical study.","author":{"@id":"https://nevio.systems/#org"},"publisher":{"@id":"https://nevio.systems/#org"},"datePublished":"2026-11-30","dateModified":"2026-12-01","image":"https://nevio.systems/img/og.jpg","mainEntityOfPage":"https://nevio.systems/research.html","inLanguage":"en","isPartOf":{"@id":"https://nevio.systems/#website"},"about":[{"@type":"Thing","name":"Melanoma","sameAs":"https://en.wikipedia.org/wiki/Melanoma"},{"@type":"Thing","name":"Basal-cell carcinoma","sameAs":"https://en.wikipedia.org/wiki/Basal-cell_carcinoma"},{"@type":"Thing","name":"Squamous-cell skin cancer","sameAs":"https://en.wikipedia.org/wiki/Squamous-cell_skin_cancer"},{"@type":"Thing","name":"Dermatoscopy","sameAs":"https://en.wikipedia.org/wiki/Dermatoscopy"},{"@type":"Thing","name":"Triage","sameAs":"https://en.wikipedia.org/wiki/Triage"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Research","item":"https://nevio.systems/research.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -50,7 +50,7 @@
   <p class="crumbs"><a href="/">Nevio</a> / Research</p>
   <h1>How Nevio was built and tested</h1>
   <p class="lead">Nevio is a research-stage triage tool for skin spots seen in primary care. This page sets out what the model reads, the data behind it, the results, and what those results don't show.</p>
-  <p class="meta">Research summary. Updated November 30, 2026. Not a clinical study. Nevio is not FDA-cleared and does not diagnose.</p>
+  <p class="meta">Research summary. Updated December 1, 2026. Not a clinical study. Nevio is not FDA-cleared and does not diagnose.</p>
 
   <div class="answer">
     <p>On 9,080 biopsy-confirmed ISIC images held out from training, Nevio's melanoma score reached an AUC of 0.940. At a 27.8% cutoff it flagged 90.0% of melanomas (sensitivity) and left 81.5% of other spots unflagged (specificity). Across its three classes, the AUC was 93.2% and the accuracy 78.6%.</p>
@@ -97,7 +97,7 @@
   <ul>
     <li>It was one 80/20 split of ISIC Archive images, not a clinical study.</li>
     <li>The 27.8% cutoff was set on those same test images, so a fully separate test set comes next, followed by testing in clinics.</li>
-    <li>Public skin image collections have few images of darker skin, so ours does too. Fixing that is a main goal of the <a href="/pilot.html">pilots</a>.</li>
+    <li>Public skin image collections have few images of darker skin, and so does ours. Fixing that is a main goal of the <a href="/pilot.html">pilots</a>.</li>
     <li>Nevio does not diagnose. It suggests how soon to refer a spot. Clinicians make every decision, and diagnosis stays with clinicians and biopsy.</li>
   </ul>
 
@@ -106,7 +106,7 @@
     <img src="/img/specimens/ISIC_5700648.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of ISIC_5700648, a biopsy-confirmed melanoma in situ">
     <figcaption>ISIC_5700648, a biopsy-confirmed melanoma in situ from the ISIC Archive. Photo by Memorial Sloan Kettering Cancer Center, CC BY 4.0. The model was not trained on it.</figcaption>
   </figure>
-  <p>From the photo alone, the model thinks this spot is most likely another skin cancer. As the clinician adds details one at a time, the melanoma score rises and the suggestion changes to an urgent referral. These are real outputs of the research model.</p>
+  <p>From the photo alone, the model's top score for this spot is other skin cancer. As the clinician adds details one at a time, the melanoma score rises and the suggestion changes to an urgent referral. These are real outputs of the research model.</p>
   <figure class="tbl">
     <div class="table wide">
     <table>
@@ -165,16 +165,16 @@
     </div>
     <figcaption>Scores are melanoma / other skin cancer / benign. Real outputs of the research model.</figcaption>
   </figure>
-  <p>Eight images show how the model behaves, not how well it works. The results above, on 9,080 images, are the measure of that.</p>
+  <p>Eight images show how the model behaves. How well it works is measured by the results above, on 9,080 images.</p>
 
   <h2 id="inside">What the model looks at</h2>
-  <p>The colored maps on the <a href="/#specimens">home page</a> are not decoration. They are the research model's final 12 x 12 feature maps for each photo, weighted by its attention module. The home page also shows feature maps from seven layers of the image branch for the case photo.</p>
+  <p>The colored maps on the <a href="/#specimens">home page</a> are the research model's final 12 × 12 feature maps for each photo, weighted by its attention module. The home page also shows feature maps from seven layers of the image branch for the case photo.</p>
 
   <h2 id="recognition">Recognition</h2>
   <ul>
     <li>First place in Computer Science at the 2026 Delaware Valley Science Fair.</li>
     <li>Paper accepted to IEEE HealthCom 2026 and presented in New York in October 2026.</li>
-    <li>Awards from Thermo Fisher Scientific, Johnson &amp; Johnson and Merck.</li>
+    <li>Awards and funding from Thermo Fisher Scientific, Johnson &amp; Johnson and Merck.</li>
   </ul>
   <figure class="event">
     <div class="event-grid">

@@ -32,7 +32,7 @@ Used during a normal primary care visit: photograph the spot through a clip-on d
 - Classes, with these names: melanoma; other skin cancer (basal and squamous cell carcinoma); benign.
 - The site is one static index.html with inline CSS and vanilla JS, no build step or framework, served by GitHub Pages. It must load fast on a clinic computer and a phone.
 - The pilot form posts to the FORM_ENDPOINT setting (FormSubmit) with a copyable fallback; the endpoint does not change without Jason's say-so.
-- Never on the site: pricing, revenue, funding needs or FDA cost plans; the patent; "backed by" or "funded by"; head-to-head claims against other products; "diagnoses", "detects cancer", "93% accurate", "FDA approved"; a personal email address in visible text.
+- Never on the site: pricing, revenue, funding needs or FDA cost plans; the patent; "backed by" or "funded by" (the one approved wording is "awards and funding from" Thermo Fisher Scientific, Johnson & Johnson and Merck); head-to-head claims against other products; "diagnoses", "detects cancer", "93% accurate", "FDA approved"; a personal email address in visible text.
 
 ## Brand Commitments
 

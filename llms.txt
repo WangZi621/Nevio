@@ -14,17 +14,17 @@ All results come from one held-out split of 9,080 biopsy-confirmed ISIC images (
 - Model: an EfficientNet-B4 image branch plus a 17-feature patient branch, about 21 MB, running in the browser with ONNX Runtime Web, offline after the first load.
 - Classes: melanoma; other skin cancer (basal and squamous cell carcinoma); benign.
 
-Limits: the 27.8% cutoff was set on the same test images, so a fully separate test set comes next, then testing in clinics. Public skin image collections have few images of darker skin, so Nevio's data does too; testing on more skin tones is a main goal of the pilots.
+Limits: the 27.8% cutoff was set on the same test images, so a fully separate test set comes next, then testing in clinics. Public skin image collections have few images of darker skin, and so does Nevio's data; testing on more skin tones is a main goal of the pilots.
 
 ## A real case
 
-ISIC_5700648, a biopsy-confirmed melanoma in situ from the ISIC Archive (Memorial Sloan Kettering Cancer Center, CC BY 4.0). Photo only: 6% melanoma, 75% other skin cancer, 18% benign, Refer for review. With the details looks like a mole, age 65, female, head or neck: 82% melanoma, 2% other skin cancer, 17% benign, Refer urgently.
+ISIC_5700648, a biopsy-confirmed melanoma in situ from the ISIC Archive (Memorial Sloan Kettering Cancer Center, CC BY 4.0). Photo only: 6% melanoma, 75% other skin cancer, 18% benign, Refer for review. With the details "looks like a mole", age 65, female and head or neck: 82% melanoma, 2% other skin cancer, 17% benign, Refer urgently.
 
 ## Recognition
 
 - First place in Computer Science at the 2026 Delaware Valley Science Fair.
 - Paper accepted to IEEE HealthCom 2026 and presented at the conference in New York, October 19 to 21, 2026.
-- Awards from Thermo Fisher Scientific, Johnson & Johnson and Merck.
+- Awards and funding from Thermo Fisher Scientific, Johnson & Johnson and Merck.
 
 ## Team
 

@@ -104,10 +104,10 @@ const LAYER = {
 // The stages of the trace, in the order the model computes them. kind: map (feature maps), att, vec, in, meta, out.
 const ROWS = [
   { label: 'Image branch, EfficientNet-B4', stages: [
-    { key: 'in', kind: 'in', name: 'What it sees', dims: '380 x 380 x 3' },
+    { key: 'in', kind: 'in', name: 'What it sees', dims: '380 × 380 × 3' },
     { key: 'stem', kind: 'map', name: 'Stem' }, { key: 'b2', kind: 'map', name: 'Block 2' }, { key: 'b3', kind: 'map', name: 'Block 3' },
     { key: 'b4', kind: 'map', name: 'Block 4' }, { key: 'b5', kind: 'map', name: 'Block 5' }, { key: 'b6', kind: 'map', name: 'Block 6' },
-    { key: 'top', kind: 'map', name: 'Top' }, { key: 'att', kind: 'att', name: 'Where it looked', dims: '12 x 12, weighted by attention' },
+    { key: 'top', kind: 'map', name: 'Top' }, { key: 'att', kind: 'att', name: 'Where it looked', dims: '12 × 12, weighted by attention' },
     { key: 'gem', kind: 'vec', name: 'Pooled' },
   ] },
   { label: 'Patient branch', stages: [
@@ -386,12 +386,12 @@ function buildTrace(result, tensor, meta) {
       let nums = [], note = '', peak = null;
       if (st.kind === 'map') { nums = drawMaps(c, L).map(num); note = 'mean activation of its 8 strongest channels'; peak = maxOf(L.data); }
       else if (st.kind === 'att') { drawAttention(c, result.layers, tensor); const a = result.layers.att.data; nums = largest(a, 8).map(num); note = `its 8 largest attention weights, of ${fmt(a.length)}`; peak = maxOf(a); }
-      else if (st.kind === 'in') { drawInput(c, tensor); nums = meanRGB(tensor).map((v) => v.toFixed(1)); note = 'mean red, green and blue of the 380 x 380 input, 0 to 255'; }
+      else if (st.kind === 'in') { drawInput(c, tensor); nums = meanRGB(tensor).map((v) => v.toFixed(1)); note = 'mean red, green and blue of the 380 × 380 input, 0 to 255'; }
       else if (st.kind === 'vec') { drawVector(c, L.data); nums = largest(L.data, 8).map(num); note = `its 8 largest of ${fmt(L.data.length)} values`; peak = maxOf(L.data); }
       else if (st.kind === 'meta') { drawVector(c, meta); nums = Array.from(meta).map(num); note = 'the 17 numbers the patient branch reads'; }
       else if (st.kind === 'out') { drawScores(c, result.probs); const [m, b, o] = result.probs; nums = [m, o, b].map((v) => `${(v * 100).toFixed(1)}%`); note = 'melanoma, other skin cancer, benign'; }
       let dims = st.dims;
-      if (!dims && st.kind === 'map') dims = `${L.dims[2]} x ${L.dims[3]} x ${fmt(L.dims[1])}`;
+      if (!dims && st.kind === 'map') dims = `${L.dims[2]} × ${L.dims[3]} × ${fmt(L.dims[1])}`;
       if (!dims && st.kind === 'vec') dims = `${fmt(L.data.length)} units`;
       const cap = document.createElement('figcaption');
       const b = document.createElement('b');
