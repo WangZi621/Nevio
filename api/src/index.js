@@ -11,7 +11,7 @@
 // Everything a visitor sends is validated here again, whatever the page already checked:
 // the page is not trusted. No patient information is collected or accepted.
 
-export const ROLES = ['Physician', 'Nurse practitioner', 'Physician assistant', 'Nurse', 'Practice manager', 'Medical director', 'Researcher'];
+export const ROLES = ['Physician', 'Nurse practitioner', 'Physician assistant', 'Nurse', 'Practice manager', 'Medical director', 'Researcher', 'Other'];
 export const LIMITS = { name: 120, role: 60, organization: 160, email: 160, location: 120, message: 2000 };
 export const EMAIL_RE = /^[^@\s]+@[^@\s.]+(\.[^@\s.]+)*\.[^@\s.]{2,}$/;
 const MAX_BODY = 16 * 1024;
