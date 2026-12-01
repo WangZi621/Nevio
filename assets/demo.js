@@ -142,6 +142,7 @@ const el = {
   status: $('#d-status'), bar: $('#d-progress'), result: $('#d-result'), compare: $('#d-compare'),
   word: $('#d-word'), biopsy: $('#d-biopsy'), timing: $('#d-timing'),
   trace: $('#d-trace'), rows: $('#d-rows'), skip: $('#d-skip'),
+  tbar: $('#d-tbar'), tstep: $('#d-tstep'), rlabel: $('#d-rlabel'), nums: $('#d-nums'),
 };
 const fmt = (n) => n.toLocaleString('en-US');
 let current = null;
@@ -283,7 +284,7 @@ function canvasFor(w, h) { const c = document.createElement('canvas'); c.width =
 function drawMaps(canvas, { data, dims }) {
   const [, C, H, W] = dims, n = H * W, means = new Float32Array(C);
   for (let c = 0; c < C; c++) { let sum = 0; const o = c * n; for (let i = 0; i < n; i++) sum += data[o + i]; means[c] = sum / n; }
-  const top = Array.from(means.keys()).sort((a, b) => means[b] - means[a]).slice(0, 4);
+  const ranked = Array.from(means.keys()).sort((a, b) => means[b] - means[a]), top = ranked.slice(0, 4);
   const ctx = canvas.getContext('2d'), half = canvas.width / 2, tile = canvasFor(W, H), tctx = tile.getContext('2d');
   ctx.imageSmoothingEnabled = H >= 48;
   top.forEach((c, k) => {
@@ -294,6 +295,7 @@ function drawMaps(canvas, { data, dims }) {
     tctx.putImageData(img, 0, 0);
     ctx.drawImage(tile, (k % 2) * half, Math.floor(k / 2) * half, half - 1, half - 1);
   });
+  return ranked.slice(0, 8).map((c) => means[c]);
 }
 function rampAt(t) {
   const x = Math.min(0.9999, Math.max(0, t)) * (RAMP.length - 1), i = Math.floor(x), f = x - i;
@@ -353,6 +355,15 @@ function drawScores(canvas, probs) {
   });
 }
 
+const num = (v) => (v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(2);
+const largest = (arr, k) => Array.from(arr).sort((a, b) => b - a).slice(0, k);
+const maxOf = (arr) => { let m = -Infinity; for (const v of arr) if (v > m) m = v; return m; };
+function meanRGB(tensor) {
+  const s = [0, 0, 0];
+  for (let i = 0; i < tensor.length; i += 3) { s[0] += tensor[i]; s[1] += tensor[i + 1]; s[2] += tensor[i + 2]; }
+  return s.map((v) => v / (tensor.length / 3));
+}
+
 function buildTrace(result, tensor, meta) {
   el.rows.replaceChildren();
   const stages = [];
@@ -371,12 +382,13 @@ function buildTrace(result, tensor, meta) {
       const c = square ? canvasFor(160, 160) : canvasFor(240, 40);
       c.setAttribute('aria-hidden', 'true');
       const L = result.layers[st.key];
-      if (st.kind === 'map') drawMaps(c, L);
-      else if (st.kind === 'att') drawAttention(c, result.layers, tensor);
-      else if (st.kind === 'in') drawInput(c, tensor);
-      else if (st.kind === 'vec') drawVector(c, L.data);
-      else if (st.kind === 'meta') drawVector(c, meta);
-      else if (st.kind === 'out') drawScores(c, result.probs);
+      let nums = [], note = '', peak = null;
+      if (st.kind === 'map') { nums = drawMaps(c, L).map(num); note = 'mean activation of its 8 strongest channels'; peak = maxOf(L.data); }
+      else if (st.kind === 'att') { drawAttention(c, result.layers, tensor); const a = result.layers.att.data; nums = largest(a, 8).map(num); note = `its 8 largest attention weights, of ${fmt(a.length)}`; peak = maxOf(a); }
+      else if (st.kind === 'in') { drawInput(c, tensor); nums = meanRGB(tensor).map((v) => v.toFixed(1)); note = 'mean red, green and blue of the 380 x 380 input, 0 to 255'; }
+      else if (st.kind === 'vec') { drawVector(c, L.data); nums = largest(L.data, 8).map(num); note = `its 8 largest of ${fmt(L.data.length)} values`; peak = maxOf(L.data); }
+      else if (st.kind === 'meta') { drawVector(c, meta); nums = Array.from(meta).map(num); note = 'the 17 numbers the patient branch reads'; }
+      else if (st.kind === 'out') { drawScores(c, result.probs); const [m, b, o] = result.probs; nums = [m, o, b].map((v) => `${(v * 100).toFixed(1)}%`); note = 'melanoma, other skin cancer, benign'; }
       let dims = st.dims;
       if (!dims && st.kind === 'map') dims = `${L.dims[2]} x ${L.dims[3]} x ${fmt(L.dims[1])}`;
       if (!dims && st.kind === 'vec') dims = `${fmt(L.data.length)} units`;
@@ -386,6 +398,17 @@ function buildTrace(result, tensor, meta) {
       const span = document.createElement('span');
       span.textContent = dims;
       cap.append(b, span);
+      if (peak !== null) {
+        const pk = document.createElement('span');
+        pk.className = 'pk';
+        pk.dataset.peak = String(peak);
+        pk.textContent = 'peak 0.00';
+        cap.append(pk);
+      }
+      fig.dataset.name = st.name;
+      fig.dataset.dims = dims;
+      fig.dataset.note = note;
+      fig.dataset.nums = JSON.stringify(nums);
       fig.append(c, cap);
       list.append(fig);
       stages.push(fig);
@@ -396,20 +419,61 @@ function buildTrace(result, tensor, meta) {
   return stages;
 }
 
-// Shows the stages one after another (the computing is already done), unless reduced motion is on or skipped.
+// Shows the stages one after another (the computing is already done): a progress bar and counter,
+// the real numbers leaving each layer, and each layer's peak counting up. Skippable; instant with reduced motion.
+const STEP_MS = 230;
 let replay = null;
+function showNumbers(fig, animate) {
+  el.rlabel.textContent = `${fig.dataset.name}: ${fig.dataset.note}`;
+  const vals = JSON.parse(fig.dataset.nums || '[]');
+  el.nums.replaceChildren(...vals.map((v) => { const s = document.createElement('span'); s.textContent = v; return s; }));
+  if (!animate) return;
+  const spans = [...el.nums.children];
+  let n = 0;
+  const tick = setInterval(() => {
+    n++;
+    spans.forEach((sp, i) => { sp.textContent = n < 5 ? vals[i].replace(/[0-9]/g, () => String(Math.floor(Math.random() * 10))) : vals[i]; });
+    if (n >= 5) clearInterval(tick);
+  }, 36);
+}
+function countPeak(fig, animate) {
+  const pk = fig.querySelector('.pk');
+  if (!pk) return;
+  const target = Number(pk.dataset.peak);
+  if (!animate) { pk.textContent = `peak ${num(target)}`; return; }
+  const t0 = performance.now();
+  const frame = (t) => {
+    const k = Math.min(1, (t - t0) / 420), e = 1 - Math.pow(1 - k, 3);
+    pk.textContent = `peak ${num(target * e)}`;
+    if (k < 1) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+function stepTo(stages, k, animate) {
+  const fig = stages[k];
+  fig.classList.add('on');
+  el.tbar.style.transform = `scaleX(${(k + 1) / stages.length})`;
+  el.tstep.textContent = `Layer ${k + 1} of ${stages.length}: ${fig.dataset.name}, ${fig.dataset.dims}`;
+  showNumbers(fig, animate);
+  countPeak(fig, animate);
+}
 function playTrace(stages) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const order = [...stages.slice(0, 10).map((s, i) => [s, i * 160]), ...stages.slice(10, 14).map((s, i) => [s, i * 160 + 80]), ...stages.slice(14).map((s, i) => [s, 1700 + i * 170])];
-  const total = reduce ? 0 : 1700 + 5 * 170 + 250;
+  el.tbar.style.transform = 'scaleX(0)';
   return new Promise((resolve) => {
     const timers = [];
-    const finish = () => { timers.forEach(clearTimeout); for (const s of stages) s.classList.add('on'); el.skip.hidden = true; replay = null; resolve(); };
+    const finish = () => {
+      timers.forEach(clearTimeout);
+      stages.forEach((s, k) => { s.classList.add('on'); countPeak(s, false); if (k === stages.length - 1) stepTo(stages, k, false); });
+      el.skip.hidden = true;
+      replay = null;
+      resolve();
+    };
     replay = finish;
     el.skip.hidden = reduce;
     if (reduce) return finish();
-    for (const [s, t] of order) timers.push(setTimeout(() => s.classList.add('on'), t));
-    timers.push(setTimeout(finish, total));
+    stages.forEach((s, k) => timers.push(setTimeout(() => stepTo(stages, k, true), k * STEP_MS)));
+    timers.push(setTimeout(finish, stages.length * STEP_MS + 300));
   });
 }
 el.skip.addEventListener('click', () => { if (replay) replay(); });

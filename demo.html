@@ -99,6 +99,14 @@
       <button class="btn btn-ghost" type="button" id="d-skip">Show the result now</button>
     </div>
     <p class="d-note">Every tile below was computed from this photo, on this device: the four strongest channels of each layer in the image branch, where the model looked, the patient branch, and the layers that combine them into three scores.</p>
+    <div class="tr-progress">
+      <span class="tr-bar" aria-hidden="true"><i id="d-tbar"></i></span>
+      <span class="tr-step" id="d-tstep">Layer 0 of 19</span>
+    </div>
+    <div class="tr-readout" aria-hidden="true">
+      <p class="tr-rlabel" id="d-rlabel"></p>
+      <div class="tr-nums" id="d-nums"></div>
+    </div>
     <div class="tr-rows" id="d-rows"></div>
   </section>
 
