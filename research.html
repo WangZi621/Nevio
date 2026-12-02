@@ -68,8 +68,8 @@
   <ul>
     <li><strong>Image branch.</strong> An EfficientNet-B4 network processes the dermoscopic photo.</li>
     <li><strong>Patient branch.</strong> A second branch encodes the 17 patient details, and the network combines the two branches.</li>
-    <li><strong>Output.</strong> Three scores, one for each group: melanoma; other skin cancer (basal and squamous cell carcinoma); benign. Then one suggestion: Refer urgently, Refer for review, or Routine follow-up. A melanoma score at or above the 27.8% cutoff gives Refer urgently.</li>
-    <li><strong>Where it runs.</strong> The whole model is about 21 MB and runs in the browser with ONNX Runtime Web, on the clinic's own computer or phone. After the first load, it works offline, and no photo or patient detail is uploaded.</li>
+    <li><strong>Output.</strong> Three scores, one for each group: melanoma; other skin cancer (basal and squamous cell carcinoma); benign. Then one suggestion: Refer urgently, Refer for review, or Routine follow-up. A melanoma score at or above the 27.8% cutoff gives Refer urgently. Otherwise, melanoma and other skin cancer adding up to 30% or more, or other skin cancer scoring at least as high as benign, gives Refer for review. If "looks like a mole" is left unsure and either answer would refer, the suggestion is at least Refer for review. The 30% cutoff is provisional until it is tuned on the held-out images.</li>
+    <li><strong>Where it runs.</strong> The whole model is about 21 MB and runs in the browser with ONNX Runtime Web, on the clinic's own phone. After the first load, it works offline, and no photo or patient detail is uploaded.</li>
   </ul>
 
   <h2 id="data">The data</h2>
@@ -121,7 +121,7 @@
     </div>
     <figcaption>Scores for ISIC_5700648 as details are added in this order.</figcaption>
   </figure>
-  <p>Order matters: adding age, sex, and body site before the mole answer gives a 7% melanoma score and Routine follow-up at that step.</p>
+  <p>Order matters: adding age, sex, and body site before the mole answer gives a 7% melanoma score at that step. Because the mole answer is still unsure, Nevio suggests Refer for review and notes that a yes would mean Refer urgently.</p>
 
   <h3>The same case at each body site</h3>
   <p>With "looks like a mole," age 65, and female held fixed, the body site moves the melanoma score from 56% to 87%, and every site still gives Refer urgently.</p>
@@ -146,7 +146,7 @@
   </figure>
 
   <h2 id="specimens">Eight biopsy-confirmed lesions</h2>
-  <p>The research app ships with eight biopsy-confirmed ISIC images: one melanoma, three basal cell carcinomas, and four seborrheic keratoses. None was used to train the model. With the patient details recorded for each in the ISIC Archive, every suggestion matches its biopsy group.</p>
+  <p>The research app ships with eight biopsy-confirmed ISIC images: one melanoma, three basal cell carcinomas, and four seborrheic keratoses. None was used to train the model. With the patient details recorded for each in the ISIC Archive, every cancer gets a referral. Two of the four seborrheic keratoses also get Refer for review, the cost of a rule that refers whenever the cancer scores add up.</p>
   <figure class="tbl">
     <div class="table">
     <table>
@@ -158,8 +158,8 @@
         <tr><th scope="row">ISIC_6249262<span class="s">Basal cell carcinoma</span></th><td><span class="t t-review">Refer for review</span><span class="s">2 / 94 / 4</span></td><td><span class="t t-review">Refer for review</span><span class="s">1 / 80 / 19</span></td></tr>
         <tr><th scope="row">ISIC_3099700<span class="s">Seborrheic keratosis</span></th><td><span class="t t-routine">Routine follow-up</span><span class="s">6 / 13 / 81</span></td><td><span class="t t-routine">Routine follow-up</span><span class="s">2 / 6 / 92</span></td></tr>
         <tr><th scope="row">ISIC_9178598<span class="s">Seborrheic keratosis</span></th><td><span class="t t-routine">Routine follow-up</span><span class="s">4 / 22 / 73</span></td><td><span class="t t-routine">Routine follow-up</span><span class="s">4 / 12 / 84</span></td></tr>
-        <tr><th scope="row">ISIC_8821098<span class="s">Seborrheic keratosis</span></th><td><span class="t t-routine">Routine follow-up</span><span class="s">12 / 31 / 57</span></td><td><span class="t t-routine">Routine follow-up</span><span class="s">13 / 18 / 69</span></td></tr>
-        <tr><th scope="row">ISIC_6991057<span class="s">Seborrheic keratosis</span></th><td><span class="t t-routine">Routine follow-up</span><span class="s">5 / 42 / 53</span></td><td><span class="t t-routine">Routine follow-up</span><span class="s">4 / 19 / 78</span></td></tr>
+        <tr><th scope="row">ISIC_8821098<span class="s">Seborrheic keratosis</span></th><td><span class="t t-review">Refer for review</span><span class="s">12 / 31 / 57</span></td><td><span class="t t-review">Refer for review</span><span class="s">13 / 18 / 69</span></td></tr>
+        <tr><th scope="row">ISIC_6991057<span class="s">Seborrheic keratosis</span></th><td><span class="t t-review">Refer for review</span><span class="s">5 / 42 / 53</span></td><td><span class="t t-review">Refer for review</span><span class="s">4 / 19 / 78</span></td></tr>
       </tbody>
     </table>
     </div>

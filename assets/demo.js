@@ -4,7 +4,7 @@
 // The model code (metadata encoding, resize, triage rule) is copied from the research app's
 // docs/js/model.js (github.com/WangZi621/SkinCancer-AI, MIT, commit 3d79ac6) so the scores match
 // the app and the outputs shown on the home page. Change both together.
-import { ort, MODEL_MB, RUNTIME_MB, INPUT, encodeMetadata, UNKNOWN, triage, toTensor, feeds as feedsFor, predict as predictWith, loadModel as loadShared } from './nevio-model.js';
+import { ort, MODEL_MB, RUNTIME_MB, INPUT, encodeMetadata, UNKNOWN, triage, unsureAlts, unsureNote, toTensor, feeds as feedsFor, predict as predictWith, loadModel as loadShared } from './nevio-model.js';
 
 // Intermediate layers the research model exposes as extra outputs (app: tools/add_explain_outputs.py).
 // Conv layers are NCHW: [1, channels, height, width].
@@ -359,7 +359,7 @@ function playTrace(stages) {
 el.skip.addEventListener('click', () => { if (replay) replay(); });
 
 const pct = (p) => `${Math.round(p * 100)}%`;
-function show(slot, probs) {
+function show(slot, probs, alts = null) {
   const [mel, ben, oth] = probs;
   const box = el.result.querySelector(`[data-slot="${slot}"]`);
   box.hidden = false;
@@ -367,10 +367,14 @@ function show(slot, probs) {
     box.querySelector(`[data-k="${k}"] .v`).textContent = pct(v);
     box.querySelector(`[data-k="${k}"] .fill`).style.width = `${Math.max(1, v * 100).toFixed(1)}%`;
   }
-  const t = triage(probs);
+  const t = triage(probs, alts);
   const w = box.querySelector('.t');
   w.textContent = t.title;
   w.className = `t t-${t.level}`;
+  let n = box.querySelector('.d-unsure');
+  const note = unsureNote(t);
+  if (note && !n) { n = document.createElement('p'); n.className = 'd-unsure'; box.append(n); }
+  if (n) { n.textContent = note; n.hidden = !note; }
   return t;
 }
 
@@ -394,6 +398,7 @@ el.run.addEventListener('click', async () => {
     const traced = await trace(tensor, meta);
     const photoOnly = both ? await predict(tensor, encodeMetadata(UNKNOWN)) : traced.probs;
     const withDetails = both ? traced.probs : null;
+    const alts = await unsureAlts(session, tensor, both ? patient : UNKNOWN);
     const ms = performance.now() - t0;
     if (current !== s) return;
     el.status.textContent = '';
@@ -403,14 +408,14 @@ el.run.addEventListener('click', async () => {
     await playTrace(stages);
     if (current !== s) return;
     el.result.hidden = false;
-    show('photo', photoOnly);
+    show('photo', photoOnly, withDetails ? null : alts);
     const box = el.result.querySelector('[data-slot="details"]');
-    if (withDetails) show('details', withDetails); else box.hidden = true;
+    if (withDetails) show('details', withDetails, alts); else box.hidden = true;
     el.compare.textContent = withDetails
       ? 'With the patient details above, then from the photo alone, using the same photo and model.'
       : 'From the photo alone. Reset the recorded details to see how they change the scores.';
     el.biopsy.textContent = `${s.biopsy} (${s.group.toLowerCase()})`;
-    el.timing.textContent = `Computed on this device in ${(ms / 1000).toFixed(1)} s (${both ? 'two runs' : 'one run'}), and nothing was uploaded. The trace replays each layer so you can follow it.`;
+    el.timing.textContent = `Computed on this device in ${(ms / 1000).toFixed(1)} s (${(both ? 2 : 1) + (alts ? 2 : 0)} runs), and nothing was uploaded. The trace replays each layer so you can follow it.`;
     el.result.querySelector('h2').focus({ preventScroll: false });
   } catch (err) {
     el.status.textContent = `${err && err.message ? err.message : 'Something went wrong.'} Try again, or open the page in a recent version of Chrome, Edge, Safari, or Firefox.`;

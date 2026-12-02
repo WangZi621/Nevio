@@ -743,7 +743,7 @@ button, summary, .btn { touch-action: manipulation; }
   <div class="wrap hero-top">
     <h1 id="hero-h">Know which skin lesions need a dermatologist first</h1>
     <div class="hero-row">
-      <p class="hero-sub">Nevio scores a dermoscopic photo together with the patient's details and suggests how soon to refer. The whole model runs in the browser on your clinic's computer or phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
+      <p class="hero-sub">Nevio scores a dermoscopic photo together with the patient's details and suggests how soon to refer. The whole model runs in the browser on your clinic's phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
       <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
@@ -899,7 +899,7 @@ button, summary, .btn { touch-action: manipulation; }
         </figure>
         <div>
           <h2 class="h2" id="how-h">It fits inside a normal visit</h2>
-          <p class="lead" style="margin-top:20px">Screenshots from the research app, running the case above. A clinic needs only a computer or phone it already has and a clip-on dermatoscope.</p>
+          <p class="lead" style="margin-top:20px">Screenshots from the research app, running the case above. A clinic needs only a phone it already has and a clip-on dermatoscope.</p>
           <ol class="how-steps">
             <li class="on"><span class="n">1</span><h3>Photograph the lesion</h3><p>Capture an image through a clip-on dermatoscope. The app checks focus, exposure, and contrast before scoring it.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
             <li><span class="n">2</span><h3>Add the patient's details</h3><p>Age, sex, body site, and a few short answers. Every field is optional, and each one can shift the scores.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
@@ -914,7 +914,7 @@ button, summary, .btn { touch-action: manipulation; }
 <section class="privacy" id="privacy" aria-labelledby="privacy-h">
   <div class="wrap">
     <h2 class="statement" id="privacy-h" data-words>Photos never leave the room</h2>
-    <p class="lead" style="margin-top:32px">The model runs in the browser on the clinic's own computer or phone. No photo or patient detail is uploaded to us or to anyone else.</p>
+    <p class="lead" style="margin-top:32px">The model runs in the browser on the clinic's own phone. No photo or patient detail is uploaded to us or to anyone else.</p>
   </div>
   <div class="band band-2" id="band2" aria-hidden="true">
     <div class="band-fallback"></div>
@@ -1075,7 +1075,7 @@ button, summary, .btn { touch-action: manipulation; }
         <details><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. During pilots, clinicians keep full responsibility for every decision.</p></details>
         <details><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion (refer urgently, refer for review, or routine follow-up). Only clinicians and biopsy results can establish a diagnosis.</p></details>
         <details><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>They stay on the clinic's device. The model runs in the browser, so photos and patient details are never uploaded to us or shared with anyone else.</p></details>
-        <details><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser and a clip-on polarized dermatoscope. We lend pilot clinics a dermatoscope for the study.</p></details>
+        <details><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A phone with a modern browser and a clip-on polarized dermatoscope. We lend pilot clinics a dermatoscope for the study.</p></details>
         <details><summary>How well does it work on darker skin?<span class="plus" aria-hidden="true"></span></summary><p>We don't know enough yet. Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</p></details>
         <details><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Free use of Nevio for the study, a loaned clip-on dermatoscope, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
       </div>
@@ -1650,7 +1650,7 @@ window.addEventListener('scroll', () => { if (!ticking) { ticking = true; reques
 window.addEventListener('resize', onScroll);
 onScroll();
 
-const SPECIMENS = {"5700648":{"photo":[0.0644,0.1817,0.7539],"details":[0.8167,0.1653,0.018],"pt":"Refer for review","dt":"Refer urgently","patient":{"age":65,"sex":"female","site":"head/neck","melanocytic":"yes"}},"3099700":{"photo":[0.0647,0.8077,0.1275],"details":[0.0228,0.9214,0.0558],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":30,"sex":"female","site":"anterior torso","diameterMm":8,"melanocytic":"unsure"}},"1464567":{"photo":[0.031,0.0846,0.8844],"details":[0.0424,0.2425,0.7151],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"upper extremity","melanocytic":"unsure"}},"9178598":{"photo":[0.0445,0.7312,0.2243],"details":[0.0388,0.8431,0.1181],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":60,"sex":"male","site":"lateral torso","diameterMm":3,"melanocytic":"unsure"}},"9154271":{"photo":[0.0226,0.015,0.9624],"details":[0.0143,0.0514,0.9343],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"8821098":{"photo":[0.1151,0.5704,0.3145],"details":[0.133,0.6908,0.1762],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":60,"sex":"female","site":"anterior torso","diameterMm":5.4,"melanocytic":"unsure"}},"6249262":{"photo":[0.0209,0.0402,0.939],"details":[0.0126,0.1921,0.7953],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"6991057":{"photo":[0.0531,0.5308,0.4161],"details":[0.0357,0.7769,0.1874],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":50,"sex":"female","site":"lower extremity","diameterMm":3,"melanocytic":"unsure"}}};
+const SPECIMENS = {"5700648":{"photo":[0.0644,0.1817,0.7539],"details":[0.8167,0.1653,0.018],"pt":"Refer for review","dt":"Refer urgently","patient":{"age":65,"sex":"female","site":"head/neck","melanocytic":"yes"}},"3099700":{"photo":[0.0647,0.8077,0.1275],"details":[0.0228,0.9214,0.0558],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":30,"sex":"female","site":"anterior torso","diameterMm":8,"melanocytic":"unsure"}},"1464567":{"photo":[0.031,0.0846,0.8844],"details":[0.0424,0.2425,0.7151],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"upper extremity","melanocytic":"unsure"}},"9178598":{"photo":[0.0445,0.7312,0.2243],"details":[0.0388,0.8431,0.1181],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":60,"sex":"male","site":"lateral torso","diameterMm":3,"melanocytic":"unsure"}},"9154271":{"photo":[0.0226,0.015,0.9624],"details":[0.0143,0.0514,0.9343],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"8821098":{"photo":[0.1151,0.5704,0.3145],"details":[0.133,0.6908,0.1762],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"anterior torso","diameterMm":5.4,"melanocytic":"unsure"}},"6249262":{"photo":[0.0209,0.0402,0.939],"details":[0.0126,0.1921,0.7953],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"6991057":{"photo":[0.0531,0.5308,0.4161],"details":[0.0357,0.7769,0.1874],"pt":"Refer for review","dt":"Refer for review","patient":{"age":50,"sex":"female","site":"lower extremity","diameterMm":3,"melanocytic":"unsure"}}};
 const SITE_RUNS = {"none":{"p":[0.719,0.2663,0.0147],"t":"Refer urgently"},"anterior torso":{"p":[0.5709,0.4106,0.0185],"t":"Refer urgently"},"head/neck":{"p":[0.8167,0.1653,0.018],"t":"Refer urgently"},"lateral torso":{"p":[0.5671,0.4156,0.0173],"t":"Refer urgently"},"lower extremity":{"p":[0.7147,0.2674,0.0179],"t":"Refer urgently"},"oral/genital":{"p":[0.6792,0.3067,0.0141],"t":"Refer urgently"},"palms/soles":{"p":[0.8673,0.1222,0.0105],"t":"Refer urgently"},"posterior torso":{"p":[0.5562,0.4276,0.0162],"t":"Refer urgently"},"upper extremity":{"p":[0.7441,0.2362,0.0196],"t":"Refer urgently"}};
 const LAYERS = {"stem":{"C":48,"H":190,"W":190,"channels":[32,24,27,40]},"b2":{"C":32,"H":95,"W":95,"channels":[2,19,13,10]},"b3":{"C":56,"H":48,"W":48,"channels":[6,44,34,3]},"b4":{"C":112,"H":24,"W":24,"channels":[71,5,25,66]},"b5":{"C":160,"H":24,"W":24,"channels":[133,76,12,49]},"b6":{"C":272,"H":12,"W":12,"channels":[233,201,127,119]},"top":{"C":1792,"H":12,"W":12,"channels":[3,912,1403,1675]}};
 
@@ -1691,7 +1691,7 @@ function readSpec() {
   $$('.spec .spec-view').forEach(v => v.setAttribute('aria-pressed', String(v.closest('.spec') === fig)));
   $('#sr-name').textContent = fig.querySelector('figcaption span').textContent.replace(' (the case below)', '');
   $('#sr-biopsy').textContent = 'Biopsy confirmed: ' + fig.querySelector('figcaption b').textContent.toLowerCase();
-  const lead = probs[0] >= 0.278 ? 0 : probs[2] >= probs[1] ? 2 : 1;
+  const lead = word === 'Refer urgently' ? 0 : word === 'Refer for review' ? (probs[2] >= probs[0] ? 2 : 0) : 1;
   [...srScores.children].forEach((li, i) => {
     tween(li.querySelector('b span'), Math.round(probs[i] * 100), 500);
     li.querySelector('.fill').style.setProperty('--v', probs[i]);

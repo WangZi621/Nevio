@@ -8,7 +8,7 @@
 //   Data        the monthly de-identified export, a full backup for the clinic, restore, erase
 //
 // Text from the person using the app only ever reaches the page as text (textContent, .value).
-import { loadModel, toTensor, encodeMetadata, UNKNOWN, predict, triage } from '/assets/nevio-model.js';
+import { loadModel, toTensor, encodeMetadata, UNKNOWN, predict, triage, unsureAlts, unsureNote } from '/assets/nevio-model.js';
 import { checkPhoto } from './quality.js';
 import * as store from './store.js';
 import { LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
@@ -323,7 +323,7 @@ function goStep(n, focus = true) {
   $('#next').textContent = n === 5 ? (W.practice ? 'Finish practice' : 'Save case') : 'Next';
   $('#next').disabled = n === 4 && !W.probs;
   if (n === 4) runNevio();
-  if (n === 5) $('#first-was').textContent = `Your decision before Nevio: ${LEVEL_LABEL[W.first]}. Nevio suggested: ${LEVEL_LABEL[triage(W.probs).level]}.`;
+  if (n === 5) $('#first-was').textContent = `Your decision before Nevio: ${LEVEL_LABEL[W.first]}. Nevio suggested: ${LEVEL_LABEL[triage(W.probs, W.alts).level]}.`;
   if (focus) $(`.step[data-step="${n}"] h2`).focus();
 }
 
@@ -386,6 +386,7 @@ async function runNevio() {
     const step = W.step;
     W.probs = await predict(session, W.tensor, encodeMetadata(given ? p : UNKNOWN));
     W.photoOnly = given ? await predict(session, W.tensor, encodeMetadata(UNKNOWN)) : W.probs;
+    W.alts = await unsureAlts(session, W.tensor, given ? p : UNKNOWN);
     W.details = p;
     status.textContent = '';
     if (W.step === step) { renderScores(); $('#next').disabled = false; }
@@ -398,7 +399,7 @@ async function runNevio() {
 }
 
 function renderScores() {
-  const t = triage(W.probs);
+  const t = triage(W.probs, W.alts);
   const word = $('#r-word');
   word.className = `suggestion ${t.level}`;
   word.textContent = t.title;
@@ -410,13 +411,14 @@ function renderScores() {
     if (!reduceMotion.matches) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = `${v * 100}%`; }));
   }
   const po = W.photoOnly, same = po === W.probs;
-  $('#r-photo-only').textContent = same ? 'No patient details were given, so this is from the photo alone.'
-    : `From the photo alone: melanoma ${pct(po[0])}, other skin cancer ${pct(po[2])}, benign ${pct(po[1])} (${LEVEL_LABEL[triage(po).level]}).`;
+  const note = unsureNote(t);
+  $('#r-photo-only').textContent = (note ? note + ' ' : '') + (same ? 'No patient details were given, so this is from the photo alone.'
+    : `From the photo alone: melanoma ${pct(po[0])}, other skin cancer ${pct(po[2])}, benign ${pct(po[1])} (${LEVEL_LABEL[triage(po).level]}).`);
   $('#result').hidden = false;
 }
 
 async function save() {
-  const p = W.details, q = W.quality, t = triage(W.probs), tp = triage(W.photoOnly);
+  const p = W.details, q = W.quality, t = triage(W.probs, W.alts), tp = triage(W.photoOnly);
   const build = (s, seq) => {
     const now = new Date().toISOString();
     return {

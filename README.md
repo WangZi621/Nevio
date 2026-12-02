@@ -5,7 +5,7 @@
 Nevio is a research-stage AI skin lesion triage tool for primary care clinics. A clinician photographs a skin
 spot through a clip-on dermatoscope and enters up to 17 patient details. Nevio returns three scores (melanoma,
 other skin cancer, benign) and one suggestion: Refer urgently, Refer for review, or Routine follow-up. The model
-runs in the browser on the clinic's own computer or phone, so photos never leave the room. It is not FDA-cleared
+runs in the browser on the clinic's own phone, so photos never leave the room. It is not FDA-cleared
 and it does not diagnose; the clinician decides.
 
 On 9,080 biopsy-confirmed ISIC images held out from training, Nevio's melanoma score reached an AUC of 0.940,
