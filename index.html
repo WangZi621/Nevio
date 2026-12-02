@@ -743,7 +743,7 @@ button, summary, .btn { touch-action: manipulation; }
   <div class="wrap hero-top">
     <h1 id="hero-h">Know which skin lesions need a dermatologist first</h1>
     <div class="hero-row">
-      <p class="hero-sub">Nevio scores a dermoscopic photo together with the patient's details and suggests how soon to refer. The whole model runs in the browser on your clinic's phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
+      <p class="hero-sub">Nevio scores a dermoscopic photo together with the patient's details and suggests how soon to refer. On the same outside datasets, it outscored three published AI systems, including the ISIC 2020 winner. The whole model runs in the browser on your clinic's phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
       <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
@@ -934,8 +934,8 @@ button, summary, .btn { touch-action: manipulation; }
 <section class="evidence" id="evidence" aria-labelledby="evidence-h">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="evidence-h">Ahead of the ISIC 2020 winner and two other published AI systems, on the same outside datasets</h2>
-      <p class="lead">On held-out patients in MIDAS, Stanford's set of biopsy-confirmed lesions, our newest model, v11, reached a melanoma AUC of 0.92 on dermatoscope photos, against 0.82 for ADAE, the ISIC 2020 winner. With a dermatoscope, it catches cancers about as often as dermatologists. Retrospective tests, not a clinical study.</p>
+      <h2 class="h2" id="evidence-h">Ahead of three published AI systems, including the ISIC 2020 winner</h2>
+      <p class="lead">On the same outside datasets, our newest model, v11, outscored ADAE, the ISIC 2020 winner, ModelDerm and Han et al. 2020. On held-out patients in MIDAS, Stanford's set of biopsy-confirmed lesions, it reached a melanoma AUC of 0.92 on dermatoscope photos, against 0.82 for ADAE, and with a dermatoscope it catches cancers as often as dermatologists. Its dedicated patient-data branch also beat the method the ISIC 2024 winners used. Retrospective tests, not a clinical study.</p>
     </div>
     <div class="arrays">
       <div>
@@ -958,6 +958,7 @@ button, summary, .btn { touch-action: manipulation; }
         <div><dt>Melanoma AUC, MIDAS dermatoscope photos</dt><dd>0.92</dd><dt class="note">ADAE, the ISIC 2020 winner: 0.82. AUC measures how well a score ranks cancers above benign lesions; 1.0 is perfect.</dt></div>
         <div><dt>Cancer AUC, Korean dataset</dt><dd>0.92</dd><dt class="note">Han et al. 2020: 0.86</dt></div>
         <div><dt>Cancer AUC, MIDAS camera photos</dt><dd>0.79</dd><dt class="note">ModelDerm: 0.68</dt></div>
+        <div><dt>Patient-data branch vs the ISIC 2024 winners' method</dt><dd>+0.072</dd><dt class="note">Cancer AUC gain on Brazil's PAD-UFES-20 phone photos, with +0.035 on MIDAS and +0.008 on Korea. All three significant, even with their method tuned on each test set.</dt></div>
       </dl>
       <div class="limits">
         <h3>What these numbers don't show</h3>

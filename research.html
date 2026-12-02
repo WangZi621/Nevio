@@ -53,7 +53,7 @@
   <p class="meta">Research summary. Updated December 2, 2026. Not a clinical study. Nevio is not FDA-cleared and does not diagnose.</p>
 
   <div class="answer">
-    <p>Our newest model, v11, scored higher than three published AI systems on the same outside datasets, including ADAE, the ISIC 2020 winner. On held-out patients in Stanford's MIDAS dataset, its melanoma AUC on dermatoscope photos was 0.92, against 0.82 for ADAE. With a dermatoscope it caught 81.9% of cancers at 80% specificity, about as often as the 78% reported for dermatologists in that study. On ordinary camera photos it still trails them. The demo and research app still run v3, the earlier model described further down.</p>
+    <p>Our newest model, v11, scored higher than three published AI systems on the same outside datasets, including ADAE, the ISIC 2020 winner, and its patient-data branch beat the method the ISIC 2024 winners used. On held-out patients in Stanford's MIDAS dataset, its melanoma AUC on dermatoscope photos was 0.92, against 0.82 for ADAE. With a dermatoscope it caught 81.9% of cancers at 80% specificity, about as often as the 78% reported for dermatologists in that study. On ordinary camera photos it still trails them. The demo and research app still run v3, the earlier model described further down.</p>
   </div>
 
   <div class="figs">
@@ -77,6 +77,23 @@
     </table>
     </div>
     <figcaption>v11 on held-out patients; the published systems on the whole datasets. Side by side, not head-to-head. v11's way of combining the photo with patient details also beat the approach the ISIC 2024 winners used, on all three outside test sets.</figcaption>
+  </figure>
+
+  <h3 id="v11-patient">Our patient-data branch</h3>
+  <p>Most skin AI reads only the photo. Nevio's network has a dedicated branch for the patient's details, such as age, sex, body site and a few short answers, built in beside the image branch. It adjusts how the network reads each photo, and it is trained with details randomly left out, so it still works when a clinician skips a question. On the outside test sets, adding the patient's details raised v11's cancer AUC by 0.041 on Brazil's PAD-UFES-20 phone photos, 0.015 on MIDAS and 0.020 on the Korean dataset.</p>
+  <p>The top teams in ISIC 2024 handled patient data another way: a separate gradient-boosted model that combines the image score with the patient's details. We tested that recipe against our branch on all three outside test sets, and tuned it on each test set's own patients to give it every advantage. Our branch still won on all three, and stacking their recipe on top of ours added nothing.</p>
+  <figure class="tbl">
+    <div class="table">
+    <table>
+      <thead><tr><th scope="col">Outside test set</th><th scope="col" class="n">Our branch ahead by (cancer AUC)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">PAD-UFES-20, Brazil, phone photos</th><td class="n">+0.072</td></tr>
+        <tr><th scope="row">MIDAS, United States</th><td class="n">+0.035</td></tr>
+        <tr><th scope="row">Korean dataset</th><td class="n">+0.008</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figcaption>Each difference is statistically significant. The ISIC 2024 winners' recipe was tuned on each test set's own patients; our branch never was.</figcaption>
   </figure>
 
   <h3 id="v11-derm">Against dermatologists</h3>

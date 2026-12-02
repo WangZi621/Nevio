@@ -9,7 +9,8 @@ runs in the browser on the clinic's own phone, so photos never leave the room. I
 and it does not diagnose; the clinician decides.
 
 Nevio's newest model, v11, scored higher than the ISIC 2020 winner (ADAE), Han et al. 2020 and ModelDerm on the
-same outside datasets, with a melanoma AUC of 0.92 on MIDAS dermatoscope photos (ADAE: 0.82). On held-out
+same outside datasets, with a melanoma AUC of 0.92 on MIDAS dermatoscope photos (ADAE: 0.82). Its dedicated patient-data
+branch beat the method the ISIC 2024 winners used on all three outside test sets. On held-out
 patients in MIDAS it reached a cancer AUC of 0.881 on dermatoscope photos and caught 81.9% of cancers at 80% specificity, against 78% for dermatologists in the MIDAS
 study. Across all photos, camera photos included, it reached 0.828 and 66.8%. The demo and app still run v3
 (melanoma AUC 0.940 on 9,080 held-out ISIC images) until v11 is packaged. These are retrospective tests, not a
