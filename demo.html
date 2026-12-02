@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://nevio.systems/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nevio: know which skin spots need a dermatologist first, over an illustrated skin cross-section">
+<meta property="og:image:alt" content="Nevio: know which skin lesions need a dermatologist first, over an illustrated skin cross-section">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#05080A">
 <meta name="color-scheme" content="dark light">
@@ -27,7 +27,7 @@
 <link rel="preload" href="/assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/page.css">
 <link rel="stylesheet" href="/assets/demo.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"WebPage","@id":"https://nevio.systems/demo.html#webpage","url":"https://nevio.systems/demo.html","name":"Try Nevio live: the research model on biopsy-confirmed photos","description":"Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos, with their recorded patient details. See the three scores and the triage suggestion. Nothing is uploaded.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"inLanguage":"en","dateModified":"2026-11-30"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Try it live","item":"https://nevio.systems/demo.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"WebPage","@id":"https://nevio.systems/demo.html#webpage","url":"https://nevio.systems/demo.html","name":"Try Nevio live: the research model on biopsy-confirmed photos","description":"Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos, with their recorded patient details. See the three scores and the triage suggestion. Nothing is uploaded.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"inLanguage":"en","dateModified":"2026-12-02"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Try it live","item":"https://nevio.systems/demo.html"}]}]}</script>
 <script type="module" src="/assets/demo.js"></script>
 </head>
 <body>
@@ -51,8 +51,8 @@
 <main id="main" class="demo">
   <p class="crumbs"><a href="/">Nevio</a> / Try it live</p>
   <h1>Try the model on biopsy-confirmed photos</h1>
-  <p class="lead">Pick one of eight public photos from the ISIC Archive and run the same research model the pilot app uses. Each photo comes with the patient details recorded for it; change any of them to see how the answer moves. It runs in this browser. Nothing is uploaded.</p>
-  <p class="notice">Sample photos only. This demo doesn't take uploads and is not for use on patients. Nevio is research-stage, not FDA-cleared, and does not diagnose.</p>
+  <p class="lead">Pick one of eight public photos from the ISIC Archive and run the same research model the pilot app uses. Each photo comes with the patient details recorded for it, and you can change any of them to see how the scores shift. Everything runs in this browser, and nothing is uploaded.</p>
+  <p class="notice">Sample photos only. This demo doesn't accept uploads and must not be used on patients. Nevio is an investigational research tool, is not FDA-cleared, and does not diagnose.</p>
 
   <noscript><p class="notice">The live demo needs JavaScript. The <a href="/research.html#specimens">research page</a> lists the model's real outputs on these eight photos.</p></noscript>
 
@@ -99,7 +99,7 @@
       <h2 id="d-th">Inside the model, for this photo</h2>
       <button class="btn btn-ghost" type="button" id="d-skip">Show the result now</button>
     </div>
-    <p class="d-note">Every tile below was computed from this photo, on this device: the four strongest channels of each layer in the image branch, where the model looked, the patient branch, and the layers that combine them into three scores.</p>
+    <p class="d-note">Every tile below was computed from this photo, on this device: the four strongest channels of each layer in the image branch, the attention map, the patient branch, and the layers that combine them into three scores.</p>
     <div class="tr-progress">
       <span class="tr-bar" aria-hidden="true"><i id="d-tbar"></i></span>
       <span class="tr-step" id="d-tstep">Layer 0 of 19</span>
@@ -137,7 +137,7 @@
 
   <section class="d-next" aria-labelledby="d-nh">
     <h2 id="d-nh">See it with your own patients</h2>
-    <p>That happens in a free research pilot, with your clinicians making every decision and photos staying on your clinic's devices. For primary care practices and community health centers in southeastern Pennsylvania, starting 2027.</p>
+    <p>That happens in a free research pilot for primary care practices and community health centers in southeastern Pennsylvania, starting in 2027. Your clinicians make every decision, and photos stay on your clinic's devices.</p>
     <p>Or email <a href="mailto:hello@nevio.systems?subject=Nevio%20pilot">hello@nevio.systems</a> and we'll reply.</p>
     <div class="actions">
       <a class="btn" href="/#pilot">Request a free pilot</a>
@@ -150,7 +150,7 @@
   <div class="foot-in">
     <div>
       <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
-      <p>Dermoscopic images via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271 and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098 and ISIC_6991057 by Dr. Cristian Navarrete et al. The model runs with ONNX Runtime Web (MIT, Microsoft).</p>
+      <p>Dermoscopic images via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. The model runs with ONNX Runtime Web (MIT, Microsoft).</p>
     </div>
     <div>
       <ul class="foot-nav">

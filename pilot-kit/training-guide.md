@@ -9,16 +9,16 @@ About 30 minutes, at the setup visit. Run the practice case together before the 
    - Chrome or Edge on a computer or Android: choose **Install** in the address bar or the browser menu.
    - iPhone or iPad: tap **Share**, then **Add to Home Screen**.
    - Safari on a Mac: **File**, then **Add to Dock**.
-3. Set up: enter the **site code** from the welcome email (S01, S02 and so on) and, if you like, your initials or a clinician code. Tick the two study checks.
+3. Set up: enter the **site code** from the welcome email (S01, S02, and so on) and, if you like, your initials or a clinician code. Check the two study boxes.
 4. Stay online until the Cases page says **Ready to work without internet**. The model (about 35 MB with its runtime) downloads once.
 5. Choose **Practice with a sample photo**. It runs a biopsy-confirmed melanoma from the ISIC Archive through every step and saves nothing. With the recorded details it should say **Refer urgently**, melanoma 82%.
 
 ## Each patient
 
-1. **Consent.** Only patients who agreed to take part, as the study's consent process says. Tick the consent box.
+1. **Consent.** Only patients who agreed to take part, as the study's consent process says. Check the consent box.
 2. **Photo.** Choose **Take a photo** (phones) or **Choose a photo** (computers, or a photo already taken). Through the dermatoscope, spot in the middle, polarized light on, lens flat on the skin.
-   - The app checks focus, exposure, contrast and resolution. If a check fails, retake it. Use **Use this photo anyway** only when a retake isn't possible; it's recorded.
-3. **Details.** Age, sex, body site, whether it looks like a mole, diameter, skin type. All optional. **Never type a name, date of birth or record number anywhere in the app.**
+   - The app checks focus, exposure, contrast, and resolution. If a check fails, retake it. Use **Use this photo anyway** only when a retake isn't possible; it's recorded.
+3. **Details.** Age, sex, body site, whether it looks like a mole, diameter, skin type. All optional. **Never type a name, date of birth, or record number anywhere in the app.**
 4. **Your decision, before Nevio.** What you'd do without Nevio. Be honest: the study compares this with your final decision.
 5. **Nevio's suggestion.** Three scores and one suggestion, computed on the device. The line on the melanoma bar is the 27.8% cutoff.
 6. **Your final decision.** What you'll actually do. If you're concerned about a spot, refer it, whatever Nevio says.
@@ -26,7 +26,7 @@ About 30 minutes, at the setup visit. Run the practice case together before the 
 
 ## When results come back
 
-Open **Cases**, filter **Needs an outcome**, open the case and add:
+Open **Cases**, filter **Needs an outcome**, open the case, and add:
 - whether a dermatologist saw it, and how urgently they think it needed seeing;
 - the dermatologist's diagnosis;
 - the biopsy result, if there was a biopsy.
@@ -35,7 +35,7 @@ A case counts in the results once it has a biopsy result or the dermatologist's 
 
 ## Each month
 
-Open **Data**, choose **Export for the study**, and send the file as your study agreement says. It holds no names, dates of birth, record numbers or photos.
+Open **Data**, choose **Export for the study**, and send the file as your study agreement says. It holds no names, dates of birth, record numbers, or photos.
 
 Also choose **Back up this device** now and then, and keep that file at the clinic: it is a full copy, with dates, in case the browser's data is cleared. Don't send the backup to the Nevio team.
 

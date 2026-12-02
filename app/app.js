@@ -339,7 +339,7 @@ async function next() {
   if (n === 1) {
     if (!$('#c-consent').checked) return stepError(1, "Confirm the patient's consent first.");
     if (!W.bitmap) return stepError(1, 'Add a photo of the spot.');
-    if (!W.quality.ok && !W.override) return stepError(1, 'Retake the photo, or tick "Use this photo anyway".');
+    if (!W.quality.ok && !W.override) return stepError(1, 'Retake the photo, or check "Use this photo anyway".');
     stepError(1);
   }
   if (n === 2) {

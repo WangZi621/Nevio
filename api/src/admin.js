@@ -324,7 +324,7 @@ ${s.clinic} is set up as Nevio pilot site ${s.code}.${study} Here's how to start
 3. The first time it opens, enter your site code: ${s.code}.
 4. For each patient enrolled in the study, record a case: the photo, the details, your own decision, then Nevio's suggestion and your final decision. Write the case ID in the patient's record.
 5. When the dermatologist's decision or the biopsy result comes back, open the case and add it.
-6. At the end of each month, choose Export and send us the file. It holds no names, dates of birth or photos.
+6. At the end of each month, choose Export and send us the file. It holds no names, dates of birth, or photos.
 
 We'll go through all of this at the setup visit. Reply here with any questions.
 
@@ -337,13 +337,13 @@ function playbook() {
   const step = (n, title, text) => `<li><h3>${n}. ${esc(title)}</h3><p>${text}</p></li>`;
   return `<p class="lead">From a pilot request to knowing whether Nevio works. The stage names match the requests page.</p>
 <ol class="play">
-${step(1, 'Request arrives', 'It lands here as <b>New</b> (and in the team inbox). Reply within two working days with the <i>First reply</i> draft, then set the stage to <b>Replied</b>.')}
-${step(2, 'Short call', 'Show Nevio on a real case (the demo page works), answer questions and check the fit: primary care, southeastern Pennsylvania, one clinician who will lead it, and a way to log the dermatologist\'s decision and biopsy result. Set <b>Call held</b>.')}
+${step(1, 'Request arrives', 'It lands here as <b>New</b> (and in the team inbox). Reply within two business days with the <i>First reply</i> draft, then set the stage to <b>Replied</b>.')}
+${step(2, 'Short call', 'Show Nevio on a real case (the demo page works), answer questions, and check the fit: primary care, southeastern Pennsylvania, one clinician who will lead it, and a way to log the dermatologist\'s decision and biopsy result. Set <b>Call held</b>.')}
 ${step(3, 'Letter of interest', `Send the <i>After the call</i> draft with the <a href="${KIT}letter-of-interest.md">letter of interest</a> attached. When it comes back signed, set <b>Letter of interest</b>.`)}
 ${step(4, 'IRB approval', `One protocol covers every site, led by a clinician investigator. Signed letters go in with the application. <a href="${KIT}study-protocol.md">Study protocol outline</a> and <a href="${KIT}irb-checklist.md">IRB checklist</a>.`)}
-${step(5, 'Enroll the site', 'On the request, choose Enroll. The site gets a code (S01, S02 and so on). Its page has the checklist: app access, the welcome email, the setup visit and training.')}
+${step(5, 'Enroll the site', 'On the request, choose Enroll. The site gets a code (S01, S02, and so on). Its page has the checklist: app access, the welcome email, the setup visit, and training.')}
 ${step(6, 'Run the pilot', `Clinicians record each consenting patient in the pilot app at <a href="${APP_URL}">${APP_URL}</a>: the photo, the details, their own decision, Nevio's suggestion, their final decision. Later they add the dermatologist's decision and the biopsy result. Nothing leaves the device until the clinic exports it.`)}
-${step(7, 'See whether it works', 'Each month the site sends its export file (no names, dates of birth or photos). Open the pilot app, choose Results, and load every site\'s file: it shows Nevio\'s sensitivity and specificity against biopsy, its agreement with dermatologists, and whether clinicians decided better with Nevio than without.')}
+${step(7, 'See whether it works', 'Each month the site sends its export file (no names, dates of birth, or photos). Open the pilot app, choose Results, and load every site\'s file: it shows Nevio\'s sensitivity and specificity against biopsy, its agreement with dermatologists, and whether clinicians decided better with Nevio than without.')}
 ${step(8, 'Close', 'Final export, a summary for the clinic, and set the site to <b>Closed</b>. Closed sites are deleted two years later.')}
 </ol>
 <p class="m">Everything for the study, in one place: <a href="${KIT}README.md">the pilot kit</a>.</p>`;

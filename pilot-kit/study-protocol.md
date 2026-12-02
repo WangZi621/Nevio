@@ -38,7 +38,7 @@ One lesion per patient visit, chosen by the clinician before any photo is taken,
 ## 5. Procedures
 
 1. Consent by the study's consent process.
-2. A dermoscopic photo through a clip-on polarized dermatoscope, in the Nevio pilot app. The app checks focus, exposure and contrast; the clinician retakes a photo that fails, or records that it was used anyway.
+2. A dermoscopic photo through a clip-on polarized dermatoscope, in the Nevio pilot app. The app checks focus, exposure, and contrast; the clinician retakes a photo that fails, or records that it was used anyway.
 3. Patient details the model reads (age, sex, body site, whether the lesion looks like a mole, diameter, Fitzpatrick skin type), each optional.
 4. The clinician's own triage decision, before Nevio.
 5. Nevio's three scores and suggestion, shown on the device.
@@ -56,7 +56,7 @@ All proportions with Wilson 95% confidence intervals; agreement as linear weight
 ## 7. Data
 
 - No photos are stored. The app scores the photo on the device and keeps only the scores.
-- Cases are kept on the clinic's devices. The monthly export contains no names, dates of birth, record numbers, photos or full dates (the year only; ages of 90 or more grouped), meeting the HIPAA Safe Harbor standard for de-identified data.
+- Cases are kept on the clinic's devices. The monthly export contains no names, dates of birth, record numbers, photos, or full dates (the year only; ages of 90 or more grouped), meeting the HIPAA Safe Harbor standard for de-identified data.
 - The link between case ID and patient stays in the clinic's own records and is never sent to the sponsor.
 - Exports are sent to the sponsor as the data agreement with each site says, and kept for two years after the study ends (21 CFR 812.140).
 - The column definitions are in [data-dictionary.md](data-dictionary.md).
@@ -69,10 +69,10 @@ The IRB makes the significant or non-significant risk decision. If it decides th
 
 ## 9. Regulatory
 
-- Investigational device labeling, shown in the app, on the referral note and here: "CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use." (21 CFR 812.5)
+- Investigational device labeling, shown in the app, on the referral note, and here: "CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use." (21 CFR 812.5)
 - Informed consent under 21 CFR 50; IRB review under 21 CFR 56; the abbreviated requirements of 21 CFR 812.2(b) for a non-significant risk study.
 - No promotion or commercialization of Nevio during the study (21 CFR 812.7). Nevio is free to sites.
-- Adverse events: any missed cancer found later, or any harm the clinician links to the study, is reported to the principal investigator within 5 working days and to the IRB as it requires.
+- Adverse events: any missed cancer found later, or any harm the clinician links to the study, is reported to the principal investigator within 5 business days and to the IRB as it requires.
 
 ## 10. Stopping and review
 

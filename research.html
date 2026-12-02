@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Nevio was tested: model, data and results | Nevio</title>
+<title>How Nevio was tested: model, data, and results | Nevio</title>
 <meta name="description" content="Nevio's skin lesion triage model, tested on 9,080 biopsy-confirmed images it never saw: melanoma AUC 0.940, sensitivity 90.0%, specificity 81.5%, and the limits.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://nevio.systems/research.html">
@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://nevio.systems/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nevio: know which skin spots need a dermatologist first, over an illustrated skin cross-section">
+<meta property="og:image:alt" content="Nevio: know which skin lesions need a dermatologist first, over an illustrated skin cross-section">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#05080A">
 <meta name="color-scheme" content="dark light">
@@ -49,11 +49,11 @@
 <main id="main">
   <p class="crumbs"><a href="/">Nevio</a> / Research</p>
   <h1>How Nevio was built and tested</h1>
-  <p class="lead">Nevio is a research-stage triage tool for skin spots seen in primary care. This page sets out what the model reads, the data behind it, the results, and what those results don't show.</p>
-  <p class="meta">Research summary. Updated December 1, 2026. Not a clinical study. Nevio is not FDA-cleared and does not diagnose.</p>
+  <p class="lead">Nevio is a research-stage triage tool for skin lesions seen in primary care. This page sets out what the model uses, the data behind it, the results, and what those results don't show.</p>
+  <p class="meta">Research summary. Updated December 2, 2026. Not a clinical study. Nevio is not FDA-cleared and does not diagnose.</p>
 
   <div class="answer">
-    <p>On 9,080 biopsy-confirmed ISIC images held out from training, Nevio's melanoma score reached an AUC of 0.940. At a 27.8% cutoff it flagged 90.0% of melanomas (sensitivity) and left 81.5% of other spots unflagged (specificity). Across its three classes, the AUC was 93.2% and the accuracy 78.6%.</p>
+    <p>On 9,080 biopsy-confirmed ISIC images held out from training, Nevio's melanoma score reached an AUC of 0.940. At a 27.8% cutoff, it flagged 90.0% of melanomas (sensitivity) and left 81.5% of other lesions unflagged (specificity). Across its three classes, the AUC was 93.2% and the accuracy 78.6%.</p>
   </div>
 
   <div class="figs">
@@ -63,13 +63,13 @@
     <div><b>9,080</b><span>Biopsy-confirmed test images the model never saw</span></div>
   </div>
 
-  <h2 id="model">What the model reads</h2>
-  <p>A clinician photographs a skin spot through a clip-on dermatoscope and enters up to 17 patient details: age, sex, body site and a few short answers. Every detail is optional, and each one can change the answer.</p>
+  <h2 id="model">What the model uses</h2>
+  <p>A clinician photographs a skin lesion through a clip-on dermatoscope and enters up to 17 patient details: age, sex, body site, and a few short answers. Every detail is optional, and each one can shift the scores.</p>
   <ul>
-    <li><strong>Image branch.</strong> An EfficientNet-B4 network reads the dermoscopic photo.</li>
-    <li><strong>Patient branch.</strong> A second branch reads the 17 patient details, and the two are combined.</li>
-    <li><strong>Output.</strong> Three scores, one for each group: melanoma; other skin cancer (basal and squamous cell carcinoma); benign. Then one suggestion: Refer urgently, Refer for review, or Routine follow-up. A melanoma score above the 27.8% cutoff gives Refer urgently.</li>
-    <li><strong>Where it runs.</strong> The whole model is about 21 MB and runs in the browser with ONNX Runtime Web, on the clinic's own computer or phone. After the first load it works offline, and no photo or patient detail is uploaded.</li>
+    <li><strong>Image branch.</strong> An EfficientNet-B4 network processes the dermoscopic photo.</li>
+    <li><strong>Patient branch.</strong> A second branch encodes the 17 patient details, and the network combines the two branches.</li>
+    <li><strong>Output.</strong> Three scores, one for each group: melanoma; other skin cancer (basal and squamous cell carcinoma); benign. Then one suggestion: Refer urgently, Refer for review, or Routine follow-up. A melanoma score at or above the 27.8% cutoff gives Refer urgently.</li>
+    <li><strong>Where it runs.</strong> The whole model is about 21 MB and runs in the browser with ONNX Runtime Web, on the clinic's own computer or phone. After the first load, it works offline, and no photo or patient detail is uploaded.</li>
   </ul>
 
   <h2 id="data">The data</h2>
@@ -81,11 +81,11 @@
     <table>
       <thead><tr><th scope="col">Measure</th><th scope="col" class="n">Result</th><th scope="col">What it means</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Melanoma AUC</th><td class="n">0.940</td><td>How well the melanoma score ranks melanomas above everything else. 1.0 is perfect, 0.5 is a coin flip.</td></tr>
-        <tr><th scope="row">Melanoma sensitivity</th><td class="n">90.0%</td><td>At a 27.8% cutoff, 180 of every 200 melanomas scored above it, so Nevio suggested an urgent referral.</td></tr>
-        <tr><th scope="row">Melanoma specificity</th><td class="n">81.5%</td><td>At the same cutoff, 163 of every 200 other spots scored below it and were not flagged for melanoma.</td></tr>
-        <tr><th scope="row">Three-class AUC</th><td class="n">93.2%</td><td>The same ranking measure across melanoma, other skin cancer and benign. It is an AUC, not an accuracy.</td></tr>
-        <tr><th scope="row">Three-class accuracy</th><td class="n">78.6%</td><td>How often the top score matched the biopsy. Nevio is tuned to flag borderline spots rather than miss a cancer.</td></tr>
+        <tr><th scope="row">Melanoma AUC</th><td class="n">0.940</td><td>How well the melanoma score ranks melanomas above everything else. 1.0 is perfect; 0.5 is a coin flip.</td></tr>
+        <tr><th scope="row">Melanoma sensitivity</th><td class="n">90.0%</td><td>At a 27.8% cutoff, 180 of every 200 melanomas scored at or above it, so Nevio suggested an urgent referral.</td></tr>
+        <tr><th scope="row">Melanoma specificity</th><td class="n">81.5%</td><td>At the same cutoff, 163 of every 200 other lesions scored below it and were not flagged for melanoma.</td></tr>
+        <tr><th scope="row">Three-class AUC</th><td class="n">93.2%</td><td>The same ranking measure across melanoma, other skin cancer, and benign. It is an AUC, not an accuracy.</td></tr>
+        <tr><th scope="row">Three-class accuracy</th><td class="n">78.6%</td><td>How often the top score matched the biopsy. The cutoff favors flagging borderline lesions over missing a cancer.</td></tr>
       </tbody>
     </table>
     </div>
@@ -95,10 +95,10 @@
 
   <h2 id="limits">What these results don't show</h2>
   <ul>
-    <li>It was one 80/20 split of ISIC Archive images, not a clinical study.</li>
-    <li>The 27.8% cutoff was set on those same test images, so a fully separate test set comes next, followed by testing in clinics.</li>
-    <li>Public skin image collections have few images of darker skin, and so does ours. Fixing that is a main goal of the <a href="/pilot.html">pilots</a>.</li>
-    <li>Nevio does not diagnose. It suggests how soon to refer a spot. Clinicians make every decision, and diagnosis stays with clinicians and biopsy.</li>
+    <li>Results come from one 80/20 split of ISIC Archive images, not a clinical study.</li>
+    <li>The 27.8% cutoff was set on those same test images, so a fully separate test set comes next, then testing in clinics.</li>
+    <li>Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the <a href="/pilot.html">pilots</a>.</li>
+    <li>Nevio does not diagnose; it suggests how soon to refer a lesion. Clinicians make every decision, and only clinicians and biopsy results establish a diagnosis.</li>
   </ul>
 
   <h2 id="case">A real case, scored step by step</h2>
@@ -106,7 +106,7 @@
     <img src="/img/specimens/ISIC_5700648.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of ISIC_5700648, a biopsy-confirmed melanoma in situ">
     <figcaption>ISIC_5700648, a biopsy-confirmed melanoma in situ from the ISIC Archive. Photo by Memorial Sloan Kettering Cancer Center, CC BY 4.0. The model was not trained on it.</figcaption>
   </figure>
-  <p>From the photo alone, the model's top score for this spot is other skin cancer. As the clinician adds details one at a time, the melanoma score rises and the suggestion changes to an urgent referral. These are real outputs of the research model.</p>
+  <p>From the photo alone, the model's top score for this lesion is other skin cancer. As the clinician adds details one at a time, the melanoma score rises and the suggestion changes to an urgent referral. These are real outputs of the research model.</p>
   <figure class="tbl">
     <div class="table wide">
     <table>
@@ -121,10 +121,10 @@
     </div>
     <figcaption>Scores for ISIC_5700648 as details are added in this order.</figcaption>
   </figure>
-  <p>Order matters. Adding age, sex and body site before the mole answer gives a 7% melanoma score and Routine follow-up at that step.</p>
+  <p>Order matters: adding age, sex, and body site before the mole answer gives a 7% melanoma score and Routine follow-up at that step.</p>
 
   <h3>The same case at each body site</h3>
-  <p>With "looks like a mole", age 65 and female held fixed, the body site moves the melanoma score from 56% to 87%. Every site still gives Refer urgently.</p>
+  <p>With "looks like a mole," age 65, and female held fixed, the body site moves the melanoma score from 56% to 87%, and every site still gives Refer urgently.</p>
   <figure class="tbl">
     <div class="table">
     <table>
@@ -145,8 +145,8 @@
     <figcaption>Melanoma score for ISIC_5700648 by body site, highest first. Every site gives Refer urgently.</figcaption>
   </figure>
 
-  <h2 id="specimens">Eight biopsy-confirmed spots</h2>
-  <p>The research app ships with eight biopsy-confirmed ISIC images: one melanoma, three basal cell carcinomas and four seborrheic keratoses. None was used to train the model. With the patient details recorded for each in the ISIC Archive, every suggestion matches its biopsy group.</p>
+  <h2 id="specimens">Eight biopsy-confirmed lesions</h2>
+  <p>The research app ships with eight biopsy-confirmed ISIC images: one melanoma, three basal cell carcinomas, and four seborrheic keratoses. None was used to train the model. With the patient details recorded for each in the ISIC Archive, every suggestion matches its biopsy group.</p>
   <figure class="tbl">
     <div class="table">
     <table>
@@ -174,7 +174,7 @@
   <ul>
     <li>First place in Computer Science at the 2026 Delaware Valley Science Fair.</li>
     <li>Paper accepted to IEEE HealthCom 2026 and presented in New York in October 2026.</li>
-    <li>Awards and funding from Thermo Fisher Scientific, Johnson &amp; Johnson and Merck.</li>
+    <li>Awards and funding from Thermo Fisher Scientific, Johnson &amp; Johnson, and Merck.</li>
   </ul>
   <figure class="event">
     <div class="event-grid">
@@ -183,11 +183,11 @@
       <img src="/img/event/healthcom-poster.webp" width="480" height="640" loading="lazy" alt="Jason beside the research poster at IEEE HealthCom 2026">
       <img src="/img/event/healthcom-reading.webp" width="480" height="640" loading="lazy" alt="Jason and an attendee at the research poster during the poster session">
     </div>
-    <figcaption>Presenting the research behind Nevio at IEEE HealthCom 2026 in New York, October 19 to 21, 2026.</figcaption>
+    <figcaption>Presenting the research behind Nevio at IEEE HealthCom 2026 in New York (October 19 to 21, 2026).</figcaption>
   </figure>
 
   <h2 id="next">What comes next</h2>
-  <p>A fully separate test set, then free research pilots in primary care clinics in southeastern Pennsylvania, starting 2027. In each pilot, Nevio's suggestions are compared with dermatologists' decisions and biopsy results.</p>
+  <p>Next, we will test the model on a fully separate dataset, then run free research pilots in primary care clinics in southeastern Pennsylvania, starting in 2027. In each pilot, Nevio's suggestions are compared with dermatologists' decisions and biopsy results.</p>
   <div class="actions">
     <a class="btn" href="/#pilot">Request a free pilot</a>
     <a class="btn btn-ghost" href="/pilot.html">How a pilot runs</a>
@@ -198,7 +198,7 @@
   <div class="foot-in">
     <div>
       <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
-      <p>Dermoscopic images via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271 and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098 and ISIC_6991057 by Dr. Cristian Navarrete et al.</p>
+      <p>Dermoscopic images via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al.</p>
     </div>
     <div>
       <ul class="foot-nav">

@@ -265,7 +265,7 @@ function buildTrace(result, tensor, meta) {
       let nums = [], note = '', peak = null;
       if (st.kind === 'map') { nums = drawMaps(c, L).map(num); note = 'mean activation of its 8 strongest channels'; peak = maxOf(L.data); }
       else if (st.kind === 'att') { drawAttention(c, result.layers, tensor); const a = result.layers.att.data; nums = largest(a, 8).map(num); note = `its 8 largest attention weights, of ${fmt(a.length)}`; peak = maxOf(a); }
-      else if (st.kind === 'in') { drawInput(c, tensor); nums = meanRGB(tensor).map((v) => v.toFixed(1)); note = 'mean red, green and blue of the 380 × 380 input, 0 to 255'; }
+      else if (st.kind === 'in') { drawInput(c, tensor); nums = meanRGB(tensor).map((v) => v.toFixed(1)); note = 'mean red, green, and blue of the 380 × 380 input, 0 to 255'; }
       else if (st.kind === 'vec') { drawVector(c, L.data); nums = largest(L.data, 8).map(num); note = `its 8 largest of ${fmt(L.data.length)} values`; peak = maxOf(L.data); }
       else if (st.kind === 'meta') { drawVector(c, meta); nums = Array.from(meta).map(num); note = 'the 17 numbers the patient branch reads'; }
       else if (st.kind === 'out') { drawScores(c, result.probs); const [m, b, o] = result.probs; nums = [m, o, b].map((v) => `${(v * 100).toFixed(1)}%`); note = 'melanoma, other skin cancer, benign'; }
@@ -407,13 +407,13 @@ el.run.addEventListener('click', async () => {
     const box = el.result.querySelector('[data-slot="details"]');
     if (withDetails) show('details', withDetails); else box.hidden = true;
     el.compare.textContent = withDetails
-      ? 'With the patient details above, then from the photo alone. Same photo, same model.'
+      ? 'With the patient details above, then from the photo alone, using the same photo and model.'
       : 'From the photo alone. Reset the recorded details to see how they change the scores.';
     el.biopsy.textContent = `${s.biopsy} (${s.group.toLowerCase()})`;
-    el.timing.textContent = `Computed in ${(ms / 1000).toFixed(1)} s on this device (${both ? 'two runs' : 'one run'}). The trace replays each layer so you can follow it. Nothing was uploaded.`;
+    el.timing.textContent = `Computed on this device in ${(ms / 1000).toFixed(1)} s (${both ? 'two runs' : 'one run'}), and nothing was uploaded. The trace replays each layer so you can follow it.`;
     el.result.querySelector('h2').focus({ preventScroll: false });
   } catch (err) {
-    el.status.textContent = `${err && err.message ? err.message : 'Something went wrong.'} Try again, or use a recent version of Chrome, Edge, Safari or Firefox.`;
+    el.status.textContent = `${err && err.message ? err.message : 'Something went wrong.'} Try again, or open the page in a recent version of Chrome, Edge, Safari, or Firefox.`;
   } finally {
     el.run.disabled = false;
     el.runLabel.textContent = 'Run the model again';

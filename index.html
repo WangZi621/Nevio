@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-9tXjZPo2Yae1aO31miiFnllwYWcpagHfy3wMQze3LnI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-VX5BtD1yjpTRRsRjl9ficGLzJU9ipOz8e1tVDHPNLuQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
-<meta name="description" content="Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.">
+<meta name="description" content="Nevio scores a dermoscopic photo with the patient's details to help primary care clinics prioritize dermatology referrals. Runs in the browser, with no uploads.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nevio">
-<meta property="og:title" content="Nevio | Know which skin spots need a dermatologist first">
-<meta property="og:description" content="A dermoscopic photo and a few patient details suggest who should see a dermatologist first. Runs on the clinic's device; photos never leave the room.">
+<meta property="og:title" content="Nevio | Know which skin lesions need a dermatologist first">
+<meta property="og:description" content="Helps primary care clinicians prioritize dermatology referrals from a dermoscopic photo and the patient's details. Runs in the browser, so photos and patient details never leave the clinic.">
 <meta property="og:url" content="https://nevio.systems/">
 <link rel="canonical" href="https://nevio.systems/">
 <meta property="og:image" content="https://nevio.systems/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nevio: know which skin spots need a dermatologist first, over an illustrated skin cross-section">
+<meta property="og:image:alt" content="Nevio: know which skin lesions need a dermatologist first, over an illustrated skin cross-section">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#05080A">
 <meta name="color-scheme" content="dark light">
@@ -25,7 +25,7 @@
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems","description":"Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. It reads a dermoscopic photo and up to 17 patient details and suggests how soon to refer. It is not FDA-cleared and does not diagnose.","address":{"@type":"PostalAddress","addressRegion":"PA","addressCountry":"US"},"award":["First place in Computer Science, 2026 Delaware Valley Science Fair","Paper accepted to IEEE HealthCom 2026","Awards and funding from Thermo Fisher Scientific, Johnson & Johnson and Merck"],"knowsAbout":["Skin lesion triage","Dermoscopy","Melanoma","Basal cell carcinoma","Squamous cell carcinoma","Machine learning in medical imaging"]},{"@type":"WebSite","@id":"https://nevio.systems/#website","url":"https://nevio.systems/","name":"Nevio","publisher":{"@id":"https://nevio.systems/#org"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://nevio.systems/#webpage","url":"https://nevio.systems/","name":"Nevio | AI skin lesion triage for primary care clinics","description":"Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"primaryImageOfPage":"https://nevio.systems/img/og.jpg","inLanguage":"en","significantLink":["https://nevio.systems/research.html","https://nevio.systems/pilot.html","https://nevio.systems/about.html"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems","description":"Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. It reads a dermoscopic photo and up to 17 patient details and suggests how soon to refer. It is not FDA-cleared and does not diagnose.","address":{"@type":"PostalAddress","addressRegion":"PA","addressCountry":"US"},"award":["First place in Computer Science, 2026 Delaware Valley Science Fair","Paper accepted to IEEE HealthCom 2026","Awards and funding from Thermo Fisher Scientific, Johnson & Johnson, and Merck"],"knowsAbout":["Skin lesion triage","Dermoscopy","Melanoma","Basal cell carcinoma","Squamous cell carcinoma","Machine learning in medical imaging"]},{"@type":"WebSite","@id":"https://nevio.systems/#website","url":"https://nevio.systems/","name":"Nevio","publisher":{"@id":"https://nevio.systems/#org"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://nevio.systems/#webpage","url":"https://nevio.systems/","name":"Nevio | AI skin lesion triage for primary care clinics","description":"Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"primaryImageOfPage":"https://nevio.systems/img/og.jpg","inLanguage":"en","significantLink":["https://nevio.systems/research.html","https://nevio.systems/pilot.html","https://nevio.systems/about.html"]}]}</script>
 <script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}var t=null;try{t=localStorage.getItem('nevio-theme-choice');}catch(e){}if(t==='light'||(t!=='dark'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.dataset.theme='light';document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
 <style>
 @font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("assets/fonts/host-grotesk-latin.woff2") format("woff2");
@@ -223,7 +223,7 @@ html.has-gl .band-fallback { display: none; }
 .band-tag { position: absolute; z-index: 2; padding: 4px 9px; border-radius: 4px; background: var(--tag-bg); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--text-2); }
 .band-note { position: absolute; right: var(--side); bottom: 16px; z-index: 2; display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--muted); }
 .band-note .ramp i { width: 64px; height: 4px; }
-.band-hint { position: absolute; left: var(--side); bottom: 16px; z-index: 2; font-size: 12px; color: var(--muted); }
+.band-hint { position: absolute; left: var(--side); right: var(--side); bottom: 16px; z-index: 2; font-size: 12px; color: var(--muted); }
 .js:not(.entered) .hero-top > * { opacity: 0; transform: translateY(18px); filter: blur(6px); }
 .js .hero-top > * { transition: opacity 700ms var(--ease), transform 700ms var(--ease), filter 700ms var(--ease); }
 .js .hero-top > :nth-child(2) { transition-delay: 90ms; }
@@ -681,7 +681,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
 @media (max-width: 900px) { .run-steps { grid-template-columns: minmax(0, 1fr); padding-top: 0; padding-left: 28px; } .run-steps::before, .run-steps::after { right: auto; bottom: 0; width: 2px; height: auto; } .run-steps::after { transform: scaleY(var(--p, 0)); transform-origin: top; } }
 .pilot { padding-top: clamp(64px, 7vw, 104px); }
 
-/* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos colour on touch */
+/* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos color on touch */
 @view-transition { navigation: auto; }
 .js .rv { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--rd, 0ms); }
 .js .rv.in { opacity: 1; transform: none; }
@@ -741,9 +741,9 @@ button, summary, .btn { touch-action: manipulation; }
 
 <section class="hero" id="top" aria-labelledby="hero-h">
   <div class="wrap hero-top">
-    <h1 id="hero-h">Know which skin spots need a dermatologist first</h1>
+    <h1 id="hero-h">Know which skin lesions need a dermatologist first</h1>
     <div class="hero-row">
-      <p class="hero-sub">Nevio reads a dermoscopic photo together with the patient's details and suggests how soon to refer. It runs on the clinic's own computer or phone. The clinician decides.</p>
+      <p class="hero-sub">Nevio scores a dermoscopic photo together with the patient's details and suggests how soon to refer. The whole model runs in the browser on your clinic's computer or phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
       <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
@@ -754,7 +754,7 @@ button, summary, .btn { touch-action: manipulation; }
     <div class="band-fallback"></div>
     <span class="band-tag" style="left:var(--side);top:18px">Surface</span>
     <span class="band-tag deep" style="left:var(--side);top:44%">Dermis</span>
-    <p class="band-hint">Research stage. Not FDA-cleared.</p>
+    <p class="band-hint">Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p>
     <p class="band-note"><span class="ramp"><i></i>Attention</span>Illustration of a skin cross-section</p>
   </div>
 </section>
@@ -772,8 +772,8 @@ button, summary, .btn { touch-action: manipulation; }
 
 <section class="specimens" id="specimens" aria-labelledby="spec-h">
   <div class="wrap sec-head">
-    <h2 class="h2" id="spec-h">Every spot lands in one of three groups</h2>
-    <p class="lead">Melanoma, other skin cancer (basal and squamous cell carcinoma), or benign. Each photo was confirmed by biopsy, and none was used to train the model. Pick one to see what the model makes of it.</p>
+    <h2 class="h2" id="spec-h">Every lesion is scored across three categories</h2>
+    <p class="lead">Melanoma, other skin cancer (basal and squamous cell carcinoma), or benign. Every photo below is biopsy-confirmed, and none was used to train the model. Select a photo to see how the model scores it.</p>
   </div>
   <div class="wrap spec-layout">
     <div>
@@ -781,13 +781,13 @@ button, summary, .btn { touch-action: manipulation; }
       <figure class="spec" data-id="3099700"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this seborrheic keratosis"><img src="img/specimens/ISIC_3099700.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of a seborrheic keratosis"></button><figcaption><b>Benign</b><span>Seborrheic keratosis</span></figcaption></figure>
       <figure class="spec" data-id="1464567"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this basal cell carcinoma"><img src="img/specimens/ISIC_1464567.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of a basal cell carcinoma"></button><figcaption><b>Other skin cancer</b><span>Basal cell carcinoma</span></figcaption></figure>
       <figure class="spec" data-id="9178598"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this seborrheic keratosis"><img src="img/specimens/ISIC_9178598.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of a seborrheic keratosis"></button><figcaption><b>Benign</b><span>Seborrheic keratosis</span></figcaption></figure>
-      <figure class="spec is-case" data-id="5700648"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this melanoma in situ"><img src="img/specimens/ISIC_5700648.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of this page's case, a melanoma in situ"></button><figcaption><b>Melanoma</b><span>Melanoma in situ, this page's case</span></figcaption></figure>
+      <figure class="spec is-case" data-id="5700648"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this melanoma in situ"><img src="img/specimens/ISIC_5700648.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of this page's case, a melanoma in situ"></button><figcaption><b>Melanoma</b><span>Melanoma in situ (the case below)</span></figcaption></figure>
       <figure class="spec" data-id="9154271"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this basal cell carcinoma"><img src="img/specimens/ISIC_9154271.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of a basal cell carcinoma"></button><figcaption><b>Other skin cancer</b><span>Basal cell carcinoma</span></figcaption></figure>
       <figure class="spec" data-id="8821098"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this seborrheic keratosis"><img src="img/specimens/ISIC_8821098.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of a seborrheic keratosis"></button><figcaption><b>Benign</b><span>Seborrheic keratosis</span></figcaption></figure>
       <figure class="spec" data-id="6249262"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this basal cell carcinoma"><img src="img/specimens/ISIC_6249262.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of a basal cell carcinoma"></button><figcaption><b>Other skin cancer</b><span>Basal cell carcinoma</span></figcaption></figure>
       <figure class="spec" data-id="6991057"><button class="spec-view" type="button" aria-pressed="false" aria-label="Show the model's scores for this seborrheic keratosis"><img src="img/specimens/ISIC_6991057.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of a seborrheic keratosis"></button><figcaption><b>Benign</b><span>Seborrheic keratosis</span></figcaption></figure>
       </div>
-      <p class="legend"><span class="ramp"><i></i>Where the model's image branch responds most</span><span>Computed by the research model from each photo. Point at a spot to see the photo itself.</span></p>
+      <p class="legend"><span class="ramp"><i></i>Where the model's image branch responds most</span><span>Computed by the research model from each photo. Point at a photo, or scroll it to the middle of a phone screen, to see the original.</span></p>
     </div>
     <aside class="spec-read" id="spec-read" aria-labelledby="sr-name">
       <div class="seg" role="group" aria-label="What the model is given">
@@ -820,14 +820,14 @@ button, summary, .btn { touch-action: manipulation; }
           <div class="scope-bar">
             <button class="switch" type="button" id="eye-switch" aria-pressed="true"><i></i>Model's view</button>
             <span class="ramp"><i></i>Low to high response</span>
-            <p class="case-note">The colored layer comes from the photo alone, so it stays the same at every step. The details change how the model weighs it.</p>
+            <p class="case-note">The heatmap comes from the photo alone, so it stays the same at every step; the details change how the model weighs it.</p>
           </div>
         </div>
 
         <div class="readout">
           <div class="case-head">
-            <h2 class="h2" id="case-h">What the patient's details change</h2>
-            <p class="lead"><span class="lead-a">One biopsy-confirmed melanoma, scored by the real research model as a clinician adds each detail. </span>Scroll, or pick a step.</p>
+            <h2 class="h2" id="case-h">How the patient's details change the score</h2>
+            <p class="lead"><span class="lead-a">Follow one biopsy-confirmed melanoma as a clinician adds the patient's details, one step at a time. </span>Scroll or pick a step.</p>
           </div>
           <div class="inputs" role="group" aria-label="Details given to the model">
             <button type="button" data-step="0"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Dermoscopic photo</span><span class="value">Added</span></button>
@@ -836,7 +836,7 @@ button, summary, .btn { touch-action: manipulation; }
             <button type="button" data-step="3"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Body site</span><span class="value">Head or neck</span></button>
           </div>
           <div class="vec" aria-hidden="true">
-            <p class="vec-head"><span>The 17 numbers the model reads</span><span id="vec-now">Blank details use neutral defaults</span></p>
+            <p class="vec-head"><span>The 17 numbers the model uses</span><span id="vec-now">Blank fields use neutral defaults</span></p>
             <div class="vec-cells" id="vec-cells"></div>
           </div>
           <ul class="scores" aria-label="Nevio's scores">
@@ -866,8 +866,8 @@ button, summary, .btn { touch-action: manipulation; }
 
 <section class="sites" id="sites" aria-labelledby="sites-h">
   <div class="wrap sec-head">
-    <h2 class="h2" id="sites-h">Where the spot is changes the score</h2>
-    <p class="lead">The same photo and the same patient (65, female, looks like a mole), with only the body site changed. Every site keeps this spot over the 27.8% cutoff, but the melanoma score moves with it.</p>
+    <h2 class="h2" id="sites-h">Body site changes the melanoma score</h2>
+    <p class="lead">The same photo and patient (65, female, looks like a mole), with only the body site changed. The melanoma score moves with the site but stays above the 27.8% cutoff everywhere.</p>
   </div>
   <div class="wrap sites-grid">
     <div class="sites-figure">
@@ -899,65 +899,13 @@ button, summary, .btn { touch-action: manipulation; }
         </figure>
         <div>
           <h2 class="h2" id="how-h">It fits inside a normal visit</h2>
-          <p class="lead" style="margin-top:20px">Real screens from the research app, running the case above. All a clinic needs is a computer or phone it already has, and a clip-on dermatoscope.</p>
+          <p class="lead" style="margin-top:20px">Screenshots from the research app, running the case above. A clinic needs only a computer or phone it already has and a clip-on dermatoscope.</p>
           <ol class="how-steps">
-            <li class="on"><span class="n">1</span><h3>Photograph the spot</h3><p>Through a clip-on dermatoscope. The app checks focus, exposure and contrast before it scores.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
-            <li><span class="n">2</span><h3>Add the patient's details</h3><p>Age, sex, body site and a few short answers. Every field is optional, and each one can change the answer.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
-            <li><span class="n">3</span><h3>Read the suggestion</h3><p>Three scores, one suggestion and a referral note to print. The clinician makes the call.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-result.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+            <li class="on"><span class="n">1</span><h3>Photograph the lesion</h3><p>Capture an image through a clip-on dermatoscope. The app checks focus, exposure, and contrast before scoring it.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+            <li><span class="n">2</span><h3>Add the patient's details</h3><p>Age, sex, body site, and a few short answers. Every field is optional, and each one can shift the scores.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+            <li><span class="n">3</span><h3>Read the suggestion</h3><p>Three scores, one suggestion, and a printable referral note to support the clinician's decision.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-result.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
           </ol>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="inside" id="inside" aria-labelledby="inside-h">
-  <div class="wrap sec-head">
-    <h2 class="h2" id="inside-h">What the model sees, layer by layer</h2>
-    <p class="lead">The case photo passing through the image branch. Each square is one of the model's real feature maps: early layers keep edges and the ink marks; deeper layers keep fewer, larger patterns. The last layer's 1,792 maps are what the attention module weighs.</p>
-  </div>
-  <div class="layer-track" id="layer-track" tabindex="0" aria-label="Feature maps from each layer of the image branch, scroll sideways">
-    <ol class="layer-row" id="layer-row"></ol>
-  </div>
-  <div class="wrap layer-bar"><span class="layer-prog" aria-hidden="true"><i id="layer-prog"></i></span><span class="small">Drag or scroll sideways</span></div>
-</section>
-
-<section class="evidence" id="evidence" aria-labelledby="evidence-h">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 class="h2" id="evidence-h">Tested on 9,080 biopsy-confirmed images it never saw</h2>
-      <p class="lead">Each grid stands for 200 test images, in the same proportions as the full results. These come from a held-out test set, not a clinical study.</p>
-    </div>
-    <div class="arrays">
-      <div>
-        <p class="freq"><span class="cnt" data-count="180">180</span> <span class="of">of 200</span></p>
-        <p class="freq-label">melanomas scored above the 27.8% cutoff, so Nevio suggested an urgent referral</p>
-        <p class="freq-meta">Melanoma sensitivity 90.0%</p>
-        <div class="array" data-array data-total="200" data-hit="180" aria-hidden="true"></div>
-        <p class="array-key"><span><i></i>Flagged</span><span><i class="miss"></i>Missed</span></p>
-      </div>
-      <div>
-        <p class="freq"><span class="cnt" data-count="163">163</span> <span class="of">of 200</span></p>
-        <p class="freq-label">other spots scored below the cutoff and were not flagged for melanoma</p>
-        <p class="freq-meta">Melanoma specificity 81.5%</p>
-        <div class="array" data-array data-total="200" data-hit="163" aria-hidden="true"></div>
-        <p class="array-key"><span><i></i>Left alone</span><span><i class="miss"></i>Flagged anyway</span></p>
-      </div>
-    </div>
-    <div class="ev-more">
-      <dl class="sheet">
-        <div><dt>Melanoma AUC</dt><dd>0.940</dd><dt class="note">How well the melanoma score ranks melanoma above everything else. 1.0 is perfect, 0.5 is a coin flip.</dt></div>
-        <div><dt>Three-class AUC</dt><dd>93.2%</dd><dt class="note">Across melanoma, other skin cancer and benign</dt></div>
-        <div><dt>Three-class accuracy</dt><dd>78.6%</dd><dt class="note">How often the top score matched the biopsy. Nevio is tuned to flag borderline spots rather than miss a cancer.</dt></div>
-      </dl>
-      <div class="limits">
-        <h3>What these numbers don't show</h3>
-        <ul>
-          <li>It was one 80/20 split of ISIC Archive images, with 36,320 used for training and 9,080 held out for testing.</li>
-          <li>The cutoff was set on those same test images, so a fully separate test set comes next, followed by testing in clinics.</li>
-          <li>Public skin image collections have few images of darker skin, and so does ours. Fixing that is a main goal of the pilots.</li>
-        </ul>
-        <p class="more"><a href="research.html">Read the full research summary</a></p>
       </div>
     </div>
   </div>
@@ -966,32 +914,84 @@ button, summary, .btn { touch-action: manipulation; }
 <section class="privacy" id="privacy" aria-labelledby="privacy-h">
   <div class="wrap">
     <h2 class="statement" id="privacy-h" data-words>Photos never leave the room</h2>
-    <p class="lead" style="margin-top:32px">The model runs in the browser on the clinic's own computer or phone. No photo or patient detail is uploaded, to us or anyone else.</p>
+    <p class="lead" style="margin-top:32px">The model runs in the browser on the clinic's own computer or phone. No photo or patient detail is uploaded to us or to anyone else.</p>
   </div>
   <div class="band band-2" id="band2" aria-hidden="true">
     <div class="band-fallback"></div>
     <span class="band-tag" style="left:var(--side);top:16px">On the clinic's device</span>
-    <span class="band-tag edge-tag">Nothing crosses this line</span>
+    <span class="band-tag edge-tag">No patient data crosses this line</span>
   </div>
   <div class="wrap">
     <dl class="facts">
-      <div><dt>21 MB</dt><dd>The whole model. Smaller than a few phone photos, so an ordinary browser can run it.</dd></div>
-      <div><dt>Offline</dt><dd>After the first load, no internet is needed for a result.</dd></div>
-      <div><dt>On the device</dt><dd>Patient details stay on the same device as the photo.</dd></div>
+      <div><dt>21 MB</dt><dd>The whole model, smaller than a few phone photos, so an ordinary browser can run it.</dd></div>
+      <div><dt>Offline</dt><dd>After the first load, it gives results without an internet connection.</dd></div>
+      <div><dt>On the device</dt><dd>Photos are scored on the device and never uploaded. Patient details stay there too.</dd></div>
     </dl>
     <a class="btn btn-led" href="#pilot">Request a free pilot</a>
   </div>
+</section>
+
+<section class="evidence" id="evidence" aria-labelledby="evidence-h">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="h2" id="evidence-h">Tested on 9,080 biopsy-confirmed images held out from training</h2>
+      <p class="lead">Each grid of 200 squares shows the proportions from the 9,080-image held-out test set. This is a retrospective test, not a clinical study.</p>
+    </div>
+    <div class="arrays">
+      <div>
+        <p class="freq"><span class="cnt" data-count="180">180</span> <span class="of">of 200</span></p>
+        <p class="freq-label">melanomas scored at or above the 27.8% cutoff, so Nevio suggested an urgent referral</p>
+        <p class="freq-meta">Melanoma sensitivity 90.0%</p>
+        <div class="array" data-array data-total="200" data-hit="180" aria-hidden="true"></div>
+        <p class="array-key"><span><i></i>Flagged</span><span><i class="miss"></i>Missed</span></p>
+      </div>
+      <div>
+        <p class="freq"><span class="cnt" data-count="163">163</span> <span class="of">of 200</span></p>
+        <p class="freq-label">other lesions scored below the cutoff and were not flagged for melanoma</p>
+        <p class="freq-meta">Melanoma specificity 81.5%</p>
+        <div class="array" data-array data-total="200" data-hit="163" aria-hidden="true"></div>
+        <p class="array-key"><span><i></i>Left alone</span><span><i class="miss"></i>Flagged anyway</span></p>
+      </div>
+    </div>
+    <div class="ev-more">
+      <dl class="sheet">
+        <div><dt>Melanoma AUC</dt><dd>0.940</dd><dt class="note">How well the melanoma score ranks melanoma above everything else. 1.0 is perfect; 0.5 is a coin flip.</dt></div>
+        <div><dt>Three-class AUC</dt><dd>93.2%</dd><dt class="note">Ranking across melanoma, other skin cancer, and benign</dt></div>
+        <div><dt>Three-class accuracy</dt><dd>78.6%</dd><dt class="note">How often the top score matched the biopsy. The cutoff favors flagging borderline lesions over missing a cancer.</dt></div>
+      </dl>
+      <div class="limits">
+        <h3>What these numbers don't show</h3>
+        <ul>
+          <li>Results come from one 80/20 split of ISIC Archive images (36,320 for training, 9,080 held out for testing).</li>
+          <li>The 27.8% cutoff was set on those same test images, so a fully separate test set comes next, then testing in clinics.</li>
+          <li>Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</li>
+        </ul>
+        <p class="more"><a href="research.html">Read the full research summary</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="inside" id="inside" aria-labelledby="inside-h">
+  <div class="wrap sec-head">
+    <h2 class="h2" id="inside-h">What the model sees, layer by layer</h2>
+    <p class="lead">Follow the case photo through the image branch. Each square is one of the model's real feature maps: early layers keep edges and the ink marks, and deeper layers keep fewer, larger patterns. The attention module weighs the last layer's 1,792 maps.</p>
+  </div>
+  <div class="layer-track" id="layer-track" tabindex="0" aria-label="Feature maps from each layer of the image branch, scroll sideways">
+    <ol class="layer-row" id="layer-row"></ol>
+  </div>
+  <div class="wrap layer-bar"><span class="layer-prog" aria-hidden="true"><i id="layer-prog"></i></span><span class="small">Drag or scroll sideways</span></div>
 </section>
 
 <section class="team" id="team" aria-labelledby="team-h">
   <div class="wrap team-grid">
     <div>
       <h2 class="h2" id="team-h">Who is building it</h2>
-      <p class="story">For years, Jason's mom waited, even with good insurance, to learn whether a growth on her leg was dangerous. Nevio started as his research project to shorten that wait. The four of us met at a summer camp and built it together.</p>
+      <p class="story">Even with good insurance, Jason's mom waited years to learn whether a growth on her leg was dangerous. He started Nevio as a research project to shorten that wait, and the four of us built it together after meeting at a summer camp.</p>
       <ul class="honors">
         <li>First place, Computer Science, 2026 Delaware Valley Science Fair</li>
         <li>Paper accepted to IEEE HealthCom 2026 and presented in New York</li>
-        <li>Awards and funding from Thermo Fisher Scientific, Johnson &amp; Johnson and Merck</li>
+        <li>Awards and funding from Thermo Fisher Scientific, Johnson &amp; Johnson, and Merck</li>
       </ul>
       <figure class="event">
         <div class="event-grid">
@@ -1000,15 +1000,15 @@ button, summary, .btn { touch-action: manipulation; }
           <img src="img/event/healthcom-poster.webp" width="480" height="640" loading="lazy" alt="Jason beside the research poster at IEEE HealthCom 2026">
           <img src="img/event/healthcom-reading.webp" width="480" height="640" loading="lazy" alt="Jason and an attendee at the research poster during the poster session">
         </div>
-        <figcaption>Presenting the research behind Nevio at IEEE HealthCom 2026 in New York, October 19 to 21, 2026.</figcaption>
+        <figcaption>Presenting the research behind Nevio at IEEE HealthCom 2026 in New York (October 19 to 21, 2026).</figcaption>
       </figure>
       <p class="team-more"><a href="about.html">More about us</a></p>
     </div>
     <ul class="people">
       <li><img class="face" src="img/team/jason.webp" width="400" height="500" loading="lazy" alt="Portrait of Jason"><b>Jason</b><span class="role">CEO and CTO</span><p>Trained the model and built the research app.</p></li>
-      <li><img class="face" src="img/team/daisy.webp" width="400" height="500" loading="lazy" alt="Portrait of Daisy"><b>Daisy</b><span class="role">CMO</span><p>Leads marketing and how clinics hear about Nevio.</p></li>
-      <li><img class="face" src="img/team/kenny.webp" width="400" height="500" loading="lazy" alt="Portrait of Kenny"><b>Kenny</b><span class="role">COO</span><p>Leads operations, market sizing and competitive analysis.</p></li>
-      <li><img class="face" src="img/team/james.webp" width="400" height="500" loading="lazy" alt="Portrait of James"><b>James</b><span class="role">CFO</span><p>Leads finances, the pitch and problem research.</p></li>
+      <li><img class="face" src="img/team/daisy.webp" width="400" height="500" loading="lazy" alt="Portrait of Daisy"><b>Daisy</b><span class="role">CMO</span><p>Leads clinic outreach and marketing.</p></li>
+      <li><img class="face" src="img/team/kenny.webp" width="400" height="500" loading="lazy" alt="Portrait of Kenny"><b>Kenny</b><span class="role">COO</span><p>Leads operations, market sizing, and competitive analysis.</p></li>
+      <li><img class="face" src="img/team/james.webp" width="400" height="500" loading="lazy" alt="Portrait of James"><b>James</b><span class="role">CFO</span><p>Leads finances, the pitch, and problem research.</p></li>
     </ul>
   </div>
 </section>
@@ -1017,11 +1017,11 @@ button, summary, .btn { touch-action: manipulation; }
   <div class="wrap">
     <h2 class="h2" id="runs-h">How a pilot runs</h2>
     <ol class="run-steps" id="run-steps">
-      <li><span class="run-n">1</span><h3>Request it</h3><p>Fill in the form below. No cost and no commitment.</p></li>
-      <li><span class="run-n">2</span><h3>A short call</h3><p>We show Nevio on a real case and answer your questions.</p></li>
-      <li><span class="run-n">3</span><h3>Setup and training</h3><p>In person, with a clip-on dermatoscope your clinic uses during the study.</p></li>
-      <li><span class="run-n">4</span><h3>Use it in visits</h3><p>Clinicians make every decision. Photos stay on the clinic's device.</p></li>
-      <li><span class="run-n">5</span><h3>A summary</h3><p>Nevio's suggestions compared with dermatologists' decisions and biopsy results.</p></li>
+      <li><span class="run-n">1</span><h3>Request it</h3><p>Fill in the short form below. Taking part is free, with no commitment.</p></li>
+      <li><span class="run-n">2</span><h3>A short call</h3><p>We walk through Nevio on a sample case and answer your team's questions.</p></li>
+      <li><span class="run-n">3</span><h3>Setup and training</h3><p>We set up the app in person, train your staff, and lend your clinic a clip-on dermatoscope for the study.</p></li>
+      <li><span class="run-n">4</span><h3>Use it in visits</h3><p>Clinicians use Nevio during routine visits and make every decision. Photos stay on the clinic's device.</p></li>
+      <li><span class="run-n">5</span><h3>A summary</h3><p>At the end, you get a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></li>
     </ol>
   </div>
 </section>
@@ -1030,7 +1030,7 @@ button, summary, .btn { touch-action: manipulation; }
   <div class="wrap pilot-grid">
     <div class="pilot-head">
       <h2 class="h2" id="pilot-h">Request a free research pilot</h2>
-      <p class="lead">For primary care practices and community health centers in southeastern Pennsylvania, starting 2027. No cost and no commitment.</p>
+      <p class="lead">Open to primary care practices and community health centers in southeastern Pennsylvania, starting in 2027. There is no cost to take part.</p>
       <p class="pilot-email">Prefer email? Write to <a href="mailto:hello@nevio.systems?subject=Nevio%20pilot">hello@nevio.systems</a> and we'll reply. Or <a href="demo.html">try the model live</a> first.</p>
     </div>
 
@@ -1072,12 +1072,12 @@ button, summary, .btn { touch-action: manipulation; }
     <div class="faq" id="faq">
       <h3>Questions clinics ask</h3>
       <div class="faq-list">
-        <details><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. In pilots, clinicians make every decision.</p></details>
-        <details><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion: refer urgently, refer for review, or routine follow-up. Diagnosis stays with clinicians and biopsy.</p></details>
-        <details><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>Nowhere. The model runs in the browser on the clinic's own device, so photos and patient details are not uploaded to us.</p></details>
-        <details><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser, and a clip-on polarized dermatoscope. Pilot clinics get a dermatoscope to use during the study.</p></details>
+        <details><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. During pilots, clinicians keep full responsibility for every decision.</p></details>
+        <details><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion (refer urgently, refer for review, or routine follow-up). Only clinicians and biopsy results can establish a diagnosis.</p></details>
+        <details><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>They stay on the clinic's device. The model runs in the browser, so photos and patient details are never uploaded to us or shared with anyone else.</p></details>
+        <details><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser and a clip-on polarized dermatoscope. We lend pilot clinics a dermatoscope for the study.</p></details>
         <details><summary>How well does it work on darker skin?<span class="plus" aria-hidden="true"></span></summary><p>We don't know enough yet. Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</p></details>
-        <details><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Nevio at no cost for the study, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
+        <details><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Free use of Nevio for the study, a loaned clip-on dermatoscope, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
       </div>
     </div>
   </div>
@@ -1095,10 +1095,10 @@ button, summary, .btn { touch-action: manipulation; }
       </a>
       <div>
         <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
-        <p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271 and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098 and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p>
+        <p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p>
       </div>
       <div>
-        <p>Questions? Use the <a href="#pilot">pilot request form</a>, or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
+        <p>Questions? Use the <a href="#pilot">pilot request form</a> or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
         <p class="foot-links"><a href="demo.html">Try it live</a><a href="research.html">Research</a><a href="pilot.html">Pilot</a><a href="about.html">About</a><a href="privacy.html">Privacy notice</a><a href="terms.html">Terms</a><a href="accessibility.html">Accessibility</a></p>
         <p>&copy; 2026 Nevio. Pennsylvania, USA.</p>
         <p>Type <kbd>scan</kbd> or <kbd>abcde</kbd> anywhere on the page.</p>
@@ -1176,7 +1176,7 @@ function ramp(t) {
 }
 // The research model's own 12 x 12 feature maps (final layer, weighted by its attention module),
 // one per photo, scaled to each photo's 97th percentile. W and H are the full photo the model saw;
-// the page shows its centre square, so the map is cropped the same way.
+// the page shows its center square, so the map is cropped the same way.
 const MAP_KEY = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const smooth = t => t * t * (3 - 2 * t);
 function mapSampler(id) {
@@ -1689,7 +1689,7 @@ srScores.innerHTML = CLASS_NAMES.map(n => `<li><span>${n}</span><b><span>0</span
 function readSpec() {
   const fig = $(`.spec[data-id="${specPick}"]`), r = SPECIMENS[specPick], probs = specMode === 'photo' ? r.photo : r.details, word = specMode === 'photo' ? r.pt : r.dt;
   $$('.spec .spec-view').forEach(v => v.setAttribute('aria-pressed', String(v.closest('.spec') === fig)));
-  $('#sr-name').textContent = fig.querySelector('figcaption span').textContent.replace(", this page's case", '');
+  $('#sr-name').textContent = fig.querySelector('figcaption span').textContent.replace(' (the case below)', '');
   $('#sr-biopsy').textContent = 'Biopsy confirmed: ' + fig.querySelector('figcaption b').textContent.toLowerCase();
   const lead = probs[0] >= 0.278 ? 0 : probs[2] >= probs[1] ? 2 : 1;
   [...srScores.children].forEach((li, i) => {
@@ -1742,11 +1742,11 @@ $$('#site-list button').forEach(b => { b.addEventListener('click', () => pickSit
 
 // ---- inside the model: real feature maps for the case photo, colored on the attention ramp ----
 const LAYER_TEXT = {
-  stem: ['The first layer', 'Edges, color and the ink marks, close to the photo.'],
+  stem: ['The first layer', 'Edges, color, and the ink marks, close to the original photo.'],
   b2: ['Block 2', 'Fine texture across the skin.'],
-  b3: ['Block 3', 'Small structures: the marks, pores and hairs.'],
-  b4: ['Block 4', 'Patterns a few millimetres across.'],
-  b5: ['Block 5', 'Larger patches of the spot.'],
+  b3: ['Block 3', 'Small structures: ink marks, pores, and hairs.'],
+  b4: ['Block 4', 'Patterns a few millimeters across.'],
+  b5: ['Block 5', 'Larger regions of the lesion.'],
   b6: ['Block 6', 'Coarse regions of the photo.'],
   top: ['The last layer', 'What the attention module weighs before the patient details join.'],
 };
@@ -1921,7 +1921,7 @@ const fields = [
   ['f-org', 'e-org', 'Enter your clinic or organization.'],
   ['f-email', 'e-email', 'Enter a work email, like name@clinic.org.'],
   ['f-loc', 'e-loc', 'Enter your city and state.'],
-  ['f-consent', 'e-consent', 'Tick this so we can keep your details and reply.'],
+  ['f-consent', 'e-consent', 'Check this box so we can save your details and reply.'],
 ];
 const errIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>';
 function check(id, eid, msg, trim = true) {
@@ -2100,7 +2100,7 @@ $('#fb-copy').addEventListener('click', () => {
   try { navigator.clipboard.writeText(ta.value).then(() => { note.textContent = 'Copied.'; }, manual); } catch (err) { manual(); }
 });
 
-// ---- small motion: the FAQ slides, a mouse wheel glides, sections rise into place, photos colour on touch ----
+// ---- small motion: the FAQ slides, a mouse wheel glides, sections rise into place, photos color on touch ----
 (() => {
   const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
   // FAQ answers slide open and shut in every browser; without JavaScript, <details> still opens at once.
@@ -2184,7 +2184,7 @@ $('#fb-copy').addEventListener('click', () => {
       });
     }
   }
-  // No hover on touch screens: team and conference photos turn to colour while they sit mid-screen.
+  // No hover on touch screens: team and conference photos turn to color while they sit mid-screen.
   const tint = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) e.target.classList.toggle('live', e.isIntersecting); }), { rootMargin: '-30% 0px -30% 0px' });
   $$('.people .face, .event img').forEach(i => tint.observe(i));
 })();

@@ -24,7 +24,7 @@ Nevio is experimental. It has not been cleared by the U.S. Food and Drug Adminis
 
 - The photo is used once, on the clinic's device, and is not kept.
 - The study keeps a code number for your spot, not your name. The clinic keeps the link between that code and you in your medical record.
-- The research team receives only coded information with no names, dates of birth, record numbers or photos.
+- The research team receives only coded information with no names, dates of birth, record numbers, or photos.
 
 ## Risks and benefits
 

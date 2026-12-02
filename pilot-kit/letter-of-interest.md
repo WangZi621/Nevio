@@ -18,7 +18,7 @@ We understand that:
 - Patients take part only after informed consent, as the approved protocol describes.
 - Nevio runs on our own devices. No photos or patient identifiers are sent to the Nevio team; we send a monthly de-identified export file and keep the link from case ID to patient in our own records.
 - Each enrolled lesion is also assessed by a study dermatologist, and we record the dermatologist's assessment and any biopsy result against the case ID.
-- Nevio provides the software, a clip-on dermatoscope for the study, setup and training at no cost. We may stop taking part at any time.
+- Nevio provides the software, a clip-on dermatoscope for the study, and setup and training at no cost. We may stop taking part at any time.
 
 Our site lead for the study will be [name, role, work email].
 
