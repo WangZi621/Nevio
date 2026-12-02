@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-l5td/ck/ifbP2aRxY5c37FveLiEhPdwleMfmKkVQ8Ak=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-qwfTFQPGd/xiBKgda/P+LchZU2KBBuRXpkpHrNOA9EU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -934,36 +934,36 @@ button, summary, .btn { touch-action: manipulation; }
 <section class="evidence" id="evidence" aria-labelledby="evidence-h">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="evidence-h">Tested on 9,080 biopsy-confirmed images held out from training</h2>
-      <p class="lead">Each grid of 200 squares shows the proportions from the 9,080-image held-out test set. This is a retrospective test, not a clinical study.</p>
+      <h2 class="h2" id="evidence-h">With a dermatoscope, our newest model catches cancers about as often as dermatologists</h2>
+      <p class="lead">These grids show v11, our newest model, on the held-out half of MIDAS, a Stanford set of biopsy-confirmed lesions photographed with both a dermatoscope and an ordinary camera. No test patient was in training. Each grid of 200 squares shows proportions, at a cutoff that leaves 80% of benign lesions alone. This is a retrospective test, not a clinical study.</p>
     </div>
     <div class="arrays">
       <div>
-        <p class="freq"><span class="cnt" data-count="180">180</span> <span class="of">of 200</span></p>
-        <p class="freq-label">melanomas scored at or above the 27.8% cutoff, so Nevio suggested an urgent referral</p>
-        <p class="freq-meta">Melanoma sensitivity 90.0%</p>
-        <div class="array" data-array data-total="200" data-hit="180" aria-hidden="true"></div>
+        <p class="freq"><span class="cnt" data-count="164">164</span> <span class="of">of 200</span></p>
+        <p class="freq-label">cancers in dermatoscope photos were flagged by v11</p>
+        <p class="freq-meta">Sensitivity 81.9% at 80% specificity. Dermatologists in the MIDAS study: 78%</p>
+        <div class="array" data-array data-total="200" data-hit="164" aria-hidden="true"></div>
         <p class="array-key"><span><i></i>Flagged</span><span><i class="miss"></i>Missed</span></p>
       </div>
       <div>
-        <p class="freq"><span class="cnt" data-count="163">163</span> <span class="of">of 200</span></p>
-        <p class="freq-label">other lesions scored below the cutoff and were not flagged for melanoma</p>
-        <p class="freq-meta">Melanoma specificity 81.5%</p>
-        <div class="array" data-array data-total="200" data-hit="163" aria-hidden="true"></div>
-        <p class="array-key"><span><i></i>Left alone</span><span><i class="miss"></i>Flagged anyway</span></p>
+        <p class="freq"><span class="cnt" data-count="134">134</span> <span class="of">of 200</span></p>
+        <p class="freq-label">cancers were flagged across all MIDAS photos, including ordinary camera photos</p>
+        <p class="freq-meta">Sensitivity 66.8% at 80% specificity. Camera photos still trail dermatologists (78%)</p>
+        <div class="array" data-array data-total="200" data-hit="134" aria-hidden="true"></div>
+        <p class="array-key"><span><i></i>Flagged</span><span><i class="miss"></i>Missed</span></p>
       </div>
     </div>
     <div class="ev-more">
       <dl class="sheet">
-        <div><dt>Melanoma AUC</dt><dd>0.940</dd><dt class="note">How well the melanoma score ranks melanoma above everything else. 1.0 is perfect; 0.5 is a coin flip.</dt></div>
-        <div><dt>Three-class AUC</dt><dd>93.2%</dd><dt class="note">Ranking across melanoma, other skin cancer, and benign</dt></div>
-        <div><dt>Three-class accuracy</dt><dd>78.6%</dd><dt class="note">How often the top score matched the biopsy. The cutoff favors flagging borderline lesions over missing a cancer.</dt></div>
+        <div><dt>Cancer AUC, dermatoscope photos</dt><dd>0.881</dd><dt class="note">How well v11 ranks cancers above benign lesions. 1.0 is perfect; 0.5 is a coin flip.</dt></div>
+        <div><dt>Cancer AUC, all photos</dt><dd>0.828</dd><dt class="note">The same measure across every MIDAS photo, camera photos included</dt></div>
+        <div><dt>Published AI</dt><dd>Ahead</dd><dt class="note">v11 scored higher than ModelDerm, ADAE (the ISIC 2020 winner) and Han et al. 2020 on the same datasets</dt></div>
       </dl>
       <div class="limits">
         <h3>What these numbers don't show</h3>
         <ul>
-          <li>Results come from one 80/20 split of ISIC Archive images (36,320 for training, 9,080 held out for testing).</li>
-          <li>The 27.8% cutoff was set on those same test images, so a fully separate test set comes next, then testing in clinics.</li>
+          <li>v11 was scored on held-out halves, while dermatologists and the published systems were scored on whole datasets, so these are side-by-side comparisons, not head-to-head.</li>
+          <li>The demo and research app still run v3, our earlier model (melanoma AUC 0.940 on 9,080 held-out ISIC dermatoscope images). v11 replaces it once it is packaged for the browser.</li>
           <li>Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</li>
         </ul>
         <p class="more"><a href="research.html">Read the full research summary</a></p>
@@ -1809,7 +1809,7 @@ if ('IntersectionObserver' in window) {
   const box = $('.foot-word'); if (!box) return;
   const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
   const ctx = cv.getContext('2d');
-  const NUMS = '0.940 93.2 78.6 90.0 81.5 27.8 9080 '.replace(/ /g, '·'), CHARS = ' .:-=+*#%@';
+  const NUMS = '0.881 81.9 0.828 66.8 v11 '.replace(/ /g, '·'), CHARS = ' .:-=+*#%@';
   let CW = 9, CH = 13, FS = 12, cols = 0, rows = 0, cov = null, W = 0, H = 0, dpr = 1, mx = -999, my = -999, heat = 0, theat = 0, running = false, last = 0;
   function layout() {
     const cs = getComputedStyle(box), pad = parseFloat(cs.paddingTop);

@@ -37,7 +37,16 @@ Keep it static and dependency-free unless Jason asks otherwise. It has to load f
 
 ## Facts you may use, with these exact labels
 
-All results come from one held-out split of 9,080 biopsy-confirmed ISIC images (36,320 used for training). It is not a clinical study.
+v11, the newest model (Jason's training chat, Dec 2, 2026), scored on the held-out half of MIDAS (Stanford; biopsy-confirmed; dermatoscope and camera photos), split by patient. Retrospective, not a clinical study. Specificity fixed at 80%.
+
+- Dermatoscope photos: cancer AUC 0.881; 81.9% of cancers caught. Dermatologists in the MIDAS study: 78%. Different subsets, so say "on par" or "about as often", never "better than dermatologists".
+- All MIDAS photos, camera photos included: cancer AUC 0.828, 66.8% caught (cropped from full-size photos; 0.821 and 64.5% from the stored smaller copies). Always say camera photos still trail dermatologists.
+- Against published AI on the same datasets (side by side, not head-to-head): ModelDerm 0.68 vs v11 0.79 (MIDAS camera, cancer AUC); ADAE, ISIC 2020 winner, 0.82 vs 0.92 (MIDAS dermatoscope, melanoma AUC); Han et al. 2020 0.86 vs 0.92 (Korea, cancer AUC).
+- The home evidence grids: 164 of 200 cancers (81.9%, dermatoscope) and 134 of 200 (66.8%, all photos). Natural frequencies, not counts.
+- v11 is not packaged for the browser yet. The demo and app run v3, so v3's numbers below stay wherever they describe what the demo or app does, labelled as v3.
+
+v3, the model in the demo and app:
+v3's results come from one held-out split of 9,080 biopsy-confirmed ISIC images (36,320 used for training). It is not a clinical study.
 
 - Melanoma AUC 0.940.
 - Three-class AUC 93.2%. This is an AUC. Never call it accuracy.
@@ -51,7 +60,7 @@ All results come from one held-out split of 9,080 biopsy-confirmed ISIC images (
   - Each of the eight specimens, photo only and with the patient details recorded in the app's `samples/samples.json` (ISIC Archive). Under the Dec 2, 2026 rule, every cancer gets a referral: the melanoma refers urgently with details (photo only: refer for review) and the three basal cell carcinomas refer for review. ISIC_3099700 and ISIC_9178598 get routine follow-up; ISIC_8821098 and ISIC_6991057 get refer for review, photo only and with details. Exact scores are in `SPECIMENS` in the page script.
   - The case (looks like a mole, 65, female) at each body site, melanoma score: palm or sole 87%, head or neck 82%, arm 74%, not given 72%, leg 71%, mouth or genitals 68%, chest or abdomen 57%, side of torso 57%, back 56%. All refer urgently. In `SITE_RUNS`.
   - Feature maps from seven layers of the image branch for the case photo (four strongest channels per layer, grayscale strips in `img/model/`, dims in `LAYERS`).
-- The evidence grids are natural frequencies of the approved numbers: 180 of 200 melanomas flagged (90.0%), 163 of 200 other spots left unflagged (81.5%). Each grid stands for 200 images in those proportions, not 200 actual images.
+- Until Dec 2, 2026 the evidence grids showed v3: 180 of 200 melanomas flagged (90.0%), 163 of 200 other spots left unflagged (81.5%). They now show v11 (see above). Each grid stands for 200 images in those proportions, not 200 actual images.
 - Recognition: first place in Computer Science at the 2026 Delaware Valley Science Fair; paper accepted to IEEE HealthCom 2026, and Jason presented it at the conference in New York (October 19 to 21, 2026). `img/event/healthcom-*.webp` are his photos from it (banner, conference sign, poster, poster session), with the poster header blurred where it shows his full name, school and phone number. Never publish a readable photo of the poster itself: it carries that header and a head-to-head comparison with other products.
 - Awards and funding from Thermo Fisher Scientific, Johnson & Johnson, and Merck (Jason, Nov 30, 2026: they gave the project award money; on Dec 1, 2026 he asked for the wording "awards and funding from"). Say "awards and funding from", in plain text. Never "partners", "affiliates", "affiliated", "backed by" or "sponsored by" (Jason asked for "affiliated" on Dec 1, 2026; it was declined because it claims a corporate relationship the companies never agreed to). No company logos unless a company gives written permission: their trademark rules don't allow logos that suggest endorsement. If Jason gives the exact award names, use those. The home page's moving strip under the hero reads "Awards and funding from" the three names, then "Presented at" with the IEEE HealthCom logo (`img/logos/ieee-healthcom.webp`, from the file Jason supplied on Dec 1, 2026, shown unaltered on a white chip; he presented there, which is what it says). The science fair is not in the strip but stays in the recognition lists.
 - Team roles: Jason (CEO and CTO), Daisy (marketing and outreach; Jason, Dec 2, 2026: "CMO" read as Chief Medical Officer on a health site), Kenny (COO), James (CFO). First names only unless Jason says otherwise. Their portraits are `img/team/<name>.webp` (400 x 500 crops of photos Jason supplied on Nov 30, 2026; Jason's is a separate headshot he chose), shown in grayscale that turns to color on hover.

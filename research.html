@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How Nevio was tested: model, data, and results | Nevio</title>
-<meta name="description" content="Nevio's skin lesion triage model, tested on 9,080 biopsy-confirmed images it never saw: melanoma AUC 0.940, sensitivity 90.0%, specificity 81.5%, and the limits.">
+<meta name="description" content="Nevio's newest model, v11, on held-out patients: cancer AUC 0.881 and 81.9% of cancers caught on dermatoscope photos at 80% specificity, against 78% for dermatologists. Camera photos still trail. The limits are here too.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://nevio.systems/research.html">
 <meta property="og:type" content="article">
@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/page.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"TechArticle","@id":"https://nevio.systems/research.html#article","headline":"How Nevio was built and tested","description":"Nevio's skin lesion triage model, tested on 9,080 biopsy-confirmed ISIC images it never saw: melanoma AUC 0.940, 90.0% sensitivity and 81.5% specificity at a 27.8% cutoff, three-class AUC 93.2% and three-class accuracy 78.6%. It is not a clinical study.","author":{"@id":"https://nevio.systems/#org"},"publisher":{"@id":"https://nevio.systems/#org"},"datePublished":"2026-11-30","dateModified":"2026-12-01","image":"https://nevio.systems/img/og.jpg","mainEntityOfPage":"https://nevio.systems/research.html","inLanguage":"en","isPartOf":{"@id":"https://nevio.systems/#website"},"about":[{"@type":"Thing","name":"Melanoma","sameAs":"https://en.wikipedia.org/wiki/Melanoma"},{"@type":"Thing","name":"Basal-cell carcinoma","sameAs":"https://en.wikipedia.org/wiki/Basal-cell_carcinoma"},{"@type":"Thing","name":"Squamous-cell skin cancer","sameAs":"https://en.wikipedia.org/wiki/Squamous-cell_skin_cancer"},{"@type":"Thing","name":"Dermatoscopy","sameAs":"https://en.wikipedia.org/wiki/Dermatoscopy"},{"@type":"Thing","name":"Triage","sameAs":"https://en.wikipedia.org/wiki/Triage"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Research","item":"https://nevio.systems/research.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"TechArticle","@id":"https://nevio.systems/research.html#article","headline":"How Nevio was built and tested","description":"Nevio's newest model, v11, on the held-out half of the MIDAS dataset, split by patient: cancer AUC 0.881 and 81.9% of cancers caught at 80% specificity on dermatoscope photos, against 78% for dermatologists in the MIDAS study; 0.828 and 66.8% across all photos, camera photos included. The demo and app still run v3 (melanoma AUC 0.940 on 9,080 held-out ISIC images). It is not a clinical study.","author":{"@id":"https://nevio.systems/#org"},"publisher":{"@id":"https://nevio.systems/#org"},"datePublished":"2026-11-30","dateModified":"2026-12-01","image":"https://nevio.systems/img/og.jpg","mainEntityOfPage":"https://nevio.systems/research.html","inLanguage":"en","isPartOf":{"@id":"https://nevio.systems/#website"},"about":[{"@type":"Thing","name":"Melanoma","sameAs":"https://en.wikipedia.org/wiki/Melanoma"},{"@type":"Thing","name":"Basal-cell carcinoma","sameAs":"https://en.wikipedia.org/wiki/Basal-cell_carcinoma"},{"@type":"Thing","name":"Squamous-cell skin cancer","sameAs":"https://en.wikipedia.org/wiki/Squamous-cell_skin_cancer"},{"@type":"Thing","name":"Dermatoscopy","sameAs":"https://en.wikipedia.org/wiki/Dermatoscopy"},{"@type":"Thing","name":"Triage","sameAs":"https://en.wikipedia.org/wiki/Triage"}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Research","item":"https://nevio.systems/research.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,17 +53,40 @@
   <p class="meta">Research summary. Updated December 2, 2026. Not a clinical study. Nevio is not FDA-cleared and does not diagnose.</p>
 
   <div class="answer">
-    <p>On 9,080 biopsy-confirmed ISIC images held out from training, Nevio's melanoma score reached an AUC of 0.940. At a 27.8% cutoff, it flagged 90.0% of melanomas (sensitivity) and left 81.5% of other lesions unflagged (specificity). Across its three classes, the AUC was 93.2% and the accuracy 78.6%.</p>
+    <p>Our newest model, v11, was scored on the held-out half of MIDAS, a Stanford set of biopsy-confirmed lesions photographed with both a dermatoscope and an ordinary camera, with no test patient in training. On dermatoscope photos its cancer AUC was 0.881, and at 80% specificity it caught 81.9% of cancers, against 78% for dermatologists in the MIDAS study. Across all photos, camera photos included, it reached 0.828 and 66.8%, so camera photos still trail dermatologists. The demo and research app still run v3, the earlier model described further down.</p>
   </div>
 
   <div class="figs">
-    <div><b>0.940</b><span>Melanoma AUC</span></div>
-    <div><b>90.0%</b><span>Melanoma sensitivity at a 27.8% cutoff</span></div>
-    <div><b>81.5%</b><span>Melanoma specificity at a 27.8% cutoff</span></div>
-    <div><b>9,080</b><span>Biopsy-confirmed test images the model never saw</span></div>
+    <div><b>0.881</b><span>v11 cancer AUC, dermatoscope photos</span></div>
+    <div><b>81.9%</b><span>Cancers caught on dermatoscope photos at 80% specificity (dermatologists: 78%)</span></div>
+    <div><b>0.828</b><span>v11 cancer AUC, all photos</span></div>
+    <div><b>66.8%</b><span>Cancers caught across all photos at 80% specificity</span></div>
   </div>
 
-  <h2 id="model">What the model uses</h2>
+  <h2 id="v11">The newest model: v11</h2>
+  <p>v11 reads a photo and patient details together, like v3, and was tested on datasets from outside the ISIC Archive. Each dataset was split by patient, and v11 was scored on the held-out half. The cutoff for these figures leaves 80% of benign lesions alone, about where dermatologists work.</p>
+  <figure class="tbl">
+    <div class="table">
+    <table>
+      <thead><tr><th scope="col">MIDAS test half</th><th scope="col" class="n">Cancer AUC</th><th scope="col" class="n">Cancers caught at 80% specificity</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">v11, dermatoscope photos</th><td class="n">0.881</td><td class="n">81.9%</td></tr>
+        <tr><th scope="row">v11, all photos</th><td class="n">0.828</td><td class="n">66.8%</td></tr>
+        <tr><th scope="row">Dermatologists (MIDAS study)</th><td class="n">&mdash;</td><td class="n">78%</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figcaption>v11 scored from full-size photos, with the patient's answer to "Have you had melanoma before?". Scored from today's smaller copies, all photos give 0.821 and 64.5%. Retrospective, not a clinical study.</figcaption>
+  </figure>
+  <p>Against published AI on the same datasets, v11 scored higher than ModelDerm on MIDAS camera photos (cancer AUC 0.79 against 0.68), ADAE, the ISIC 2020 winner, on MIDAS dermatoscope melanomas (melanoma AUC 0.92 against 0.82), and Han et al. 2020 on a Korean dataset (cancer AUC 0.92 against 0.86).</p>
+  <ul>
+    <li>v11 was scored on held-out halves, while dermatologists and the published systems were scored on whole datasets. These are side-by-side comparisons, not head-to-head, so on dermatoscope photos v11 is best described as on par with dermatologists.</li>
+    <li>On ordinary camera photos, v11 still catches fewer cancers than dermatologists. That is why Nevio is built around a clip-on dermatoscope.</li>
+    <li>v11 is not yet packaged for the browser. Until it is, the demo and research app run v3.</li>
+  </ul>
+
+  <h2 id="v3">The model in the demo and app: v3</h2>
+  <h3 id="model">What v3 uses</h3>
   <p>A clinician photographs a skin lesion through a clip-on dermatoscope and enters up to 17 patient details: age, sex, body site, and a few short answers. Every detail is optional, and each one can shift the scores.</p>
   <ul>
     <li><strong>Image branch.</strong> An EfficientNet-B4 network processes the dermoscopic photo.</li>
@@ -72,10 +95,10 @@
     <li><strong>Where it runs.</strong> The whole model is about 21 MB and runs in the browser with ONNX Runtime Web, on the clinic's own phone. After the first load, it works offline, and no photo or patient detail is uploaded.</li>
   </ul>
 
-  <h2 id="data">The data</h2>
+  <h3 id="data">v3's data</h3>
   <p>Biopsy-confirmed dermoscopic images from the <a href="https://www.isic-archive.com/">ISIC Archive</a>, a public collection of skin lesion images. They were split once, 80/20: 36,320 images to train the model and 9,080 held out to test it. The model never saw the test images during training.</p>
 
-  <h2 id="results">Results</h2>
+  <h3 id="results">v3's results</h3>
   <figure class="tbl">
     <div class="table">
     <table>
@@ -93,7 +116,7 @@
   </figure>
   <p>The "of every 200" figures are the percentages written as natural frequencies, which are easier to picture. They are not counts of 200 actual images.</p>
 
-  <h2 id="limits">What these results don't show</h2>
+  <h3 id="limits">What v3's results don't show</h3>
   <ul>
     <li>Results come from one 80/20 split of ISIC Archive images, not a clinical study.</li>
     <li>The 27.8% cutoff was set on those same test images, so a fully separate test set comes next, then testing in clinics.</li>

@@ -8,9 +8,11 @@ other skin cancer, benign) and one suggestion: Refer urgently, Refer for review,
 runs in the browser on the clinic's own phone, so photos never leave the room. It is not FDA-cleared
 and it does not diagnose; the clinician decides.
 
-On 9,080 biopsy-confirmed ISIC images held out from training, Nevio's melanoma score reached an AUC of 0.940,
-with 90.0% sensitivity and 81.5% specificity at a 27.8% cutoff. That is a held-out test set, not a clinical
-study. [How Nevio was built and tested](https://nevio.systems/research.html) has the model, the data, the
+On held-out patients in the MIDAS dataset, Nevio's newest model, v11, reached a cancer AUC of 0.881 on
+dermatoscope photos and caught 81.9% of cancers at 80% specificity, against 78% for dermatologists in the MIDAS
+study. Across all photos, camera photos included, it reached 0.828 and 66.8%. The demo and app still run v3
+(melanoma AUC 0.940 on 9,080 held-out ISIC images) until v11 is packaged. These are retrospective tests, not a
+clinical study. [How Nevio was built and tested](https://nevio.systems/research.html) has the model, the data, the
 results and their limits.
 
 - First place in Computer Science, 2026 Delaware Valley Science Fair
