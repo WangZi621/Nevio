@@ -4,7 +4,7 @@
 // The model code (metadata encoding, resize, triage rule) is copied from the research app's
 // docs/js/model.js (github.com/WangZi621/SkinCancer-AI, MIT, commit 3d79ac6) so the scores match
 // the app and the outputs shown on the home page. Change both together.
-import { ort, MODEL_MB, RUNTIME_MB, INPUT, encodeMetadata, UNKNOWN, triage, unsureAlts, unsureNote, toTensor, feeds as feedsFor, predict as predictWith, loadModel as loadShared } from './nevio-model.js';
+import { ort, MODEL_MB, RUNTIME_MB, INPUT, encodeMetadata, UNKNOWN, triage, unsureAlts, unsureNote, toTensor, feeds as feedsFor, predict as predictWith, loadModel as loadShared } from './nevio-model.js?v=20261202b';
 
 // Intermediate layers the research model exposes as extra outputs (app: tools/add_explain_outputs.py).
 // Conv layers are NCHW: [1, channels, height, width].
