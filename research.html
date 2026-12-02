@@ -67,7 +67,7 @@
   <p>A clinician photographs a skin lesion through a clip-on dermatoscope and enters up to 17 patient details: age, sex, body site, and a few short answers. Every detail is optional, and each one can shift the scores.</p>
   <ul>
     <li><strong>Image branch.</strong> An EfficientNet-B4 network processes the dermoscopic photo.</li>
-    <li><strong>Patient branch.</strong> A second branch encodes the 17 patient details, and the network combines the two branches.</li>
+    <li><strong>Patient branch.</strong> A second network of three layers (256, 128, and 64 units) turns the patient details into 64 numbers. They join the image branch's 1,792, and three combining layers (768, 384, and 128 units) produce the scores.</li>
     <li><strong>Output.</strong> Three scores, one for each group: melanoma; other skin cancer (basal and squamous cell carcinoma); benign. Then one suggestion: Refer urgently, Refer for review, or Routine follow-up. A melanoma score at or above the 27.8% cutoff gives Refer urgently.</li>
     <li><strong>Where it runs.</strong> The whole model is about 21 MB and runs in the browser with ONNX Runtime Web, on the clinic's own computer or phone. After the first load, it works offline, and no photo or patient detail is uploaded.</li>
   </ul>
@@ -92,6 +92,38 @@
     <figcaption>All results come from one held-out split of 9,080 biopsy-confirmed ISIC images. It is not a clinical study.</figcaption>
   </figure>
   <p>The "of every 200" figures are the percentages written as natural frequencies, which are easier to picture. They are not counts of 200 actual images.</p>
+
+  <h2 id="patient-network">What the patient network adds</h2>
+  <p>To measure the patient branch on its own, the same architecture was trained again from scratch with the patient branch removed, keeping every other setting, augmentation, and data split the same. On the same 9,080 held-out images, that image-only model reached a three-class AUC of 84.8%. The full model reached 93.2%, a gain of 8.4 points from the patient details alone. Most of that gain showed up on lesions that looked ambiguous in the photo.</p>
+  <p>The same effect shows on single photos. The page's case, ISIC_5700648, scores 6% melanoma with the details left blank (Refer for review) and 82% with the details recorded in the ISIC Archive (Refer urgently). The details don't push every photo toward its biopsy result: on the app's three basal cell carcinomas they lower the other skin cancer score, though every suggestion still matches the biopsy. The <a href="/#patient-network">home page</a> replays the real layer outputs for all eight sample photos.</p>
+  <p>Dermatologists gain from the same kind of information. In a 2018 reader study, 58 dermatologists judged 100 dermoscopic images first on the image alone, then with clinical information and close-up photos added; their melanoma sensitivity rose from 86.6% to 88.9% and their specificity from 71.3% to 75.7% (<a href="https://doi.org/10.1093/annonc/mdy166">Haenssle et al., Annals of Oncology, 2018</a>).</p>
+
+  <h2 id="compare">Next to published results</h2>
+  <p>Each result below comes from a different study, with different patients, images, and definitions of a positive result. The table shows where Nevio's retrospective numbers sit among them. It is not a head-to-head test.</p>
+  <figure class="tbl">
+    <div class="table wide">
+    <table>
+      <thead><tr><th scope="col">Result</th><th scope="col">Counts as positive</th><th scope="col" class="n">Sensitivity</th><th scope="col" class="n">Specificity</th><th scope="col" class="n">AUC</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Nevio research model</th><td>Melanoma</td><td class="n">90.0%</td><td class="n">81.5%</td><td class="n">0.940</td><td>This page, 9,080 held-out ISIC images</td></tr>
+        <tr><th scope="row">SIIM-ISIC 2020 challenge winner</th><td>Melanoma</td><td class="n"></td><td class="n"></td><td class="n">0.949</td><td><a href="https://arxiv.org/abs/2010.05351">Ha, Liu, and Liu, 2020</a></td></tr>
+        <tr><th scope="row">Research model, 2018</th><td>Melanoma</td><td class="n">86.6%</td><td class="n">82.5%</td><td class="n">0.86</td><td><a href="https://doi.org/10.1093/annonc/mdy166">Haenssle et al., 2018</a></td></tr>
+        <tr><th scope="row">58 dermatologists, image only</th><td>Melanoma</td><td class="n">86.6%</td><td class="n">71.3%</td><td class="n">0.79</td><td><a href="https://doi.org/10.1093/annonc/mdy166">Haenssle et al., 2018</a></td></tr>
+        <tr><th scope="row">The same, with clinical information</th><td>Melanoma</td><td class="n">88.9%</td><td class="n">75.7%</td><td class="n"></td><td><a href="https://doi.org/10.1093/annonc/mdy166">Haenssle et al., 2018</a></td></tr>
+        <tr><th scope="row">108 primary care physicians</th><td>Any skin cancer</td><td class="n">71.1%</td><td class="n">60.9%</td><td class="n"></td><td><a href="https://doi.org/10.1177/21501319251342106">Ferris et al., 2025</a></td></tr>
+        <tr><th scope="row">The same, with DermaSensor's result</th><td>Any skin cancer</td><td class="n">81.7%</td><td class="n">54.7%</td><td class="n"></td><td><a href="https://doi.org/10.1177/21501319251342106">Ferris et al., 2025</a></td></tr>
+        <tr><th scope="row">DermaSensor device alone</th><td>Any skin cancer</td><td class="n">95.5%</td><td class="n">20.7%</td><td class="n"></td><td><a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm?id=DEN230008">FDA De Novo DEN230008</a></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figcaption>Blank cells were not reported. The dermatologists' AUC is their mean ROC area. DermaSensor's specificity was measured among lesions physicians had already chosen to biopsy.</figcaption>
+  </figure>
+  <ul>
+    <li>Nevio's figures count melanoma. The primary care and DermaSensor figures count any skin cancer.</li>
+    <li>Nevio's test images come from the same archive it trained on, which tends to flatter a model. Results in clinics are usually lower.</li>
+    <li>The SIIM-ISIC 2020 winner was scored on the challenge's own test images, which Nevio was not tested on.</li>
+    <li>Nevio hasn't been tested in a clinic yet. The <a href="/pilot.html">research pilots</a> are where that starts.</li>
+  </ul>
 
   <h2 id="limits">What these results don't show</h2>
   <ul>

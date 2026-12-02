@@ -16,6 +16,22 @@ All results come from one held-out split of 9,080 biopsy-confirmed ISIC images (
 
 Limits: the 27.8% cutoff was set on the same test images, so a fully separate test set comes next, then testing in clinics. Public skin image collections have few images of darker skin, and so does Nevio's data; testing on more skin tones is a main goal of the pilots.
 
+## The patient network
+
+Nevio's main idea is a second network for the patient. It turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers, then into 64 that join the image network's 1,792 before three combining layers produce the scores. Trained again from scratch without the patient network, under the same settings and data split, the model reached a three-class AUC of 84.8% on the same 9,080 held-out images; with it, 93.2%. Most of the 8.4-point gain showed up on lesions that looked ambiguous in the photo.
+
+## Next to published results
+
+Each of these comes from a different study, with different patients, images, and definitions of a positive result, so they show where Nevio's retrospective numbers sit, not a head-to-head test. Nevio's figures count melanoma; the primary care and DermaSensor figures count any skin cancer.
+
+- Nevio research model: melanoma sensitivity 90.0%, specificity 81.5%, AUC 0.940 (9,080 held-out ISIC images from the archive it trained on).
+- SIIM-ISIC 2020 challenge winner: melanoma AUC 0.949 on the challenge's own test images (Ha, Liu, and Liu, 2020, https://arxiv.org/abs/2010.05351).
+- 58 dermatologists, dermoscopic image only: sensitivity 86.6%, specificity 71.3%, mean ROC area 0.79. With clinical information and close-up photos: 88.9% and 75.7%. A research model in the same study: 86.6% and 82.5%, AUC 0.86 (Haenssle et al., Annals of Oncology, 2018, https://doi.org/10.1093/annonc/mdy166).
+- 108 primary care physicians: sensitivity 71.1%, specificity 60.9%; with DermaSensor's result, 81.7% and 54.7% (Ferris et al., Journal of Primary Care & Community Health, 2025, https://doi.org/10.1177/21501319251342106).
+- DermaSensor device alone: sensitivity 95.5%, specificity 20.7% among lesions physicians had chosen to biopsy; 1,579 lesions, 1,005 patients, 22 primary care sites (FDA De Novo DEN230008, January 2024).
+
+Nevio hasn't been tested in a clinic yet; results in clinics are usually lower than on held-out archive images.
+
 ## A real case
 
 ISIC_5700648, a biopsy-confirmed melanoma in situ from the ISIC Archive (Memorial Sloan Kettering Cancer Center, CC BY 4.0). Photo only: 6% melanoma, 75% other skin cancer, 18% benign, Refer for review. With the details "looks like a mole," age 65, female, and head or neck: 82% melanoma, 2% other skin cancer, 17% benign, Refer urgently.

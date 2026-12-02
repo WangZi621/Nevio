@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-VX5BtD1yjpTRRsRjl9ficGLzJU9ipOz8e1tVDHPNLuQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-MkatCv2qvyQXvrbDj9Bw098P85Oux681KSqIoI2eTnk=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -681,6 +681,194 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
 @media (max-width: 900px) { .run-steps { grid-template-columns: minmax(0, 1fr); padding-top: 0; padding-left: 28px; } .run-steps::before, .run-steps::after { right: auto; bottom: 0; width: 2px; height: auto; } .run-steps::after { transform: scaleY(var(--p, 0)); transform-origin: top; } }
 .pilot { padding-top: clamp(64px, 7vw, 104px); }
 
+/* The patient network: the research model's real layer outputs, details left blank and then added */
+.pnet { padding-top: var(--section); }
+.pnet-panel { margin-top: 56px; padding: clamp(20px, 2.4vw, 32px); border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
+.pnet-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
+.pnet-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.pnet-pick button { width: 48px; height: 48px; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--display); box-shadow: 0 0 0 1px var(--line); cursor: pointer; transition: box-shadow 160ms ease; }
+.pnet-pick img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; transition: opacity 160ms ease; }
+.pnet-pick button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent-text), 0 0 0 4px var(--raised); }
+.pnet-pick button[aria-pressed="true"] img { opacity: 1; }
+@media (hover: hover) { .pnet-pick button:hover img { opacity: 1; } }
+.pnet-go:disabled { opacity: 0.5; cursor: default; transform: none; }
+html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
+.pnet-map { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.1fr); grid-template-areas: "photo image join out" "meta patient join out"; gap: 36px clamp(40px, 4.6vw, 72px); align-items: center; margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--line); }
+.pnet-wires { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pnet-wires path { fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.pnet-wires .w { stroke: var(--line-2); transition: stroke 400ms ease, opacity 400ms ease; }
+.pnet-wires .w.pw { stroke: var(--accent-text); opacity: 0.55; }
+.pnet-panel[data-state="photo"] .pnet-wires .w.pw { stroke: var(--line-2); opacity: 1; stroke-dasharray: 3 5; }
+.pnet-wires .wp { stroke: var(--accent-text); stroke-width: 2.5; }
+.pn-photo, .pn-block { position: relative; margin: 0; }
+.pn-photo { grid-area: photo; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: center; justify-self: start; }
+.pn-photo img { width: 88px; height: 88px; border-radius: 4px; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+.pn-label { display: grid; gap: 1px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.pn-label b { font-weight: 500; font-size: 16px; color: var(--text); }
+.pn-block { display: grid; gap: 10px; align-content: start; }
+.pn-meta { grid-area: meta; }
+.pn-image { grid-area: image; }
+.pn-patient { grid-area: patient; }
+.pn-join { grid-area: join; }
+.pn-out { grid-area: out; display: grid; gap: 32px; }
+.pn-cells { display: grid; gap: 8px; font-size: 13px; line-height: 1.2; }
+.pn-cells .gh { color: var(--text-2); font-size: 12px; }
+.pn-cells ol { display: grid; gap: 1px; margin-top: 3px; }
+.pn-cells li { display: grid; grid-template-columns: minmax(0, 1fr) 3.2em 10px; align-items: center; gap: 10px; min-height: 19px; color: var(--muted); transition: color 300ms ease; }
+.pn-cells .v { text-align: right; color: var(--text-2); transition: color 300ms ease; }
+.pn-cells i { width: 10px; height: 10px; border-radius: 2px; background: var(--c, #0B1C33); box-shadow: 0 0 0 1px var(--line); }
+.pn-cells li.chg { color: var(--text); }
+.pn-cells li.chg .v { color: var(--accent-text); }
+.pn-strip { display: grid; grid-template-columns: minmax(0, 1fr) 2.6em; align-items: center; gap: 10px; }
+.pn-strip canvas, .pn-cat canvas { display: block; width: 100%; height: 22px; border-radius: 2px; background: var(--display); box-shadow: 0 0 0 1px var(--line); }
+.pn-strip span { font-size: 12px; color: var(--muted); text-align: right; }
+.pn-strip[data-layer="m2"] canvas, .pn-strip[data-layer="h2"] canvas { width: 76%; }
+.pn-strip[data-layer="m3"] canvas, .pn-strip[data-layer="h3"] canvas { width: 52%; }
+.pn-patient canvas, .pn-cat canvas[data-part="pat"] { transition: opacity 400ms ease; }
+.pnet-panel[data-state="photo"] .pn-patient canvas, .pnet-panel[data-state="photo"] .pn-cat canvas[data-part="pat"] { opacity: 0.38; }
+.pn-cat { position: relative; display: flex; gap: 2px; }
+.pn-cat canvas[data-part="img"] { flex: 1792 1 0; min-width: 0; }
+.pn-cat canvas[data-part="pat"] { flex: 64 1 0; min-width: 6px; }
+.pn-cat::after { content: ""; position: absolute; right: 0; bottom: -7px; width: max(6px, calc((100% - 2px) * 64 / 1856)); height: 2px; border-radius: 1px; background: var(--accent-text); opacity: 0; transition: opacity 300ms ease; }
+.pnet-panel[data-state="details"] .pn-cat::after { opacity: 1; }
+.pn-brk { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.pnet-panel[data-state="details"] .pn-brk span:last-child { color: var(--accent-text); }
+.pn-res { gap: 14px; }
+.pn-res .sr-verdict { font-size: 20px; }
+.pn-res .sr-verdict.flash strong { animation: pn-flash 700ms var(--ease); }
+@keyframes pn-flash { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.pn-say { margin-top: 36px; max-width: 62ch; color: var(--text); font-size: 17px; }
+.pn-note { margin-top: 10px; max-width: 78ch; }
+.pnet-foot { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--line); }
+.pn-gain { display: grid; gap: 8px; }
+.pn-gain b { font-weight: 500; font-size: clamp(56px, 6vw, 88px); line-height: 0.95; letter-spacing: -0.045em; color: var(--accent-text); }
+.pn-gain span { color: var(--text-2); max-width: 22em; }
+.pn-bars { display: grid; gap: 14px; }
+.pn-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+.pn-row b { font-weight: 500; }
+.pn-row .track { height: 6px; }
+.pn-row-hi .fill { background: var(--accent-text); }
+.pn-bars .fill { transition-duration: 1100ms; }
+.js .pn-bars:not(.is-in) .fill { transform: scaleX(0); }
+.js .pn-bars .pn-row-hi .fill { transition-delay: 250ms; }
+/* Score bars on lab paper: the dark-mode greys vanish on white */
+:where(html[data-theme="light"]) .track { background: rgba(10, 22, 20, 0.08); }
+:where(html[data-theme="light"]) .fill { background: rgba(10, 22, 20, 0.34); }
+.pnet-more { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(40px, 6vw, 96px); margin-top: 72px; align-items: start; }
+.pnet-more h3 { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.015em; }
+.pnet-more ul { display: grid; gap: 14px; margin-top: 18px; }
+.pnet-more li { position: relative; padding-left: 20px; color: var(--text-2); }
+.pnet-more li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 8px; height: 1px; background: var(--muted); }
+.pnet-more p { margin-top: 18px; color: var(--text-2); }
+.pnet-more p.small { margin-top: 12px; color: var(--muted); }
+@media (max-width: 1100px) {
+  .pnet-map { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "photo image" "meta patient" "join out"; align-items: start; }
+  .pnet-wires { display: none; }
+}
+@media (max-width: 680px) {
+  .pnet-map { grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "image" "meta" "patient" "join" "out"; gap: 28px; }
+  .pnet-foot, .pnet-more { grid-template-columns: minmax(0, 1fr); }
+  .pnet-more { margin-top: 56px; }
+  .pnet-pick { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; width: 100%; }
+  .pnet-pick button { width: auto; height: auto; aspect-ratio: 1; }
+  .pnet-go { width: 100%; }
+}
+
+/* Next to published results: each study's own numbers, on one chart, with its source */
+.bench { padding-top: var(--section); }
+.bench-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px clamp(32px, 4vw, 64px); align-items: start; margin-top: 56px; }
+.bench-main { display: grid; gap: 40px; }
+.bench-plot { display: grid; gap: 10px; padding: 24px 24px 20px; border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
+.bench-ylab, .bench-xlab { font-size: 13px; color: var(--text-2); }
+.bench-xlab { text-align: right; }
+.bench-area { position: relative; height: clamp(300px, 32vw, 440px); margin: 6px 10px 22px 44px; }
+.bench-lines > span { position: absolute; }
+.gy { left: 0; right: 0; top: calc((100 - var(--y)) * 2.5%); border-top: 1px solid var(--line); }
+.gx { top: 0; bottom: 0; left: calc(var(--x) * 1%); border-left: 1px solid var(--line); }
+.gy > span, .gx > span { position: absolute; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.gy > span { right: calc(100% + 10px); top: -0.7em; }
+.gx > span { top: calc(100% + 6px); left: 0; transform: translateX(-50%); }
+.bench-cross { position: absolute; inset: 0; pointer-events: none; transition: opacity 300ms ease; }
+.bench-cross i { position: absolute; }
+.bench-cross .cx { top: 0; bottom: 0; left: calc(var(--cx, 81.5) * 1%); border-left: 1px dashed var(--line-2); transition: left 450ms var(--ease); }
+.bench-cross .cy { left: 0; right: 0; top: calc((100 - var(--cy, 90)) * 2.5%); border-top: 1px dashed var(--line-2); transition: top 450ms var(--ease); }
+.bench-area.no-cross .bench-cross { opacity: 0; }
+.bench-arrows { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 600ms var(--ease) 650ms; }
+.bench-arrows path { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.bp { position: absolute; left: calc(var(--x) * 1%); top: calc((100 - var(--y)) * 2.5%); width: 0; height: 0; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 13px; line-height: 1.5; cursor: pointer; transition: color 160ms ease, opacity 500ms var(--ease) calc(var(--i, 0) * 80ms), transform 500ms var(--ease) calc(var(--i, 0) * 80ms); }
+.bp i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--text-2); transition: transform 300ms var(--ease), background-color 160ms ease, box-shadow 160ms ease; }
+.bp i::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.bp[data-k="any"] i { border-radius: 2px; background: transparent; box-shadow: inset 0 0 0 2px var(--text-2); }
+.bp > span { position: absolute; top: -0.75em; white-space: nowrap; }
+.bp[data-a="r"] > span { left: 14px; }
+.bp[data-a="l"] > span { right: 14px; }
+.bp[data-a="b"] > span { top: 10px; left: 0; transform: translateX(-50%); }
+.bp[aria-pressed="true"] { color: var(--text); }
+.bp[aria-pressed="true"] i { transform: scale(1.3); background: var(--text); }
+.bp[data-k="any"][aria-pressed="true"] i { background: transparent; box-shadow: inset 0 0 0 2px var(--text); }
+.bp.nev { color: var(--accent-text); font-size: 15px; font-weight: 500; }
+.bp.nev i, .bp.nev[aria-pressed="true"] i { background: var(--accent-text); }
+.bp.nev > span { left: 22px; }
+.bp.nev b { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--accent-text); transition: transform 600ms var(--ease) 700ms, opacity 600ms var(--ease) 700ms; }
+.bp:focus-visible { outline: none; }
+.bp:focus-visible > span { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+@media (hover: hover) { .bp:hover { color: var(--text); } }
+.js .bench-area:not(.is-in) .bp { opacity: 0; transform: translateY(10px); }
+.js .bench-area:not(.is-in) .bench-arrows { opacity: 0; }
+.js .bench-area:not(.is-in) .bp.nev b { opacity: 0; transform: scale(1.8); }
+.bench-key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.bench-key span { display: inline-flex; align-items: center; gap: 8px; }
+.bench-key i { display: inline-block; width: 10px; height: 10px; }
+.bench-key .k-mel { border-radius: 50%; background: var(--text-2); }
+.bench-key .k-any { border-radius: 2px; box-shadow: inset 0 0 0 2px var(--text-2); }
+.bench-key .k-arrow { width: 18px; height: 1.5px; background: var(--text-2); }
+.bench-sub { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.015em; }
+.bench-auc { display: grid; margin-top: 16px; border-top: 1px solid var(--line-2); }
+.bench-auc button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; width: 100%; padding: 14px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text-2); text-align: left; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.bench-auc button[aria-pressed="true"] { color: var(--text); background: rgba(127, 140, 137, 0.1); }
+.bench-auc b { font-weight: 500; font-size: 20px; letter-spacing: -0.02em; }
+.bench-auc .track { height: 4px; }
+.bench-auc .nev b { color: var(--accent-text); }
+.bench-auc .nev .fill { background: var(--accent-text); }
+.bench-auc .fill { transition-duration: 900ms; }
+.js .bench-auc:not(.is-in) .fill { transform: scaleX(0); }
+.bench-auc li:nth-child(2) .fill { transition-delay: 120ms; } .bench-auc li:nth-child(3) .fill { transition-delay: 240ms; } .bench-auc li:nth-child(4) .fill { transition-delay: 360ms; }
+@media (hover: hover) { .bench-auc button:hover { color: var(--text); } }
+.bench-aucs .small { margin-top: 12px; }
+.bench-read { position: sticky; top: calc(var(--head) + 24px); display: grid; gap: 14px; padding: 24px; border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
+.br-name { font-size: 26px; line-height: 1.15; letter-spacing: -0.025em; }
+.br-line { margin-top: -8px; font-size: var(--fs-small); color: var(--muted); }
+.br-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 0; padding: 16px 0; border-block: 1px solid var(--line-2); }
+.br-nums dt { font-size: 13px; color: var(--muted); }
+.br-nums dd { margin: 2px 0 0; font-weight: 500; font-size: 26px; line-height: 1.1; letter-spacing: -0.03em; }
+.br-nums dd.nr { padding-top: 6px; font-weight: 400; font-size: 15px; letter-spacing: 0; color: var(--muted); }
+.br-who, .br-test { font-size: 15px; color: var(--text-2); }
+.br-hint { padding-top: 12px; border-top: 1px solid var(--line); }
+html:not(.js) .br-hint { display: none; }
+.bench-more { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(40px, 6vw, 96px); align-items: start; margin-top: 64px; }
+.bench-all { border-top: 1px solid var(--line-2); }
+.bench-table { overflow-x: auto; padding-bottom: 16px; }
+.bench-table table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 14px; }
+.bench-table th, .bench-table td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.bench-table thead th { font-weight: 400; color: var(--muted); }
+.bench-table tbody th { font-weight: 500; }
+.bench-table td { color: var(--text-2); white-space: nowrap; }
+.bench-list { display: none; }
+.bench-list-head { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line-2); font-size: 12px; color: var(--muted); }
+.bench-list button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text-2); font-size: 14px; text-align: left; cursor: pointer; }
+.bench-list button[aria-pressed="true"] { color: var(--text); background: rgba(127, 140, 137, 0.1); }
+.bench-list b { font-weight: 500; white-space: nowrap; }
+.bench-list li:first-child b { color: var(--accent-text); }
+@media (max-width: 1080px) { .bench-grid { grid-template-columns: minmax(0, 1fr); } .bench-main { display: contents; } .bench-plot { order: 1; } .bench-read { position: static; order: 2; } .bench-aucs { order: 3; } }
+@media (max-width: 900px) { .bench-more { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 680px) {
+  .bench-plot { padding: 18px 14px 16px; }
+  .bench-area { height: 280px; margin-left: 36px; margin-right: 6px; }
+  .bp[data-m="hide"] > span { display: none; }
+  .bench-list { display: block; }
+  .bp > span { font-size: 12px; }
+}
+
 /* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos color on touch */
 @view-transition { navigation: auto; }
 .js .rv { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--rd, 0ms); }
@@ -886,6 +1074,88 @@ button, summary, .btn { touch-action: manipulation; }
   </div>
 </section>
 
+<section class="pnet" id="patient-network" aria-labelledby="pnet-h">
+  <div class="wrap sec-head">
+    <h2 class="h2" id="pnet-h">A second network for the patient</h2>
+    <p class="lead">Many skin lesion models score the photo alone. Nevio adds a second network that turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers. Both networks feed the same final layers, which produce the three scores.</p>
+  </div>
+  <div class="wrap">
+    <div class="pnet-panel" id="pnet" data-state="photo">
+      <div class="pnet-bar">
+        <div class="pnet-pick" id="pnet-pick" role="group" aria-label="Pick a sample photo"></div>
+        <button class="btn btn-led pnet-go" type="button" id="pnet-go" disabled>Add the patient details</button>
+      </div>
+      <div class="pnet-map" id="pnet-map">
+        <svg class="pnet-wires" id="pnet-wires" aria-hidden="true" focusable="false"></svg>
+        <figure class="pn-photo">
+          <img id="pn-img" src="img/specimens/ISIC_5700648.webp" width="480" height="480" loading="lazy" alt="Dermoscopic photo of this page's case, a melanoma in situ">
+          <figcaption class="pn-label"><b>Photo</b><span>380 × 380 pixels</span></figcaption>
+        </figure>
+        <div class="pn-block pn-meta">
+          <p class="pn-label"><b>Patient details</b><span id="pn-given">Left blank</span></p>
+          <div class="pn-cells" id="pn-cells" role="group" aria-label="The 17 numbers the patient network takes"></div>
+        </div>
+        <div class="pn-block pn-image">
+          <p class="pn-label"><b>Image network</b><span>EfficientNet-B4 with attention</span></p>
+          <div class="pn-strip" data-layer="img"><canvas aria-hidden="true"></canvas><span>1,792</span></div>
+        </div>
+        <div class="pn-block pn-patient">
+          <p class="pn-label"><b>Patient network</b><span id="pn-pstate">Running on blank details</span></p>
+          <div class="pn-strip" data-layer="m1"><canvas aria-hidden="true"></canvas><span>256</span></div>
+          <div class="pn-strip" data-layer="m2"><canvas aria-hidden="true"></canvas><span>128</span></div>
+          <div class="pn-strip" data-layer="m3"><canvas aria-hidden="true"></canvas><span>64</span></div>
+        </div>
+        <div class="pn-block pn-join">
+          <p class="pn-label"><b>Joined</b><span>1,792 + 64 numbers</span></p>
+          <p class="pn-brk"><span>From the photo</span><span>From the patient</span></p>
+          <div class="pn-cat" id="pn-cat"><canvas data-part="img" aria-hidden="true"></canvas><canvas data-part="pat" aria-hidden="true"></canvas></div>
+        </div>
+        <div class="pn-out">
+          <div class="pn-block pn-comb">
+            <p class="pn-label"><b>Combining layers</b><span>Photo and patient together</span></p>
+            <div class="pn-strip" data-layer="h1"><canvas aria-hidden="true"></canvas><span>768</span></div>
+            <div class="pn-strip" data-layer="h2"><canvas aria-hidden="true"></canvas><span>384</span></div>
+            <div class="pn-strip" data-layer="h3"><canvas aria-hidden="true"></canvas><span>128</span></div>
+          </div>
+          <div class="pn-block pn-res">
+            <ul class="sr-scores" id="pn-scores" aria-label="The model's scores for this photo">
+              <li><span>Melanoma</span><b><span>6</span>%</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.0644"></span></span></li>
+              <li><span>Benign</span><b><span>18</span>%</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.1817"></span></span></li>
+              <li data-tone="review"><span>Other skin cancer</span><b><span>75</span>%</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.7539"></span></span></li>
+            </ul>
+            <div class="sr-verdict" id="pn-verdict" data-tone="review"><span class="shape" aria-hidden="true"></span><strong id="pn-word">Refer for review</strong></div>
+          </div>
+        </div>
+      </div>
+      <p class="pn-say" id="pn-say" aria-live="polite">With the details left blank, the model suggests Refer for review for this melanoma in situ. With the patient's details (65, female, head or neck, looks like a mole), it scores 82% melanoma and suggests Refer urgently.</p>
+      <p class="small pn-note">Real layer outputs of the research model for each sample photo, first with the details left blank, then with the details recorded in the ISIC Archive. Each strip is one layer and each line in it is one unit, brighter where the unit responds more. The photo's 1,792 numbers don't change when details are added; only the patient's 64 do.</p>
+      <div class="pnet-foot">
+        <p class="pn-gain"><b>+8.4</b><span>points of three-class AUC from the patient network, on the 9,080 held-out images</span></p>
+        <div class="pn-bars" id="pn-bars">
+          <p class="pn-row"><span>Image network alone</span><b>84.8%</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.696"></span></span></p>
+          <p class="pn-row pn-row-hi"><span>With the patient network</span><b>93.2%</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.864"></span></span></p>
+          <p class="small">Both models were trained from scratch the same way on the same images; the first had no patient network. Bars start at 50%, a coin flip.</p>
+        </div>
+      </div>
+    </div>
+    <div class="pnet-more">
+      <div>
+        <h3>Why the details help</h3>
+        <ul>
+          <li>The same 4 mm brown lesion means something different at 25 than at 70, and on the back than on the sole of the foot.</li>
+          <li>Most of the 8.4-point gain showed up on lesions that looked ambiguous in the photo.</li>
+          <li>The details don't push every photo toward its biopsy result. Above, they lower the basal cell carcinomas' other skin cancer scores, though each suggestion still matches the biopsy.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Dermatologists use them too</h3>
+        <p>In a 2018 study, 58 dermatologists judged 100 dermoscopic images, first on the image alone and then with clinical information and close-up photos added. With the extra information, their melanoma sensitivity rose from 86.6% to 88.9% and their specificity from 71.3% to 75.7%.</p>
+        <p class="small">Haenssle et al., Annals of Oncology, 2018. <a href="#compare">See how the numbers compare</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="how" id="how" aria-labelledby="how-h">
   <div class="how-track" data-scene="how">
     <div class="how-stage">
@@ -968,6 +1238,103 @@ button, summary, .btn { touch-action: manipulation; }
         </ul>
         <p class="more"><a href="research.html">Read the full research summary</a></p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="bench" id="compare" aria-labelledby="bench-h">
+  <div class="wrap sec-head">
+    <h2 class="h2" id="bench-h">Next to published results</h2>
+    <p class="lead">Each result here comes from a different study, with different patients, images, and definitions of a positive result. The chart shows where Nevio's retrospective numbers sit among them. It is not a head-to-head test.</p>
+  </div>
+  <div class="wrap bench-grid">
+    <div class="bench-main">
+      <div class="bench-plot">
+        <p class="bench-ylab">Sensitivity: cancers flagged</p>
+        <div class="bench-area" id="bench-area">
+          <div class="bench-lines" aria-hidden="true">
+            <span class="gy" style="--y:100"><span>100%</span></span><span class="gy" style="--y:90"><span>90%</span></span><span class="gy" style="--y:80"><span>80%</span></span><span class="gy" style="--y:70"><span>70%</span></span><span class="gy" style="--y:60"><span>60%</span></span>
+            <span class="gx" style="--x:0"><span>0%</span></span><span class="gx" style="--x:20"><span>20%</span></span><span class="gx" style="--x:40"><span>40%</span></span><span class="gx" style="--x:60"><span>60%</span></span><span class="gx" style="--x:80"><span>80%</span></span><span class="gx" style="--x:100"><span>100%</span></span>
+          </div>
+          <div class="bench-cross" aria-hidden="true"><i class="cx"></i><i class="cy"></i></div>
+          <svg class="bench-arrows" id="bench-arrows" aria-hidden="true" focusable="false"></svg>
+          <div class="bench-pts" role="group" aria-label="Published results, sensitivity against specificity">
+            <button class="bp" type="button" data-id="ds" data-k="any" data-a="r" style="--x:20.7;--y:95.5;--i:6" aria-pressed="false" aria-label="DermaSensor device alone, any skin cancer: sensitivity 95.5%, specificity 20.7%"><i></i><span>DermaSensor alone</span></button>
+            <button class="bp" type="button" data-id="pcp" data-k="any" data-a="l" style="--x:60.9;--y:71.1;--i:4" aria-pressed="false" aria-label="Primary care physicians, any skin cancer: sensitivity 71.1%, specificity 60.9%"><i></i><span>Primary care physicians</span></button>
+            <button class="bp" type="button" data-id="pcp2" data-k="any" data-a="l" data-m="hide" style="--x:54.7;--y:81.7;--i:5" aria-pressed="false" aria-label="Primary care physicians with DermaSensor's result, any skin cancer: sensitivity 81.7%, specificity 54.7%"><i></i><span>With DermaSensor's result</span></button>
+            <button class="bp" type="button" data-id="derm" data-k="mel" data-a="l" data-m="hide" style="--x:71.3;--y:86.6;--i:1" aria-pressed="false" aria-label="Dermatologists, dermoscopic image only, melanoma: sensitivity 86.6%, specificity 71.3%"><i></i><span>Dermatologists</span></button>
+            <button class="bp" type="button" data-id="derm2" data-k="mel" data-a="l" data-m="hide" style="--x:75.7;--y:88.9;--i:2" aria-pressed="false" aria-label="Dermatologists with clinical information, melanoma: sensitivity 88.9%, specificity 75.7%"><i></i><span>With clinical information</span></button>
+            <button class="bp" type="button" data-id="cnn" data-k="mel" data-a="b" data-m="hide" style="--x:82.5;--y:86.6;--i:3" aria-pressed="false" aria-label="Research model from the 2018 study, melanoma: sensitivity 86.6%, specificity 82.5%"><i></i><span>Research model, 2018</span></button>
+            <button class="bp nev" type="button" data-id="nevio" data-k="mel" data-a="r" style="--x:81.5;--y:90;--i:7" aria-pressed="true" aria-label="Nevio, melanoma, retrospective: sensitivity 90.0%, specificity 81.5%"><b aria-hidden="true"></b><i></i><span>Nevio</span></button>
+          </div>
+        </div>
+        <p class="bench-xlab">Specificity: other lesions left alone</p>
+        <p class="bench-key"><span><i class="k-mel"></i>Melanoma</span><span><i class="k-any"></i>Any skin cancer</span><span><i class="k-arrow"></i>The same readers, given more</span></p>
+        <div class="bench-list">
+          <p class="bench-list-head"><span>Result</span><span>Sensitivity, specificity</span></p>
+          <ol aria-label="Every result in the chart">
+            <li><button type="button" data-id="nevio" aria-pressed="true"><span>Nevio</span><b>90.0%, 81.5%</b></button></li>
+            <li><button type="button" data-id="cnn" aria-pressed="false"><span>Research model, 2018</span><b>86.6%, 82.5%</b></button></li>
+            <li><button type="button" data-id="derm" aria-pressed="false"><span>Dermatologists</span><b>86.6%, 71.3%</b></button></li>
+            <li><button type="button" data-id="derm2" aria-pressed="false"><span>With clinical information</span><b>88.9%, 75.7%</b></button></li>
+            <li><button type="button" data-id="pcp" aria-pressed="false"><span>Primary care physicians</span><b>71.1%, 60.9%</b></button></li>
+            <li><button type="button" data-id="pcp2" aria-pressed="false"><span>With DermaSensor's result</span><b>81.7%, 54.7%</b></button></li>
+            <li><button type="button" data-id="ds" aria-pressed="false"><span>DermaSensor alone</span><b>95.5%, 20.7%</b></button></li>
+          </ol>
+        </div>
+      </div>
+      <div class="bench-aucs">
+        <h3 class="bench-sub">Melanoma AUC</h3>
+        <ol class="bench-auc" id="bench-auc">
+          <li><button type="button" data-id="isic" aria-pressed="false"><span>SIIM-ISIC 2020 challenge winner</span><b>0.949</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.898"></span></span></button></li>
+          <li class="nev"><button type="button" data-id="nevio" aria-pressed="true"><span>Nevio</span><b>0.940</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.88"></span></span></button></li>
+          <li><button type="button" data-id="cnn" aria-pressed="false"><span>Research model, 2018</span><b>0.86</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.72"></span></span></button></li>
+          <li><button type="button" data-id="derm" aria-pressed="false"><span>Dermatologists, 2018 (mean)</span><b>0.79</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.58"></span></span></button></li>
+        </ol>
+        <p class="small">Bars start at 0.5, a coin flip. Each AUC comes from that study's own test images.</p>
+      </div>
+    </div>
+    <aside class="bench-read" id="bench-read" aria-labelledby="br-name">
+      <h3 class="br-name" id="br-name">Nevio</h3>
+      <p class="br-line" id="br-line">Melanoma, retrospective</p>
+      <dl class="br-nums">
+        <div><dt>Sensitivity</dt><dd id="br-se">90.0%</dd></div>
+        <div><dt>Specificity</dt><dd id="br-sp">81.5%</dd></div>
+        <div><dt>AUC</dt><dd id="br-auc">0.940</dd></div>
+      </dl>
+      <p class="br-who" id="br-who">Nevio's research model, given the photo and patient details, with the cutoff at 27.8%.</p>
+      <p class="br-test" id="br-test">Tested on 9,080 biopsy-confirmed images held out from the ISIC Archive it trained on. Not a clinical study.</p>
+      <p class="small br-src" id="br-src">Source: <a href="#evidence">the evidence section above</a></p>
+      <p class="small br-hint">Pick any result in the chart or the AUC list.</p>
+    </aside>
+  </div>
+  <div class="wrap bench-more">
+    <details class="bench-all">
+      <summary>All numbers and sources<span class="plus" aria-hidden="true"></span></summary>
+      <div class="bench-table">
+        <table>
+          <thead><tr><th scope="col">Result</th><th scope="col">Counts as positive</th><th scope="col">Sensitivity</th><th scope="col">Specificity</th><th scope="col">AUC</th><th scope="col">Source</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Nevio research model</th><td>Melanoma</td><td>90.0%</td><td>81.5%</td><td>0.940</td><td><a href="#evidence">Evidence above</a></td></tr>
+            <tr><th scope="row">SIIM-ISIC 2020 challenge winner</th><td>Melanoma</td><td></td><td></td><td>0.949</td><td><a href="https://arxiv.org/abs/2010.05351" rel="noopener">Ha, Liu, and Liu, 2020</a></td></tr>
+            <tr><th scope="row">Research model, 2018</th><td>Melanoma</td><td>86.6%</td><td>82.5%</td><td>0.86</td><td><a href="https://doi.org/10.1093/annonc/mdy166" rel="noopener">Haenssle et al., 2018</a></td></tr>
+            <tr><th scope="row">58 dermatologists, image only</th><td>Melanoma</td><td>86.6%</td><td>71.3%</td><td>0.79</td><td><a href="https://doi.org/10.1093/annonc/mdy166" rel="noopener">Haenssle et al., 2018</a></td></tr>
+            <tr><th scope="row">The same, with clinical information</th><td>Melanoma</td><td>88.9%</td><td>75.7%</td><td></td><td><a href="https://doi.org/10.1093/annonc/mdy166" rel="noopener">Haenssle et al., 2018</a></td></tr>
+            <tr><th scope="row">108 primary care physicians</th><td>Any skin cancer</td><td>71.1%</td><td>60.9%</td><td></td><td><a href="https://doi.org/10.1177/21501319251342106" rel="noopener">Ferris et al., 2025</a></td></tr>
+            <tr><th scope="row">The same, with DermaSensor's result</th><td>Any skin cancer</td><td>81.7%</td><td>54.7%</td><td></td><td><a href="https://doi.org/10.1177/21501319251342106" rel="noopener">Ferris et al., 2025</a></td></tr>
+            <tr><th scope="row">DermaSensor device alone</th><td>Any skin cancer</td><td>95.5%</td><td>20.7%</td><td></td><td><a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm?id=DEN230008" rel="noopener">FDA De Novo DEN230008</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <div class="limits">
+      <h3>Why these don't line up exactly</h3>
+      <ul>
+        <li>Nevio's figures count melanoma. The primary care and DermaSensor figures count any skin cancer.</li>
+        <li>Nevio's test images come from the same archive it trained on, which tends to flatter a model. Results in clinics are usually lower.</li>
+        <li>Nevio's 27.8% cutoff was set on those same test images.</li>
+        <li>Nevio hasn't been tested in a clinic yet. The research pilots are where that starts.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -1705,8 +2072,8 @@ function readSpec() {
 }
 readSpec();
 $$('.spec .spec-view').forEach(v => v.addEventListener('click', () => { specPick = v.closest('.spec').dataset.id; readSpec(); }));
-$$('.seg button').forEach(bt => bt.addEventListener('click', () => {
-  specMode = bt.dataset.mode; $$('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === bt))); readSpec();
+$$('#spec-read .seg button').forEach(bt => bt.addEventListener('click', () => {
+  specMode = bt.dataset.mode; $$('#spec-read .seg button').forEach(x => x.setAttribute('aria-pressed', String(x === bt))); readSpec();
 }));
 
 // ---- body site: the case's melanoma score at each site (65, female, looks like a mole) ----
@@ -2099,6 +2466,292 @@ $('#fb-copy').addEventListener('click', () => {
   const manual = () => { ta.focus(); ta.select(); note.textContent = 'Press Ctrl+C or Cmd+C to copy.'; };
   try { navigator.clipboard.writeText(ta.value).then(() => { note.textContent = 'Copied.'; }, manual); } catch (err) { manual(); }
 });
+
+// ---- the patient network: real layer outputs for each sample, with the details left blank and then added ----
+// assets/patient-network.json holds the research model's own outputs for every layer drawn here, packed on the
+// MAP_KEY scale. Adding details replays them in order: inputs, patient network, the joined layer, the combining
+// layers, the scores. The photo's half of the joined layer is the same in both runs, so it never moves.
+(() => {
+  const panel = $('#pnet'); if (!panel) return;
+  const map = $('#pnet-map'), go = $('#pnet-go'), pick = $('#pnet-pick'), wires = $('#pnet-wires'), say = $('#pn-say');
+  const ORDER = ['5700648', '1464567', '9154271', '6249262', '3099700', '9178598', '8821098', '6991057'];
+  const BIOPSY = { 5700648: 0, 3099700: 1, 9178598: 1, 8821098: 1, 6991057: 1, 1464567: 2, 9154271: 2, 6249262: 2 };
+  const SCORE_WORDS = ['melanoma', 'benign', 'other skin cancer'];
+  const INPUTS = [
+    ['Sex', [['Male', 0]]],
+    ['Age', [['Age, scaled', 1], ['Under 35', 2], ['35 to 49', 3], ['50 to 64', 4], ['65 or older', 5]]],
+    ['Body site', [['Chest or abdomen', 6], ['Head or neck', 7], ['Side of torso', 8], ['Leg', 9], ['Mouth or genitals', 10], ['Palm or sole', 11], ['Back', 12], ['Arm', 13]]],
+    ['Lesion', [['Size, mm ÷ 50', 14], ['Skin type ÷ 6', 15], ['Looks like a mole', 16]]],
+  ];
+  $('#pn-cells').innerHTML = INPUTS.map(([g, rows]) => `<p class="gh">${g}</p><ol>${rows.map(([n, i]) => `<li data-i="${i}"><span>${n}</span><span class="v">0</span><i></i></li>`).join('')}</ol>`).join('');
+  const cells = $$('#pn-cells li').sort((a, b) => a.dataset.i - b.dataset.i);
+  const specName = id => $(`.spec[data-id="${id}"] figcaption span`).textContent.replace(' (the case below)', '');
+  pick.innerHTML = ORDER.map(id => `<button type="button" data-id="${id}" aria-pressed="false"><img src="img/specimens/ISIC_${id}.webp" width="480" height="480" loading="lazy" alt=""></button>`).join('');
+  $$('#pnet-pick button').forEach(b => b.setAttribute('aria-label', specName(b.dataset.id)));
+
+  const dec = s => Float32Array.from(s, ch => MAP_KEY.indexOf(ch) / 61);
+  const pct = v => Math.round(v * 100);
+  const triage = p => p[0] >= 0.278 ? 'Refer urgently' : p[2] >= p[1] ? 'Refer for review' : 'Routine follow-up';
+  const given = id => {
+    const pt = SPECIMENS[id].patient, bits = [pt.age, pt.sex, (SITE_WORDS[pt.site] || 'Site not given').toLowerCase()];
+    if (pt.diameterMm) bits.push(pt.diameterMm + ' mm');
+    if (pt.melanocytic === 'yes') bits.push('looks like a mole'); else if (pt.melanocytic === 'no') bits.push('doesn\'t look like a mole');
+    return bits.join(', ');
+  };
+
+  // Strips: one canvas per layer. Each keeps the values it shows (a), the values it is sweeping to (b) and how far.
+  const S = {};
+  $$('#pnet [data-layer]').forEach(el => { S[el.dataset.layer] = { cv: el.querySelector('canvas') }; });
+  S.cimg = { cv: $('#pn-cat [data-part="img"]') }; S.cpat = { cv: $('#pn-cat [data-part="pat"]') };
+  const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+  function size() {
+    for (const s of Object.values(S)) { const w = s.cv.clientWidth, h = s.cv.clientHeight; s.cv.width = Math.max(1, Math.round(w * dpr())); s.cv.height = Math.max(1, Math.round(h * dpr())); paint(s); }
+  }
+  function paint(s) {
+    if (!s.b) return;
+    const g = s.cv.getContext('2d'), W = s.cv.width, H = s.cv.height, n = s.b.length, edge = s.p < 1 ? s.p * W : W;
+    g.clearRect(0, 0, W, H);
+    const col = (arr, x0, x1) => { let v = 0; for (let i = Math.floor(x0 * n / W); i < Math.max(Math.floor(x0 * n / W) + 1, Math.ceil(x1 * n / W)); i++) v = Math.max(v, arr[i] || 0); return v; };
+    if (n * 3 <= W) {
+      const u = W / n, gap = Math.max(1, Math.round(dpr()));
+      for (let i = 0; i < n; i++) {
+        const x = i * u, v = (x + u / 2 < edge ? s.b : s.a)[i], [r, gg, bb] = ramp(v);
+        g.fillStyle = `rgb(${r | 0},${gg | 0},${bb | 0})`; g.fillRect(Math.round(x), 0, Math.max(1, Math.round(u) - gap), H);
+      }
+    } else {
+      for (let x = 0; x < W; x++) {
+        const v = col(x < edge ? s.b : s.a, x, x + 1), [r, gg, bb] = ramp(v);
+        g.fillStyle = `rgb(${r | 0},${gg | 0},${bb | 0})`; g.fillRect(x, 0, 1, H);
+      }
+    }
+    if (s.p > 0 && s.p < 1) { g.fillStyle = '#D7F25A'; g.fillRect(Math.round(edge) - dpr(), 0, Math.round(2 * dpr()), H); }
+  }
+  const sweep = (key, to) => { const s = S[key]; s.a = s.b || to; s.b = to; s.p = 0; return p => { s.p = p; paint(s); }; };
+
+  // Wires between the blocks, drawn as traces with rounded corners (wide screens only).
+  const wide = window.matchMedia('(min-width: 1101px)');
+  const W8 = {};
+  function trace(x1, y1, x2, y2, up) {
+    const r = Math.min(14, Math.abs(y2 - y1) / 2), sy = Math.sign(y2 - y1);
+    if (up) return `M${x1} ${y1}H${x2 - r}Q${x2} ${y1} ${x2} ${y1 + sy * r}V${y2}`;
+    if (Math.abs(y2 - y1) < 2) return `M${x1} ${y1}H${x2}`;
+    const xm = Math.round((x1 + x2) / 2);
+    return `M${x1} ${y1}H${xm - r}Q${xm} ${y1} ${xm} ${y1 + sy * r}V${y2 - sy * r}Q${xm} ${y2} ${xm + r} ${y2}H${x2}`;
+  }
+  function layout() {
+    if (!wide.matches) { wires.innerHTML = ''; return; }
+    const m = map.getBoundingClientRect(), R = el => { const r = el.getBoundingClientRect(); return { l: r.left - m.left, r: r.right - m.left, t: r.top - m.top, b: r.bottom - m.top, cy: (r.top + r.bottom) / 2 - m.top, cx: (r.left + r.right) / 2 - m.left }; };
+    const photo = R($('.pn-photo')), meta = R($('.pn-meta')), image = R($('.pn-image')), img = R(S.img.cv), pat = R($('.pn-patient')), m3 = R(S.m3.cv), cimg = R(S.cimg.cv), cpat = R(S.cpat.cv), h1 = R(S.h1.cv), comb = R($('.pn-comb')), gap = 8;
+    const d = {
+      photo: trace(photo.r + gap, photo.cy, img.l - gap, img.cy),
+      meta: trace(meta.r + gap, meta.cy, pat.l - gap, pat.cy),
+      img: trace(image.r + gap, img.cy, cimg.l - gap, cimg.cy),
+      pat: trace(pat.r + gap, m3.cy, Math.round(cpat.cx), cpat.b + 12, true),
+      join: trace(cpat.r + gap, cpat.cy, comb.l - gap, h1.cy),
+    };
+    const PW = { meta: 1, pat: 1 };
+    wires.innerHTML = Object.keys(d).map(k => `<path class="w${PW[k] ? ' pw' : ''}" data-k="${k}"/><path class="wp" data-k="${k}"/>`).join('');
+    for (const p of $$('#pnet-wires path')) {
+      p.setAttribute('d', d[p.dataset.k]);
+      if (p.classList.contains('wp')) { const L = p.getTotalLength(); p.style.strokeDasharray = `28 ${L + 28}`; p.style.strokeDashoffset = String(-L - 28); W8[p.dataset.k] = p; }
+    }
+  }
+  function pulse(k, ms) {
+    const p = W8[k]; if (!p || !p.animate || reduce.matches) return;
+    const L = p.getTotalLength();
+    p.animate([{ strokeDashoffset: 28 }, { strokeDashoffset: -L - 28 }], { duration: ms, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+  }
+
+  // State and the timeline runner.
+  let D = null, cur = '5700648', mode = 'photo', metaNow = Array(17).fill(0), run = 0, played = false;
+  function setCells(vals, from, p) {
+    cells.forEach((li, i) => {
+      const v = from[i] + (vals[i] - from[i]) * p; metaNow[i] = v;
+      li.querySelector('.v').textContent = (i === 1 || i >= 14) ? v.toFixed(2) : String(Math.round(v));
+      const [r, g, b] = ramp(i === 1 ? (v + 2) / 4 : v); li.style.setProperty('--c', `rgb(${r | 0},${g | 0},${b | 0})`);
+    });
+  }
+  function scores(p, ms) {
+    const word = triage(p), lead = p[0] >= 0.278 ? 0 : p[2] >= p[1] ? 2 : 1;
+    $$('#pn-scores li').forEach((li, i) => {
+      tween(li.querySelector('b span'), pct(p[i]), ms);
+      li.querySelector('.fill').style.setProperty('--v', p[i]);
+      if (i === lead) li.dataset.tone = TONE[word]; else delete li.dataset.tone;
+    });
+  }
+  function verdict(p, flash) {
+    const v = $('#pn-verdict'), word = triage(p);
+    v.dataset.tone = TONE[word]; $('#pn-word').textContent = word;
+    if (flash && !reduce.matches) { v.classList.remove('flash'); void v.offsetWidth; v.classList.add('flash'); }
+  }
+  function tell() {
+    const r = D[cur], k = BIOPSY[cur], a = r.photo.p, b = r.details.p, w0 = triage(a), w1 = triage(b), name = specName(cur).toLowerCase();
+    say.textContent = mode === 'photo'
+      ? `With the details left blank, the patient network gets default values and the model suggests ${w0} for this ${name}.`
+      : `With this patient's details, the ${SCORE_WORDS[k]} score for this ${name} moves from ${pct(a[k])}% to ${pct(b[k])}%` + (w0 !== w1 ? `, and the suggestion changes from ${w0} to ${w1}.` : `. The suggestion stays ${w1}.`);
+  }
+  function timeline(steps, total) {
+    const id = ++run;
+    if (reduce.matches || !total) { steps.forEach(st => { if (st.go) st.fn = st.go(); st.fn(1, true); }); return; }
+    const t0 = performance.now();
+    const tick = now => {
+      if (id !== run) return;
+      const t = now - t0;
+      for (const st of steps) {
+        if (st.done || t < st.at) continue;
+        if (!st.started) { st.started = true; if (st.go) st.fn = st.go(); }
+        const p = st.dur ? Math.min(1, (t - st.at) / st.dur) : 1; st.fn(st.dur ? ease(p) : 1, p >= 1); if (p >= 1) st.done = true;
+      }
+      if (t < total) requestAnimationFrame(tick); else steps.forEach(st => { if (!st.done) { if (!st.started && st.go) st.fn = st.go(); st.fn(1, true); } });
+    };
+    requestAnimationFrame(tick);
+  }
+  function show(id, next, how) {
+    const r = D[id], st = r[next], from = metaNow.slice(), fromPhoto = id !== cur;
+    cur = id; mode = next;
+    $$('#pnet-pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    go.textContent = next === 'photo' ? 'Add the patient details' : 'Remove the details';
+    $('#pn-given').textContent = next === 'photo' ? 'Left blank' : given(id);
+    $('#pn-pstate').textContent = next === 'photo' ? 'Running on blank details' : 'Three layers';
+    if (fromPhoto) { const im = $('#pn-img'); im.src = `img/specimens/ISIC_${id}.webp`; im.alt = `Dermoscopic photo of a ${specName(id).toLowerCase()}`; }
+    const chg = st.meta.map((v, i) => Math.abs(v - r.photo.meta[i]) > 1e-6);
+    const sw = (key, to, at, dur) => ({ at, dur, go: () => sweep(key, to) });
+    const setState = () => { panel.dataset.state = next; };
+    if (how === 'add') {
+      timeline([
+        { at: 0, dur: 0, fn: () => cells.forEach((li, i) => li.classList.toggle('chg', chg[i])) },
+        { at: 0, dur: 700, fn: p => setCells(st.meta, from, p) },
+        { at: 450, dur: 0, fn: () => pulse('meta', 700) },
+        { at: 800, dur: 0, fn: setState },
+        sw('m1', st.m1, 800, 380), sw('m2', st.m2, 1040, 380), sw('m3', st.m3, 1280, 380),
+        { at: 1600, dur: 0, fn: () => pulse('pat', 650) },
+        sw('cpat', st.m3, 2150, 260),
+        { at: 2300, dur: 0, fn: () => pulse('join', 500) },
+        sw('h1', st.h1, 2450, 380), sw('h2', st.h2, 2650, 380), sw('h3', st.h3, 2850, 380),
+        { at: 3200, dur: 0, fn: () => scores(st.p, 650) },
+        { at: 3650, dur: 0, fn: () => { verdict(st.p, true); tell(); } },
+      ], 3700);
+      return;
+    }
+    const q = how === 'instant' ? 0 : 520;
+    const steps = [
+      { at: 0, dur: 0, fn: () => { cells.forEach((li, i) => li.classList.toggle('chg', next === 'details' && chg[i])); setState(); } },
+      { at: 0, dur: q, fn: p => setCells(st.meta, from, p) },
+      ...['m1', 'm2', 'm3', 'h1', 'h2', 'h3'].map(k => sw(k, st[k], 0, q)), sw('cpat', st.m3, 0, q),
+      { at: 0, dur: 0, fn: () => { scores(st.p, q); verdict(st.p, false); tell(); } },
+    ];
+    if (fromPhoto || !S.img.b) steps.push(sw('img', r.img, 0, q), sw('cimg', r.img, 0, q));
+    timeline(steps, q && q + 40);
+  }
+  function ready() {
+    go.disabled = false; size(); show(cur, 'photo', 'instant'); layout();
+    if (window.ResizeObserver) new ResizeObserver(() => { size(); layout(); }).observe(map);
+    else window.addEventListener('resize', () => { size(); layout(); });
+    if (document.fonts) document.fonts.ready.then(layout);
+  }
+  go.addEventListener('click', () => { if (!D) return; played = true; show(cur, mode === 'photo' ? 'details' : 'photo', mode === 'photo' ? 'add' : 'quick'); });
+  pick.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !D || (b.dataset.id === cur && mode === 'photo')) return; show(b.dataset.id, 'photo', 'quick'); });
+
+  let asked = false;
+  function load() {
+    if (asked) return; asked = true;
+    fetch('assets/patient-network.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+      D = {};
+      const un = s => ({ m1: dec(s.m1), m2: dec(s.m2), m3: dec(s.m3), h1: dec(s.h1), h2: dec(s.h2), h3: dec(s.h3), meta: s.meta, p: s.p });
+      for (const [id, r] of Object.entries(j.runs)) D[id] = { img: dec(r.img), photo: un(r.photo), details: un(r.details) };
+      ready();
+      if (seen) autoplay();
+    }).catch(() => { asked = false; });
+  }
+  // Plays once, the first time the diagram is mostly on screen, unless the visitor has already pressed the button.
+  let seen = false;
+  function autoplay() { if (played || !D || reduce.matches) return; played = true; setTimeout(() => { if (mode === 'photo') show(cur, 'details', 'add'); }, 450); }
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); near.disconnect(); } }, { rootMargin: '900px 0px' });
+    near.observe(panel);
+    const view = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { seen = true; autoplay(); view.disconnect(); } }, { rootMargin: '-30% 0px -30% 0px' });
+    view.observe(map);
+    const bars = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); bars.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    bars.observe($('#pn-bars'));
+  } else { load(); $('#pn-bars').classList.add('is-in'); }
+})();
+
+// ---- next to published results: pick a result to read who was tested, on what, and where it was published ----
+(() => {
+  const area = $('#bench-area'); if (!area) return;
+  const SRC = {
+    nevio: ['the evidence section above', '#evidence'],
+    haenssle: ['Haenssle et al., Annals of Oncology, 2018', 'https://doi.org/10.1093/annonc/mdy166'],
+    ferris: ['Ferris et al., Journal of Primary Care & Community Health, 2025', 'https://doi.org/10.1177/21501319251342106'],
+    fda: ['FDA De Novo decision DEN230008, January 2024', 'https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/denovo.cfm?id=DEN230008'],
+    isic: ['Ha, Liu, and Liu, 2020', 'https://arxiv.org/abs/2010.05351'],
+  };
+  const HAENSSLE_TEST = 'A reader study on 100 dermoscopic images.';
+  const FERRIS_TEST = 'The physicians\' decisions were measured first without, then with the device\'s result.';
+  const B = {
+    nevio: { name: 'Nevio', line: 'Melanoma, retrospective', se: 90.0, sp: 81.5, auc: '0.940', src: 'nevio',
+      who: 'Nevio\'s research model, given the photo and patient details, with the cutoff at 27.8%.',
+      test: 'Tested on 9,080 biopsy-confirmed images held out from the ISIC Archive it trained on. Not a clinical study.' },
+    isic: { name: 'SIIM-ISIC 2020 challenge winner', line: 'Melanoma, image only', auc: '0.949', src: 'isic',
+      who: 'The winning entry of the 2020 SIIM-ISIC melanoma classification challenge, an ensemble of many image models.',
+      test: 'Scored on the challenge\'s own test images, which Nevio was not tested on. The paper reports AUC only.' },
+    cnn: { name: 'Research model, 2018', line: 'Melanoma, image only', se: 86.6, sp: 82.5, auc: '0.86', src: 'haenssle',
+      who: 'A deep learning model scoring the dermoscopic image alone, set to match the dermatologists\' average sensitivity.',
+      test: HAENSSLE_TEST },
+    derm: { name: 'Dermatologists', line: 'Melanoma, image only', se: 86.6, sp: 71.3, auc: '0.79', src: 'haenssle',
+      who: '58 dermatologists judging the dermoscopic image alone. Their AUC is the group\'s mean ROC area.',
+      test: HAENSSLE_TEST },
+    derm2: { name: 'Dermatologists with clinical information', line: 'Melanoma, image and patient', se: 88.9, sp: 75.7, src: 'haenssle',
+      who: 'The same 58 dermatologists, given clinical information and close-up photos as well. Patient context raised both numbers, the idea behind Nevio\'s patient network.',
+      test: HAENSSLE_TEST },
+    pcp: { name: 'Primary care physicians', line: 'Any skin cancer', se: 71.1, sp: 60.9, src: 'ferris',
+      who: '108 primary care physicians judging skin lesions on their own.', test: FERRIS_TEST },
+    pcp2: { name: 'Primary care physicians with DermaSensor', line: 'Any skin cancer', se: 81.7, sp: 54.7, src: 'ferris',
+      who: 'The same physicians, given DermaSensor\'s result. Sensitivity rose and specificity fell.', test: FERRIS_TEST },
+    ds: { name: 'DermaSensor device alone', line: 'Any skin cancer, FDA authorized', se: 95.5, sp: 20.7, src: 'fda',
+      who: 'A handheld spectroscopy device for primary care, authorized by the FDA through De Novo in January 2024.',
+      test: '1,579 lesions from 1,005 patients at 22 primary care sites. Specificity was measured among lesions physicians had already chosen to biopsy, so it isn\'t comparable to the others.' },
+  };
+  const pctTxt = v => v == null ? 'Not reported' : v.toFixed(1) + '%';
+  function pickResult(id) {
+    const r = B[id]; if (!r) return;
+    $$('.bench [data-id]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    $('#br-name').textContent = r.name; $('#br-line').textContent = r.line;
+    const num = (el, txt) => { el.textContent = txt; el.classList.toggle('nr', txt === 'Not reported'); };
+    num($('#br-se'), pctTxt(r.se)); num($('#br-sp'), pctTxt(r.sp)); num($('#br-auc'), r.auc || 'Not reported');
+    $('#br-who').textContent = r.who; $('#br-test').textContent = r.test;
+    const [label, href] = SRC[r.src], a = document.createElement('a'), src = $('#br-src');
+    a.href = href; a.textContent = label; if (href[0] !== '#') a.rel = 'noopener';
+    src.replaceChildren(document.createTextNode('Source: '), a);
+    if (r.se != null) { area.style.setProperty('--cx', r.sp); area.style.setProperty('--cy', r.se); area.classList.remove('no-cross'); }
+    else area.classList.add('no-cross');
+  }
+  $$('.bench [data-id]').forEach(b => b.addEventListener('click', () => pickResult(b.dataset.id)));
+
+  // Arrows: the same readers, before and after they were given more information.
+  const arrows = $('#bench-arrows');
+  function drawArrows() {
+    const W = area.clientWidth, H = area.clientHeight, P = id => { const r = B[id]; return [r.sp / 100 * W, (100 - r.se) * 2.5 / 100 * H]; };
+    arrows.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    arrows.innerHTML = [['derm', 'derm2'], ['pcp', 'pcp2']].map(([a, b]) => {
+      const [x1, y1] = P(a), [x2, y2] = P(b), L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+      const sx = x1 + ux * 10, sy = y1 + uy * 10, ex = x2 - ux * 11, ey = y2 - uy * 11, h = 7, s = 0.5;
+      const hx1 = ex - h * (ux * Math.cos(s) - uy * Math.sin(s)), hy1 = ey - h * (uy * Math.cos(s) + ux * Math.sin(s));
+      const hx2 = ex - h * (ux * Math.cos(-s) - uy * Math.sin(-s)), hy2 = ey - h * (uy * Math.cos(-s) + ux * Math.sin(-s));
+      const f = n => n.toFixed(1);
+      return `<path d="M${f(sx)} ${f(sy)}L${f(ex)} ${f(ey)}M${f(hx1)} ${f(hy1)}L${f(ex)} ${f(ey)}L${f(hx2)} ${f(hy2)}"/>`;
+    }).join('');
+  }
+  drawArrows();
+  if (window.ResizeObserver) new ResizeObserver(drawArrows).observe(area); else window.addEventListener('resize', drawArrows);
+
+  // The points and the AUC bars come in once, the first time they're on screen.
+  const list = $('#bench-auc');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
+    io.observe(area); io.observe(list);
+  } else { area.classList.add('is-in'); list.classList.add('is-in'); }
+})();
 
 // ---- small motion: the FAQ slides, a mouse wheel glides, sections rise into place, photos color on touch ----
 (() => {
