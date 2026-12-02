@@ -45,10 +45,12 @@ Used during a normal primary care visit: photograph the spot through a clip-on d
 
 v11, the newest model (Jason's training chat, Dec 2, 2026), scored on the held-out half of MIDAS (Stanford; biopsy-confirmed; dermatoscope and camera photos), split by patient. Retrospective, not a clinical study. Specificity fixed at 80%.
 
+- Lead with the wins over published AI (Jason, Dec 2, 2026: lead with the strongest numbers): beats ADAE (ISIC 2020 winner), Han et al. 2020 and ModelDerm on the same outside datasets; melanoma AUC 0.92 on MIDAS dermatoscope photos; on par with dermatologists using a dermatoscope. Keep each number tied to its dataset and keep the camera-photo gap as one short clause.
+- Never claim 0.95 AUC, beating DermaSensor or beating Stanford: no source for any of them (checked Dec 2, 2026).
 - Dermatoscope photos: cancer AUC 0.881; 81.9% of cancers caught. Dermatologists in the MIDAS study: 78%. Different subsets, so say "on par" or "about as often", never "better than dermatologists".
 - All MIDAS photos, camera photos included: cancer AUC 0.828, 66.8% caught (cropped from full-size photos; 0.821 and 64.5% from the stored smaller copies). Always say camera photos still trail dermatologists.
 - Against published AI on the same datasets (side by side, not head-to-head): ModelDerm 0.68 vs v11 0.79 (MIDAS camera, cancer AUC); ADAE, ISIC 2020 winner, 0.82 vs 0.92 (MIDAS dermatoscope, melanoma AUC); Han et al. 2020 0.86 vs 0.92 (Korea, cancer AUC).
-- The home evidence grids: 164 of 200 cancers (81.9%, dermatoscope) and 134 of 200 (66.8%, all photos). Natural frequencies, not counts.
+- The home evidence grids: 164 of 200 cancers (v11, 81.9%, dermatoscope) beside 156 of 200 (dermatologists, 78%, MIDAS study). Natural frequencies, not counts.
 - v11 is not packaged for the browser yet. The demo and app run v3, so v3's numbers below stay wherever they describe what the demo or app does, labelled as v3.
 
 v3, the model in the demo and app:

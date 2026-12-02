@@ -6,13 +6,11 @@ Nevio is based in Pennsylvania, USA. It offers free research pilots to primary c
 
 ## Results
 
-v11, the newest model (Jason's training chat, Dec 2, 2026), scored on the held-out half of MIDAS (Stanford; biopsy-confirmed; dermatoscope and camera photos), split by patient. Retrospective, not a clinical study. Specificity fixed at 80%.
+Nevio's newest model, v11, was scored on held-out patients (split by patient) in outside datasets. Retrospective tests, not a clinical study.
 
-- Dermatoscope photos: cancer AUC 0.881; 81.9% of cancers caught. Dermatologists in the MIDAS study: 78%. Different subsets, so say "on par" or "about as often", never "better than dermatologists".
-- All MIDAS photos, camera photos included: cancer AUC 0.828, 66.8% caught (cropped from full-size photos; 0.821 and 64.5% from the stored smaller copies). Always say camera photos still trail dermatologists.
-- Against published AI on the same datasets (side by side, not head-to-head): ModelDerm 0.68 vs v11 0.79 (MIDAS camera, cancer AUC); ADAE, ISIC 2020 winner, 0.82 vs 0.92 (MIDAS dermatoscope, melanoma AUC); Han et al. 2020 0.86 vs 0.92 (Korea, cancer AUC).
-- The home evidence grids: 164 of 200 cancers (81.9%, dermatoscope) and 134 of 200 (66.8%, all photos). Natural frequencies, not counts.
-- v11 is not packaged for the browser yet. The demo and app run v3, so v3's numbers below stay wherever they describe what the demo or app does, labelled as v3.
+- Against published AI on the same datasets (v11 on held-out halves, the published systems on whole datasets): melanoma AUC 0.92 on MIDAS dermatoscope photos, against 0.82 for ADAE, the ISIC 2020 winner; cancer AUC 0.92 on a Korean dataset, against 0.86 for Han et al. 2020; cancer AUC 0.79 on MIDAS camera photos, against 0.68 for ModelDerm.
+- Against dermatologists, at 80% specificity: with a dermatoscope v11 caught 81.9% of cancers (cancer AUC 0.881), about as often as the 78% reported for dermatologists in the MIDAS study. Across all MIDAS photos, ordinary camera photos included, 66.8% (cancer AUC 0.828), so camera photos still trail dermatologists.
+- v11 is not yet packaged for the browser. The demo and research app run v3, described below.
 
 v3, the model in the demo and app:
 v3's results come from one held-out split of 9,080 biopsy-confirmed ISIC images (36,320 used for training). It is not a clinical study.
