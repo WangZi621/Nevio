@@ -37,7 +37,7 @@ Used during a normal primary care visit: photograph the spot through a clip-on d
 ## Brand Commitments
 
 - Name: Nevio.
-- Team, first names only: Jason (CEO and CTO), Daisy (CMO), Kenny (COO), James (CFO).
+- Team, first names only: Jason (CEO and CTO), Daisy (marketing and outreach), Kenny (COO), James (CFO).
 - Jason asked to keep the real app phone scene and a short intro animation on first load.
 - No lesion photo as the first thing on load.
 
