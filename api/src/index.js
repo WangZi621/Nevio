@@ -16,7 +16,7 @@ import { adminRoute, SIGNUP_COLS } from './admin.js';
 
 export { cleanLine, cleanText, EMAIL_RE };
 export const toCsv = rows => csvOf(rows, SIGNUP_COLS);
-export const ROLES = ['Physician', 'Nurse practitioner', 'Physician assistant', 'Nurse', 'Practice manager', 'Medical director', 'Researcher'];
+export const ROLES = ['Physician', 'Nurse practitioner', 'Physician assistant', 'Nurse', 'Practice manager', 'Medical director', 'Researcher', 'Other'];
 export const LIMITS = { name: 120, role: 60, organization: 160, email: 160, location: 120, message: 2000 };
 const MAX_BODY = 16 * 1024;
 const ACCESS_DOMAIN_RE = /^[a-z0-9-]+\.cloudflareaccess\.com$/;
