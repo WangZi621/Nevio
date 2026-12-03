@@ -85,15 +85,30 @@
   <figure class="tbl">
     <div class="table">
     <table>
-      <thead><tr><th scope="col">Outside test set</th><th scope="col" class="n">Our branch ahead by (cancer AUC)</th></tr></thead>
+      <thead><tr><th scope="col">Outside test set (cancer AUC)</th><th scope="col" class="n">Our branch</th><th scope="col" class="n">ISIC 2024 winners' recipe</th><th scope="col" class="n">Photo only</th></tr></thead>
       <tbody>
-        <tr><th scope="row">PAD-UFES-20, Brazil, phone photos</th><td class="n">+0.072</td></tr>
-        <tr><th scope="row">MIDAS, United States</th><td class="n">+0.035</td></tr>
-        <tr><th scope="row">Korean dataset</th><td class="n">+0.008</td></tr>
+        <tr><th scope="row">PAD-UFES-20, Brazil, phone photos</th><td class="n">0.886</td><td class="n">0.814</td><td class="n">0.844</td></tr>
+        <tr><th scope="row">Korean dataset</th><td class="n">0.922</td><td class="n">0.913</td><td class="n">0.901</td></tr>
+        <tr><th scope="row">MIDAS, United States</th><td class="n">0.821</td><td class="n">0.787</td><td class="n">0.806</td></tr>
       </tbody>
     </table>
     </div>
-    <figcaption>Each difference is statistically significant. The ISIC 2024 winners' recipe was tuned on each test set's own patients; our branch never was.</figcaption>
+    <figcaption>Our branch's lead over their recipe (+0.072, +0.008 and +0.035) is statistically significant on every set. Their recipe was tuned on each test set's own patients; our branch never was. On PAD-UFES-20, their recipe scored below the photo alone.</figcaption>
+  </figure>
+
+  <h3 id="v11-others">Alongside Stanford's DDI study and DermaSensor</h3>
+  <p>These two use different photos and patients from ours, so they sit side by side with our results rather than in a head-to-head test.</p>
+  <figure class="tbl">
+    <div class="table">
+    <table>
+      <thead><tr><th scope="col">Published result</th><th scope="col">Theirs</th><th scope="col">Nevio v11</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Stanford's DDI study: published skin AIs on photos they never trained on</th><td>AUC 0.56 to 0.67, down from 0.88 to 0.94 on their own test photos</td><td>AUC 0.79 on MIDAS camera photos it never trained on; 0.82 to 0.92 with patient details on three outside datasets</td></tr>
+        <tr><th scope="row">DermaSensor, FDA-cleared for primary care (DERM-SUCCESS, 1,579 lesions)</th><td>95.5% of skin cancers flagged, 20.7% of benign lesions cleared</td><td>97.6% of cancers referred, 35.4% of benign lesions cleared, on Derm7pt's 599 lesions with a regular and a dermatoscope photo</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <figcaption>Daneshjou et al., Science Advances, 2022; DermaSensor's summary of its clinical studies. Our Derm7pt cutoff was fixed on validation data beforehand. On US camera photos without a dermatoscope, the same cutoff clears far fewer benign lesions.</figcaption>
   </figure>
 
   <h3 id="v11-derm">Against dermatologists</h3>
