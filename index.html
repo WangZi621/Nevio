@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-JeB7t1pBjawqOL6zBTS9hxR4BrRRRiWJnWH1AAGvfAs=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-KRJlOc5y2pL3IJDAruCisBD0CtxSEkg5me1XNgJqPNg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -775,44 +775,51 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
   .pnet-go { width: 100%; }
 }
 
-/* Evidence: v11 beside published results, each pair on its own scale */
-.ev-chart { display: grid; gap: 28px; }
-.evc-key { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13px; color: var(--muted); }
-.evc-key span { display: inline-flex; align-items: center; gap: 8px; }
-.evc-key i { width: 10px; height: 10px; border-radius: 50%; }
-.evc-key .k-us { background: var(--accent-text); }
-.evc-key .k-them { box-shadow: inset 0 0 0 1.5px var(--text-2); }
-.evc-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: end; padding-bottom: 10px; border-bottom: 1px solid var(--line-2); font-weight: 500; }
-.evc-ticks { position: relative; height: 1.4em; font-size: 12px; font-weight: 400; color: var(--muted); }
-.evc-ticks span { position: absolute; left: calc(var(--t) * 100%); transform: translateX(calc(var(--t) * -100%)); }
-.ev-chart ol { display: grid; }
-.ev-chart button { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "name track" "vals track"; gap: 2px 16px; align-items: center; width: 100%; padding: 14px 4px 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text-2); text-align: left; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
-.ev-chart button[aria-pressed="true"] { color: var(--text); background: rgba(127, 140, 137, 0.08); }
-@media (hover: hover) { .ev-chart button:hover { color: var(--text); } }
-.evc-name { grid-area: name; display: grid; gap: 1px; padding-left: 4px; }
-.evc-name b { font-weight: 500; font-size: 16px; }
-.evc-name span { font-size: 13px; color: var(--muted); }
-.evc-vals { grid-area: vals; display: flex; align-items: baseline; gap: 10px; padding-left: 4px; }
-.evc-vals b { font-weight: 500; font-size: 22px; letter-spacing: -0.02em; color: var(--accent-text); }
-.evc-vals span { font-size: 14px; color: var(--muted); }
-.evc-behind .evc-vals b { color: var(--text); }
-.evc-track { grid-area: track; position: relative; height: 22px; }
-.evc-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line-2); }
-.evc-track i { position: absolute; top: 50%; }
-.evc-line { left: calc(min(var(--pa), var(--pv)) * 100%); width: calc(max(var(--pa) - var(--pv), var(--pv) - var(--pa)) * 100%); height: 2px; margin-top: -1px; background: var(--accent-text); transform-origin: calc(var(--dir, 0) * 100%) 50%; transition: transform 900ms var(--ease) calc(var(--i) * 110ms + 150ms); }
-.evc-behind .evc-line { background: var(--text-2); --dir: 1; }
-.evc-them, .evc-us { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; }
-.evc-them { left: calc(var(--pa) * 100%); background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--text-2); }
-.evc-us { left: calc(var(--pv) * 100%); background: var(--accent-text); transition: left 900ms var(--ease) calc(var(--i) * 110ms + 150ms); }
-.evc-behind .evc-us { background: var(--text); }
-.js .ev-chart:not(.is-in) .evc-us { left: calc(var(--pa) * 100%); }
-.js .ev-chart:not(.is-in) .evc-line { transform: scaleX(0); }
-.evc-read { min-height: 4.8em; color: var(--text-2); font-size: 16px; }
-@media (max-width: 560px) {
-  .ev-chart button { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name vals" "track track"; gap: 10px 12px; }
-  .evc-head { grid-template-columns: minmax(0, 1fr); }
-  .evc-ticks { display: none; }
+/* Evidence: Nevio against the published AIs and dermatologists, one comparison at a time */
+.vs { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: "pick stage" "limits stage"; gap: 32px clamp(32px, 4vw, 64px); align-items: start; margin-top: 64px; }
+.vs-pick { grid-area: pick; display: grid; border-top: 1px solid var(--line-2); }
+.vs-pick button { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; width: 100%; padding: 16px 14px 16px 18px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text-2); text-align: left; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.vs-pick button::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: var(--accent-text); transform: scaleY(0); transition: transform 300ms var(--ease); }
+.vs-pick button[aria-pressed="true"] { color: var(--text); background: rgba(127, 140, 137, 0.08); }
+.vs-pick button[aria-pressed="true"]::before { transform: none; }
+@media (hover: hover) { .vs-pick button:hover { color: var(--text); } }
+.vs-pick .n { font-weight: 500; font-size: 18px; letter-spacing: -0.01em; }
+.vs-pick small { grid-column: 1; font-size: 13px; color: var(--muted); }
+.vs-pick b { grid-column: 2; grid-row: 1 / span 2; font-weight: 500; font-size: 16px; color: var(--accent-text); white-space: nowrap; }
+.vs-stage { grid-area: stage; position: sticky; top: calc(var(--head) + 24px); display: grid; gap: 28px; padding: clamp(22px, 2.6vw, 36px); border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
+.vs-big { display: grid; gap: 10px; }
+.vs-big b { font-weight: 500; font-size: clamp(72px, 8vw, 124px); line-height: 0.88; letter-spacing: -0.05em; color: var(--accent-text); }
+.vs-big b #vs-unit { font-size: 0.5em; letter-spacing: -0.02em; margin-left: 0.04em; }
+.vs-big > span { font-size: clamp(20px, 1.7vw, 26px); line-height: 1.3; letter-spacing: -0.015em; max-width: 24em; color: var(--text); }
+.vs-grids { display: grid; grid-template-columns: 1fr 1fr; gap: 20px clamp(20px, 3vw, 48px); align-items: end; }
+.vs-grid { margin: 0; display: grid; gap: 12px; align-content: start; }
+.vs-grid figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; }
+.vs-grid figcaption b { font-weight: 500; font-size: 17px; }
+.vs-grid.us figcaption b { color: var(--accent-text); }
+.vs-grid figcaption span { font-size: 14px; color: var(--muted); }
+.vs-array { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.vs-array i { aspect-ratio: 1; border-radius: 50%; background: var(--muted); transition: background-color 260ms var(--ease), box-shadow 260ms var(--ease), opacity 420ms var(--ease), transform 420ms var(--ease); transition-delay: calc(var(--c) * 30ms + var(--r) * 10ms); }
+.vs-grid.us .vs-array i { background: var(--accent-text); }
+.vs-array i.miss, .vs-grid.us .vs-array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-2); }
+.js .vs:not(.is-in) .vs-array i { opacity: 0; transform: scale(0.3); }
+.vs-gains { display: grid; gap: 16px; }
+.vs-gains .fill { transition-duration: 900ms; }
+.js .vs-stage:not([data-mode="gains"]) .vs-gains .fill { transform: scaleX(0); }
+.vs-stage[data-mode="gains"] .vs-grids, .vs-stage:not([data-mode="gains"]) .vs-gains { display: none; }
+.vs-note { padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 15px; min-height: 5.6em; }
+.vs-limits { grid-area: limits; }
+@media (max-width: 1000px) {
+  .vs { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pick" "stage" "limits"; margin-top: 44px; }
+  .vs-pick { display: flex; gap: 8px; overflow-x: auto; border: 0; padding-bottom: 4px; scrollbar-width: none; }
+  .vs-pick::-webkit-scrollbar { display: none; }
+  .vs-pick button { flex: 0 0 auto; width: auto; grid-template-columns: auto; padding: 10px 14px; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .vs-pick button::before { display: none; }
+  .vs-pick button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-text); }
+  .vs-pick small { display: none; }
+  .vs-pick b { grid-column: 1; grid-row: auto; font-size: 14px; }
+  .vs-stage { position: static; }
 }
+@media (max-width: 520px) { .vs-array { gap: 4px; } .vs-grids { gap: 16px; } .vs-grid figcaption { flex-direction: column; align-items: flex-start; } }
 
 /* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos color on touch */
 @view-transition { navigation: auto; }
@@ -1073,32 +1080,31 @@ button, summary, .btn { touch-action: manipulation; }
         </div>
       </div>
       <p class="pn-say" id="pn-say" aria-live="polite">With the details left blank, the model suggests Refer for review for this melanoma in situ. With the patient's details (65, female, head or neck, looks like a mole), it scores 82% melanoma and suggests Refer urgently.</p>
-      <p class="small pn-note">Real layer outputs of v3, the model in the demo and app, for each sample photo, first with the details left blank, then with the details recorded in the ISIC Archive. Each strip is one layer and each line in it is one unit, brighter where the unit responds more. The photo's 1,792 numbers don't change when details are added; only the patient's 64 do.</p>
+      <p class="small pn-note">Real layer outputs from the model in our live demo, for each sample photo, first with the details left blank, then with the details recorded in the ISIC Archive. Each strip is one layer and each line in it is one unit, brighter where the unit responds more. The photo's 1,792 numbers don't change when details are added; only the patient's 64 do.</p>
       <div class="pnet-foot">
-        <p class="pn-gain"><b>+8.4</b><span>points of three-class AUC from v3's patient network on 9,080 held-out ISIC images: 84.8% for the same model trained without it, 93.2% with it</span></p>
+        <p class="pn-gain"><b>+8.4</b><span>points of three-class AUC from the patient network alone, in our IEEE HealthCom 2026 paper: 84.8% without it, 93.2% with it, on 9,080 held-out images</span></p>
         <div class="pn-bars" id="pn-bars">
-          <p class="pn-bars-h">v11's patient-data branch against the method the ISIC 2024 winners used, cancer AUC</p>
-          <p class="pn-row pn-row-hi"><span>PAD-UFES-20, Brazil, phone photos</span><b>+0.072</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.9"></span></span></p>
-          <p class="pn-row pn-row-hi"><span>MIDAS, United States</span><b>+0.035</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.4375"></span></span></p>
-          <p class="pn-row pn-row-hi"><span>Korean dataset</span><b>+0.008</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.1"></span></span></p>
-          <p class="small">v11's branch came out ahead on all three outside test sets, each difference statistically significant, even with the winners' method tuned on each test set's own patients.</p>
+          <p class="pn-bars-h">Beat the method the ISIC 2024 winners used to add patient data, on all three outside test sets</p>
+          <p class="pn-row pn-row-hi"><span>PAD-UFES-20, Brazil, phone photos</span><b>+0.072 AUC</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.9"></span></span></p>
+          <p class="pn-row pn-row-hi"><span>MIDAS, Stanford, United States</span><b>+0.035 AUC</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.4375"></span></span></p>
+          <p class="pn-row pn-row-hi"><span>Korean dataset</span><b>+0.008 AUC</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.1"></span></span></p>
+          <p class="small">Every gain statistically significant, even with their method tuned on each test set's own patients.</p>
         </div>
       </div>
     </div>
     <div class="pnet-more">
       <div>
-        <h3>Why the details help</h3>
+        <h3>Why it works</h3>
         <ul>
-          <li>The same 4 mm brown lesion means something different at 25 than at 70, and on the back than on the sole of the foot.</li>
-          <li>Most of v3's 8.4-point gain showed up on lesions that looked ambiguous in the photo.</li>
-          <li>v11 is trained with details randomly left out, so it still works when a clinician skips a question.</li>
-          <li>The details don't push every photo toward its biopsy result. Above, they lower the basal cell carcinomas' other skin cancer scores, though all three still get Refer for review.</li>
+          <li>A 4 mm brown lesion means one thing at 25 and another at 70, one thing on the back and another on the sole of the foot. An AI that sees only the photo can't tell the difference.</li>
+          <li>Most of the gain comes on lesions that look ambiguous in the photo.</li>
+          <li>The network is trained with details randomly left out, so it still works when a clinician skips a question.</li>
         </ul>
       </div>
       <div>
-        <h3>Dermatologists use them too</h3>
-        <p>In a 2018 study, 58 dermatologists judged 100 dermoscopic images, first on the image alone and then with clinical information and close-up photos added. With the extra information, their melanoma sensitivity rose from 86.6% to 88.9% and their specificity from 71.3% to 75.7%.</p>
-        <p class="small">Haenssle et al., Annals of Oncology, 2018. <a href="#evidence">See how v11 compares</a></p>
+        <h3>Dermatologists work the same way</h3>
+        <p>In a 2018 study of 58 dermatologists, clinical information made them better at spotting melanoma: sensitivity rose from 86.6% to 88.9% and specificity from 71.3% to 75.7%. Nevio builds that context into the network itself.</p>
+        <p class="small">Haenssle et al., Annals of Oncology, 2018. <a href="#evidence">See how Nevio compares</a></p>
       </div>
     </div>
   </div>
@@ -1152,50 +1158,36 @@ button, summary, .btn { touch-action: manipulation; }
 <section class="evidence" id="evidence" aria-labelledby="evidence-h">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="evidence-h">Ahead of three published AI systems, including the ISIC 2020 winner</h2>
-      <p class="lead">On the same outside datasets, our newest model, v11, outscored ADAE, the ISIC 2020 winner, ModelDerm and Han et al. 2020. On held-out patients in MIDAS, Stanford's set of biopsy-confirmed lesions, it reached a melanoma AUC of 0.92 on dermatoscope photos, against 0.82 for ADAE, and with a dermatoscope it catches cancers as often as dermatologists. Its dedicated patient-data branch also beat the method the ISIC 2024 winners used. Retrospective tests, not a clinical study.</p>
+      <h2 class="h2" id="evidence-h">Ahead of the published skin cancer AIs, including the ISIC 2020 winner</h2>
+      <p class="lead">On the same outside datasets, Nevio outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm, and its patient network beat the method the ISIC 2024 winners used. With a dermatoscope, it catches cancers about as often as dermatologists.</p>
     </div>
-    <div class="arrays">
-      <div>
-        <p class="freq"><span class="cnt" data-count="164">164</span> <span class="of">of 200</span></p>
-        <p class="freq-label">cancers in dermatoscope photos flagged by v11, while leaving 80% of benign lesions alone</p>
-        <p class="freq-meta">Sensitivity 81.9%, cancer AUC 0.881, MIDAS held-out patients</p>
-        <div class="array" data-array data-total="200" data-hit="164" aria-hidden="true"></div>
-        <p class="array-key"><span><i></i>Flagged</span><span><i class="miss"></i>Missed</span></p>
+    <div class="vs" id="vs">
+      <div class="vs-pick" role="group" aria-label="Pick a comparison">
+        <button type="button" data-vs="adae" aria-pressed="true"><span class="n">ADAE</span><small>Won the ISIC 2020 challenge</small><b>0.92 vs 0.82</b></button>
+        <button type="button" data-vs="han" aria-pressed="false"><span class="n">Han et al. 2020</span><small>Published AI, Korean dataset</small><b>0.92 vs 0.86</b></button>
+        <button type="button" data-vs="mderm" aria-pressed="false"><span class="n">ModelDerm</span><small>Published AI, camera photos</small><b>0.79 vs 0.68</b></button>
+        <button type="button" data-vs="isic24" aria-pressed="false"><span class="n">ISIC 2024 winners</span><small>Their way of adding patient data</small><b>3 of 3 won</b></button>
+        <button type="button" data-vs="derm" aria-pressed="false"><span class="n">Dermatologists</span><small>Cancers caught with a dermatoscope</small><b>82% vs 78%</b></button>
       </div>
-      <div>
-        <p class="freq"><span class="cnt" data-count="156">156</span> <span class="of">of 200</span></p>
-        <p class="freq-label">cancers caught by dermatologists in the published MIDAS study, at about the same specificity</p>
-        <p class="freq-meta">Sensitivity 78%, from the whole MIDAS dataset</p>
-        <div class="array" data-array data-total="200" data-hit="156" aria-hidden="true"></div>
-        <p class="array-key"><span><i></i>Caught</span><span><i class="miss"></i>Missed</span></p>
-      </div>
-    </div>
-    <div class="ev-more">
-      <div class="ev-chart" id="ev-chart">
-        <p class="evc-key"><span><i class="k-us"></i>v11, held-out patients</span><span><i class="k-them"></i>Published result, whole dataset</span></p>
-        <div class="evc-group">
-          <p class="evc-head"><span>AUC on the same outside datasets</span><span class="evc-ticks" aria-hidden="true"><span style="--t:0">0.6</span><span style="--t:0.5">0.8</span><span style="--t:1">1.0</span></span></p>
-          <ol>
-            <li><button type="button" data-row="adae" aria-pressed="true" style="--pa:0.55;--pv:0.8;--i:0"><span class="evc-name"><b>MIDAS dermatoscope photos</b><span>Melanoma AUC, against ADAE, the ISIC 2020 winner</span></span><span class="evc-vals"><b>0.92</b><span>0.82</span></span><span class="evc-track" aria-hidden="true"><i class="evc-line"></i><i class="evc-them"></i><i class="evc-us"></i></span></button></li>
-            <li><button type="button" data-row="han" aria-pressed="false" style="--pa:0.65;--pv:0.8;--i:1"><span class="evc-name"><b>Korean dataset</b><span>Cancer AUC, against Han et al. 2020</span></span><span class="evc-vals"><b>0.92</b><span>0.86</span></span><span class="evc-track" aria-hidden="true"><i class="evc-line"></i><i class="evc-them"></i><i class="evc-us"></i></span></button></li>
-            <li><button type="button" data-row="mderm" aria-pressed="false" style="--pa:0.2;--pv:0.475;--i:2"><span class="evc-name"><b>MIDAS camera photos</b><span>Cancer AUC, against ModelDerm</span></span><span class="evc-vals"><b>0.79</b><span>0.68</span></span><span class="evc-track" aria-hidden="true"><i class="evc-line"></i><i class="evc-them"></i><i class="evc-us"></i></span></button></li>
-          </ol>
+      <div class="vs-stage" id="vs-stage" data-mode="pairs">
+        <p class="vs-big"><b><span id="vs-num">56</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than ADAE, the AI that won the ISIC 2020 challenge</span></p>
+        <div class="vs-grids" aria-hidden="true">
+          <figure class="vs-grid us"><figcaption><b>Nevio</b><span id="vs-us-cap">8 mix-ups, AUC 0.92</span></figcaption><div class="vs-array" id="vs-us"></div></figure>
+          <figure class="vs-grid them"><figcaption><b id="vs-them">ADAE</b><span id="vs-them-cap">18 mix-ups, AUC 0.82</span></figcaption><div class="vs-array" id="vs-th"></div></figure>
         </div>
-        <div class="evc-group">
-          <p class="evc-head"><span>Cancers caught at 80% specificity, MIDAS</span><span class="evc-ticks" aria-hidden="true"><span style="--t:0">50%</span><span style="--t:0.5">75%</span><span style="--t:1">100%</span></span></p>
-          <ol>
-            <li><button type="button" data-row="derm" aria-pressed="false" style="--pa:0.56;--pv:0.638;--i:3"><span class="evc-name"><b>Dermatoscope photos</b><span>Against dermatologists in the MIDAS study</span></span><span class="evc-vals"><b>81.9%</b><span>78%</span></span><span class="evc-track" aria-hidden="true"><i class="evc-line"></i><i class="evc-them"></i><i class="evc-us"></i></span></button></li>
-            <li class="evc-behind"><button type="button" data-row="camera" aria-pressed="false" style="--pa:0.56;--pv:0.336;--i:4"><span class="evc-name"><b>All photos, camera photos included</b><span>Against dermatologists in the MIDAS study</span></span><span class="evc-vals"><b>66.8%</b><span>78%</span></span><span class="evc-track" aria-hidden="true"><i class="evc-line"></i><i class="evc-them"></i><i class="evc-us"></i></span></button></li>
-          </ol>
+        <div class="vs-gains" aria-hidden="true">
+          <p class="pn-row pn-row-hi"><span>PAD-UFES-20, Brazil, phone photos</span><b>+0.072</b><span class="track"><span class="fill" style="--v:0.9"></span></span></p>
+          <p class="pn-row pn-row-hi"><span>MIDAS, Stanford, United States</span><b>+0.035</b><span class="track"><span class="fill" style="--v:0.4375"></span></span></p>
+          <p class="pn-row pn-row-hi"><span>Korean dataset</span><b>+0.008</b><span class="track"><span class="fill" style="--v:0.1"></span></span></p>
         </div>
-        <p class="evc-read" id="evc-read" aria-live="polite">MIDAS dermatoscope photos: v11 scored a melanoma AUC of 0.92 on held-out patients. ADAE, the ISIC 2020 winner, scored 0.82 on the whole dataset.</p>
+        <p class="vs-note" id="vs-note" aria-live="polite">Melanoma AUC on Stanford's MIDAS dermatoscope photos: Nevio 0.92, ADAE 0.82. AUC is the chance an AI scores a random melanoma above a random non-melanoma lesion, so each grid is 100 such pairs, and a hollow dot is a pair it got the wrong way round.</p>
       </div>
-      <div class="limits">
-        <h3>What these numbers don't show</h3>
+      <div class="limits vs-limits">
+        <h3>How these were tested</h3>
         <ul>
-          <li>v11 was scored on held-out halves, while dermatologists and the published systems were scored on whole datasets, so these are side-by-side comparisons, not head-to-head. On ordinary camera photos, without a dermatoscope, v11 still trails dermatologists.</li>
-          <li>The demo and research app still run v3, our earlier model (melanoma AUC 0.940 on 9,080 held-out ISIC dermatoscope images). v11 replaces it once it is packaged for the browser.</li>
+          <li>Nevio was scored on held-out patients it never trained on; the published results come from the whole datasets. These are side-by-side results, not head-to-head trials, and retrospective, not a clinical study.</li>
+          <li>On ordinary camera photos, without a dermatoscope, Nevio still trails dermatologists. That's why pilot clinics get a clip-on dermatoscope.</li>
+          <li>The live demo runs an earlier model (melanoma AUC 0.940 on 9,080 held-out ISIC images). The newest model replaces it once it's packaged for the browser.</li>
           <li>Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</li>
         </ul>
         <p class="more"><a href="research.html">Read the full research summary</a></p>
@@ -2041,7 +2033,7 @@ if ('IntersectionObserver' in window) {
   const box = $('.foot-word'); if (!box) return;
   const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
   const ctx = cv.getContext('2d');
-  const NUMS = '0.92 0.82 0.92 0.86 0.79 0.68 v11 '.replace(/ /g, '·'), CHARS = ' .:-=+*#%@';
+  const NUMS = '0.92 0.82 0.92 0.86 0.79 0.68 82 78 '.replace(/ /g, '·'), CHARS = ' .:-=+*#%@';
   let CW = 9, CH = 13, FS = 12, cols = 0, rows = 0, cov = null, W = 0, H = 0, dpr = 1, mx = -999, my = -999, heat = 0, theat = 0, running = false, last = 0;
   function layout() {
     const cs = getComputedStyle(box), pad = parseFloat(cs.paddingTop);
@@ -2541,25 +2533,45 @@ $('#fb-copy').addEventListener('click', () => {
   } else { load(); $('#pn-bars').classList.add('is-in'); }
 })();
 
-// ---- evidence: v11 beside each published result; pick a row to read what was compared ----
+// ---- evidence: Nevio against the published AIs and dermatologists, one comparison at a time ----
+// AUC is the chance a model scores a random cancer above a random benign lesion, so 1 - AUC of 100
+// such pairs come out the wrong way round: those are the hollow dots. Every figure is in CLAUDE.md.
 (() => {
-  const chart = $('#ev-chart'); if (!chart) return;
-  const READ = {
-    adae: 'MIDAS dermatoscope photos: v11 scored a melanoma AUC of 0.92 on held-out patients. ADAE, the ISIC 2020 winner, scored 0.82 on the whole dataset.',
-    han: 'Korean dataset: v11 scored a cancer AUC of 0.92 on held-out patients. Han et al. 2020 scored 0.86 on the whole dataset.',
-    mderm: 'MIDAS camera photos, without a dermatoscope: v11 scored a cancer AUC of 0.79, ModelDerm 0.68. v11 scores lower on camera photos than with a dermatoscope, which is why Nevio is built around one.',
-    derm: 'With a dermatoscope, v11 caught 81.9% of cancers while leaving 80% of benign lesions alone. Dermatologists in the MIDAS study caught 78% at about the same specificity. They were scored on different subsets, so this is on par, not better.',
-    camera: 'Across all MIDAS photos, ordinary camera photos included, v11 caught 66.8% of cancers, fewer than the dermatologists\' 78%. On camera photos alone, v11 still trails dermatologists.',
+  const vs = $('#vs'); if (!vs) return;
+  const PAIRS = 'Each grid is 100 pairs of one skin cancer and one benign lesion; a hollow dot is a pair the AI got the wrong way round.';
+  const VS = {
+    adae: { mode: 'pairs', num: 56, unit: '%', what: 'fewer mix-ups than ADAE, the AI that won the ISIC 2020 challenge', them: 'ADAE', us: 92, th: 82, usCap: '8 mix-ups, AUC 0.92', thCap: '18 mix-ups, AUC 0.82',
+      note: 'Melanoma AUC on Stanford\'s MIDAS dermatoscope photos: Nevio 0.92, ADAE 0.82. AUC is the chance an AI scores a random melanoma above a random non-melanoma lesion, so each grid is 100 such pairs, and a hollow dot is a pair it got the wrong way round.' },
+    han: { mode: 'pairs', num: 43, unit: '%', what: 'fewer mix-ups than Han et al. 2020, on a Korean skin cancer dataset', them: 'Han et al. 2020', us: 92, th: 86, usCap: '8 mix-ups, AUC 0.92', thCap: '14 mix-ups, AUC 0.86',
+      note: 'Cancer AUC on the Korean dataset: Nevio 0.92, Han et al. 2020 0.86. ' + PAIRS },
+    mderm: { mode: 'pairs', num: 34, unit: '%', what: 'fewer mix-ups than ModelDerm, on ordinary camera photos', them: 'ModelDerm', us: 79, th: 68, usCap: '21 mix-ups, AUC 0.79', thCap: '32 mix-ups, AUC 0.68',
+      note: 'Cancer AUC on camera photos from Stanford\'s MIDAS dataset, taken without a dermatoscope: Nevio 0.79, ModelDerm 0.68. ' + PAIRS },
+    isic24: { mode: 'gains', num: 3, unit: ' of 3', what: 'outside test sets where Nevio\'s patient network beat the method the ISIC 2024 winners used',
+      note: 'The top ISIC 2024 teams added patient data with a separate model stacked on the image score. Nevio builds it into the network instead, and won on all three outside test sets, each gain in cancer AUC statistically significant, even with their method tuned on each test set\'s own patients.' },
+    derm: { mode: 'caught', num: 82, unit: '%', what: 'of cancers caught with a dermatoscope, about as often as dermatologists', them: 'Dermatologists', us: 82, th: 78, usCap: '82 caught of 100', thCap: '78 caught of 100',
+      note: 'Cancers caught while leaving 80% of benign lesions alone, on Stanford\'s MIDAS dermatoscope photos: Nevio 81.9%; dermatologists in the MIDAS study, 78%. Each grid is 100 cancers; a hollow dot is one missed.' },
   };
-  const rows = $$('#ev-chart button');
-  rows.forEach(b => b.addEventListener('click', () => {
-    rows.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    $('#evc-read').textContent = READ[b.dataset.row];
-  }));
+  const cells = n => Array.from({ length: 100 }, (_, i) => `<i style="--c:${i % 10};--r:${Math.floor(i / 10)}"></i>`).join('');
+  const us = $('#vs-us'), th = $('#vs-th'), stage = $('#vs-stage');
+  us.innerHTML = cells(); th.innerHTML = cells();
+  const fill = (grid, hit) => [...grid.children].forEach((c, i) => c.classList.toggle('miss', i >= hit));
+  function pick(id) {
+    const v = VS[id];
+    $$('#vs .vs-pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vs === id)));
+    stage.dataset.mode = v.mode;
+    tween($('#vs-num'), v.num, 700, 0);
+    $('#vs-unit').textContent = v.unit; $('#vs-what').textContent = v.what; $('#vs-note').textContent = v.note;
+    if (v.mode !== 'gains') {
+      $('#vs-them').textContent = v.them; $('#vs-us-cap').textContent = v.usCap; $('#vs-them-cap').textContent = v.thCap;
+      fill(us, v.us); fill(th, v.th);
+    }
+  }
+  $$('#vs .vs-pick button').forEach(b => b.addEventListener('click', () => pick(b.dataset.vs)));
+  fill(us, 92); fill(th, 82);
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { chart.classList.add('is-in'); io.disconnect(); } }, { rootMargin: '0px 0px -18% 0px' });
-    io.observe(chart);
-  } else chart.classList.add('is-in');
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-pick [aria-pressed="true"]').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+    io.observe(stage);
+  } else vs.classList.add('is-in');
 })();
 
 // ---- small motion: the FAQ slides, a mouse wheel glides, sections rise into place, photos color on touch ----
