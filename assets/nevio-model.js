@@ -85,11 +85,55 @@ export function resizeToInput({ width: sw, height: sh, data }, size) {
   return out;
 }
 
-// Melanoma at or above the cutoff: refer urgently. Otherwise other skin cancer vs benign decides.
-export function triage([mel, ben, oth]) {
+// Melanoma plus other skin cancer at or above this: at least Refer for review, so a spot the model
+// gives a real chance of cancer is never called routine. Provisional (Dec 2026): it should be tuned on
+// the 9,080 held-out images, which also gives the rule's own sensitivity and specificity.
+export const CANCER_REVIEW_CUTOFF = 0.30;
+
+function rule([mel, ben, oth]) {
   if (mel >= MELANOMA_CUTOFF) return { level: 'urgent', title: 'Refer urgently' };
-  if (oth >= ben) return { level: 'review', title: 'Refer for review' };
+  if (mel + oth >= CANCER_REVIEW_CUTOFF || oth >= ben) return { level: 'review', title: 'Refer for review' };
   return { level: 'routine', title: 'Routine follow-up' };
+}
+
+// The suggestion. Melanoma at or above its cutoff: refer urgently. Melanoma plus other skin cancer at
+// or above CANCER_REVIEW_CUTOFF (or other skin cancer ahead of benign): refer for review. Otherwise
+// routine follow-up.
+// `alts` ({ yes, no }, from unsureAlts) is given when "looks like a mole" was left unsure. The model
+// leans hard on that answer, so an unsure answer is a reason to refer: if either answer would refer,
+// a routine result becomes Refer for review. `ifMole` is the melanoma score with "yes", when that
+// would mean an urgent referral, so the app can tell the clinician.
+export function triage(probs, alts = null) {
+  const t = rule(probs);
+  if (!alts) return t;
+  const yes = rule(alts.yes), no = rule(alts.no);
+  const out = { ...t };
+  if (t.level === 'routine' && (yes.level !== 'routine' || no.level !== 'routine')) {
+    out.level = 'review';
+    out.title = 'Refer for review';
+    out.unsure = true;
+  }
+  if (yes.level === 'urgent' && out.level !== 'urgent') out.ifMole = alts.yes[0];
+  return out;
+}
+
+// When "looks like a mole" is unsure or not given, the scores with that answer as yes and as no.
+// Null when it was answered.
+export async function unsureAlts(session, tensor, patient = {}) {
+  if (patient.melanocytic === 'yes' || patient.melanocytic === 'no') return null;
+  return {
+    yes: await predict(session, tensor, encodeMetadata({ ...patient, melanocytic: 'yes' })),
+    no: await predict(session, tensor, encodeMetadata({ ...patient, melanocytic: 'no' })),
+  };
+}
+
+// One line for the clinician when the mole answer changed the suggestion.
+export function unsureNote(t) {
+  const pc = (v) => `${Math.round(v * 100)}%`;
+  const parts = [];
+  if (t.unsure) parts.push('"Looks like a mole" was left unsure, and with a yes or no answer the scores point to a referral, so Nevio suggests Refer for review.');
+  if (t.ifMole != null) parts.push(`If it does look like a mole, the melanoma score is ${pc(t.ifMole)}, which would mean Refer urgently.`);
+  return parts.join(' ');
 }
 
 

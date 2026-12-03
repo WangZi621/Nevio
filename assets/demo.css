@@ -51,6 +51,7 @@ main.demo .lead { max-width: 46em; }
 .d-bar .cut { position: absolute; top: -4px; bottom: -4px; left: 27.8%; width: 2px; border-radius: 1px; background: var(--text); }
 .d-bar .v { text-align: right; color: var(--text); font-weight: 500; }
 .d-sugg { margin: 14px 0 0; color: var(--text-2); }
+.d-unsure { margin: 8px 0 0; color: var(--text-2); font-size: 0.9em; }
 .d-key { font-size: 14px; color: var(--muted); }
 .d-biopsy { margin: 6px 0 0; }
 

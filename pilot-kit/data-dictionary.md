@@ -22,7 +22,7 @@ De-identification (HIPAA Safe Harbor): no names, dates of birth, record numbers,
 | `photo_quality_override` | `1`, `0` | The photo failed a check and was used anyway. |
 | `sharpness`, `brightness`, `contrast` | numbers | The quality check's measures (Laplacian variance, mean and standard deviation of brightness, on a 256 px gray copy). |
 | `nevio_melanoma`, `nevio_other`, `nevio_benign` | 0 to 1 | Nevio's three scores with the details given. They add up to 1. |
-| `nevio_suggestion` | `urgent`, `review`, `routine` | Refer urgently (melanoma 0.278 or more), refer for review (other skin cancer at least benign), routine follow-up. |
+| `nevio_suggestion` | `urgent`, `review`, `routine` | Refer urgently (melanoma 0.278 or more); refer for review (melanoma plus other skin cancer 0.30 or more, other skin cancer at least benign, or "looks like a mole" left unsure when either answer would refer); routine follow-up otherwise. |
 | `photo_only_melanoma`, `photo_only_other`, `photo_only_benign`, `photo_only_suggestion` | as above | The same from the photo alone, to see what the details changed. |
 | `clinician_first` | `urgent`, `review`, `routine` | The clinician's decision before seeing Nevio. |
 | `clinician_final` | `urgent`, `review`, `routine` | The clinician's final decision, which decided the patient's care. |

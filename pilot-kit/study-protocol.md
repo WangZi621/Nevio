@@ -10,7 +10,7 @@ A starting point for the principal investigator and the IRB. The final protocol 
 
 Primary care clinicians see most skin concerns first and decide which spots need a dermatologist, and how soon. Nevio is research software that reads a dermoscopic photo of a skin lesion and up to 17 patient details, returns three scores (melanoma, other skin cancer, benign) and suggests one of three actions: refer urgently, refer for review, or routine follow-up. It runs in a web browser on the clinic's own device and sends nothing anywhere.
 
-On one held-out split of 9,080 biopsy-confirmed ISIC Archive images (36,320 used for training), the melanoma score had an AUC of 0.940, and at a 27.8% cutoff it flagged 90.0% of melanomas (sensitivity) while leaving 81.5% of other lesions unflagged (specificity). Those are retrospective results on public images, with few images of darker skin. They are not clinical evidence; this pilot is the first test in clinics.
+On one held-out split of 9,080 biopsy-confirmed ISIC Archive images (36,320 used for training), the melanoma score had an AUC of 0.940, and at a 27.8% cutoff it flagged 90.0% of melanomas (sensitivity) while leaving 81.5% of other lesions unflagged (specificity). Those are retrospective results on public images, with few images of darker skin. They are not clinical evidence; this pilot is the first test in clinics. These figures are for v3, the model the pilot app runs. A newer model, v11, caught 81.9% of cancers on dermatoscope photos at 80% specificity in a held-out half of the MIDAS dataset (dermatologists in that study: 78%); if v11 replaces v3 before the pilot, this section will be updated.
 
 ## 2. Aims
 

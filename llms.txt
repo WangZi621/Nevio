@@ -6,7 +6,15 @@ Nevio is based in Pennsylvania, USA. It offers free research pilots to primary c
 
 ## Results
 
-All results come from one held-out split of 9,080 biopsy-confirmed ISIC images (36,320 used for training). It is not a clinical study.
+Nevio's newest model, v11, was scored on held-out patients (split by patient) in outside datasets. Retrospective tests, not a clinical study.
+
+- Against published AI on the same datasets (v11 on held-out halves, the published systems on whole datasets): melanoma AUC 0.92 on MIDAS dermatoscope photos, against 0.82 for ADAE, the ISIC 2020 winner; cancer AUC 0.92 on a Korean dataset, against 0.86 for Han et al. 2020; cancer AUC 0.79 on MIDAS camera photos, against 0.68 for ModelDerm.
+- Against dermatologists, at 80% specificity: with a dermatoscope v11 caught 81.9% of cancers (cancer AUC 0.881), about as often as the 78% reported for dermatologists in the MIDAS study. Across all MIDAS photos, ordinary camera photos included, 66.8% (cancer AUC 0.828), so camera photos still trail dermatologists.
+- Patient-data branch: v11 has a dedicated branch for the patient's details built into the network. On three outside test sets it beat the method the ISIC 2024 winners used (a separate gradient-boosted model on the image score plus patient details) by cancer AUC +0.072 on PAD-UFES-20, +0.035 on MIDAS and +0.008 on a Korean dataset, all significant, even with that method tuned on each test set.
+- v11 is not yet packaged for the browser. The demo and research app run v3, described below.
+
+v3, the model in the demo and app:
+v3's results come from one held-out split of 9,080 biopsy-confirmed ISIC images (36,320 used for training). It is not a clinical study.
 
 - Melanoma AUC 0.940.
 - Three-class AUC 93.2% (an AUC, not accuracy). Three-class accuracy 78.6%.
@@ -18,19 +26,7 @@ Limits: the 27.8% cutoff was set on the same test images, so a fully separate te
 
 ## The patient network
 
-Nevio's main idea is a second network for the patient. It turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers, then into 64 that join the image network's 1,792 before three combining layers produce the scores. Trained again from scratch without the patient network, under the same settings and data split, the model reached a three-class AUC of 84.8% on the same 9,080 held-out images; with it, 93.2%. Most of the 8.4-point gain showed up on lesions that looked ambiguous in the photo.
-
-## Next to published results
-
-Each of these comes from a different study, with different patients, images, and definitions of a positive result, so they show where Nevio's retrospective numbers sit, not a head-to-head test. Nevio's figures count melanoma; the primary care and DermaSensor figures count any skin cancer.
-
-- Nevio research model: melanoma sensitivity 90.0%, specificity 81.5%, AUC 0.940 (9,080 held-out ISIC images from the archive it trained on).
-- SIIM-ISIC 2020 challenge winner: melanoma AUC 0.949 on the challenge's own test images (Ha, Liu, and Liu, 2020, https://arxiv.org/abs/2010.05351).
-- 58 dermatologists, dermoscopic image only: sensitivity 86.6%, specificity 71.3%, mean ROC area 0.79. With clinical information and close-up photos: 88.9% and 75.7%. A research model in the same study: 86.6% and 82.5%, AUC 0.86 (Haenssle et al., Annals of Oncology, 2018, https://doi.org/10.1093/annonc/mdy166).
-- 108 primary care physicians: sensitivity 71.1%, specificity 60.9%; with DermaSensor's result, 81.7% and 54.7% (Ferris et al., Journal of Primary Care & Community Health, 2025, https://doi.org/10.1177/21501319251342106).
-- DermaSensor device alone: sensitivity 95.5%, specificity 20.7% among lesions physicians had chosen to biopsy; 1,579 lesions, 1,005 patients, 22 primary care sites (FDA De Novo DEN230008, January 2024).
-
-Nevio hasn't been tested in a clinic yet; results in clinics are usually lower than on held-out archive images.
+Nevio's main idea is a dedicated network for the patient's details, built in beside the image network. In v3, the model in the demo and app, it turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers, then into 64 that join the image network's 1,792 before three combining layers produce the scores. Trained again from scratch without the patient network, under the same settings and data split, v3 reached a three-class AUC of 84.8% on the same 9,080 held-out images; with it, 93.2%. Most of the 8.4-point gain showed up on lesions that looked ambiguous in the photo. v11's patient-data branch results are listed under Results above.
 
 ## A real case
 
