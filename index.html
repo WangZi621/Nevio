@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-c1+GqCeCq12hZPy8gEzgxtZhtoXZyOWKCnQElwV3HJA=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-GUrWqSFseN/+BoHswfbSiZelQ2AtjUkIU2chSik+7dI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -884,7 +884,7 @@ button, summary, .btn { touch-action: manipulation; }
   <div class="wrap hero-top">
     <h1 id="hero-h">Know which skin lesions need a dermatologist first</h1>
     <div class="hero-row">
-      <p class="hero-sub">Nevio scores a dermoscopic photo together with the patient's details and suggests how soon to refer. On the same outside datasets, it outscored three published AI systems, including the ISIC 2020 winner. The whole model runs in the browser on your clinic's phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
+      <p class="hero-sub">Most skin AI reads only the photo. Nevio has a second network built in just for the patient's details, such as age, skin type and body site, the context a clinician weighs too. In our IEEE HealthCom paper, that patient network alone raised the model's three-class AUC from 84.8% to 93.2%, and it beat the way the ISIC 2024 winners added patient data on all three outside datasets. The whole model runs in the browser on your clinic's phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
       <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
@@ -1159,27 +1159,27 @@ button, summary, .btn { touch-action: manipulation; }
 <section class="evidence" id="evidence" aria-labelledby="evidence-h">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="evidence-h">Ahead of the published skin cancer AIs, including the ISIC 2020 winner</h2>
-      <p class="lead">On the same outside datasets, Nevio outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm, and its patient network beat the method the ISIC 2024 winners used. With a dermatoscope, it catches cancers about as often as dermatologists. Alongside Stanford's DDI study and the FDA-cleared DermaSensor, its numbers hold up too.</p>
+      <h2 class="h2" id="evidence-h">The patient network beat the ISIC 2024 winners' method on every outside test</h2>
+      <p class="lead">Today's skin AI, DermaSensor included, scores only the lesion. The top ISIC 2024 teams added patient data with a separate model stacked on the image score. Nevio builds a patient network into the model itself, and it won on all three outside datasets, even with their method tuned on each dataset's own patients. On the same datasets, Nevio also outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm. With a dermatoscope, it catches cancers about as often as dermatologists. Alongside Stanford's DDI study and the FDA-cleared DermaSensor, its numbers hold up too.</p>
     </div>
     <div class="vs" id="vs">
       <div class="vs-pick" role="group" aria-label="Pick a comparison">
-        <button type="button" data-vs="adae" aria-pressed="true"><span class="n">ADAE</span><small>Won the ISIC 2020 challenge</small><b>0.92 vs 0.82</b></button>
+        <button type="button" data-vs="isic24" aria-pressed="true"><span class="n">ISIC 2024 winners</span><small>Their way of adding patient data</small><b>0.89 vs 0.81</b></button>
+        <button type="button" data-vs="adae" aria-pressed="false"><span class="n">ADAE</span><small>Won the ISIC 2020 challenge</small><b>0.92 vs 0.82</b></button>
         <button type="button" data-vs="ddi" aria-pressed="false"><span class="n">Stanford's DDI study</span><small>Published AIs on photos they never saw</small><b>0.79 vs 0.67</b></button>
         <button type="button" data-vs="dsensor" aria-pressed="false"><span class="n">DermaSensor</span><small>FDA-cleared device, benign spots cleared</small><b>35% vs 21%</b></button>
-        <button type="button" data-vs="isic24" aria-pressed="false"><span class="n">ISIC 2024 winners</span><small>Their way of adding patient data</small><b>0.89 vs 0.81</b></button>
         <button type="button" data-vs="han" aria-pressed="false"><span class="n">Han et al. 2020</span><small>Published AI, Korean dataset</small><b>0.92 vs 0.86</b></button>
         <button type="button" data-vs="mderm" aria-pressed="false"><span class="n">ModelDerm</span><small>Published AI, camera photos</small><b>0.79 vs 0.68</b></button>
         <button type="button" data-vs="derm" aria-pressed="false"><span class="n">Dermatologists</span><small>Cancers caught with a dermatoscope</small><b>82% vs 78%</b></button>
       </div>
       <div class="vs-stage" id="vs-stage" data-mode="pairs">
-        <p class="vs-big"><b><span id="vs-num">56</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than ADAE, the AI that won the ISIC 2020 challenge</span></p>
+        <p class="vs-big"><b><span id="vs-num">42</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than the method the ISIC 2024 winners used to add patient data, on Brazil's PAD-UFES-20 phone photos</span></p>
         <div class="vs-grids" aria-hidden="true">
-          <figure class="vs-grid us"><figcaption><b>Nevio</b><span id="vs-us-cap">8 mix-ups, AUC 0.92</span></figcaption><div class="vs-array" id="vs-us"></div></figure>
-          <figure class="vs-grid them"><figcaption><b id="vs-them">ADAE</b><span id="vs-them-cap">18 mix-ups, AUC 0.82</span></figcaption><div class="vs-array" id="vs-th"></div></figure>
+          <figure class="vs-grid us"><figcaption><b>Nevio</b><span id="vs-us-cap">11 mix-ups, AUC 0.89</span></figcaption><div class="vs-array" id="vs-us"></div></figure>
+          <figure class="vs-grid them"><figcaption><b id="vs-them">ISIC 2024 method</b><span id="vs-them-cap">19 mix-ups, AUC 0.81</span></figcaption><div class="vs-array" id="vs-th"></div></figure>
         </div>
         <div class="vs-gains" id="vs-bars" aria-hidden="true"></div>
-        <p class="vs-note" id="vs-note" aria-live="polite">Melanoma AUC on Stanford's MIDAS dermatoscope photos: Nevio 0.92, ADAE 0.82. AUC is the chance an AI scores a random melanoma above a random non-melanoma lesion, so each grid is 100 such pairs, and a hollow dot is a pair it got the wrong way round.</p>
+        <p class="vs-note" id="vs-note" aria-live="polite">The top ISIC 2024 teams added patient data with a separate model stacked on the image score; Nevio builds it into the network. Cancer AUC, Nevio first: PAD-UFES-20 0.89 vs 0.81, Korean dataset 0.92 vs 0.91, MIDAS 0.82 vs 0.79. Each lead is statistically significant, even with their method tuned on each test set's own patients. Each grid is 100 pairs of one skin cancer and one benign lesion; a hollow dot is a pair the AI got the wrong way round.</p>
       </div>
       <div class="limits vs-limits">
         <h3>How these were tested</h3>
@@ -2582,7 +2582,7 @@ $('#fb-copy').addEventListener('click', () => {
     }
   }
   $$('#vs .vs-pick button').forEach(b => b.addEventListener('click', () => pick(b.dataset.vs)));
-  fill(us, 92); fill(th, 82);
+  fill(us, 89); fill(th, 81);
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-pick [aria-pressed="true"]').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
     io.observe(stage);
