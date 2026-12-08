@@ -137,7 +137,7 @@
   <p>A clinician photographs a skin lesion through a clip-on dermatoscope and enters up to 17 patient details: age, sex, body site, and a few short answers. Every detail is optional, and each one can shift the scores.</p>
   <ul>
     <li><strong>Image branch.</strong> An EfficientNet-B4 network processes the dermoscopic photo.</li>
-    <li><strong>Patient branch.</strong> A second network of three layers (256, 128, and 64 units) turns the patient details into 64 numbers. They join the image branch's 1,792, and three combining layers (768, 384, and 128 units) produce the scores.</li>
+    <li><strong>Patient branch.</strong> A second neural network of three layers (256, 128, and 64 units) turns the patient details into 64 numbers. They join the image branch's 1,792, and three combining layers (768, 384, and 128 units) produce the scores.</li>
     <li><strong>Output.</strong> Three scores, one for each group: melanoma; other skin cancer (basal and squamous cell carcinoma); benign. Then one suggestion: Refer urgently, Refer for review, or Routine follow-up. A melanoma score at or above the 27.8% cutoff gives Refer urgently. Otherwise, melanoma and other skin cancer adding up to 30% or more, or other skin cancer scoring at least as high as benign, gives Refer for review. If "looks like a mole" is left unsure and either answer would refer, the suggestion is at least Refer for review. The 30% cutoff is provisional until it is tuned on the held-out images.</li>
     <li><strong>Where it runs.</strong> The whole model is about 21 MB and runs in the browser with ONNX Runtime Web, on the clinic's own phone. After the first load, it works offline, and no photo or patient detail is uploaded.</li>
   </ul>
