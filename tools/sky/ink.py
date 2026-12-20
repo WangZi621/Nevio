@@ -6,7 +6,7 @@ rng = np.random.default_rng(11)
 # Brush stroke: 1200 x 64, bristle streaks along the stroke, ragged at both ends and a little dry in places
 W, H = 1200, 64
 y = np.linspace(-1, 1, H)[:, None]; x = np.linspace(0, 1, W)[None, :]
-bristles = rng.uniform(0.55, 1.0, (H, 1)) * (1 + 0.18 * np.sin(x * rng.uniform(8, 30, (H, 1)) + rng.uniform(0, 6, (H, 1))))
+bristles = rng.uniform(0.8, 1.0, (H, 1)) * (1 + 0.18 * np.sin(x * rng.uniform(8, 30, (H, 1)) + rng.uniform(0, 6, (H, 1))))
 edge = 0.86 + 0.1 * np.sin(x * 23) * np.cos(x * 7) + 0.05 * rng.standard_normal((1, W)).cumsum(axis=1) / 40
 body = (np.abs(y) < edge).astype(float)
 streak = rng.uniform(0, 1, (H, 1)) ** 3

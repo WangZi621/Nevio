@@ -132,6 +132,10 @@ for sec, room, medium in (('hero', 'I', 'Ink painting'), ('specimens', 'II', 'Cy
 # The room sign: which room of the museum of blue the visitor is standing in
 rep('<main id="main">', '<p class="room-sign" id="room-sign" aria-hidden="true"><b>I</b><span>Ink painting</span></p>\n<main id="main">')
 
+# ---------- the case: its readout is a mounted card, from the steps to the verdict ----------
+i = s.index('<div class="inputs"'); s = s[:i] + '<div class="case-card">\n          ' + s[i:]
+i = s.index('<div class="verdict"'); j = s.index('</div>', i) + len('</div>'); s = s[:j] + '\n          </div>' + s[j:]
+
 # ---------- walls: each room's work, printed large in the sky's tones, stays behind the room as you walk through ----------
 for sec, art, w, h in (('specimens', 'wall-atkins', 1400, 2057), ('pnet', 'wall-hygieia', 1012, 1012), ('how', 'wall-hiroshige', 2000, 1004),
                        ('evidence', 'wall-tiepolo', 2000, 1499), ('inside', 'wall-iznik', 1400, 1390), ('pilot', 'wall-hevelius', 1280, 2157)):

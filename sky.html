@@ -1147,6 +1147,55 @@ main > section:has(> .wall) { position: relative; isolation: isolate; }
 .wall img { opacity: 0.62; }
 main > section:has(> .wall) :is(p, li, dt, dd, h2, h3, summary, figcaption, label, small, span):not(.btn *):not(.form-card *):not(.vs-stage *):not(.limits *):not(.pnet-panel *):not(.spec-read *):not(.layer-maps *) {
   text-shadow: 0 0 2px rgba(247, 250, 254, 0.95), 0 0 10px rgba(247, 250, 254, 0.95), 0 0 22px rgba(247, 250, 254, 0.8); }
+
+/* ----- The case, restyled: a mounted record card beside a lens with a porcelain rim ----- */
+.case-card { display: grid; gap: 20px; padding: 22px 26px 24px; background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); outline: 1px solid rgba(28, 42, 71, 0.12); outline-offset: -9px;
+  --ink-2: #44526F; --ink-3: #56647F; --text-2: #44526F; --muted: #56647F; }
+.readout { gap: 20px; }
+.case-card .inputs { border-top: 0; }
+.inputs button { min-height: 46px; }
+.inputs button[aria-current="step"] { background: rgba(42, 82, 181, 0.07); }
+/* A given detail is an ink drop with a white tick */
+.inputs .tick { border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(42, 82, 181, 0.45); }
+.inputs button.is-given .tick { background: var(--cobalt); box-shadow: none; -webkit-mask: url(img/sky/blot.webp) center / contain no-repeat; mask: url(img/sky/blot.webp) center / contain no-repeat; }
+/* The 17 numbers are a row of glazed tiles; the one that changed is rimmed in cobalt */
+.vec-cells i { border-radius: 1px; background: #F4F8FE; box-shadow: inset 0 0 0 1px rgba(42, 82, 181, 0.22); }
+.vec-cells i::after { background: var(--jasper); border-radius: 0; }
+.vec-cells i.hit { box-shadow: inset 0 0 0 1.5px var(--cobalt); }
+.vec-cells i.hit::after { background: var(--cobalt); }
+.cut { background: var(--ink); width: 1.5px; }
+/* The verdict is a seal, like the red chop on an ink painting, in the triage color with its words */
+.verdict { align-items: center; padding-top: 18px; border-top: 1px solid var(--line); }
+.verdict .shape { display: none; }
+.verdict p { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 18px; margin: 0; }
+.v-word { padding: 8px 14px 10px; font-weight: 500; font-size: clamp(22px, 1.9vw, 30px); letter-spacing: -0.02em; background: #FFFFFF;
+  box-shadow: inset 0 0 0 2px currentColor, inset 0 0 0 5px #FFFFFF, inset 0 0 0 6px currentColor; }
+.v-why { margin-top: 0; font-size: 15px; }
+.verdict[data-tone="routine"] .v-word { color: var(--routine); }
+@media (max-width: 640px) { .verdict p { grid-template-columns: minmax(0, 1fr); } .v-word { justify-self: start; } }
+/* The lens rim is a porcelain plate's border: white, with two cobalt rings */
+.scope-clip { box-shadow: 0 0 0 9px #FFFFFF, 0 0 0 10.5px var(--cobalt), 0 0 0 15px #FFFFFF, 0 0 0 16px var(--cobalt), 0 34px 60px -26px rgba(20, 40, 90, 0.5); overflow: hidden; }
+.scope .ticks line { stroke: var(--cobalt); stroke-opacity: 0.55; }
+.scope .ticks line.major { stroke-opacity: 0.9; }
+.switch { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--line-2); }
+
+/* ----- Body sites, restyled: the two figures are painted on a porcelain plate; the ranking is a mounted card ----- */
+.body-figs { position: relative; isolation: isolate; padding: 6% 4% 2%; }
+.body-figs::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 47%; width: 122%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0 62%, #F3F7FD 74%, #FFFFFF 75%);
+  box-shadow: inset 0 0 0 10px #FFFFFF, inset 0 0 0 11.5px var(--cobalt), inset 0 0 0 17px #FFFFFF, inset 0 0 0 18px var(--cobalt), inset 0 0 0 0 transparent, 0 40px 70px -34px rgba(20, 40, 90, 0.5); }
+.body-figs::after { content: ""; position: absolute; z-index: -1; left: 50%; top: 47%; width: 92%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(42, 82, 181, 0.55); }
+.fig-view .z { --skin-c: #FFFFFF; stroke: rgba(42, 82, 181, 0.28); stroke-width: 2.5; }
+.fig-view .outline, .fig-view .hair { stroke: var(--cobalt); stroke-width: 2; }
+.fig-view .hair { fill: var(--cobalt-wash); }
+.site-list { padding: 10px 18px 12px; border-top: 0; background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); outline: 1px solid rgba(28, 42, 71, 0.12); outline-offset: -7px;
+  --ink-2: #44526F; --ink-3: #56647F; --text-2: #44526F; --muted: #56647F; }
+.site-list li:last-child button { border-bottom: 0; }
+.site-list button[aria-pressed="true"] { background: rgba(42, 82, 181, 0.08); }
+.site-list .track { height: 9px; }
+.sites-read b { color: var(--urgent); }
+/* The patient network's medallion fades in from the left, not at a hard edge */
+.wall-pnet img { -webkit-mask-image: radial-gradient(closest-side at 78% 50%, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side at 78% 50%, #000 72%, transparent 100%); }
 </style>
 </head>
 
@@ -1288,6 +1337,7 @@ main > section:has(> .wall) :is(p, li, dt, dd, h2, h3, summary, figcaption, labe
             <h2 class="h2" id="case-h">How the patient's details change the score</h2>
             <p class="lead"><span class="lead-a">Follow one biopsy-confirmed melanoma as a clinician adds the patient's details, one step at a time. </span>Scroll or pick a step.</p>
           </div>
+          <div class="case-card">
           <div class="inputs" role="group" aria-label="Details given to the model">
             <button type="button" data-step="0"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Dermoscopic photo</span><span class="value">Added</span></button>
             <button type="button" data-step="1"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Looks like a mole</span><span class="value">Yes</span></button>
@@ -1316,6 +1366,7 @@ main > section:has(> .wall) :is(p, li, dt, dd, h2, h3, summary, figcaption, labe
           <div class="verdict" id="verdict" data-tone="urgent" aria-live="polite">
             <span class="shape" aria-hidden="true"></span>
             <p><strong class="v-word" id="v-word">Refer urgently</strong><span class="v-why" id="v-why">Melanoma 82%. The biopsy confirmed melanoma.</span></p>
+          </div>
           </div>
         </div>
       </div>
