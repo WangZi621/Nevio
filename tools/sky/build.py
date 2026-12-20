@@ -49,8 +49,8 @@ s = re.sub(r'\s*<button class="theme-btn"[^>]*>.*?</button>', '', s, count=1, fl
 # ---------- hero ----------
 i = s.index('<section class="hero" id="top"'); j = s.index('</section>', i) + len('</section>')
 old = s[i:j]
-h1 = re.search(r'<h1 id="hero-h">.*?</h1>', old).group(0)
-sub = re.search(r'<p class="hero-sub">.*?</p>', old, re.S).group(0)
+h1 = '<h1 id="hero-h">Look closer</h1>'
+sub = '<p class="hero-sub">Nevio scores a skin lesion photo with the patient\'s details and suggests how soon to refer. The clinician decides.</p>'
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
   <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
@@ -68,11 +68,33 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
       {acts}
     </div>
     </div>
-    <div class="lens-spot" aria-hidden="true"></div>
   </div>
+  <figure class="hero-card" id="hero-card">
+    <div class="hc-top">
+      <canvas class="hc-map" width="180" height="180" aria-hidden="true"></canvas>
+      <p><b>Melanoma in situ</b><span>Biopsy-confirmed sample, ISIC Archive</span></p>
+    </div>
+    <div class="seg hc-seg" role="group" aria-label="What the model is given">
+      <button type="button" data-hc="pt" aria-pressed="false">Photo only</button>
+      <button type="button" data-hc="dt" aria-pressed="true">With patient details</button>
+    </div>
+    <ul class="hc-scores" aria-live="polite">
+      <li data-k="mel"><span>Melanoma</span><b><span class="hc-n">82</span>%</b><span class="track"><span class="fill" style="--v:0.82"></span><span class="cut" aria-hidden="true"></span></span></li>
+      <li data-k="ben"><span>Benign</span><b><span class="hc-n">17</span>%</b><span class="track"><span class="fill" style="--v:0.17"></span></span></li>
+      <li data-k="oth"><span>Other skin cancer</span><b><span class="hc-n">2</span>%</b><span class="track"><span class="fill" style="--v:0.02"></span></span></li>
+    </ul>
+    <p class="hc-verdict" data-tone="urgent"><strong>Refer urgently</strong><span class="hc-why">65, female, head or neck, looks like a mole</span></p>
+    <figcaption>Real outputs of the model in our live demo, on a sample photo. The map is where the model looked.</figcaption>
+  </figure>
+  <div class="lens-spot" aria-hidden="true"></div>
   <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; the lens shows it twice as close. Cleveland Museum of Art.</p></div>
 </section>'''
 s = s[:i] + HERO + s[j:]
+
+MARK_OLD = '<circle cx="24" cy="24" r="18.5" fill="none" style="stroke:var(--text)" stroke-width="3"/><path d="M10 28.5h28" style="stroke:var(--accent-text)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4" style="fill:var(--text)"/>'
+MARK_NEW = '<circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
+rep(MARK_OLD, MARK_NEW, 3)
+rep('<link rel="icon" href="img/mark.svg" type="image/svg+xml">', '<link rel="icon" href="img/sky/mark.svg" type="image/svg+xml">')
 
 # ---------- privacy: Hooke's microscope inside the room ----------
 i = s.index('<div class="band band-2" id="band2"'); j = s.index('</div>', s.index('edge-tag', i)) + len('</div>')

@@ -1,4 +1,4 @@
-# Nevio design system v3: "Open sky" (revision 6, Dec 20, 2026)
+# Nevio design system v3: "Open sky" (revision 7, Dec 20, 2026)
 
 Jason, Dec 20, 2026: make Nevio look cultured and artistic (Nous Research's clouds and classical art as the reference), lighter ("things are too dark"), with no orange, and as a complete design system rather than a color change. This file is that system. It is built into `sky.html` by `python3 tools/sky/build.py`; `index.html` stays live until Jason says to switch.
 
@@ -74,6 +74,15 @@ Sources are the Cleveland Museum of Art and the Art Institute of Chicago open ac
 - **Labels:** `.label`, 13 px in `--ink-3`, with the title in `--ink-2`.
 - **Hero lens:** a white-rimmed circle with a tick ring and focus lines. It rests where the layout puts it (`.lens-spot`), follows a mouse or pen over the right of the hero with a short glide, returns when the pointer leaves, and opens a little wider as the hero scrolls away. Through it, the ceiling painted beneath the sky. On touch and under reduced motion it stays at rest. The headline sits on the painting's calm left side at up to 108 px.
 - **Footer:** the page's sky deepens to a pale blue, with the wordmark set in white stars.
+
+## Revision 7: the hero shows the product
+
+Jason, Dec 20, 2026: the old headline was a bad hero; less text, show the product more; a better logo; animate the numbers and pictures.
+
+- **Hero copy:** "Look closer" and one sentence: Nevio scores a skin lesion photo with the patient's details and suggests how soon to refer; the clinician decides. Two buttons. Sky only; `index.html` keeps its own copy.
+- **Result card:** a mounted card at the lower right of the painting holds the real case (ISIC_5700648, biopsy-confirmed melanoma in situ): the model's cobalt map of the photo (never the photo itself, so no lesion shows on first load), a Photo only / With patient details switch, three brush bars and a seal verdict. On arrival it plays once: photo only (6, 18, 75, Refer for review), then with the details (82, 17, 2, Refer urgently), the numbers counting and the seal stamping. The switch replays either state. Real outputs only; the card says so.
+- **Logo:** a cobalt seal: a disc with a thin white lens ring, a white sun and three cloud bands (`img/sky/mark.svg`, inline in the header, footer and intro). Wordmark `nevio` at 500, tracked tight.
+- **Animation:** big figures count up the first time they are seen (site score, the +8.4, the facts); prints, objects, the medallion and team photos tilt a few degrees toward the pointer. The case readout and body sites follow the same system (a mounted card, ink-drop checks, glazed number tiles, a seal verdict, the figures on a porcelain plate).
 
 ## Revision 6: every surface is sky or art
 

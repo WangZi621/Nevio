@@ -177,3 +177,78 @@ function bloomAt() {}
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
   [...art, ...heads].forEach(el => io.observe(el));
 })();
+
+// ---- the hero card: the real case, photo only, then with the patient's details, played once ----
+(() => {
+  const card = $('#hero-card'); if (!card) return;
+  const STATES = { pt: { mel: 6, ben: 18, oth: 75, word: 'Refer for review', tone: 'review', why: 'Photo only, no details given' },
+                   dt: { mel: 82, ben: 17, oth: 2, word: 'Refer urgently', tone: 'urgent', why: '65, female, head or neck, looks like a mole' } };
+  const rows = { mel: card.querySelector('[data-k="mel"]'), ben: card.querySelector('[data-k="ben"]'), oth: card.querySelector('[data-k="oth"]') };
+  const verdict = card.querySelector('.hc-verdict'), word = verdict.querySelector('strong'), why = verdict.querySelector('.hc-why');
+  const btns = card.querySelectorAll('[data-hc]');
+  let shown = { mel: 82, ben: 17, oth: 2 }, anim = 0;
+  const show = (key, motion) => {
+    const st = STATES[key];
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hc === key)));
+    for (const k of ['mel', 'ben', 'oth']) rows[k].querySelector('.fill').style.setProperty('--v', (st[k] / 100).toFixed(2));
+    card.dataset.tone = st.tone; verdict.dataset.tone = st.tone; word.textContent = st.word; why.textContent = st.why;
+    const from = { ...shown }; shown = { mel: st.mel, ben: st.ben, oth: st.oth };
+    cancelAnimationFrame(anim);
+    if (!motion) { for (const k in rows) rows[k].querySelector('.hc-n').textContent = st[k]; return; }
+    verdict.classList.remove('stamp'); void verdict.offsetWidth; verdict.classList.add('stamp');
+    const t0 = performance.now(), D = 1100;
+    const tick = t => {
+      const f = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - f, 3);
+      for (const k in rows) rows[k].querySelector('.hc-n').textContent = Math.round(from[k] + (st[k] - from[k]) * e);
+      if (f < 1) anim = requestAnimationFrame(tick);
+    };
+    anim = requestAnimationFrame(tick);
+  };
+  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.hc, !reduce.matches)));
+  // The map is the model's real view of this photo, drawn in cobalt; the photo itself never shows here.
+  const map = card.querySelector('.hc-map'), im = new Image();
+  im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} };
+  im.src = 'img/specimens/ISIC_5700648.webp';
+  const play = () => {
+    if (reduce.matches) { card.classList.add('up'); return; }
+    shown = { mel: 0, ben: 0, oth: 0 };
+    for (const k in rows) rows[k].querySelector('.fill').style.setProperty('--v', 0);
+    card.classList.add('up');
+    setTimeout(() => show('pt', true), 350);
+    setTimeout(() => show('dt', true), 2300);
+  };
+  if (document.documentElement.classList.contains('entered')) play(); else window.addEventListener('nevio-entered', play, { once: true });
+})();
+
+// ---- numbers count up the first time they are seen ----
+(() => {
+  if (reduce.matches || !('IntersectionObserver' in window)) return;
+  const els = $$('.sites-read b, .pn-gain b, .freq, .facts h3, .facts dt, .people-n, .vs-grid figcaption b').filter(el => /\d/.test(el.textContent));
+  const run = el => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node, target = null;
+    while ((node = walker.nextNode())) if (/\d/.test(node.nodeValue)) { target = node; break; }
+    if (!target) return;
+    const final = target.nodeValue, m = final.match(/(\d[\d,]*\.?\d*)/); if (!m) return;
+    const num = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, t0 = performance.now(), D = 1200;
+    const tick = t => {
+      if (target.nodeValue !== last) return; // something else changed it; leave it
+      const f = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - f, 3);
+      last = target.nodeValue = final.replace(m[1], (num * e).toFixed(dec));
+      if (f < 1) requestAnimationFrame(tick); else target.nodeValue = final;
+    };
+    let last = target.nodeValue = final.replace(m[1], (0).toFixed(dec));
+    requestAnimationFrame(tick);
+  };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
+  els.forEach(el => io.observe(el));
+})();
+
+// ---- prints and objects tilt a little toward the pointer ----
+(() => {
+  if (reduce.matches || !fine.matches) return;
+  $$('.plate-art img, .plaque img, .medallion, .hc-map, .people .face').forEach(el => {
+    el.classList.add('tilt');
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+  });
+})();
