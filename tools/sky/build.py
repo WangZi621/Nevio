@@ -42,7 +42,7 @@ DUO = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true" 
   <filter id="duo-night" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.02 0.83"/><feFuncG type="table" tableValues="0.05 0.89"/><feFuncB type="table" tableValues="0.16 1"/></feComponentTransfer></filter>
 </svg>
 '''
-rep('<canvas id="scan" aria-hidden="true"></canvas>', DUO)
+rep('<canvas id="scan" aria-hidden="true"></canvas>', DUO + '<div class="ground" aria-hidden="true"><img src="img/art/sky-ground.webp" width="1200" height="2844" alt="" decoding="async"></div>\n')
 s = re.sub(r'\s*<button class="nav-theme"[^>]*>.*?</button>', '', s, count=1, flags=re.S)
 s = re.sub(r'\s*<button class="theme-btn"[^>]*>.*?</button>', '', s, count=1, flags=re.S)
 
@@ -54,6 +54,12 @@ sub = re.search(r'<p class="hero-sub">.*?</p>', old, re.S).group(0)
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
   <div class="sky" aria-hidden="true"><img src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" fetchpriority="high"></div>
+  <div class="beneath" aria-hidden="true"><img src="img/art/ferretti-lens.webp" width="1686" height="2168" alt="" decoding="async"></div>
+  <div class="lens-rig" id="lens-plate" aria-hidden="true">
+    <svg class="speed" id="speed" viewBox="-320 -320 640 640" focusable="false"></svg>
+    <i class="lens-rim"></i>
+    <svg class="lens-ring" viewBox="0 0 100 100" data-ticks="47.6" focusable="false"></svg>
+  </div>
   <div class="wrap hero-grid">
     <div class="hero-top">
     {h1}
@@ -62,13 +68,9 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
       {acts}
     </div>
     </div>
-    <figure class="lens-plate" id="lens-plate">
-      <svg class="speed" id="speed" viewBox="-520 -520 1040 1040" aria-hidden="true" focusable="false"></svg>
-      <div class="lens" aria-hidden="true"><img src="img/art/moon-photo.webp" width="1100" height="1349" alt="" loading="lazy"></div>
-      <svg class="lens-ring" viewBox="0 0 100 100" data-ticks="47.6" aria-hidden="true" focusable="false"></svg>
-    </figure>
+    <div class="lens-spot" aria-hidden="true"></div>
   </div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><b>Seascape with Open Sky</b>, Eug\u00e8ne Boudin, 1860. In the lens, the moon photographed by Maurice Loewy, 1896. Both Cleveland Museum of Art.</p></div>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><b>Seascape with Open Sky</b>, Eug\u00e8ne Boudin, 1860, Cleveland Museum of Art. Under the lens, <b>Sketch for a Ceiling Fresco</b>, Giovanni Domenico Ferretti, about 1740, Art Institute of Chicago.</p></div>
 </section>'''
 s = s[:i] + HERO + s[j:]
 
@@ -95,6 +97,18 @@ s = s[:j] + '\n      <figure class="plate plate-head plate-pilot"><i style="--ar
 i = s.index('<section class="pnet"'); j = s.index('</div>', s.index('sec-head', i))
 s = s[:j] + '\n    <figure class="plate plate-head"><img class="medallion" src="img/art/hygieia.webp" width="900" height="900" loading="lazy" alt="Wedgwood jasper medallion: white classical figures in relief on blue, offering to Hygieia"><figcaption>Medallion with Sacrifice to Hygieia, the Greek goddess of health. Wedgwood, late 18th century. Art Institute of Chicago.</figcaption></figure>\n  ' + s[j:]
 
+# Evidence: Urania, the muse of astronomy, who measures
+i = s.index('<section class="evidence"'); j = s.index('</div>', s.index('sec-head', i))
+s = s[:j] + '\n    <figure class="plate plate-head plate-art"><img src="img/art/urania.webp" width="900" height="1422" loading="lazy" alt="Engraving of Urania, the muse of astronomy, holding a sphere"><figcaption>Urania, the muse of astronomy, holding the heavens up to measure them. Tarocchi engraving, before 1467. Cleveland Museum of Art.</figcaption></figure>\n  ' + s[j:]
+# Questions: a Wedgwood jasper plaque beside the answers
+i = s.index('<div class="faq" id="faq">')
+s = s[:i] + '''<figure class="plaque">
+      <img src="img/art/wedgwood-psyche.webp" width="1100" height="797" loading="lazy" alt="Oval Wedgwood plaque in blue jasper with white relief figures of cupids">
+      <figcaption class="label"><b>Plaque with Marriage of Cupid and Psyche</b>, Wedgwood, 1787. Art Institute of Chicago.</figcaption>
+    </figure>
+
+    ''' + s[i:]
+
 def band(before, art, w, h, label):
     global s
     rep(f'<section class="{before}"', f'''<figure class="band-art" aria-label="{label}"><img src="img/art/{art}" width="{w}" height="{h}" alt="" loading="lazy"><figcaption class="label">{label}</figcaption></figure>
@@ -114,9 +128,8 @@ rep('<svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5">', '<svg cl
 rep("    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }", "    window.dispatchEvent(new Event('nevio-rescore'));\n    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }")
 
 # ---------- footer: the horizon ----------
-rep('<footer class="site-foot">', '<footer class="site-foot">\n  <i class="foot-crescent" aria-hidden="true"></i>')
 m = re.search(r'(<p>Dermoscopic photos via the ISIC Archive.*?</p>)', s, re.S)
-s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, some of it recolored. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Charles Marville, Sky Study, Paris (1856 to 1857); two anonymous cloud studies (1800s); Maurice Loewy, Photographie Lunaire (1896). Art Institute of Chicago (CC0): Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray\'s Anatomy (1918); Sidney Hall, Urania\'s Mirror (1824).</p>', 1)
+s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, some of it recolored. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Charles Marville, Sky Study, Paris (1856 to 1857); anonymous cloud studies (1800s); Tarocchi engraving, Urania (before 1467). Art Institute of Chicago (CC0): Giovanni Domenico Ferretti, Sketch for a Ceiling Fresco (about 1740); Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); Wedgwood, Plaque with Marriage of Cupid and Psyche (1787); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray\'s Anatomy (1918); Sidney Hall, Urania\'s Mirror (1824).</p>', 1)
 
 
 # ---------- scripts ----------

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-BkUWxIvwvSsqGuqSekJV+F3kYh4LZ4ww7cuGjlnETow=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-wu1JGxUWGbUpHVKxtgWYAk+FfhSem0RZz18ogtD3McU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -852,7 +852,7 @@ button, summary, .btn { touch-action: manipulation; }
   /* Paper and sky */
   --paper: #FFFFFF; --mist: #F4F8FC; --sky: #E6EFF9; --jasper: #9DB9E0;
   /* Ink */
-  --ink: #1C2A47; --ink-2: #4A5877; --ink-3: #6F7D9C;
+  --ink: #1C2A47; --ink-2: #44526F; --ink-3: #56647F;
   /* The one action color, and its deep shade for text */
   --cobalt: #2A52B5; --cobalt-deep: #1E3E8E; --cobalt-wash: #DCE7F7;
   /* Triage, only on results and always with their words. No orange. */
@@ -886,8 +886,8 @@ button, summary, .btn { touch-action: manipulation; }
   --radius: 2px;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
-html { background: var(--paper); scrollbar-color: var(--jasper) var(--paper); }
-body { background: var(--paper); color: var(--ink); font-size: 17px; line-height: 1.65; }
+html { scrollbar-color: var(--jasper) #F7FAFE; }
+body { color: var(--ink); font-size: 17px; line-height: 1.65; }
 ::selection { background: var(--cobalt-wash); color: var(--ink); }
 h1, h2, .h2, .hero h1, .statement { font-weight: 400; }
 .h2 { letter-spacing: -0.03em; line-height: 1.04; }
@@ -907,7 +907,7 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 /* ----- Buttons: cobalt, nearly square ----- */
 .btn { border-radius: var(--radius); height: 50px; padding: 0 26px; font-weight: 500; }
 .btn-led { background: var(--cobalt); color: #FFFFFF; box-shadow: none; }
-@media (hover: hover) { .btn-led:hover { background: var(--cobalt-deep); } }
+@media (hover: hover) { .btn-led:not(:disabled):hover { background: var(--cobalt-deep); } }
 .btn-ghost { background: rgba(255, 255, 255, 0.7); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
 @media (hover: hover) { .btn-ghost:hover { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--cobalt); } }
 
@@ -928,33 +928,44 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 .scope-clip { background: var(--paper); }
 .scope-sweep { background: var(--cobalt); }
 
-/* ----- Hero: Boudin's open sky, the headline on its calm side, one medallion lens ----- */
-.hero { position: relative; display: block; min-height: 100svh; overflow: clip; }
-.sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.sky::after { content: ""; position: absolute; inset: 0; background:
-  linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 34%, rgba(255, 255, 255, 0) 62%),
-  linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, var(--paper) 100%); }
-.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 24px); padding-bottom: 88px; }
-.hero-top { padding-top: 0; }
-.hero h1 { max-width: 11em; color: var(--ink); }
-.hero-row { flex-direction: column; align-items: flex-start; gap: 28px; }
-.hero-sub { color: var(--ink-2); max-width: 30em; }
-.hero-foot { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 1; display: flex; justify-content: space-between; gap: 16px; font-size: var(--fs-label); color: var(--ink-3); }
-.hero-foot .label { text-align: right; }
-.lens-plate { position: relative; margin: 0; justify-self: center; width: min(100%, 500px); aspect-ratio: 1; }
-.speed { position: absolute; inset: -34%; width: 168%; height: 168%; overflow: visible; pointer-events: none; }
-.speed line { stroke: var(--paper); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.lens { position: absolute; inset: 18%; border-radius: 50%; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px var(--paper), 0 0 0 9px rgba(255, 255, 255, 0.55), 0 0 0 10px var(--paper); }
-.lens img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; transform: translate(var(--px, 0), var(--py, 0)); transition: transform 600ms var(--ease); }
-.lens-ring { position: absolute; inset: 14.5%; width: 71%; height: 71%; overflow: visible; pointer-events: none; }
-.lens-ring .ticks line { stroke: var(--paper); stroke-width: 0.3; }
+/* ----- The page's sky: watercolor cloud studies the whole page climbs through as it scrolls, on paper grain ----- */
+html { background: #F7FAFE; }
+body { background: transparent; }
+.ground { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ground img { position: absolute; left: 50%; top: 0; width: auto; min-width: 100%; height: max(237vw, 240vh); max-width: none; opacity: 0.55; transform: translate3d(-50%, calc(var(--gp, 0) * -1px), 0); will-change: transform; }
+.ground::after { content: ""; position: absolute; inset: 0; background: url(img/sky/grain.webp) 0 0 / 240px 240px repeat; opacity: 0.4; }
+
+/* ----- Hero: Boudin's open sky. A lens follows the pointer and shows the ceiling painted beneath it ----- */
+.hero { --lx: 74%; --ly: 50%; --lr: clamp(120px, 15vw, 230px); position: relative; display: block; min-height: 100svh; overflow: clip; }
+.sky, .beneath { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
+.sky img, .beneath img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247, 250, 254, 0.94) 0%, rgba(247, 250, 254, 0.74) 36%, rgba(247, 250, 254, 0) 60%); }
+.beneath { clip-path: circle(var(--lr) at var(--lx) var(--ly)); -webkit-mask-image: none; mask-image: none; }
+.beneath img { object-position: 50% 16%; transform: scale(1.04); transform-origin: 50% 16%; }
+.lens-rig { position: absolute; z-index: 0; left: var(--lx); top: var(--ly); width: calc(var(--lr) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.lens-rim { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #FFFFFF, 0 0 0 9px rgba(255, 255, 255, 0.5), 0 0 0 10px #FFFFFF, 0 30px 60px -30px rgba(28, 42, 71, 0.35); }
+.speed { position: absolute; inset: -110%; width: 320%; height: 320%; overflow: visible; }
+.speed line { stroke: #FFFFFF; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.lens-ring { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; }
+.lens-ring .ticks line { stroke: #FFFFFF; stroke-width: 0.3; }
 .lens-ring .ticks line.major { stroke-width: 0.5; }
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 40px); padding-bottom: 104px; pointer-events: none; }
+.hero-grid > * { pointer-events: auto; }
+.hero h1 { font-size: clamp(50px, 6.2vw, 108px); line-height: 0.95; letter-spacing: -0.048em; max-width: 9.6em; color: var(--ink); }
+.hero-row { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; margin-top: 36px; }
+.hero-sub { color: var(--ink-2); max-width: 34em; margin: 0; }
+.hero-row .actions { flex: none; }
+.lens-spot { align-self: center; justify-self: center; width: calc(var(--lr) * 2); aspect-ratio: 1; pointer-events: none !important; }
+.hero-foot { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 1; display: flex; justify-content: space-between; align-items: end; gap: 24px; font-size: var(--fs-label); color: var(--ink-3); }
+.hero-foot p { margin: 0; }
+.hero-foot .label { max-width: 34em; text-align: right; }
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding-top: calc(var(--head) + 28px); padding-bottom: 40px; }
-  .sky::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.1) 75%, var(--paper) 100%); }
-  .lens-plate { width: min(76vw, 340px); margin-top: 8px; }
-  .hero-foot { position: static; flex-direction: column; padding-bottom: 24px; }
+  .hero { --lr: min(34vw, 150px); }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 28px; padding-top: calc(var(--head) + 28px); padding-bottom: 40px; }
+  .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.92) 0%, rgba(247, 250, 254, 0.78) 50%, rgba(247, 250, 254, 0.2) 75%); }
+  .hero h1 { font-size: clamp(42px, 11.5vw, 64px); }
+  .lens-spot { margin: 24px 0 8px; }
+  .hero-foot { position: static; flex-direction: column; align-items: start; padding-bottom: 24px; }
   .hero-foot .label { text-align: left; }
 }
 
@@ -965,7 +976,8 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 /* ----- Sky bands: a full-width painting between chapters ----- */
 .band-art { position: relative; margin: 0; height: clamp(220px, 34vw, 460px); overflow: hidden; border-top: 1px solid var(--line); }
 .band-art img { position: absolute; left: 0; width: 100%; height: 124%; top: -12%; object-fit: cover; transform: translateY(calc(var(--bp, 0) * 1px)); will-change: transform; }
-.band-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--paper) 0%, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, 0) 78%, var(--paper) 100%); pointer-events: none; }
+.band-art { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); border-top: 0 !important; }
+.band-art img { mix-blend-mode: multiply; }
 .band-art figcaption { position: absolute; z-index: 1; right: max(var(--side), calc((100vw - var(--max)) / 2)); bottom: 18px; max-width: 26em; padding: 4px 10px; background: rgba(255, 255, 255, 0.86); text-align: right; }
 
 /* ----- Plates: an engraving or relief under a chapter's heading ----- */
@@ -977,6 +989,15 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 .plate-pilot { margin-top: 36px; grid-template-columns: minmax(0, 1fr); max-width: 30em; }
 .plate-pilot i { width: 100%; }
 .medallion { display: block; border-radius: 50%; }
+/* Plates that are prints on white: the paper drops away into the sky behind them */
+.plate-art img { display: block; height: auto; mix-blend-mode: multiply; }
+.sec-head .plate-art { grid-template-columns: 150px minmax(0, 1fr); }
+.plate-art img { width: 150px; }
+/* Questions: the Wedgwood plaque hangs beside the answers */
+.pilot-grid { grid-template-areas: "head form" "faq form" "faq plaque"; }
+.plaque { grid-area: plaque; margin: 8px 0 0; display: grid; gap: 14px; justify-items: center; text-align: center; }
+.plaque img { width: min(100%, 480px); height: auto; filter: drop-shadow(0 24px 30px rgba(28, 42, 71, 0.22)); }
+@media (max-width: 899px) { .pilot-grid { grid-template-areas: "head" "form" "faq" "plaque"; } }
 @media (max-width: 900px) { .sec-head .plate-head { grid-column: auto; justify-self: start; grid-template-columns: 132px minmax(0, 1fr); } .plate-head i, .plate-head img { width: 132px; } .plate-pilot i { width: 100%; } }
 
 /* Privacy: Hooke's microscope inside the room's boundary */
@@ -987,7 +1008,7 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 .room .room-in { top: 10%; left: 50%; transform: translateX(-50%); }
 .room .room-edge { bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
 .room figcaption { position: absolute; right: 0; bottom: 18%; max-width: 12em; text-align: right; }
-@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 72px; } .room::before { inset: 0 0 32px; } .room i { width: 70%; } .room .room-edge { bottom: 18px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: -18px; max-width: none; text-align: center; } }
+@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 120px; } .room::before { inset: 0 0 76px; } .room i { width: 70%; } .room .room-edge { bottom: 62px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; text-align: center; } }
 
 /* How a pilot runs: Galileo's phases wax step by step */
 .run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink-art); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.28; transition: opacity 400ms var(--ease); }
@@ -1017,19 +1038,17 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 .fig-view .z { --skin-c: #FFFFFF; }
 .fig-view .hair { fill: var(--sky); }
 
-/* ----- Footer: the sky again, pale. Turner's clouds on blue paper, the wordmark set in white stars ----- */
+/* ----- Footer: the page's sky deepens to a pale blue, the wordmark set in white stars ----- */
 .horizon { display: none; }
-.site-foot { position: relative; isolation: isolate; background: linear-gradient(180deg, var(--paper) 0%, #E3EDF9 30%, #B9CFEB 100%); border-top: 0; overflow: hidden; }
-.site-foot::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(img/art/turner-clouds.webp) center 30% / cover no-repeat; opacity: 0.28; mix-blend-mode: luminosity; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 35%); mask-image: linear-gradient(180deg, transparent 0%, #000 35%); }
+.site-foot { position: relative; isolation: isolate; background: linear-gradient(180deg, rgba(232, 240, 250, 0) 0%, rgba(232, 240, 250, 0.55) 35%, rgba(216, 230, 248, 0.85) 100%); border-top: 0; overflow: hidden; }
 .site-foot .wrap { padding-top: clamp(96px, 12vw, 176px); }
 .foot-grid { border-top-color: rgba(28, 42, 71, 0.16) !important; }
-.foot-crescent { position: absolute; z-index: 0; right: max(var(--side), calc((100vw - var(--max)) / 2)); top: 96px; width: clamp(56px, 6vw, 88px); aspect-ratio: 1; background: var(--cobalt); opacity: 0.85; -webkit-mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; }
 .art-credits { margin-top: 10px; }
 
 /* Nothing scrolls sideways, whatever runs past the edges */
 main { overflow-x: clip; }
 
-@media (prefers-reduced-motion: reduce) { .lens img { transition: none; } .band-art img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .band-art img, .ground img { transform: translate3d(-50%, 0, 0); } .band-art img { transform: none; } }
 
 /* Inside the footer, the tokens turn to dusk */
 .site-foot { --ascii: 255, 255, 255; --ascii-hot: 42, 82, 181; }
@@ -1042,6 +1061,7 @@ main { overflow-x: clip; }
   <filter id="duo-day" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.24 1"/><feFuncG type="table" tableValues="0.37 1"/><feFuncB type="table" tableValues="0.70 1"/></feComponentTransfer></filter>
   <filter id="duo-night" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.02 0.83"/><feFuncG type="table" tableValues="0.05 0.89"/><feFuncB type="table" tableValues="0.16 1"/></feComponentTransfer></filter>
 </svg>
+<div class="ground" aria-hidden="true"><img src="img/art/sky-ground.webp" width="1200" height="2844" alt="" decoding="async"></div>
 
 <div class="intro" id="intro" aria-hidden="true">
   <div class="intro-bg"></div>
@@ -1076,6 +1096,12 @@ main { overflow-x: clip; }
 
 <section class="hero" id="top" aria-labelledby="hero-h">
   <div class="sky" aria-hidden="true"><img src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" fetchpriority="high"></div>
+  <div class="beneath" aria-hidden="true"><img src="img/art/ferretti-lens.webp" width="1686" height="2168" alt="" decoding="async"></div>
+  <div class="lens-rig" id="lens-plate" aria-hidden="true">
+    <svg class="speed" id="speed" viewBox="-320 -320 640 640" focusable="false"></svg>
+    <i class="lens-rim"></i>
+    <svg class="lens-ring" viewBox="0 0 100 100" data-ticks="47.6" focusable="false"></svg>
+  </div>
   <div class="wrap hero-grid">
     <div class="hero-top">
     <h1 id="hero-h">Know which skin lesions need a dermatologist first</h1>
@@ -1087,13 +1113,9 @@ main { overflow-x: clip; }
       </div>
     </div>
     </div>
-    <figure class="lens-plate" id="lens-plate">
-      <svg class="speed" id="speed" viewBox="-520 -520 1040 1040" aria-hidden="true" focusable="false"></svg>
-      <div class="lens" aria-hidden="true"><img src="img/art/moon-photo.webp" width="1100" height="1349" alt="" loading="lazy"></div>
-      <svg class="lens-ring" viewBox="0 0 100 100" data-ticks="47.6" aria-hidden="true" focusable="false"></svg>
-    </figure>
+    <div class="lens-spot" aria-hidden="true"></div>
   </div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><b>Seascape with Open Sky</b>, Eugène Boudin, 1860. In the lens, the moon photographed by Maurice Loewy, 1896. Both Cleveland Museum of Art.</p></div>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><b>Seascape with Open Sky</b>, Eugène Boudin, 1860, Cleveland Museum of Art. Under the lens, <b>Sketch for a Ceiling Fresco</b>, Giovanni Domenico Ferretti, about 1740, Art Institute of Chicago.</p></div>
 </section>
 
 <section class="recog" aria-label="Awards, funding and presentations">
@@ -1369,7 +1391,9 @@ main { overflow-x: clip; }
     <div class="sec-head">
       <h2 class="h2" id="evidence-h">Ahead of the published skin cancer AIs, including the ISIC 2020 winner</h2>
       <p class="lead">On the same outside datasets, Nevio outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm, and its patient network beat the method the ISIC 2024 winners used. With a dermatoscope, it catches cancers about as often as dermatologists.</p>
-    </div>
+    
+    <figure class="plate plate-head plate-art"><img src="img/art/urania.webp" width="900" height="1422" loading="lazy" alt="Engraving of Urania, the muse of astronomy, holding a sphere"><figcaption>Urania, the muse of astronomy, holding the heavens up to measure them. Tarocchi engraving, before 1467. Cleveland Museum of Art.</figcaption></figure>
+  </div>
     <div class="vs" id="vs">
       <div class="vs-pick" role="group" aria-label="Pick a comparison">
         <button type="button" data-vs="adae" aria-pressed="true"><span class="n">ADAE</span><small>Won the ISIC 2020 challenge</small><b>0.92 vs 0.82</b></button>
@@ -1509,6 +1533,11 @@ main { overflow-x: clip; }
       </form>
     </div>
 
+    <figure class="plaque">
+      <img src="img/art/wedgwood-psyche.webp" width="1100" height="797" loading="lazy" alt="Oval Wedgwood plaque in blue jasper with white relief figures of cupids">
+      <figcaption class="label"><b>Plaque with Marriage of Cupid and Psyche</b>, Wedgwood, 1787. Art Institute of Chicago.</figcaption>
+    </figure>
+
     <div class="faq" id="faq">
       <h3>Questions clinics ask</h3>
       <div class="faq-list">
@@ -1526,7 +1555,6 @@ main { overflow-x: clip; }
 </main>
 
 <footer class="site-foot">
-  <i class="foot-crescent" aria-hidden="true"></i>
   <div class="wrap">
     <span class="foot-word" aria-hidden="true">nevio</span>
     <div class="foot-grid">
@@ -1537,7 +1565,7 @@ main { overflow-x: clip; }
       <div>
         <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
         <p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p>
-        <p class="art-credits">Art in the public domain, some of it recolored. Cleveland Museum of Art (CC0): Eugène Boudin, Seascape with Open Sky (1860); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Charles Marville, Sky Study, Paris (1856 to 1857); two anonymous cloud studies (1800s); Maurice Loewy, Photographie Lunaire (1896). Art Institute of Chicago (CC0): Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray's Anatomy (1918); Sidney Hall, Urania's Mirror (1824).</p>
+        <p class="art-credits">Art in the public domain, some of it recolored. Cleveland Museum of Art (CC0): Eugène Boudin, Seascape with Open Sky (1860); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Charles Marville, Sky Study, Paris (1856 to 1857); anonymous cloud studies (1800s); Tarocchi engraving, Urania (before 1467). Art Institute of Chicago (CC0): Giovanni Domenico Ferretti, Sketch for a Ceiling Fresco (about 1740); Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); Wedgwood, Plaque with Marriage of Cupid and Psyche (1787); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray's Anatomy (1918); Sidney Hall, Urania's Mirror (1824).</p>
       </div>
       <div>
         <p>Questions? Use the <a href="#pilot">pilot request form</a> or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
@@ -1653,14 +1681,47 @@ const gl = null;
 function wake() {}
 const restScan = () => 0;
 function bloomAt() {}
-// Looking through the lens: the photograph shifts a little against the ring, the way a real lens does.
-window.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch' || reduce.matches) return;
-  const r = band.getBoundingClientRect();
-  if (e.clientY > r.bottom + 80 || e.clientY < r.top - 80) return;
-  const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-  band.style.setProperty('--px', (clamp(dx, -1, 1) * -12).toFixed(1) + 'px'); band.style.setProperty('--py', (clamp(dy, -1, 1) * -12).toFixed(1) + 'px');
-}, { passive: true });
+// The hero's lens follows the pointer across the right of the sky and shows the ceiling painted beneath it.
+// It rests where the layout puts it; scrolling away opens it a little wider. Nothing moves unless the visitor does.
+(() => {
+  const spot = $('.lens-spot'); if (!hero || !spot) return;
+  let home = { x: 0, y: 0, r: 0 }, cur = null, tgt = null, raf = 0, over = false, open = 0;
+  const measure = () => {
+    const h = hero.getBoundingClientRect(), s = spot.getBoundingClientRect();
+    home = { x: s.left - h.left + s.width / 2, y: s.top - h.top + s.height / 2, r: s.width / 2 };
+    if (!over || !cur) { cur = { ...home }; tgt = { ...home }; }
+    paint();
+  };
+  const paint = () => {
+    hero.style.setProperty('--lx', cur.x.toFixed(1) + 'px'); hero.style.setProperty('--ly', cur.y.toFixed(1) + 'px');
+    hero.style.setProperty('--lr', (home.r * (1 + open * 0.55)).toFixed(1) + 'px');
+  };
+  const step = () => {
+    raf = 0; cur.x += (tgt.x - cur.x) * 0.16; cur.y += (tgt.y - cur.y) * 0.16; paint();
+    if (Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) > 0.4) raf = requestAnimationFrame(step);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(step); };
+  hero.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || reduce.matches || innerWidth <= 900) return;
+    const h = hero.getBoundingClientRect(), r = home.r, x = e.clientX - h.left, y = e.clientY - h.top;
+    over = true; tgt = { x: clamp(x, h.width * 0.55 + r * 0.4, h.width - r * 0.55), y: clamp(y, r + 96, h.height - r * 0.5 - 90) }; go();
+  }, { passive: true });
+  hero.addEventListener('pointerleave', () => { over = false; tgt = { ...home }; go(); });
+  window.addEventListener('scroll', () => {
+    if (reduce.matches) return;
+    const o = clamp(scrollY / Math.max(1, hero.offsetHeight), 0, 1); if (Math.abs(o - open) < 0.002) return; open = o; paint();
+  }, { passive: true });
+  window.addEventListener('resize', measure); measure();
+  if (document.fonts) document.fonts.ready.then(measure);
+})();
+// The page climbs through the sky: the cloud studies behind everything move with the scroll, slower than the page.
+(() => {
+  const img = $('.ground img'); if (!img || reduce.matches) return;
+  let tick = false;
+  const move = () => { tick = false; const span = img.offsetHeight - innerHeight, doc = document.documentElement.scrollHeight - innerHeight; img.parentNode.style.setProperty('--gp', (clamp(scrollY / Math.max(1, doc), 0, 1) * Math.max(0, span)).toFixed(1)); };
+  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
+  window.addEventListener('resize', move); move();
+})();
 // The painting bands drift a little slower than the page as it scrolls.
 (() => {
   const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;
@@ -1670,14 +1731,14 @@ window.addEventListener('pointermove', e => {
   move();
 })();
 
-// ---- the hero's focus lines: drawn once, converging on the lens like a manga panel's focus ----
+// ---- the hero's focus lines: drawn once, converging on the lens; they travel with it ----
 (() => {
   const svg = $('#speed'); if (!svg) return;
   const rnd = (i, k) => { const x = Math.sin(i * 91.7 + k * 271.3) * 43758.5453; return x - Math.floor(x); };
   const N = 150, out = [];
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2 + (rnd(i, 1) - 0.5) * 0.05;
-    const r1 = 178 + rnd(i, 2) * 26, r2 = 300 + rnd(i, 3) ** 0.7 * 210;
+    const r1 = 113 + rnd(i, 2) * 14, r2 = 158 + rnd(i, 3) ** 0.7 * 92;
     out.push(`<line x1="${(Math.cos(a) * r2).toFixed(1)}" y1="${(Math.sin(a) * r2).toFixed(1)}" x2="${(Math.cos(a) * r1).toFixed(1)}" y2="${(Math.sin(a) * r1).toFixed(1)}" style="opacity:${(0.18 + rnd(i, 4) * 0.62).toFixed(2)}"/>`);
   }
   svg.innerHTML = out.join('');

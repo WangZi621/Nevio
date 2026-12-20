@@ -10,7 +10,7 @@
   /* Paper and sky */
   --paper: #FFFFFF; --mist: #F4F8FC; --sky: #E6EFF9; --jasper: #9DB9E0;
   /* Ink */
-  --ink: #1C2A47; --ink-2: #4A5877; --ink-3: #6F7D9C;
+  --ink: #1C2A47; --ink-2: #44526F; --ink-3: #56647F;
   /* The one action color, and its deep shade for text */
   --cobalt: #2A52B5; --cobalt-deep: #1E3E8E; --cobalt-wash: #DCE7F7;
   /* Triage, only on results and always with their words. No orange. */
@@ -44,8 +44,8 @@
   --radius: 2px;
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
-html { background: var(--paper); scrollbar-color: var(--jasper) var(--paper); }
-body { background: var(--paper); color: var(--ink); font-size: 17px; line-height: 1.65; }
+html { scrollbar-color: var(--jasper) #F7FAFE; }
+body { color: var(--ink); font-size: 17px; line-height: 1.65; }
 ::selection { background: var(--cobalt-wash); color: var(--ink); }
 h1, h2, .h2, .hero h1, .statement { font-weight: 400; }
 .h2 { letter-spacing: -0.03em; line-height: 1.04; }
@@ -65,7 +65,7 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 /* ----- Buttons: cobalt, nearly square ----- */
 .btn { border-radius: var(--radius); height: 50px; padding: 0 26px; font-weight: 500; }
 .btn-led { background: var(--cobalt); color: #FFFFFF; box-shadow: none; }
-@media (hover: hover) { .btn-led:hover { background: var(--cobalt-deep); } }
+@media (hover: hover) { .btn-led:not(:disabled):hover { background: var(--cobalt-deep); } }
 .btn-ghost { background: rgba(255, 255, 255, 0.7); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
 @media (hover: hover) { .btn-ghost:hover { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--cobalt); } }
 
@@ -86,33 +86,44 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 .scope-clip { background: var(--paper); }
 .scope-sweep { background: var(--cobalt); }
 
-/* ----- Hero: Boudin's open sky, the headline on its calm side, one medallion lens ----- */
-.hero { position: relative; display: block; min-height: 100svh; overflow: clip; }
-.sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.sky::after { content: ""; position: absolute; inset: 0; background:
-  linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 34%, rgba(255, 255, 255, 0) 62%),
-  linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, var(--paper) 100%); }
-.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 24px); padding-bottom: 88px; }
-.hero-top { padding-top: 0; }
-.hero h1 { max-width: 11em; color: var(--ink); }
-.hero-row { flex-direction: column; align-items: flex-start; gap: 28px; }
-.hero-sub { color: var(--ink-2); max-width: 30em; }
-.hero-foot { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 1; display: flex; justify-content: space-between; gap: 16px; font-size: var(--fs-label); color: var(--ink-3); }
-.hero-foot .label { text-align: right; }
-.lens-plate { position: relative; margin: 0; justify-self: center; width: min(100%, 500px); aspect-ratio: 1; }
-.speed { position: absolute; inset: -34%; width: 168%; height: 168%; overflow: visible; pointer-events: none; }
-.speed line { stroke: var(--paper); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.lens { position: absolute; inset: 18%; border-radius: 50%; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px var(--paper), 0 0 0 9px rgba(255, 255, 255, 0.55), 0 0 0 10px var(--paper); }
-.lens img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; transform: translate(var(--px, 0), var(--py, 0)); transition: transform 600ms var(--ease); }
-.lens-ring { position: absolute; inset: 14.5%; width: 71%; height: 71%; overflow: visible; pointer-events: none; }
-.lens-ring .ticks line { stroke: var(--paper); stroke-width: 0.3; }
+/* ----- The page's sky: watercolor cloud studies the whole page climbs through as it scrolls, on paper grain ----- */
+html { background: #F7FAFE; }
+body { background: transparent; }
+.ground { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.ground img { position: absolute; left: 50%; top: 0; width: auto; min-width: 100%; height: max(237vw, 240vh); max-width: none; opacity: 0.55; transform: translate3d(-50%, calc(var(--gp, 0) * -1px), 0); will-change: transform; }
+.ground::after { content: ""; position: absolute; inset: 0; background: url(img/sky/grain.webp) 0 0 / 240px 240px repeat; opacity: 0.4; }
+
+/* ----- Hero: Boudin's open sky. A lens follows the pointer and shows the ceiling painted beneath it ----- */
+.hero { --lx: 74%; --ly: 50%; --lr: clamp(120px, 15vw, 230px); position: relative; display: block; min-height: 100svh; overflow: clip; }
+.sky, .beneath { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
+.sky img, .beneath img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247, 250, 254, 0.94) 0%, rgba(247, 250, 254, 0.74) 36%, rgba(247, 250, 254, 0) 60%); }
+.beneath { clip-path: circle(var(--lr) at var(--lx) var(--ly)); -webkit-mask-image: none; mask-image: none; }
+.beneath img { object-position: 50% 16%; transform: scale(1.04); transform-origin: 50% 16%; }
+.lens-rig { position: absolute; z-index: 0; left: var(--lx); top: var(--ly); width: calc(var(--lr) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+.lens-rim { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #FFFFFF, 0 0 0 9px rgba(255, 255, 255, 0.5), 0 0 0 10px #FFFFFF, 0 30px 60px -30px rgba(28, 42, 71, 0.35); }
+.speed { position: absolute; inset: -110%; width: 320%; height: 320%; overflow: visible; }
+.speed line { stroke: #FFFFFF; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.lens-ring { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; }
+.lens-ring .ticks line { stroke: #FFFFFF; stroke-width: 0.3; }
 .lens-ring .ticks line.major { stroke-width: 0.5; }
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 40px); padding-bottom: 104px; pointer-events: none; }
+.hero-grid > * { pointer-events: auto; }
+.hero h1 { font-size: clamp(50px, 6.2vw, 108px); line-height: 0.95; letter-spacing: -0.048em; max-width: 9.6em; color: var(--ink); }
+.hero-row { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; margin-top: 36px; }
+.hero-sub { color: var(--ink-2); max-width: 34em; margin: 0; }
+.hero-row .actions { flex: none; }
+.lens-spot { align-self: center; justify-self: center; width: calc(var(--lr) * 2); aspect-ratio: 1; pointer-events: none !important; }
+.hero-foot { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 1; display: flex; justify-content: space-between; align-items: end; gap: 24px; font-size: var(--fs-label); color: var(--ink-3); }
+.hero-foot p { margin: 0; }
+.hero-foot .label { max-width: 34em; text-align: right; }
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding-top: calc(var(--head) + 28px); padding-bottom: 40px; }
-  .sky::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.1) 75%, var(--paper) 100%); }
-  .lens-plate { width: min(76vw, 340px); margin-top: 8px; }
-  .hero-foot { position: static; flex-direction: column; padding-bottom: 24px; }
+  .hero { --lr: min(34vw, 150px); }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 28px; padding-top: calc(var(--head) + 28px); padding-bottom: 40px; }
+  .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.92) 0%, rgba(247, 250, 254, 0.78) 50%, rgba(247, 250, 254, 0.2) 75%); }
+  .hero h1 { font-size: clamp(42px, 11.5vw, 64px); }
+  .lens-spot { margin: 24px 0 8px; }
+  .hero-foot { position: static; flex-direction: column; align-items: start; padding-bottom: 24px; }
   .hero-foot .label { text-align: left; }
 }
 
@@ -123,7 +134,8 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 /* ----- Sky bands: a full-width painting between chapters ----- */
 .band-art { position: relative; margin: 0; height: clamp(220px, 34vw, 460px); overflow: hidden; border-top: 1px solid var(--line); }
 .band-art img { position: absolute; left: 0; width: 100%; height: 124%; top: -12%; object-fit: cover; transform: translateY(calc(var(--bp, 0) * 1px)); will-change: transform; }
-.band-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--paper) 0%, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, 0) 78%, var(--paper) 100%); pointer-events: none; }
+.band-art { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); border-top: 0 !important; }
+.band-art img { mix-blend-mode: multiply; }
 .band-art figcaption { position: absolute; z-index: 1; right: max(var(--side), calc((100vw - var(--max)) / 2)); bottom: 18px; max-width: 26em; padding: 4px 10px; background: rgba(255, 255, 255, 0.86); text-align: right; }
 
 /* ----- Plates: an engraving or relief under a chapter's heading ----- */
@@ -135,6 +147,15 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 .plate-pilot { margin-top: 36px; grid-template-columns: minmax(0, 1fr); max-width: 30em; }
 .plate-pilot i { width: 100%; }
 .medallion { display: block; border-radius: 50%; }
+/* Plates that are prints on white: the paper drops away into the sky behind them */
+.plate-art img { display: block; height: auto; mix-blend-mode: multiply; }
+.sec-head .plate-art { grid-template-columns: 150px minmax(0, 1fr); }
+.plate-art img { width: 150px; }
+/* Questions: the Wedgwood plaque hangs beside the answers */
+.pilot-grid { grid-template-areas: "head form" "faq form" "faq plaque"; }
+.plaque { grid-area: plaque; margin: 8px 0 0; display: grid; gap: 14px; justify-items: center; text-align: center; }
+.plaque img { width: min(100%, 480px); height: auto; filter: drop-shadow(0 24px 30px rgba(28, 42, 71, 0.22)); }
+@media (max-width: 899px) { .pilot-grid { grid-template-areas: "head" "form" "faq" "plaque"; } }
 @media (max-width: 900px) { .sec-head .plate-head { grid-column: auto; justify-self: start; grid-template-columns: 132px minmax(0, 1fr); } .plate-head i, .plate-head img { width: 132px; } .plate-pilot i { width: 100%; } }
 
 /* Privacy: Hooke's microscope inside the room's boundary */
@@ -145,7 +166,7 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 .room .room-in { top: 10%; left: 50%; transform: translateX(-50%); }
 .room .room-edge { bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
 .room figcaption { position: absolute; right: 0; bottom: 18%; max-width: 12em; text-align: right; }
-@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 72px; } .room::before { inset: 0 0 32px; } .room i { width: 70%; } .room .room-edge { bottom: 18px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: -18px; max-width: none; text-align: center; } }
+@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 120px; } .room::before { inset: 0 0 76px; } .room i { width: 70%; } .room .room-edge { bottom: 62px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; text-align: center; } }
 
 /* How a pilot runs: Galileo's phases wax step by step */
 .run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink-art); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.28; transition: opacity 400ms var(--ease); }
@@ -175,19 +196,17 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 .fig-view .z { --skin-c: #FFFFFF; }
 .fig-view .hair { fill: var(--sky); }
 
-/* ----- Footer: the sky again, pale. Turner's clouds on blue paper, the wordmark set in white stars ----- */
+/* ----- Footer: the page's sky deepens to a pale blue, the wordmark set in white stars ----- */
 .horizon { display: none; }
-.site-foot { position: relative; isolation: isolate; background: linear-gradient(180deg, var(--paper) 0%, #E3EDF9 30%, #B9CFEB 100%); border-top: 0; overflow: hidden; }
-.site-foot::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(img/art/turner-clouds.webp) center 30% / cover no-repeat; opacity: 0.28; mix-blend-mode: luminosity; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 35%); mask-image: linear-gradient(180deg, transparent 0%, #000 35%); }
+.site-foot { position: relative; isolation: isolate; background: linear-gradient(180deg, rgba(232, 240, 250, 0) 0%, rgba(232, 240, 250, 0.55) 35%, rgba(216, 230, 248, 0.85) 100%); border-top: 0; overflow: hidden; }
 .site-foot .wrap { padding-top: clamp(96px, 12vw, 176px); }
 .foot-grid { border-top-color: rgba(28, 42, 71, 0.16) !important; }
-.foot-crescent { position: absolute; z-index: 0; right: max(var(--side), calc((100vw - var(--max)) / 2)); top: 96px; width: clamp(56px, 6vw, 88px); aspect-ratio: 1; background: var(--cobalt); opacity: 0.85; -webkit-mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; }
 .art-credits { margin-top: 10px; }
 
 /* Nothing scrolls sideways, whatever runs past the edges */
 main { overflow-x: clip; }
 
-@media (prefers-reduced-motion: reduce) { .lens img { transition: none; } .band-art img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .band-art img, .ground img { transform: translate3d(-50%, 0, 0); } .band-art img { transform: none; } }
 
 /* Inside the footer, the tokens turn to dusk */
 .site-foot { --ascii: 255, 255, 255; --ascii-hot: 42, 82, 181; }

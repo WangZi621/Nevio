@@ -32,10 +32,6 @@ save(fit(duo(Image.open(SRC + 'marville-hq.jpg'), '#24417C', '#F2F7FD', 1.15), 2
 save(fit(duo(Image.open(SRC + 'dtiepolo-hq.jpg'), '#2B54B8', '#FFFFFF', 1.25, (1, 97)), 2000), 'tiepolo-cupids.webp')
 save(fit(duo(Image.open(SRC + 'tiepolo-hq.jpg'), '#22458F', '#F2F7FD', 0.9), 1400), 'tiepolo-ceiling.webp')
 save(fit(duo(Image.open(SRC + 'ferretti-ceiling.jpg'), '#22458F', '#F2F7FD', 0.9), 1400), 'ferretti-ceiling.webp')
-# The moon, photographed in 1896, in cobalt
-m = Image.open(SRC + 'loewy-hq.jpg'); w, h = m.size
-moon = m.crop((int(w * 0.13), int(h * 0.12), int(w * 0.87), int(h * 0.80)))
-save(fit(duo(moon, '#1E3A7A', '#F4F8FE', 0.95, (2, 99.8)), 1100), 'moon-photo.webp')
 # Hygieia in Wedgwood jasper: the medallion cut out on a transparent ground, colors as made
 for name, out, r in (('hygieia-medallion.jpg', 'hygieia.webp', 0.282), ('hygieia-button.jpg', 'hygieia-small.webp', 0.3)):
     im = Image.open(SRC + name).convert('RGB'); w, h = im.size; s = min(w, h)
@@ -45,5 +41,38 @@ for name, out, r in (('hygieia-medallion.jpg', 'hygieia.webp', 0.282), ('hygieia
     im.putalpha(mk.filter(ImageFilter.GaussianBlur(1.5)))
     im = im.crop((a - 4, a - 4, b + 4, b + 4))
     save(fit(im, 900), out, 84)
-# Turner's clouds on blue paper, for the footer, as made
-save(fit(trim(Image.open(SRC + 'turner-clouds.jpg').convert('RGB'), 0.06), 2000), 'turner-clouds.webp')
+
+# ---- v4: the lens, the page's sky and more pieces ----
+# Under the hero's lens: Ferretti's sketch for a ceiling fresco, figures in clouds, pale cobalt so the headline stays readable over it
+save(fit(duo(Image.open(SRC + 'ferretti-ceiling.jpg'), '#3F68C2', '#F6F9FE', 0.85, (1, 99.5)), 1686), 'ferretti-lens.webp', 80)
+# The page's sky: watercolor cloud studies stacked into one tall, very pale strip that the whole page scrolls through
+def pale(im, w=1600):
+    im = fit(im.convert('RGB'), w); im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
+    return duo(im, '#B9CDEA', '#FBFDFF', 0.95, (1, 99.5))
+def crop(n, box): im = Image.open(SRC + n); w, h = im.size; return im.crop((int(w * box[0]), int(h * box[1]), int(w * box[2]), int(h * box[3])))
+parts = [pale(crop(*a)) for a in (('marville-hq.jpg', (.04, .04, .96, .7)), ('cloudc-hq.jpg', (.06, .08, .94, .9)), ('cloude-hq.jpg', (.115, .31, .885, .82)),
+                                    ('turner-clouds.jpg', (.08, .08, .92, .92)), ('cloud-b.jpg', (.05, .08, .95, .92)), ('marville-hq.jpg', (.04, .3, .96, .96)))]
+W = 1600; ov = 360
+H = sum(p.height for p in parts) - ov * (len(parts) - 1) + 2 * ov
+canvas = np.full((H, W, 3), hexrgb('#FBFDFF'), float); y = ov
+for p in parts:
+    a = np.asarray(p, float); h = a.shape[0]
+    ramp = np.ones(h); ramp[:ov] = np.linspace(0, 1, ov); ramp[-ov:] = np.linspace(1, 0, ov); ramp = (ramp ** 1.5)[:, None, None]
+    canvas[y:y + h] = canvas[y:y + h] * (1 - ramp) + np.minimum(canvas[y:y + h], a) * ramp
+    y += h - ov
+# A collector's stamp on one study would read as a mark on the page: fill it with the paper around it
+yy, xx = np.ogrid[:H, :W]
+for cx, cy, r in ((1553, 2373, 46),):
+    ring = ((xx - cx) ** 2 + (yy - cy) ** 2 < (r + 30) ** 2) & ((xx - cx) ** 2 + (yy - cy) ** 2 >= r ** 2)
+    canvas[(xx - cx) ** 2 + (yy - cy) ** 2 < r ** 2] = canvas[ring].mean(axis=0)
+g = Image.fromarray(canvas.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
+save(g.resize((1200, int(H * 1200 / W)), Image.LANCZOS), 'sky-ground.webp', 70)
+# Wedgwood jasper, colors as made: the oval plaque cut out on transparent
+p = Image.open(SRC + 'wedg-psyche.jpg').convert('RGB'); w, h = p.size
+box = (197, 128, 1479, 1057)  # the blue oval, found by color
+p = p.crop(box); w, h = p.size
+mk = Image.new('L', (w, h), 0); ImageDraw.Draw(mk).ellipse((2, 2, w - 3, h - 3), fill=255)
+p.putalpha(mk.filter(ImageFilter.GaussianBlur(1.2))); save(fit(p, 1100), 'wedgwood-psyche.webp', 84)
+# Urania, muse of astronomy, engraved before 1467, in cobalt ink on paper
+u = Image.open(SRC + 'urania.jpg'); w, h = u.size
+save(fit(duo(u.crop((int(w * .1), int(h * .04), int(w * .9), int(h * .965))), '#1E3E8E', '#FFFFFF', 1.1, (1, 96)), 900), 'urania.webp', 80)

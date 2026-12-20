@@ -1,4 +1,4 @@
-# Nevio design system v3: "Open sky"
+# Nevio design system v3: "Open sky" (revision 4, Dec 20, 2026)
 
 Jason, Dec 20, 2026: make Nevio look cultured and artistic (Nous Research's clouds and classical art as the reference), lighter ("things are too dark"), with no orange, and as a complete design system rather than a color change. This file is that system. It is built into `sky.html` by `python3 tools/sky/build.py`; `index.html` stays live until Jason says to switch.
 
@@ -30,8 +30,8 @@ Looking closely is an old art. Painters studied the sky, Galileo drew the spots 
 | `--cobalt` | #2A52B5 | The one action and data color |
 | `--cobalt-deep` | #1E3E8E | Hover, the darkest data |
 | `--ink` | #1C2A47 | Text |
-| `--ink-2` | #4A5877 | Secondary text |
-| `--ink-3` | #6F7D9C | Labels, captions |
+| `--ink-2` | #44526F | Secondary text |
+| `--ink-3` | #56647F | Labels, captions (dark enough for 4.5:1 on the darkest cloud) |
 | `--urgent` | #B23B35 | "Refer urgently" only |
 | `--review` | #2B7887 | "Refer for review" only |
 | `--routine` | #4D8660 | "Routine follow-up" only |
@@ -58,9 +58,10 @@ Looking closely is an old art. Painters studied the sky, Galileo drew the spots 
 
 Three tiers, each with its own treatment.
 
-1. **Skies, full bleed.** Boudin's open sky in the hero, kept close to its own color. Bands between chapters: two anonymous cloud studies and Domenico Tiepolo's cupids in the clouds, recolored cobalt on white. Marville's photograph of the Paris sky in cobalt duotone. Each band fades into paper at its top and bottom and carries a label at its lower right.
-2. **Relief and photographs, in medallions.** Wedgwood's Hygieia medallion, in its own blue and white, under the patient network heading. The moon photographed by Loewy in 1896, in the hero lens.
-3. **Engraved plates, in cobalt.** Hooke's cork cells and microscope, Gray's skin section, Ursa Major, Hevelius's sky and Galileo's moon phases. Each is printed as a mask in `--cobalt` and placed under a chapter's heading with its caption.
+0. **The page's sky.** One tall strip of cloud studies (`img/art/sky-ground.webp`: Marville's Paris sky, anonymous watercolor studies and Turner's clouds, all mapped to pale sky and paper) sits fixed behind every section at 55%, with a fine paper grain (`img/sky/grain.webp`) at 40% over it. Scrolling the page moves through it from top to bottom, slower than the page, so the whole site reads as one climb through the sky. Sections stay transparent; panels are paper on top of it. Under reduced motion it stays still.
+1. **Skies, full bleed.** Boudin's open sky in the hero, kept close to its own color. Under it, Ferretti's sketch for a ceiling fresco in pale cobalt, seen only through the hero lens. Bands between chapters: two anonymous cloud studies and Domenico Tiepolo's cupids in the clouds, recolored cobalt on white. Marville's photograph of the Paris sky in cobalt duotone. Each band is printed onto the page's sky (multiply), fades out at its top and bottom, and carries a label at its lower right.
+2. **Wedgwood jasper, in its own blue and white.** The Hygieia medallion under the patient network heading, and the oval Plaque with Marriage of Cupid and Psyche (1787) hanging beside the questions, with a soft drop shadow because it is an object on a wall.
+3. **Engraved plates, in cobalt.** Hooke's cork cells and microscope, Gray's skin section, Ursa Major, Hevelius's sky, Galileo's moon phases and the Tarocchi Urania (evidence). Each is printed in `--cobalt`, as a mask or as an image multiplied onto the sky, and placed under a chapter's heading with its caption.
 
 Sources are the Cleveland Museum of Art and the Art Institute of Chicago open access collections (CC0), and Wikimedia Commons (public domain). All are credited in the footer. Find more with their APIs (`openaccess-api.clevelandart.org`, `api.artic.edu`); the environment allows both.
 
@@ -71,7 +72,15 @@ Sources are the Cleveland Museum of Art and the Art Institute of Chicago open ac
 - **Data:** bars are 4 to 6 px tall on a sky track, and the figure that matters is drawn in cobalt. Dot grids use cobalt for Nevio and jasper for the others. Big figures are set at weight 400 in cobalt.
 - **Photos:** team and event photos are a cobalt-on-paper duotone (SVG filter `#duo-day`) and show true color under the pointer or mid-screen on touch.
 - **Labels:** `.label`, 13 px in `--ink-3`, with the title in `--ink-2`.
-- **Footer:** a pale sky gradient with Turner's clouds on blue paper at 28%, the wordmark set in white stars, and the crescent moon in cobalt.
+- **Hero lens:** a white-rimmed circle with a tick ring and focus lines. It rests where the layout puts it (`.lens-spot`), follows a mouse or pen over the right of the hero with a short glide, returns when the pointer leaves, and opens a little wider as the hero scrolls away. Through it, the ceiling painted beneath the sky. On touch and under reduced motion it stays at rest. The headline sits on the painting's calm left side at up to 108 px.
+- **Footer:** the page's sky deepens to a pale blue, with the wordmark set in white stars.
+
+## What changed in revision 4
+
+- The hero is a lens over two paintings: Boudin's sky, and Ferretti's ceiling beneath it. The headline is larger.
+- Every section sits on one continuous sky of cloud studies and paper grain instead of white.
+- New pieces: Ferretti's ceiling sketch, the Wedgwood Cupid and Psyche plaque and the Tarocchi Urania. The moon photograph, the Turner footer layer and the footer crescent are gone.
+- `--ink-2` and `--ink-3` are darker so captions keep 4.5:1 over the clouds.
 
 ## What changed from v2 ("Sky")
 

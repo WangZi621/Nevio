@@ -5,14 +5,47 @@ const gl = null;
 function wake() {}
 const restScan = () => 0;
 function bloomAt() {}
-// Looking through the lens: the photograph shifts a little against the ring, the way a real lens does.
-window.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch' || reduce.matches) return;
-  const r = band.getBoundingClientRect();
-  if (e.clientY > r.bottom + 80 || e.clientY < r.top - 80) return;
-  const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-  band.style.setProperty('--px', (clamp(dx, -1, 1) * -12).toFixed(1) + 'px'); band.style.setProperty('--py', (clamp(dy, -1, 1) * -12).toFixed(1) + 'px');
-}, { passive: true });
+// The hero's lens follows the pointer across the right of the sky and shows the ceiling painted beneath it.
+// It rests where the layout puts it; scrolling away opens it a little wider. Nothing moves unless the visitor does.
+(() => {
+  const spot = $('.lens-spot'); if (!hero || !spot) return;
+  let home = { x: 0, y: 0, r: 0 }, cur = null, tgt = null, raf = 0, over = false, open = 0;
+  const measure = () => {
+    const h = hero.getBoundingClientRect(), s = spot.getBoundingClientRect();
+    home = { x: s.left - h.left + s.width / 2, y: s.top - h.top + s.height / 2, r: s.width / 2 };
+    if (!over || !cur) { cur = { ...home }; tgt = { ...home }; }
+    paint();
+  };
+  const paint = () => {
+    hero.style.setProperty('--lx', cur.x.toFixed(1) + 'px'); hero.style.setProperty('--ly', cur.y.toFixed(1) + 'px');
+    hero.style.setProperty('--lr', (home.r * (1 + open * 0.55)).toFixed(1) + 'px');
+  };
+  const step = () => {
+    raf = 0; cur.x += (tgt.x - cur.x) * 0.16; cur.y += (tgt.y - cur.y) * 0.16; paint();
+    if (Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) > 0.4) raf = requestAnimationFrame(step);
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(step); };
+  hero.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch' || reduce.matches || innerWidth <= 900) return;
+    const h = hero.getBoundingClientRect(), r = home.r, x = e.clientX - h.left, y = e.clientY - h.top;
+    over = true; tgt = { x: clamp(x, h.width * 0.55 + r * 0.4, h.width - r * 0.55), y: clamp(y, r + 96, h.height - r * 0.5 - 90) }; go();
+  }, { passive: true });
+  hero.addEventListener('pointerleave', () => { over = false; tgt = { ...home }; go(); });
+  window.addEventListener('scroll', () => {
+    if (reduce.matches) return;
+    const o = clamp(scrollY / Math.max(1, hero.offsetHeight), 0, 1); if (Math.abs(o - open) < 0.002) return; open = o; paint();
+  }, { passive: true });
+  window.addEventListener('resize', measure); measure();
+  if (document.fonts) document.fonts.ready.then(measure);
+})();
+// The page climbs through the sky: the cloud studies behind everything move with the scroll, slower than the page.
+(() => {
+  const img = $('.ground img'); if (!img || reduce.matches) return;
+  let tick = false;
+  const move = () => { tick = false; const span = img.offsetHeight - innerHeight, doc = document.documentElement.scrollHeight - innerHeight; img.parentNode.style.setProperty('--gp', (clamp(scrollY / Math.max(1, doc), 0, 1) * Math.max(0, span)).toFixed(1)); };
+  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
+  window.addEventListener('resize', move); move();
+})();
 // The painting bands drift a little slower than the page as it scrolls.
 (() => {
   const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;
@@ -22,14 +55,14 @@ window.addEventListener('pointermove', e => {
   move();
 })();
 
-// ---- the hero's focus lines: drawn once, converging on the lens like a manga panel's focus ----
+// ---- the hero's focus lines: drawn once, converging on the lens; they travel with it ----
 (() => {
   const svg = $('#speed'); if (!svg) return;
   const rnd = (i, k) => { const x = Math.sin(i * 91.7 + k * 271.3) * 43758.5453; return x - Math.floor(x); };
   const N = 150, out = [];
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2 + (rnd(i, 1) - 0.5) * 0.05;
-    const r1 = 178 + rnd(i, 2) * 26, r2 = 300 + rnd(i, 3) ** 0.7 * 210;
+    const r1 = 113 + rnd(i, 2) * 14, r2 = 158 + rnd(i, 3) ** 0.7 * 92;
     out.push(`<line x1="${(Math.cos(a) * r2).toFixed(1)}" y1="${(Math.sin(a) * r2).toFixed(1)}" x2="${(Math.cos(a) * r1).toFixed(1)}" y2="${(Math.sin(a) * r1).toFixed(1)}" style="opacity:${(0.18 + rnd(i, 4) * 0.62).toFixed(2)}"/>`);
   }
   svg.innerHTML = out.join('');
