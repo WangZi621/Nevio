@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-wu1JGxUWGbUpHVKxtgWYAk+FfhSem0RZz18ogtD3McU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-ntHAwFjeBU5vmhtegu2WpAUn2n1s8vi8f1ZjtjeW3a0=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1008,7 +1008,7 @@ body { background: transparent; }
 .room .room-in { top: 10%; left: 50%; transform: translateX(-50%); }
 .room .room-edge { bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
 .room figcaption { position: absolute; right: 0; bottom: 18%; max-width: 12em; text-align: right; }
-@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 120px; } .room::before { inset: 0 0 76px; } .room i { width: 70%; } .room .room-edge { bottom: 62px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; text-align: center; } }
+@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 140px; } .room::before { inset: 0 0 96px; } .room i { width: 70%; } .room .room-edge { bottom: 82px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; text-align: center; } }
 
 /* How a pilot runs: Galileo's phases wax step by step */
 .run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink-art); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.28; transition: opacity 400ms var(--ease); }
@@ -1052,6 +1052,25 @@ main { overflow-x: clip; }
 
 /* Inside the footer, the tokens turn to dusk */
 .site-foot { --ascii: 255, 255, 255; --ascii-hot: 42, 82, 181; }
+
+/* ----- Revision 5: a museum of blue. Each chapter is a room with its own tradition ----- */
+/* Every caption opens with its room and medium, like the first line of a wall label */
+.medium { display: block; margin-bottom: 4px; font-size: 12px; line-height: 1.4; font-weight: 500; color: var(--cobalt-deep); font-variant-numeric: lining-nums; letter-spacing: 0.01em; }
+.band-art .medium { margin-bottom: 2px; }
+/* Objects and prints kept as made sit on the sky like works on a wall, with a little air and a soft shadow */
+.plate-art.as-made img { mix-blend-mode: normal; box-shadow: 0 18px 32px -22px rgba(28, 42, 71, 0.5); }
+.sec-head .plate-art.as-made { grid-template-columns: 170px minmax(0, 1fr); }
+.plate-art.as-made img { width: 170px; }
+.plaque img { width: min(100%, 440px); }
+/* The room sign: fixed at the lower left on wide screens, it changes as you walk from room to room */
+.room-sign { position: fixed; z-index: 5; left: max(10px, calc((100vw - var(--max)) / 2 - 44px)); bottom: 24px; margin: 0; display: flex; align-items: center; gap: 10px; writing-mode: vertical-rl; transform: rotate(180deg) translateX(-6px); pointer-events: none; color: var(--ink-2); font-size: 12px; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
+.room-sign b { font-weight: 500; font-size: 13px; color: var(--cobalt); font-variant-numeric: lining-nums; }
+.room-sign b::after { content: ""; display: inline-block; width: 1px; height: 18px; margin-top: 10px; background: var(--line-2); vertical-align: middle; }
+.room-sign.on { opacity: 1; transform: rotate(180deg); }
+.room-sign.swap b, .room-sign.swap span { animation: room-swap 500ms var(--ease); }
+@keyframes room-swap { from { opacity: 0; } }
+@media (max-width: 1199px) { .room-sign { display: none; } }
+@media (prefers-reduced-motion: reduce) { .room-sign { transition: none; } .room-sign.swap b, .room-sign.swap span { animation: none; } }
 </style>
 </head>
 
@@ -1092,9 +1111,10 @@ main { overflow-x: clip; }
   </div>
 </header>
 
+<p class="room-sign" id="room-sign" aria-hidden="true"><b>I</b><span>Oil painting</span></p>
 <main id="main">
 
-<section class="hero" id="top" aria-labelledby="hero-h">
+<section data-room="I" data-medium="Oil painting" class="hero" id="top" aria-labelledby="hero-h">
   <div class="sky" aria-hidden="true"><img src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" fetchpriority="high"></div>
   <div class="beneath" aria-hidden="true"><img src="img/art/ferretti-lens.webp" width="1686" height="2168" alt="" decoding="async"></div>
   <div class="lens-rig" id="lens-plate" aria-hidden="true">
@@ -1115,7 +1135,7 @@ main { overflow-x: clip; }
     </div>
     <div class="lens-spot" aria-hidden="true"></div>
   </div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><b>Seascape with Open Sky</b>, Eugène Boudin, 1860, Cleveland Museum of Art. Under the lens, <b>Sketch for a Ceiling Fresco</b>, Giovanni Domenico Ferretti, about 1740, Art Institute of Chicago.</p></div>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I · Oil painting</span><b>Seascape with Open Sky</b>, Eugène Boudin, 1860, Cleveland Museum of Art. Under the lens, <b>Sketch for a Ceiling Fresco</b>, Giovanni Domenico Ferretti, about 1740, Art Institute of Chicago.</p></div>
 </section>
 
 <section class="recog" aria-label="Awards, funding and presentations">
@@ -1129,12 +1149,12 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<section class="specimens" id="specimens" aria-labelledby="spec-h">
+<section data-room="II" data-medium="Cyanotype" class="specimens" id="specimens" aria-labelledby="spec-h">
   <div class="wrap sec-head">
     <h2 class="h2" id="spec-h">Every lesion is scored across three categories</h2>
     <p class="lead">Melanoma, other skin cancer (basal and squamous cell carcinoma), or benign. Every photo below is biopsy-confirmed, and none was used to train the model. Select a photo to see how the model scores it.</p>
   
-    <figure class="plate plate-head"><i style="--art:url(img/sky/cork.webp);aspect-ratio:900/830" aria-hidden="true"></i><figcaption>Cork cells, the first ever named, from Robert Hooke's Micrographia, 1665.</figcaption></figure>
+    <figure class="plate plate-head plate-art as-made"><img src="img/art/atkins-fern.webp" width="900" height="1321" loading="lazy" alt="Cyanotype by Anna Atkins: white silhouettes of fern fronds on Prussian blue"><figcaption><span class="medium">Room II · Cyanotype</span><b>Scolopendrium Vulgare</b>, Anna Atkins, 1852 to 1854. She laid specimens on light-sensitive paper to record them exactly. Cleveland Museum of Art.</figcaption></figure>
   </div>
   <div class="wrap spec-layout">
     <div>
@@ -1165,7 +1185,7 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<section class="case" id="case" aria-labelledby="case-h">
+<section data-room="III" data-medium="Dermoscopy" class="case" id="case" aria-labelledby="case-h">
   <div class="case-track" data-scene="case">
     <div class="case-stage">
       <div class="wrap case-grid">
@@ -1226,12 +1246,12 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<section class="sites" id="sites" aria-labelledby="sites-h">
+<section data-room="IV" data-medium="Star atlas" class="sites" id="sites" aria-labelledby="sites-h">
   <div class="wrap sec-head">
     <h2 class="h2" id="sites-h">Body site changes the melanoma score</h2>
     <p class="lead">The same photo and patient (65, female, looks like a mole), with only the body site changed. The melanoma score moves with the site but stays above the 27.8% cutoff everywhere.</p>
   
-    <figure class="plate plate-head"><i style="--art:url(img/sky/ursa-major.webp);aspect-ratio:1200/843" aria-hidden="true"></i><figcaption>Star atlases mapped a figure in points, as a body map does. Ursa Major, from Urania's Mirror, 1824.</figcaption></figure>
+    <figure class="plate plate-head"><i style="--art:url(img/sky/ursa-major.webp);aspect-ratio:1200/843" aria-hidden="true"></i><figcaption><span class="medium">Room IV · Star atlas</span>Star atlases mapped a figure in points, as a body map does. Ursa Major, from Urania's Mirror, 1824.</figcaption></figure>
   </div>
   <div class="wrap sites-grid">
     <div class="sites-figure">
@@ -1250,12 +1270,12 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<section class="pnet" id="patient-network" aria-labelledby="pnet-h">
+<section data-room="V" data-medium="Jasperware" class="pnet" id="patient-network" aria-labelledby="pnet-h">
   <div class="wrap sec-head">
     <h2 class="h2" id="pnet-h">A second network for the patient</h2>
     <p class="lead">Many skin lesion models score the photo alone. Nevio adds a second network that turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers. Both networks feed the same final layers, which produce the three scores.</p>
   
-    <figure class="plate plate-head"><img class="medallion" src="img/art/hygieia.webp" width="900" height="900" loading="lazy" alt="Wedgwood jasper medallion: white classical figures in relief on blue, offering to Hygieia"><figcaption>Medallion with Sacrifice to Hygieia, the Greek goddess of health. Wedgwood, late 18th century. Art Institute of Chicago.</figcaption></figure>
+    <figure class="plate plate-head"><img class="medallion" src="img/art/hygieia.webp" width="900" height="900" loading="lazy" alt="Wedgwood jasper medallion: white classical figures in relief on blue, offering to Hygieia"><figcaption><span class="medium">Room V · Jasperware</span>Medallion with Sacrifice to Hygieia, the Greek goddess of health. Wedgwood, late 18th century. Art Institute of Chicago.</figcaption></figure>
   </div>
   <div class="wrap">
     <div class="pnet-panel" id="pnet" data-state="photo">
@@ -1336,9 +1356,9 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<figure class="band-art" aria-label="Cloud study, anonymous, 1800s. Cleveland Museum of Art."><img src="img/art/clouds-study-1.webp" width="2400" height="1157" alt="" loading="lazy"><figcaption class="label">Cloud study, anonymous, 1800s. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art." data-room="VI" data-medium="Woodblock print"><img src="img/art/hiroshige-rain.webp" width="2400" height="1171" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room VI · Woodblock print</span>Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art.</figcaption></figure>
 
-<section class="how" id="how" aria-labelledby="how-h">
+<section data-room="VI" data-medium="Woodblock print" class="how" id="how" aria-labelledby="how-h">
   <div class="how-track" data-scene="how">
     <div class="how-stage">
       <div class="wrap how-grid">
@@ -1363,7 +1383,7 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<section class="privacy" id="privacy" aria-labelledby="privacy-h">
+<section data-room="VII" data-medium="Engraving" class="privacy" id="privacy" aria-labelledby="privacy-h">
   <div class="wrap">
     <h2 class="statement" id="privacy-h" data-words>Photos never leave the room</h2>
     <p class="lead" style="margin-top:32px">The model runs in the browser on the clinic's own phone. No photo or patient detail is uploaded to us or to anyone else.</p>
@@ -1372,7 +1392,7 @@ main { overflow-x: clip; }
     <i aria-hidden="true"></i>
     <span class="room-in" aria-hidden="true">On the clinic's device</span>
     <span class="room-edge" aria-hidden="true">No patient data crosses this line</span>
-    <figcaption>Hooke's microscope, 1665. It also did its work where the sample was.</figcaption>
+    <figcaption><span class="medium">Room VII · Engraving</span>Hooke's microscope, 1665. It also did its work where the sample was.</figcaption>
   </figure>
   <div class="wrap">
     <dl class="facts">
@@ -1384,15 +1404,15 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<figure class="band-art" aria-label="Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Cleveland Museum of Art."><img src="img/art/tiepolo-cupids.webp" width="2000" height="1499" alt="" loading="lazy"><figcaption class="label">Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art." data-room="VIII" data-medium="Italian prints and drawings"><img src="img/art/tiepolo-cupids.webp" width="2000" height="1499" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room VIII · Italian prints and drawings</span>Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art.</figcaption></figure>
 
-<section class="evidence" id="evidence" aria-labelledby="evidence-h">
+<section data-room="VIII" data-medium="Italian prints and drawings" class="evidence" id="evidence" aria-labelledby="evidence-h">
   <div class="wrap">
     <div class="sec-head">
       <h2 class="h2" id="evidence-h">Ahead of the published skin cancer AIs, including the ISIC 2020 winner</h2>
       <p class="lead">On the same outside datasets, Nevio outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm, and its patient network beat the method the ISIC 2024 winners used. With a dermatoscope, it catches cancers about as often as dermatologists.</p>
     
-    <figure class="plate plate-head plate-art"><img src="img/art/urania.webp" width="900" height="1422" loading="lazy" alt="Engraving of Urania, the muse of astronomy, holding a sphere"><figcaption>Urania, the muse of astronomy, holding the heavens up to measure them. Tarocchi engraving, before 1467. Cleveland Museum of Art.</figcaption></figure>
+    <figure class="plate plate-head plate-art"><img src="img/art/urania.webp" width="900" height="1422" loading="lazy" alt="Engraving of Urania, the muse of astronomy, holding a sphere"><figcaption><span class="medium">Room VIII · Italian prints and drawings</span><b>Urania</b>, the muse of astronomy, holding the heavens up to measure them. Tarocchi engraving, before 1467. Cleveland Museum of Art.</figcaption></figure>
   </div>
     <div class="vs" id="vs">
       <div class="vs-pick" role="group" aria-label="Pick a comparison">
@@ -1429,12 +1449,12 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<section class="inside" id="inside" aria-labelledby="inside-h">
+<section data-room="IX" data-medium="Iznik tile" class="inside" id="inside" aria-labelledby="inside-h">
   <div class="wrap sec-head">
     <h2 class="h2" id="inside-h">What the model sees, layer by layer</h2>
     <p class="lead">Follow the case photo through the image branch. Each square is one of the model's real feature maps: early layers keep edges and the ink marks, and deeper layers keep fewer, larger patterns. The attention module weighs the last layer's 1,792 maps.</p>
   
-    <figure class="plate plate-head"><i style="--art:url(img/sky/skin-section.webp);aspect-ratio:500/566" aria-hidden="true"></i><figcaption>Skin is read in layers too. A section of skin from Gray's Anatomy, 1918.</figcaption></figure>
+    <figure class="plate plate-head plate-art as-made"><img src="img/art/iznik-tiles.webp" width="900" height="893" loading="lazy" alt="Four Iznik wall tiles painted with blue, turquoise, and green flowers"><figcaption><span class="medium">Room IX · Iznik tile</span><b>Wall Tiles</b>, Iznik, Ottoman Turkey, 1600s. A whole wall built from a few repeated motifs, as early layers learn small ones. Cleveland Museum of Art.</figcaption></figure>
   </div>
   <div class="layer-track" id="layer-track" tabindex="0" aria-label="Feature maps from each layer of the image branch, scroll sideways">
     <ol class="layer-row" id="layer-row"></ol>
@@ -1442,9 +1462,9 @@ main { overflow-x: clip; }
   <div class="wrap layer-bar"><span class="layer-prog" aria-hidden="true"><i id="layer-prog"></i></span><span class="small">Drag or scroll sideways</span></div>
 </section>
 
-<figure class="band-art" aria-label="Sky Study, Paris, Charles Marville, 1856 to 1857. Cleveland Museum of Art."><img src="img/art/marville-sky.webp" width="2400" height="1718" alt="" loading="lazy"><figcaption class="label">Sky Study, Paris, Charles Marville, 1856 to 1857. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art." data-room="X" data-medium="Photograph"><img src="img/art/marville-sky.webp" width="2400" height="1718" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room X · Photograph</span>Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art.</figcaption></figure>
 
-<section class="team" id="team" aria-labelledby="team-h">
+<section data-room="X" data-medium="Photograph" class="team" id="team" aria-labelledby="team-h">
   <div class="wrap team-grid">
     <div>
       <h2 class="h2" id="team-h">Who is building it</h2>
@@ -1474,9 +1494,9 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<figure class="band-art" aria-label="Cloud study, anonymous, 1800s. Cleveland Museum of Art."><img src="img/art/clouds-study-2.webp" width="2400" height="1157" alt="" loading="lazy"><figcaption class="label">Cloud study, anonymous, 1800s. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Landscape Ink-Play, Fang Congyi, 1300s. Ink on paper, printed here in cobalt. Cleveland Museum of Art." data-room="XI" data-medium="Ink painting"><img src="img/art/fang-mountains.webp" width="2400" height="1633" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room XI · Ink painting</span>Landscape Ink-Play, Fang Congyi, 1300s. Ink on paper, printed here in cobalt. Cleveland Museum of Art.</figcaption></figure>
 
-<section class="runs" id="runs" aria-labelledby="runs-h">
+<section data-room="XI" data-medium="Ink painting" class="runs" id="runs" aria-labelledby="runs-h">
   <div class="wrap">
     <h2 class="h2" id="runs-h">How a pilot runs</h2>
     <ol class="run-steps" id="run-steps">
@@ -1489,13 +1509,13 @@ main { overflow-x: clip; }
   </div>
 </section>
 
-<section class="pilot" id="pilot" aria-labelledby="pilot-h">
+<section data-room="XII" data-medium="Book engraving" class="pilot" id="pilot" aria-labelledby="pilot-h">
   <div class="wrap pilot-grid">
     <div class="pilot-head">
       <h2 class="h2" id="pilot-h">Request a free research pilot</h2>
       <p class="lead">Open to primary care practices and community health centers in southeastern Pennsylvania, starting in 2027. There is no cost to take part.</p>
       <p class="pilot-email">Prefer email? Write to <a href="mailto:hello@nevio.systems?subject=Nevio%20pilot">hello@nevio.systems</a> and we'll reply. Or <a href="demo.html">try the model live</a> first.</p>
-      <figure class="plate plate-head plate-pilot"><i style="--art:url(img/sky/hevelius-sky.webp);aspect-ratio:2/1" aria-hidden="true"></i><figcaption>From Johannes Hevelius's Selenographia, 1647, an early atlas of the spots on the moon.</figcaption></figure>
+      <figure class="plate plate-head plate-pilot"><i style="--art:url(img/sky/hevelius-sky.webp);aspect-ratio:2/1" aria-hidden="true"></i><figcaption><span class="medium">Room XII · Book engraving</span>From Johannes Hevelius's Selenographia, 1647, an early atlas of the spots on the moon.</figcaption></figure>
     </div>
 
     <div class="form-card">
@@ -1533,9 +1553,9 @@ main { overflow-x: clip; }
       </form>
     </div>
 
-    <figure class="plaque">
-      <img src="img/art/wedgwood-psyche.webp" width="1100" height="797" loading="lazy" alt="Oval Wedgwood plaque in blue jasper with white relief figures of cupids">
-      <figcaption class="label"><b>Plaque with Marriage of Cupid and Psyche</b>, Wedgwood, 1787. Art Institute of Chicago.</figcaption>
+    <figure class="plaque" data-room="XIII" data-medium="Porcelain">
+      <img src="img/art/immortals-plate.webp" width="1000" height="897" loading="lazy" alt="Porcelain plate painted with a pavilion on an island in waves, cranes, and immortals">
+      <figcaption class="label"><span class="medium">Room XIII · Porcelain</span><b>Plate with Isle of the Immortals</b>, Jingdezhen kilns, China, 1723 to 1735. Painted in underglaze cobalt blue, the color this page is printed in. Cleveland Museum of Art.</figcaption>
     </figure>
 
     <div class="faq" id="faq">
@@ -1565,7 +1585,7 @@ main { overflow-x: clip; }
       <div>
         <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
         <p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p>
-        <p class="art-credits">Art in the public domain, some of it recolored. Cleveland Museum of Art (CC0): Eugène Boudin, Seascape with Open Sky (1860); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Charles Marville, Sky Study, Paris (1856 to 1857); anonymous cloud studies (1800s); Tarocchi engraving, Urania (before 1467). Art Institute of Chicago (CC0): Giovanni Domenico Ferretti, Sketch for a Ceiling Fresco (about 1740); Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); Wedgwood, Plaque with Marriage of Cupid and Psyche (1787); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray's Anatomy (1918); Sidney Hall, Urania's Mirror (1824).</p>
+        <p class="art-credits">Art in the public domain, some of it printed here in cobalt. Cleveland Museum of Art (CC0): Eugène Boudin, Seascape with Open Sky (1860); Anna Atkins, Scolopendrium Vulgare (1852 to 1854); Utagawa Hiroshige, Night Rain at the Azuma Shrine (mid-1830s); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Tarocchi engraving, Urania (before 1467); Wall Tiles, Iznik (1600s); Charles Marville, Sky Study, Paris (1856 to 1857); Fang Congyi, Landscape Ink-Play (1300s); Plate with Isle of the Immortals, Jingdezhen (1723 to 1735); anonymous cloud studies (1800s). Art Institute of Chicago (CC0): Giovanni Domenico Ferretti, Sketch for a Ceiling Fresco (about 1740); Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Sidney Hall, Urania's Mirror (1824).</p>
       </div>
       <div>
         <p>Questions? Use the <a href="#pilot">pilot request form</a> or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
@@ -1786,6 +1806,25 @@ function bloomAt() {}
   });
 })();
 
+
+// ---- the room sign: the page is a museum of blue, one tradition per room; the sign names the room in view ----
+(() => {
+  const sign = $('#room-sign'); if (!sign || !('IntersectionObserver' in window)) return;
+  const rooms = $$('[data-room]'), b = sign.querySelector('b'), span = sign.querySelector('span');
+  let current = '';
+  const show = el => {
+    const r = el.dataset.room; if (r === current) return; current = r;
+    b.textContent = r; span.textContent = el.dataset.medium;
+    sign.classList.remove('swap'); void sign.offsetWidth; sign.classList.add('swap');
+  };
+  // The room whose span crosses the middle of the screen is the one you are in.
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) show(e.target); }, { rootMargin: '-50% 0px -50% 0px' });
+  rooms.forEach(r => io.observe(r));
+  // The sign appears once the visitor has left the first room's doorway, and stays off over the footer.
+  const foot = $('.site-foot');
+  const vis = () => { const past = scrollY > innerHeight * 0.6, atFoot = foot && foot.getBoundingClientRect().top < innerHeight * 0.85; sign.classList.toggle('on', past && !atFoot); };
+  window.addEventListener('scroll', vis, { passive: true }); vis();
+})();
 // ---- intro, once a visit: a scan line sweeps across and acquires the mark, which flies to the header ----
 const intro = $('#intro'), brandMark = $('.site-head .brand svg'), brandWord = $('.site-head .brand span');
 function enterHero() {

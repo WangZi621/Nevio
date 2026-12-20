@@ -23,17 +23,12 @@ def fit(im, w): im = im.copy(); im.thumbnail((w, w * 4), Image.LANCZOS); return 
 # Hero: Boudin's open sky, cooled a little
 b = trim(Image.open(SRC + 'boudin-hq.jpg').convert('RGB'), 0.035)
 save(fit(cool(b, 0.5), 2400), 'boudin-sky.webp', 76)
-# Sky bands: watercolor cloud studies and Marville's sky, as blue duotone
-save(fit(duo(trim(Image.open(SRC + 'cloudc-hq.jpg'), 0.03), '#5C83C8', '#FFFFFF', 0.8), 2400), 'clouds-study-1.webp')
-c2 = Image.open(SRC + 'cloude-hq.jpg'); w, h = c2.size
-save(fit(duo(c2.crop((int(w * 0.115), int(h * 0.31), int(w * 0.885), int(h * 0.82))), '#5C83C8', '#FFFFFF', 0.8), 2400), 'clouds-study-2.webp')
+# Marville's sky, as blue duotone, for the band before the team
 save(fit(duo(Image.open(SRC + 'marville-hq.jpg'), '#24417C', '#F2F7FD', 1.15), 2400), 'marville-sky.webp')
-# Figures in clouds: Domenico Tiepolo's cupids and G. B. Tiepolo's ceiling, printed in cobalt
+# Figures in clouds: Domenico Tiepolo's cupids, printed in cobalt
 save(fit(duo(Image.open(SRC + 'dtiepolo-hq.jpg'), '#2B54B8', '#FFFFFF', 1.25, (1, 97)), 2000), 'tiepolo-cupids.webp')
-save(fit(duo(Image.open(SRC + 'tiepolo-hq.jpg'), '#22458F', '#F2F7FD', 0.9), 1400), 'tiepolo-ceiling.webp')
-save(fit(duo(Image.open(SRC + 'ferretti-ceiling.jpg'), '#22458F', '#F2F7FD', 0.9), 1400), 'ferretti-ceiling.webp')
 # Hygieia in Wedgwood jasper: the medallion cut out on a transparent ground, colors as made
-for name, out, r in (('hygieia-medallion.jpg', 'hygieia.webp', 0.282), ('hygieia-button.jpg', 'hygieia-small.webp', 0.3)):
+for name, out, r in (('hygieia-medallion.jpg', 'hygieia.webp', 0.282),):
     im = Image.open(SRC + name).convert('RGB'); w, h = im.size; s = min(w, h)
     im = im.crop(((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2))
     a, b = int(s * (0.5 - r)), int(s * (0.5 + r))
@@ -67,12 +62,26 @@ for cx, cy, r in ((1553, 2373, 46),):
     canvas[(xx - cx) ** 2 + (yy - cy) ** 2 < r ** 2] = canvas[ring].mean(axis=0)
 g = Image.fromarray(canvas.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))
 save(g.resize((1200, int(H * 1200 / W)), Image.LANCZOS), 'sky-ground.webp', 70)
-# Wedgwood jasper, colors as made: the oval plaque cut out on transparent
-p = Image.open(SRC + 'wedg-psyche.jpg').convert('RGB'); w, h = p.size
-box = (197, 128, 1479, 1057)  # the blue oval, found by color
-p = p.crop(box); w, h = p.size
-mk = Image.new('L', (w, h), 0); ImageDraw.Draw(mk).ellipse((2, 2, w - 3, h - 3), fill=255)
-p.putalpha(mk.filter(ImageFilter.GaussianBlur(1.2))); save(fit(p, 1100), 'wedgwood-psyche.webp', 84)
 # Urania, muse of astronomy, engraved before 1467, in cobalt ink on paper
 u = Image.open(SRC + 'urania.jpg'); w, h = u.size
 save(fit(duo(u.crop((int(w * .1), int(h * .04), int(w * .9), int(h * .965))), '#1E3E8E', '#FFFFFF', 1.1, (1, 96)), 900), 'urania.webp', 80)
+
+# ---- revision 5: a museum of blue, one tradition per room ----
+R5 = '/tmp/claude-0/museum/raw5/'
+# Cyanotype, as made: Anna Atkins's hart's-tongue fern, 1852-54
+at = Image.open(R5 + 'atkins.jpg').convert('RGB'); w, h = at.size
+save(fit(at.crop((int(w * .035), int(h * .025), int(w * .965), int(h * .975))), 900), 'atkins-fern.webp', 82)
+# Jingdezhen porcelain, as made: the Isle of the Immortals plate, cut from its studio ground
+pl = Image.open(R5 + 'immortals-plate.jpg').convert('RGB'); box = (575, 722, 2838, 2752)
+pl = pl.crop(box); w, h = pl.size
+mk = Image.new('L', (w, h), 0); ImageDraw.Draw(mk).ellipse((3, 3, w - 4, h - 4), fill=255)
+pl.putalpha(mk.filter(ImageFilter.GaussianBlur(2))); save(fit(pl, 1000), 'immortals-plate.webp', 84)
+# Iznik fritware, as made: four wall tiles, trimmed to the glaze
+tl = Image.open(R5 + 'wall-tiles.jpg').convert('RGB'); w, h = tl.size
+save(fit(tl.crop((int(w * .058), int(h * .055), int(w * .935), int(h * .94))), 900), 'iznik-tiles.webp', 82)
+# Woodblock print, printed in cobalt: Hiroshige's night rain, as a band
+hr = Image.open(R5 + 'hiro-night.jpg'); w, h = hr.size
+save(fit(duo(hr.crop((int(w * .03), int(h * .22), int(w * .97), int(h * .93))), '#1E3E8E', '#F6F9FE', 1.0, (1, 99.5)), 2400), 'hiroshige-rain.webp', 78)
+# Ink painting, printed in cobalt: Fang Congyi's mountains in mist, as a band
+fg = Image.open(R5 + 'fang-inkplay.jpg'); w, h = fg.size
+save(fit(duo(fg.crop((int(w * .06), int(h * .06), int(w * .94), int(h * .62))), '#22458F', '#F6F9FE', 1.05, (1, 99.6)), 2400), 'fang-mountains.webp', 78)

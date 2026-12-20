@@ -1,4 +1,4 @@
-# Nevio design system v3: "Open sky" (revision 4, Dec 20, 2026)
+# Nevio design system v3: "Open sky" (revision 5, Dec 20, 2026)
 
 Jason, Dec 20, 2026: make Nevio look cultured and artistic (Nous Research's clouds and classical art as the reference), lighter ("things are too dark"), with no orange, and as a complete design system rather than a color change. This file is that system. It is built into `sky.html` by `python3 tools/sky/build.py`; `index.html` stays live until Jason says to switch.
 
@@ -74,6 +74,31 @@ Sources are the Cleveland Museum of Art and the Art Institute of Chicago open ac
 - **Labels:** `.label`, 13 px in `--ink-3`, with the title in `--ink-2`.
 - **Hero lens:** a white-rimmed circle with a tick ring and focus lines. It rests where the layout puts it (`.lens-spot`), follows a mouse or pen over the right of the hero with a short glide, returns when the pointer leaves, and opens a little wider as the hero scrolls away. Through it, the ceiling painted beneath the sky. On touch and under reduced motion it stays at rest. The headline sits on the painting's calm left side at up to 108 px.
 - **Footer:** the page's sky deepens to a pale blue, with the wordmark set in white stars.
+
+## The museum of blue (revision 5)
+
+Jason, Dec 20, 2026: "make us unique, I don't want to look 1 to 1 with Hermès ... what if each section is a different style of art?" So the page is a walk through a museum where every room is a different tradition, and every tradition is blue: some were made blue (cobalt glaze, cyanotype, jasper), the rest are printed here in the page's cobalt. The UI stays one system; only the art changes from room to room.
+
+| Room | Section | Tradition | Work |
+| --- | --- | --- | --- |
+| I | Hero | Oil painting | Boudin, Seascape with Open Sky; Ferretti's ceiling sketch under the lens |
+| II | Specimens | Cyanotype | Anna Atkins, Scolopendrium Vulgare, 1852 to 1854 (as made) |
+| III | The case | Dermoscopy | The case photo itself: the clinic's own medium |
+| IV | Body sites | Star atlas | Ursa Major, Urania's Mirror, 1824 |
+| V | Patient network | Jasperware | Wedgwood, Hygieia medallion (as made) |
+| VI | A normal visit | Woodblock print | Hiroshige, Night Rain at the Azuma Shrine (band, cobalt) |
+| VII | Privacy | Engraving | Hooke's microscope, 1665 |
+| VIII | Evidence | Italian prints and drawings | Domenico Tiepolo's cupids (band); the Tarocchi Urania |
+| IX | Layer by layer | Iznik tile | Wall Tiles, Iznik, 1600s (as made) |
+| X | Team | Photograph | Marville, Sky Study, Paris (band) |
+| XI | Pilot steps | Ink painting | Fang Congyi, Landscape Ink-Play (band, cobalt); Galileo's moon phases |
+| XII | Pilot form | Book engraving | Hevelius, Selenographia, 1647 |
+| XIII | Questions | Porcelain | Plate with Isle of the Immortals, Jingdezhen, 1723 to 1735 (as made) |
+
+- Every caption opens with its room and medium (`.medium`, 12 px, 500, `--cobalt-deep`), then the museum label.
+- Objects kept as made (cyanotype, tile, porcelain, jasper) keep their own color and get a soft shadow, as things hung on a wall. Prints and paintings are printed in cobalt.
+- The room sign (`#room-sign`) is set vertically in the left margin on screens 1200 px and wider: the room numeral in cobalt, a hairline, the medium. It changes as each section crosses the middle of the screen, appears after the first screen, and hides over the footer. Sections and bands carry `data-room` and `data-medium`.
+- A new room takes a new tradition, not a second work in one already shown.
 
 ## What changed in revision 4
 

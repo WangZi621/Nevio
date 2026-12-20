@@ -110,3 +110,22 @@ function bloomAt() {}
   });
 })();
 
+
+// ---- the room sign: the page is a museum of blue, one tradition per room; the sign names the room in view ----
+(() => {
+  const sign = $('#room-sign'); if (!sign || !('IntersectionObserver' in window)) return;
+  const rooms = $$('[data-room]'), b = sign.querySelector('b'), span = sign.querySelector('span');
+  let current = '';
+  const show = el => {
+    const r = el.dataset.room; if (r === current) return; current = r;
+    b.textContent = r; span.textContent = el.dataset.medium;
+    sign.classList.remove('swap'); void sign.offsetWidth; sign.classList.add('swap');
+  };
+  // The room whose span crosses the middle of the screen is the one you are in.
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) show(e.target); }, { rootMargin: '-50% 0px -50% 0px' });
+  rooms.forEach(r => io.observe(r));
+  // The sign appears once the visitor has left the first room's doorway, and stays off over the footer.
+  const foot = $('.site-foot');
+  const vis = () => { const past = scrollY > innerHeight * 0.6, atFoot = foot && foot.getBoundingClientRect().top < innerHeight * 0.85; sign.classList.toggle('on', past && !atFoot); };
+  window.addEventListener('scroll', vis, { passive: true }); vis();
+})();

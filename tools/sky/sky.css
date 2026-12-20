@@ -166,7 +166,7 @@ body { background: transparent; }
 .room .room-in { top: 10%; left: 50%; transform: translateX(-50%); }
 .room .room-edge { bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
 .room figcaption { position: absolute; right: 0; bottom: 18%; max-width: 12em; text-align: right; }
-@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 120px; } .room::before { inset: 0 0 76px; } .room i { width: 70%; } .room .room-edge { bottom: 62px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; text-align: center; } }
+@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 140px; } .room::before { inset: 0 0 96px; } .room i { width: 70%; } .room .room-edge { bottom: 82px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: 0; max-width: none; text-align: center; } }
 
 /* How a pilot runs: Galileo's phases wax step by step */
 .run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink-art); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.28; transition: opacity 400ms var(--ease); }
@@ -210,3 +210,22 @@ main { overflow-x: clip; }
 
 /* Inside the footer, the tokens turn to dusk */
 .site-foot { --ascii: 255, 255, 255; --ascii-hot: 42, 82, 181; }
+
+/* ----- Revision 5: a museum of blue. Each chapter is a room with its own tradition ----- */
+/* Every caption opens with its room and medium, like the first line of a wall label */
+.medium { display: block; margin-bottom: 4px; font-size: 12px; line-height: 1.4; font-weight: 500; color: var(--cobalt-deep); font-variant-numeric: lining-nums; letter-spacing: 0.01em; }
+.band-art .medium { margin-bottom: 2px; }
+/* Objects and prints kept as made sit on the sky like works on a wall, with a little air and a soft shadow */
+.plate-art.as-made img { mix-blend-mode: normal; box-shadow: 0 18px 32px -22px rgba(28, 42, 71, 0.5); }
+.sec-head .plate-art.as-made { grid-template-columns: 170px minmax(0, 1fr); }
+.plate-art.as-made img { width: 170px; }
+.plaque img { width: min(100%, 440px); }
+/* The room sign: fixed at the lower left on wide screens, it changes as you walk from room to room */
+.room-sign { position: fixed; z-index: 5; left: max(10px, calc((100vw - var(--max)) / 2 - 44px)); bottom: 24px; margin: 0; display: flex; align-items: center; gap: 10px; writing-mode: vertical-rl; transform: rotate(180deg) translateX(-6px); pointer-events: none; color: var(--ink-2); font-size: 12px; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
+.room-sign b { font-weight: 500; font-size: 13px; color: var(--cobalt); font-variant-numeric: lining-nums; }
+.room-sign b::after { content: ""; display: inline-block; width: 1px; height: 18px; margin-top: 10px; background: var(--line-2); vertical-align: middle; }
+.room-sign.on { opacity: 1; transform: rotate(180deg); }
+.room-sign.swap b, .room-sign.swap span { animation: room-swap 500ms var(--ease); }
+@keyframes room-swap { from { opacity: 0; } }
+@media (max-width: 1199px) { .room-sign { display: none; } }
+@media (prefers-reduced-motion: reduce) { .room-sign { transition: none; } .room-sign.swap b, .room-sign.swap span { animation: none; } }

@@ -70,7 +70,7 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
     </div>
     <div class="lens-spot" aria-hidden="true"></div>
   </div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><b>Seascape with Open Sky</b>, Eug\u00e8ne Boudin, 1860, Cleveland Museum of Art. Under the lens, <b>Sketch for a Ceiling Fresco</b>, Giovanni Domenico Ferretti, about 1740, Art Institute of Chicago.</p></div>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Oil painting</span><b>Seascape with Open Sky</b>, Eug\u00e8ne Boudin, 1860, Cleveland Museum of Art. Under the lens, <b>Sketch for a Ceiling Fresco</b>, Giovanni Domenico Ferretti, about 1740, Art Institute of Chicago.</p></div>
 </section>'''
 s = s[:i] + HERO + s[j:]
 
@@ -80,7 +80,7 @@ s = s[:i] + '''<figure class="room" id="band2">
     <i aria-hidden="true"></i>
     <span class="room-in" aria-hidden="true">On the clinic's device</span>
     <span class="room-edge" aria-hidden="true">No patient data crosses this line</span>
-    <figcaption>Hooke's microscope, 1665. It also did its work where the sample was.</figcaption>
+    <figcaption><span class="medium">Room VII \u00b7 Engraving</span>Hooke's microscope, 1665. It also did its work where the sample was.</figcaption>
   </figure>''' + s[j:]
 
 # ---------- plates: one engraving under each section's heading ----------
@@ -88,36 +88,49 @@ def plate(section, art, ratio, caption):
     global s
     i = s.index(f'<section class="{section}"'); j = s.index('</div>', s.index('sec-head', i))
     s = s[:j] + f'\n    <figure class="plate plate-head"><i style="--art:url(img/sky/{art});aspect-ratio:{ratio}" aria-hidden="true"></i><figcaption>{caption}</figcaption></figure>\n  ' + s[j:]
-plate('specimens', 'cork.webp', '900/830', "Cork cells, the first ever named, from Robert Hooke's Micrographia, 1665.")
-plate('sites', 'ursa-major.webp', '1200/843', 'Star atlases mapped a figure in points, as a body map does. Ursa Major, from Urania\'s Mirror, 1824.')
-plate('inside', 'skin-section.webp', '500/566', "Skin is read in layers too. A section of skin from Gray's Anatomy, 1918.")
+plate('sites', 'ursa-major.webp', '1200/843', '<span class="medium">Room IV \u00b7 Star atlas</span>Star atlases mapped a figure in points, as a body map does. Ursa Major, from Urania\'s Mirror, 1824.')
 i = s.index('<p class="pilot-email">'); j = s.index('</p>', i) + 4
-s = s[:j] + '\n      <figure class="plate plate-head plate-pilot"><i style="--art:url(img/sky/hevelius-sky.webp);aspect-ratio:2/1" aria-hidden="true"></i><figcaption>From Johannes Hevelius\'s Selenographia, 1647, an early atlas of the spots on the moon.</figcaption></figure>' + s[j:]
+s = s[:j] + '\n      <figure class="plate plate-head plate-pilot"><i style="--art:url(img/sky/hevelius-sky.webp);aspect-ratio:2/1" aria-hidden="true"></i><figcaption><span class="medium">Room XII \u00b7 Book engraving</span>From Johannes Hevelius\'s Selenographia, 1647, an early atlas of the spots on the moon.</figcaption></figure>' + s[j:]
 
 i = s.index('<section class="pnet"'); j = s.index('</div>', s.index('sec-head', i))
-s = s[:j] + '\n    <figure class="plate plate-head"><img class="medallion" src="img/art/hygieia.webp" width="900" height="900" loading="lazy" alt="Wedgwood jasper medallion: white classical figures in relief on blue, offering to Hygieia"><figcaption>Medallion with Sacrifice to Hygieia, the Greek goddess of health. Wedgwood, late 18th century. Art Institute of Chicago.</figcaption></figure>\n  ' + s[j:]
+s = s[:j] + '\n    <figure class="plate plate-head"><img class="medallion" src="img/art/hygieia.webp" width="900" height="900" loading="lazy" alt="Wedgwood jasper medallion: white classical figures in relief on blue, offering to Hygieia"><figcaption><span class="medium">Room V \u00b7 Jasperware</span>Medallion with Sacrifice to Hygieia, the Greek goddess of health. Wedgwood, late 18th century. Art Institute of Chicago.</figcaption></figure>\n  ' + s[j:]
 
+def plate_img(section, src, w, h, alt, caption, cls=''):
+    global s
+    i = s.index(f'<section class="{section}"'); j = s.index('</div>', s.index('sec-head', i))
+    s = s[:j] + f'\n    <figure class="plate plate-head plate-art {cls}"><img src="img/art/{src}" width="{w}" height="{h}" loading="lazy" alt="{alt}"><figcaption>{caption}</figcaption></figure>\n  ' + s[j:]
+plate_img('specimens', 'atkins-fern.webp', 900, 1321, "Cyanotype by Anna Atkins: white silhouettes of fern fronds on Prussian blue",
+          '<span class="medium">Room II \u00b7 Cyanotype</span><b>Scolopendrium Vulgare</b>, Anna Atkins, 1852 to 1854. She laid specimens on light-sensitive paper to record them exactly. Cleveland Museum of Art.', 'as-made')
+plate_img('inside', 'iznik-tiles.webp', 900, 893, "Four Iznik wall tiles painted with blue, turquoise, and green flowers",
+          '<span class="medium">Room IX \u00b7 Iznik tile</span><b>Wall Tiles</b>, Iznik, Ottoman Turkey, 1600s. A whole wall built from a few repeated motifs, as early layers learn small ones. Cleveland Museum of Art.', 'as-made')
 # Evidence: Urania, the muse of astronomy, who measures
 i = s.index('<section class="evidence"'); j = s.index('</div>', s.index('sec-head', i))
-s = s[:j] + '\n    <figure class="plate plate-head plate-art"><img src="img/art/urania.webp" width="900" height="1422" loading="lazy" alt="Engraving of Urania, the muse of astronomy, holding a sphere"><figcaption>Urania, the muse of astronomy, holding the heavens up to measure them. Tarocchi engraving, before 1467. Cleveland Museum of Art.</figcaption></figure>\n  ' + s[j:]
+s = s[:j] + '\n    <figure class="plate plate-head plate-art"><img src="img/art/urania.webp" width="900" height="1422" loading="lazy" alt="Engraving of Urania, the muse of astronomy, holding a sphere"><figcaption><span class="medium">Room VIII \u00b7 Italian prints and drawings</span><b>Urania</b>, the muse of astronomy, holding the heavens up to measure them. Tarocchi engraving, before 1467. Cleveland Museum of Art.</figcaption></figure>\n  ' + s[j:]
 # Questions: a Wedgwood jasper plaque beside the answers
 i = s.index('<div class="faq" id="faq">')
-s = s[:i] + '''<figure class="plaque">
-      <img src="img/art/wedgwood-psyche.webp" width="1100" height="797" loading="lazy" alt="Oval Wedgwood plaque in blue jasper with white relief figures of cupids">
-      <figcaption class="label"><b>Plaque with Marriage of Cupid and Psyche</b>, Wedgwood, 1787. Art Institute of Chicago.</figcaption>
+s = s[:i] + '''<figure class="plaque" data-room="XIII" data-medium="Porcelain">
+      <img src="img/art/immortals-plate.webp" width="1000" height="897" loading="lazy" alt="Porcelain plate painted with a pavilion on an island in waves, cranes, and immortals">
+      <figcaption class="label"><span class="medium">Room XIII \u00b7 Porcelain</span><b>Plate with Isle of the Immortals</b>, Jingdezhen kilns, China, 1723 to 1735. Painted in underglaze cobalt blue, the color this page is printed in. Cleveland Museum of Art.</figcaption>
     </figure>
 
     ''' + s[i:]
 
-def band(before, art, w, h, label):
+def band(before, art, w, h, label, room, medium):
     global s
-    rep(f'<section class="{before}"', f'''<figure class="band-art" aria-label="{label}"><img src="img/art/{art}" width="{w}" height="{h}" alt="" loading="lazy"><figcaption class="label">{label}</figcaption></figure>
+    rep(f'<section class="{before}"', f'''<figure class="band-art" aria-label="{label}" data-room="{room}" data-medium="{medium}"><img src="img/art/{art}" width="{w}" height="{h}" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room {room} \u00b7 {medium}</span>{label}</figcaption></figure>
 
 <section class="{before}"''')
-band('how', 'clouds-study-1.webp', 2400, 1157, 'Cloud study, anonymous, 1800s. Cleveland Museum of Art.')
-band('evidence', 'tiepolo-cupids.webp', 2000, 1499, 'Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Cleveland Museum of Art.')
-band('team', 'marville-sky.webp', 2400, 1718, 'Sky Study, Paris, Charles Marville, 1856 to 1857. Cleveland Museum of Art.')
-band('runs', 'clouds-study-2.webp', 2400, 1157, 'Cloud study, anonymous, 1800s. Cleveland Museum of Art.')
+band('how', 'hiroshige-rain.webp', 2400, 1171, 'Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art.', 'VI', 'Woodblock print')
+band('evidence', 'tiepolo-cupids.webp', 2000, 1499, 'Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art.', 'VIII', 'Italian prints and drawings')
+band('team', 'marville-sky.webp', 2400, 1718, 'Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art.', 'X', 'Photograph')
+band('runs', 'fang-mountains.webp', 2400, 1633, 'Landscape Ink-Play, Fang Congyi, 1300s. Ink on paper, printed here in cobalt. Cleveland Museum of Art.', 'XI', 'Ink painting')
+
+for sec, room, medium in (('hero', 'I', 'Oil painting'), ('specimens', 'II', 'Cyanotype'), ('case', 'III', 'Dermoscopy'), ('sites', 'IV', 'Star atlas'),
+                          ('pnet', 'V', 'Jasperware'), ('how', 'VI', 'Woodblock print'), ('privacy', 'VII', 'Engraving'), ('evidence', 'VIII', 'Italian prints and drawings'),
+                          ('inside', 'IX', 'Iznik tile'), ('team', 'X', 'Photograph'), ('runs', 'XI', 'Ink painting'), ('pilot', 'XII', 'Book engraving')):
+    rep(f'<section class="{sec}"', f'<section data-room="{room}" data-medium="{medium}" class="{sec}"')
+# The room sign: which room of the museum of blue the visitor is standing in
+rep('<main id="main">', '<p class="room-sign" id="room-sign" aria-hidden="true"><b>I</b><span>Oil painting</span></p>\n<main id="main">')
 
 # ---------- how a pilot runs: Galileo's five phases mark the five steps ----------
 for n in range(1, 6):
@@ -129,7 +142,7 @@ rep("    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }", "    window
 
 # ---------- footer: the horizon ----------
 m = re.search(r'(<p>Dermoscopic photos via the ISIC Archive.*?</p>)', s, re.S)
-s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, some of it recolored. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Charles Marville, Sky Study, Paris (1856 to 1857); anonymous cloud studies (1800s); Tarocchi engraving, Urania (before 1467). Art Institute of Chicago (CC0): Giovanni Domenico Ferretti, Sketch for a Ceiling Fresco (about 1740); Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); Wedgwood, Plaque with Marriage of Cupid and Psyche (1787); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray\'s Anatomy (1918); Sidney Hall, Urania\'s Mirror (1824).</p>', 1)
+s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, some of it printed here in cobalt. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Anna Atkins, Scolopendrium Vulgare (1852 to 1854); Utagawa Hiroshige, Night Rain at the Azuma Shrine (mid-1830s); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Tarocchi engraving, Urania (before 1467); Wall Tiles, Iznik (1600s); Charles Marville, Sky Study, Paris (1856 to 1857); Fang Congyi, Landscape Ink-Play (1300s); Plate with Isle of the Immortals, Jingdezhen (1723 to 1735); anonymous cloud studies (1800s). Art Institute of Chicago (CC0): Giovanni Domenico Ferretti, Sketch for a Ceiling Fresco (about 1740); Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Sidney Hall, Urania\'s Mirror (1824).</p>', 1)
 
 
 # ---------- scripts ----------
