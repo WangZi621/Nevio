@@ -33,3 +33,12 @@ duo(cl, '#5F8FE0', '#FFFFFF', None, 'clouds-day.webp', gamma=0.85, contrast=(1, 
 duo(cl, '#06102F', '#7E9CE0', None, 'clouds-night.webp', gamma=1.4, contrast=(1, 99.5))
 hu = Image.open(SRC + 'Hubble_ultra_deep_field.jpg')
 duo(hu, '#040A22', '#E4ECFF', None, 'deep-field.webp', gamma=0.9, contrast=(30, 99.8))
+
+# ---- second pass: cork cells, Hevelius's sky, and Galileo's five phases as step markers ----
+cork = Image.open(SRC + 'Cork_Micrographia_Hooke.png')
+mask(cork.crop((0, 120, 1280, 1300)), 50, 230, (900, 830), 'cork.webp')
+hev = Image.open(SRC + 'Hevelius_Selenographia_frontispiece.png')
+mask(hev.crop((0, 0, 1280, 640)), 45, 225, (1200, 600), 'hevelius-sky.webp')
+centres = [(1080, 500, 488), (590, 1478, 478), (1650, 1500, 478), (576, 2350, 478), (1640, 2385, 478)]
+for n, (x, y, r) in enumerate(centres, 1):
+    mask(gal.crop((x - r, y - r, x + r, y + r)), 60, 225, (160, 160), f'phase-{n}.webp')

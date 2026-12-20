@@ -80,17 +80,30 @@ s = s[:i] + '''<figure class="room" id="band2">
     <figcaption>Hooke's microscope, 1665. It also did its work where the sample was.</figcaption>
   </figure>''' + s[j:]
 
-# ---------- layer by layer: a skin section plate ----------
-rep('''  <div class="wrap layer-bar">''', '''  <div class="wrap layer-bar">''')
-i = s.index('<section class="inside"'); j = s.index('</div>', s.index('sec-head', i)) + len('</div>')
-s = s[:j] + '''
-  <div class="wrap"><figure class="plate plate-skin"><i style="--art:url(img/sky/skin-section.webp)" aria-hidden="true"></i><figcaption>Skin is read in layers too. A section of skin from Gray's Anatomy, 1918, next to the model's own layers below.</figcaption></figure></div>''' + s[j:]
+# ---------- plates: one engraving under each section's heading ----------
+def plate(section, art, ratio, caption):
+    global s
+    i = s.index(f'<section class="{section}"'); j = s.index('</div>', s.index('sec-head', i))
+    s = s[:j] + f'\n    <figure class="plate plate-head"><i style="--art:url(img/sky/{art});aspect-ratio:{ratio}" aria-hidden="true"></i><figcaption>{caption}</figcaption></figure>\n  ' + s[j:]
+plate('specimens', 'cork.webp', '900/830', "Cork cells, the first ever named, from Robert Hooke's Micrographia, 1665.")
+plate('sites', 'ursa-major.webp', '1200/843', 'Star atlases mapped a figure in points, as a body map does. Ursa Major, from Urania\'s Mirror, 1824.')
+plate('inside', 'skin-section.webp', '500/566', "Skin is read in layers too. A section of skin from Gray's Anatomy, 1918.")
+i = s.index('<p class="pilot-email">'); j = s.index('</p>', i) + 4
+s = s[:j] + '\n      <figure class="plate plate-head plate-pilot"><i style="--art:url(img/sky/hevelius-sky.webp);aspect-ratio:2/1" aria-hidden="true"></i><figcaption>From Johannes Hevelius\'s Selenographia, 1647, an early atlas of the spots on the moon.</figcaption></figure>' + s[j:]
+
+# ---------- how a pilot runs: Galileo's five phases mark the five steps ----------
+for n in range(1, 6):
+    rep(f'<span class="run-n">{n}</span>', f'<span class="run-n" style="--art:url(img/sky/phase-{n}.webp)"><span class="vh">Step {n}</span></span>')
+
+# ---------- the case: focus lines burst around the lens on every rescore ----------
+rep('<svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5">', '<svg class="burst" id="burst" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"></svg>\n            <svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5">')
+rep("    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }", "    window.dispatchEvent(new Event('nevio-rescore'));\n    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }")
 
 # ---------- footer: the horizon ----------
 rep('<footer class="site-foot">', '''<div class="horizon" aria-hidden="true"><img class="sky-day" src="img/sky/clouds-day.webp" width="1280" height="758" alt="" loading="lazy"><img class="sky-night" src="img/sky/clouds-night.webp" width="1280" height="758" alt="" loading="lazy"><i class="crescent"></i></div>
 <footer class="site-foot">''')
 m = re.search(r'(<p>Dermoscopic photos via the ISIC Archive.*?</p>)', s, re.S)
-s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, recolored: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Gray\'s Anatomy (1918); Sidney Hall, Urania\'s Mirror (1824); John Constable, cloud study; Hubble Ultra Deep Field, NASA, ESA, and the HUDF Team.</p>', 1)
+s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, recolored: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray\'s Anatomy (1918); Sidney Hall, Urania\'s Mirror (1824); John Constable, cloud study; Hubble Ultra Deep Field, NASA, ESA, and the HUDF Team.</p>', 1)
 
 # ---------- labels: the toggle swaps the sky ----------
 s = s.replace('data-theme-toggle aria-pressed="false">Light mode</button>', 'data-theme-toggle aria-pressed="false">Night sky</button>')

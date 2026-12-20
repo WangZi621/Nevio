@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-849Yc0rjrdJTau/OJsdMr8oDlNERYNJLCBYxWBN3fek=' 'sha256-JDBiXSwWlx/fwaDh8UYNl49gehAnRmH1EPW0DLO+QB4=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-849Yc0rjrdJTau/OJsdMr8oDlNERYNJLCBYxWBN3fek=' 'sha256-ARPa6nz0VDQJN+t3LPUhtM0B0igPkuTg0MruKPS1bJU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -937,14 +937,23 @@ html:not([data-theme="light"]) .sky .sky-night { opacity: 0.75; }
 .room figcaption { position: absolute; right: 0; bottom: 18%; font-size: 12px; color: var(--muted); max-width: 12em; text-align: right; }
 @media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 72px; } .room::before { inset: 0 0 32px; } .room i { width: 70%; } .room .room-edge { bottom: 18px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: -18px; max-width: none; text-align: center; } }
 
-/* Layer by layer: skin has layers too */
-.plate-skin { margin-top: 40px; grid-template-columns: 240px minmax(0, 1fr); align-items: end; gap: 20px; }
-.plate-skin i { aspect-ratio: 500 / 566; }
+/* Each section's heading carries one engraving, the way an atlas plate carries its figure */
+.sec-head .plate-head { grid-column: 2; justify-self: end; grid-template-columns: 210px minmax(0, 1fr); align-items: end; gap: 20px; width: min(100%, 34em); margin-top: 8px; }
+.plate-head i { width: 210px; }
+.plate-head figcaption { font-size: 13px; line-height: 1.45; }
+.plate-pilot { margin-top: 36px; grid-template-columns: minmax(0, 1fr); max-width: 30em; }
+.plate-pilot i { width: 100%; }
+@media (max-width: 900px) { .sec-head .plate-head { grid-column: auto; justify-self: start; grid-template-columns: 140px minmax(0, 1fr); } .plate-head i { width: 140px; } .plate-pilot i { width: 100%; } }
 
-/* The matchup reads as a star chart: Ursa Major behind the stage, very faint */
-.evidence { position: relative; }
-.evidence .vs-stage::after { content: ""; position: absolute; right: -6%; top: -10%; width: 60%; aspect-ratio: 1200 / 843; background: var(--ink); opacity: 0.07; -webkit-mask: url(img/sky/ursa-major.webp) center / contain no-repeat; mask: url(img/sky/ursa-major.webp) center / contain no-repeat; pointer-events: none; }
-.vs-stage { position: sticky; overflow: hidden; }
+/* How a pilot runs: the moon waxes step by step */
+.run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.3; transition: opacity 400ms var(--ease); }
+.run-steps li.on .run-n { opacity: 1; }
+
+/* The case: a burst of focus lines around the lens whenever a detail changes the score */
+.scope { position: relative; }
+.scope .burst { position: absolute; inset: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; z-index: 0; }
+.burst line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
+.scope-clip { z-index: 1; }
 
 /* Photos in duotone: ink and paper, true color under the pointer */
 .people .face, .event img { filter: url(#duo-day); }
@@ -975,6 +984,9 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
 @media (max-width: 640px) { .plate-skin { grid-template-columns: 140px minmax(0, 1fr); } }
 
 .room .room-in, .room .room-edge { white-space: nowrap; }
+
+/* Focus lines may run past the edges; the page never scrolls sideways */
+main { overflow-x: clip; }
 </style>
 </head>
 
@@ -1057,6 +1069,8 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
   <div class="wrap sec-head">
     <h2 class="h2" id="spec-h">Every lesion is scored across three categories</h2>
     <p class="lead">Melanoma, other skin cancer (basal and squamous cell carcinoma), or benign. Every photo below is biopsy-confirmed, and none was used to train the model. Select a photo to see how the model scores it.</p>
+  
+    <figure class="plate plate-head"><i style="--art:url(img/sky/cork.webp);aspect-ratio:900/830" aria-hidden="true"></i><figcaption>Cork cells, the first ever named, from Robert Hooke's Micrographia, 1665.</figcaption></figure>
   </div>
   <div class="wrap spec-layout">
     <div>
@@ -1098,6 +1112,7 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
               <canvas class="scope-eye" id="scope-eye" width="520" height="520" aria-hidden="true"></canvas>
               <span class="scope-sweep" id="scope-sweep"></span>
             </div>
+            <svg class="burst" id="burst" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"></svg>
             <svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5"><circle cx="50" cy="50" r="44.5" fill="none" style="stroke:var(--text)" stroke-opacity="0.25" stroke-width="0.4"/></svg>
           </figure>
           <div class="scope-bar">
@@ -1151,6 +1166,8 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
   <div class="wrap sec-head">
     <h2 class="h2" id="sites-h">Body site changes the melanoma score</h2>
     <p class="lead">The same photo and patient (65, female, looks like a mole), with only the body site changed. The melanoma score moves with the site but stays above the 27.8% cutoff everywhere.</p>
+  
+    <figure class="plate plate-head"><i style="--art:url(img/sky/ursa-major.webp);aspect-ratio:1200/843" aria-hidden="true"></i><figcaption>Star atlases mapped a figure in points, as a body map does. Ursa Major, from Urania's Mirror, 1824.</figcaption></figure>
   </div>
   <div class="wrap sites-grid">
     <div class="sites-figure">
@@ -1344,8 +1361,9 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
   <div class="wrap sec-head">
     <h2 class="h2" id="inside-h">What the model sees, layer by layer</h2>
     <p class="lead">Follow the case photo through the image branch. Each square is one of the model's real feature maps: early layers keep edges and the ink marks, and deeper layers keep fewer, larger patterns. The attention module weighs the last layer's 1,792 maps.</p>
+  
+    <figure class="plate plate-head"><i style="--art:url(img/sky/skin-section.webp);aspect-ratio:500/566" aria-hidden="true"></i><figcaption>Skin is read in layers too. A section of skin from Gray's Anatomy, 1918.</figcaption></figure>
   </div>
-  <div class="wrap"><figure class="plate plate-skin"><i style="--art:url(img/sky/skin-section.webp)" aria-hidden="true"></i><figcaption>Skin is read in layers too. A section of skin from Gray's Anatomy, 1918, next to the model's own layers below.</figcaption></figure></div>
   <div class="layer-track" id="layer-track" tabindex="0" aria-label="Feature maps from each layer of the image branch, scroll sideways">
     <ol class="layer-row" id="layer-row"></ol>
   </div>
@@ -1386,11 +1404,11 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
   <div class="wrap">
     <h2 class="h2" id="runs-h">How a pilot runs</h2>
     <ol class="run-steps" id="run-steps">
-      <li><span class="run-n">1</span><h3>Request it</h3><p>Fill in the short form below. Taking part is free, with no commitment.</p></li>
-      <li><span class="run-n">2</span><h3>A short call</h3><p>We walk through Nevio on a sample case and answer your team's questions.</p></li>
-      <li><span class="run-n">3</span><h3>Setup and training</h3><p>We set up the app in person, train your staff, and lend your clinic a clip-on dermatoscope for the study.</p></li>
-      <li><span class="run-n">4</span><h3>Use it in visits</h3><p>Clinicians use Nevio during routine visits and make every decision. Photos stay on the clinic's device.</p></li>
-      <li><span class="run-n">5</span><h3>A summary</h3><p>At the end, you get a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></li>
+      <li><span class="run-n" style="--art:url(img/sky/phase-1.webp)"><span class="vh">Step 1</span></span><h3>Request it</h3><p>Fill in the short form below. Taking part is free, with no commitment.</p></li>
+      <li><span class="run-n" style="--art:url(img/sky/phase-2.webp)"><span class="vh">Step 2</span></span><h3>A short call</h3><p>We walk through Nevio on a sample case and answer your team's questions.</p></li>
+      <li><span class="run-n" style="--art:url(img/sky/phase-3.webp)"><span class="vh">Step 3</span></span><h3>Setup and training</h3><p>We set up the app in person, train your staff, and lend your clinic a clip-on dermatoscope for the study.</p></li>
+      <li><span class="run-n" style="--art:url(img/sky/phase-4.webp)"><span class="vh">Step 4</span></span><h3>Use it in visits</h3><p>Clinicians use Nevio during routine visits and make every decision. Photos stay on the clinic's device.</p></li>
+      <li><span class="run-n" style="--art:url(img/sky/phase-5.webp)"><span class="vh">Step 5</span></span><h3>A summary</h3><p>At the end, you get a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></li>
     </ol>
   </div>
 </section>
@@ -1401,6 +1419,7 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
       <h2 class="h2" id="pilot-h">Request a free research pilot</h2>
       <p class="lead">Open to primary care practices and community health centers in southeastern Pennsylvania, starting in 2027. There is no cost to take part.</p>
       <p class="pilot-email">Prefer email? Write to <a href="mailto:hello@nevio.systems?subject=Nevio%20pilot">hello@nevio.systems</a> and we'll reply. Or <a href="demo.html">try the model live</a> first.</p>
+      <figure class="plate plate-head plate-pilot"><i style="--art:url(img/sky/hevelius-sky.webp);aspect-ratio:2/1" aria-hidden="true"></i><figcaption>From Johannes Hevelius's Selenographia, 1647, an early atlas of the spots on the moon.</figcaption></figure>
     </div>
 
     <div class="form-card">
@@ -1466,7 +1485,7 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
       <div>
         <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
         <p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p>
-        <p class="art-credits">Art in the public domain, recolored: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Gray's Anatomy (1918); Sidney Hall, Urania's Mirror (1824); John Constable, cloud study; Hubble Ultra Deep Field, NASA, ESA, and the HUDF Team.</p>
+        <p class="art-credits">Art in the public domain, recolored: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray's Anatomy (1918); Sidney Hall, Urania's Mirror (1824); John Constable, cloud study; Hubble Ultra Deep Field, NASA, ESA, and the HUDF Team.</p>
       </div>
       <div>
         <p>Questions? Use the <a href="#pilot">pilot request form</a> or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
@@ -1665,6 +1684,24 @@ window.addEventListener('resize', () => { if (gl) gl.size(); });
   window.addEventListener('nevio-entered', () => lines.forEach((l, i) => l.animate([{ strokeDashoffset: l._len }, { strokeDashoffset: 0 }], { duration: 700, delay: 80 + (i * 37 % 520), easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' })), { once: true });
 })();
 
+// ---- the case: whenever a detail changes the score, focus lines burst in around the lens and fade ----
+(() => {
+  const svg = $('#burst'); if (!svg) return;
+  const rnd = (i, k) => { const x = Math.sin(i * 57.3 + k * 199.1) * 43758.5453; return x - Math.floor(x); };
+  const N = 90, out = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + (rnd(i, 1) - 0.5) * 0.06, r1 = 48 + rnd(i, 2) * 4, r2 = 60 + rnd(i, 3) ** 0.8 * 26;
+    out.push(`<line x1="${(Math.cos(a) * r2).toFixed(1)}" y1="${(Math.sin(a) * r2).toFixed(1)}" x2="${(Math.cos(a) * r1).toFixed(1)}" y2="${(Math.sin(a) * r1).toFixed(1)}"/>`);
+  }
+  svg.innerHTML = out.join('');
+  const lines = [...svg.children];
+  window.addEventListener('nevio-rescore', () => {
+    if (reduce.matches || !svg.animate) return;
+    lines.forEach((l, i) => l.animate([{ opacity: 0, transform: 'scale(1.12)' }, { opacity: 0.25 + rnd(i, 4) * 0.6, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(0.98)' }],
+      { duration: 900, delay: (i * 13) % 160, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }));
+  });
+})();
+
 // ---- intro, once a visit: a scan line sweeps across and acquires the mark, which flies to the header ----
 const intro = $('#intro'), brandMark = $('.site-head .brand svg'), brandWord = $('.site-head .brand span');
 function enterHero() {
@@ -1858,6 +1895,7 @@ function showStep(i) {
   prevStep = i;
   if (!first && !reduce.matches && sweep.animate) {
     // The model rescores: a scan line passes over the photo.
+    window.dispatchEvent(new Event('nevio-rescore'));
     sweep.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${scope.querySelector('.scope-clip').offsetWidth}px)`, opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 640, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
   }
   const apply = () => { verdict.dataset.tone = c.tone; $('#v-word').textContent = c.word; $('#v-why').textContent = c.why; };
