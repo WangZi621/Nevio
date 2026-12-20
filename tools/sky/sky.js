@@ -106,3 +106,22 @@ window.addEventListener('resize', () => { if (gl) gl.size(); });
   });
 })();
 
+// ---- the matchup: each new rival brings a burst of focus lines behind the big figure ----
+(() => {
+  const svg = $('#vs-lines'); if (!svg) return;
+  const rnd = (i, k) => { const x = Math.sin(i * 33.7 + k * 151.9) * 43758.5453; return x - Math.floor(x); };
+  const N = 70, out = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + (rnd(i, 1) - 0.5) * 0.08, c = Math.cos(a), s = Math.sin(a);
+    const k1 = 1 + rnd(i, 2) * 0.12, k2 = 1.35 + rnd(i, 3) ** 0.8 * 0.75;
+    out.push(`<line x1="${(c * 44 * k2).toFixed(1)}" y1="${(s * 28 * k2).toFixed(1)}" x2="${(c * 44 * k1).toFixed(1)}" y2="${(s * 28 * k1).toFixed(1)}"/>`);
+  }
+  svg.innerHTML = out.join('');
+  const lines = [...svg.children];
+  window.addEventListener('nevio-vs', () => {
+    if (reduce.matches || !svg.animate) return;
+    lines.forEach((l, i) => l.animate([{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 0.3 + rnd(i, 4) * 0.55, transform: 'scale(1)', offset: 0.28 }, { opacity: 0, transform: 'scale(0.97)' }],
+      { duration: 850, delay: (i * 11) % 140, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }));
+  });
+})();
+

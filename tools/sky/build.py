@@ -125,6 +125,10 @@ s = s[:i] + """      // A star per cell: bigger and brighter where the letter is
       const tw = near > 0.05 ? Math.random() * near : 0, rr = (0.3 + c * 0.85 + tw * 1.3) * (CW / 9) * 1.7;
       ctx.fillStyle = near > 0.06 ? `rgba(${HOT}, ${(0.45 + 0.55 * near).toFixed(2)})` : `rgba(${COOL}, ${(0.22 + c * 0.62).toFixed(2)})`;
       ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 6.2832); ctx.fill();""" + s[j:]
+# ---------- the matchup: focus lines burst behind the big figure on every pick ----------
+rep('<p class="vs-big"><b><span id="vs-num">', '<p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">')
+rep("    stage.dataset.mode = v.mode;\n", "    stage.dataset.mode = v.mode;\n    window.dispatchEvent(new Event('nevio-vs'));\n")
+
 # ---------- CSP: hash the inline scripts again ----------
 scripts = re.findall(r'<script>(.*?)</script>', s, re.S)
 hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(x.encode()).digest()).decode() + "'" for x in scripts]

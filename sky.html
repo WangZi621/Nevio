@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-849Yc0rjrdJTau/OJsdMr8oDlNERYNJLCBYxWBN3fek=' 'sha256-ARPa6nz0VDQJN+t3LPUhtM0B0igPkuTg0MruKPS1bJU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-849Yc0rjrdJTau/OJsdMr8oDlNERYNJLCBYxWBN3fek=' 'sha256-CCo+AxEKZrQOYQdJIw2po82bhA/G4/Kgf/ue7Ql3xDg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -987,6 +987,11 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
 
 /* Focus lines may run past the edges; the page never scrolls sideways */
 main { overflow-x: clip; }
+
+/* The matchup: manga focus lines flash behind the big figure each time a rival is picked */
+.vs-big b { position: relative; display: inline-block; width: max-content; isolation: isolate; }
+.vs-lines { position: absolute; left: 50%; top: 50%; width: 260%; height: auto; aspect-ratio: 200 / 120; transform: translate(-50%, -50%); overflow: visible; z-index: -1; pointer-events: none; }
+.vs-lines line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
 </style>
 </head>
 
@@ -1331,7 +1336,7 @@ main { overflow-x: clip; }
         <button type="button" data-vs="derm" aria-pressed="false"><span class="n">Dermatologists</span><small>Cancers caught with a dermatoscope</small><b>82% vs 78%</b></button>
       </div>
       <div class="vs-stage" id="vs-stage" data-mode="pairs">
-        <p class="vs-big"><b><span id="vs-num">56</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than ADAE, the AI that won the ISIC 2020 challenge</span></p>
+        <p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">56</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than ADAE, the AI that won the ISIC 2020 challenge</span></p>
         <div class="vs-grids" aria-hidden="true">
           <figure class="vs-grid us"><figcaption><b>Nevio</b><span id="vs-us-cap">8 mix-ups, AUC 0.92</span></figcaption><div class="vs-array" id="vs-us"></div></figure>
           <figure class="vs-grid them"><figcaption><b id="vs-them">ADAE</b><span id="vs-them-cap">18 mix-ups, AUC 0.82</span></figcaption><div class="vs-array" id="vs-th"></div></figure>
@@ -1699,6 +1704,25 @@ window.addEventListener('resize', () => { if (gl) gl.size(); });
     if (reduce.matches || !svg.animate) return;
     lines.forEach((l, i) => l.animate([{ opacity: 0, transform: 'scale(1.12)' }, { opacity: 0.25 + rnd(i, 4) * 0.6, transform: 'scale(1)', offset: 0.3 }, { opacity: 0, transform: 'scale(0.98)' }],
       { duration: 900, delay: (i * 13) % 160, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }));
+  });
+})();
+
+// ---- the matchup: each new rival brings a burst of focus lines behind the big figure ----
+(() => {
+  const svg = $('#vs-lines'); if (!svg) return;
+  const rnd = (i, k) => { const x = Math.sin(i * 33.7 + k * 151.9) * 43758.5453; return x - Math.floor(x); };
+  const N = 70, out = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + (rnd(i, 1) - 0.5) * 0.08, c = Math.cos(a), s = Math.sin(a);
+    const k1 = 1 + rnd(i, 2) * 0.12, k2 = 1.35 + rnd(i, 3) ** 0.8 * 0.75;
+    out.push(`<line x1="${(c * 44 * k2).toFixed(1)}" y1="${(s * 28 * k2).toFixed(1)}" x2="${(c * 44 * k1).toFixed(1)}" y2="${(s * 28 * k1).toFixed(1)}"/>`);
+  }
+  svg.innerHTML = out.join('');
+  const lines = [...svg.children];
+  window.addEventListener('nevio-vs', () => {
+    if (reduce.matches || !svg.animate) return;
+    lines.forEach((l, i) => l.animate([{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 0.3 + rnd(i, 4) * 0.55, transform: 'scale(1)', offset: 0.28 }, { opacity: 0, transform: 'scale(0.97)' }],
+      { duration: 850, delay: (i * 11) % 140, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }));
   });
 })();
 
@@ -2651,6 +2675,7 @@ $('#fb-copy').addEventListener('click', () => {
     const v = VS[id];
     $$('#vs .vs-pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vs === id)));
     stage.dataset.mode = v.mode;
+    window.dispatchEvent(new Event('nevio-vs'));
     tween($('#vs-num'), v.num, 700, 0);
     $('#vs-unit').textContent = v.unit; $('#vs-what').textContent = v.what; $('#vs-note').textContent = v.note;
     if (v.mode !== 'gains') {

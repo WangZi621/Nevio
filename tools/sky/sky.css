@@ -145,3 +145,8 @@ html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
 
 /* Focus lines may run past the edges; the page never scrolls sideways */
 main { overflow-x: clip; }
+
+/* The matchup: manga focus lines flash behind the big figure each time a rival is picked */
+.vs-big b { position: relative; display: inline-block; width: max-content; isolation: isolate; }
+.vs-lines { position: absolute; left: 50%; top: 50%; width: 260%; height: auto; aspect-ratio: 200 / 120; transform: translate(-50%, -50%); overflow: visible; z-index: -1; pointer-events: none; }
+.vs-lines line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
