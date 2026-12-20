@@ -1,152 +1,193 @@
 
-/* ================= Sky theme =================
-   Blue ink on white paper by day, a starfield by night; the toggle swaps the sky.
-   World: the old instruments of looking closely (Galileo's moon, Hooke's microscope, star atlases),
-   because reading a mole map is a lot like reading the sky. Thin solid lines, one ink, one lens. */
-:root {
-  --ground: #050C28; --raised: #0A1538; --raised-2: #101D4A;
-  --line: rgba(214, 226, 255, 0.11); --line-2: rgba(214, 226, 255, 0.22);
-  --text: #EEF3FF; --text-2: #B3C0E3; --muted: #8B99C2;
-  --lime: #EEF3FF; --lime-hi: #FFFFFF; --lime-ink: #0A1538;
-  --teal: #7FB0FF; --teal-deep: #1E3FB4; --amber: #CFE0FF;
-  --att-0: #081030; --att-1: #14287A; --att-2: #2147D6; --att-3: #5B8DEF; --att-4: #B0CDFA; --att-5: #FFFFFF;
-  --urgent: #FF7B6E; --review: #F5B342; --routine: #4CC9A0;
-  --accent-text: #A9C4FF; --focus: #A9C4FF; --btn-ring: transparent;
-  --head-bg: rgba(5, 12, 40, 0.86); --menu-bg: rgba(5, 12, 40, 0.97); --tag-bg: rgba(5, 12, 40, 0.78); --toast-bg: rgba(10, 21, 56, 0.96);
-  --card-a: #0C1840; --card-b: #0A1538; --track-off: #22305E; --option-bg: #101D4A; --disabled: #2A3866;
-  --ascii: 157, 187, 255; --ascii-hot: 255, 255, 255;
-  --display: #071034; --ink: #D4E2FF; --paper: #0A1538;
+/* =====================================================================
+   Nevio design system v3, "Open sky"
+   Paper and sky by day, from the first screen to the footer's dusk.
+   Art is content: one public-domain masterwork per chapter, labelled like a museum wall.
+   The model's data is drawn in cobalt ink on paper. One emblem: the medallion.
+   Full system: DESIGN-SKY.md.
+   ===================================================================== */
+:root, html[data-theme="light"] {
+  /* Paper and sky */
+  --paper: #FFFFFF; --mist: #F4F8FC; --sky: #E6EFF9; --jasper: #9DB9E0;
+  /* Ink */
+  --ink: #1C2A47; --ink-2: #4A5877; --ink-3: #6F7D9C;
+  /* The one action color, and its deep shade for text */
+  --cobalt: #2A52B5; --cobalt-deep: #1E3E8E; --cobalt-wash: #DCE7F7;
+  /* Triage, only on results and always with their words. No orange. */
+  --urgent: #B23B35; --review: #2B7887; --routine: #4D8660;
+  /* Dusk, for the footer only */
+  --dusk-1: #1E3567; --dusk-2: #3E5F9C;
+
+  /* Legacy names the page's components use, mapped onto the system */
+  --ground: var(--paper); --raised: var(--mist); --raised-2: var(--sky);
+  --line: rgba(28, 42, 71, 0.11); --line-2: rgba(28, 42, 71, 0.22);
+  --text: var(--ink); --text-2: var(--ink-2); --muted: var(--ink-3);
+  --lime: var(--cobalt); --lime-hi: var(--cobalt-deep); --lime-ink: #FFFFFF;
+  --teal: var(--cobalt); --teal-deep: var(--sky); --amber: var(--cobalt);
+  --att-0: #F4F8FC; --att-1: #D2E0F4; --att-2: #9DB9E0; --att-3: #5C83C8; --att-4: #2A52B5; --att-5: #1E3E8E;
+  --accent-text: var(--cobalt); --focus: var(--cobalt); --btn-ring: transparent;
+  --head-bg: rgba(255, 255, 255, 0.9); --menu-bg: rgba(255, 255, 255, 0.98); --tag-bg: rgba(255, 255, 255, 0.9); --toast-bg: rgba(255, 255, 255, 0.97);
+  --card-a: #FFFFFF; --card-b: var(--mist); --track-off: #D6E2F2; --option-bg: #FFFFFF; --disabled: #D6E2F2;
+  --ascii: 220, 232, 252; --ascii-hot: 255, 255, 255;
+  --display: var(--mist); --ink-art: var(--cobalt);
+
+  /* Type: one family, Host Grotesk, light at display sizes */
+  --fs-display: clamp(46px, 6.4vw, 96px);
+  --fs-h2: clamp(36px, 4.2vw, 60px);
+  --fs-h3: 22px;
+  --fs-lead: clamp(18px, 1.3vw, 20px);
+  --fs-small: 14px;
+  --fs-label: 13px;
+
+  /* Space and shape */
+  --section: clamp(104px, 11vw, 168px);
   --radius: 2px;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
-html[data-theme="light"] {
-  --ground: #FFFFFF; --raised: #F5F8FE; --raised-2: #EBF2FC;
-  --line: rgba(20, 40, 122, 0.13); --line-2: rgba(20, 40, 122, 0.26);
-  --text: #0E1C52; --text-2: #34447C; --muted: #5A6995;
-  --lime: #2147D6; --lime-hi: #1A3BBB; --lime-ink: #FFFFFF;
-  --teal: #2147D6; --teal-deep: #CFE0F7; --amber: #2147D6;
-  --urgent: #C42E22; --review: #8F5E00; --routine: #0B7A57;
-  --accent-text: #2147D6; --focus: #2147D6; --btn-ring: transparent;
-  --head-bg: rgba(255, 255, 255, 0.88); --menu-bg: rgba(255, 255, 255, 0.98); --tag-bg: rgba(255, 255, 255, 0.86); --toast-bg: rgba(255, 255, 255, 0.97);
-  --card-a: #FFFFFF; --card-b: #F7FAFE; --track-off: #D5E1F3; --option-bg: #FFFFFF; --disabled: #D5E1F3;
-  --ascii: 33, 71, 214; --ascii-hot: 14, 28, 82;
-  --ink: #1B3399; --paper: #FFFFFF;
-}
-html { scrollbar-color: var(--line-2) var(--ground); }
-::selection { background: var(--accent-text); color: var(--ground); }
+html { background: var(--paper); scrollbar-color: var(--jasper) var(--paper); }
+body { background: var(--paper); color: var(--ink); font-size: 17px; line-height: 1.65; }
+::selection { background: var(--cobalt-wash); color: var(--ink); }
+h1, h2, .h2, .hero h1, .statement { font-weight: 400; }
+.h2 { letter-spacing: -0.03em; line-height: 1.04; }
+.hero h1 { font-size: var(--fs-display); line-height: 0.98; letter-spacing: -0.042em; }
+.lead { color: var(--ink-2); }
+a { text-decoration-color: color-mix(in srgb, var(--cobalt) 40%, transparent); }
+#scan, .ruler { display: none !important; }
 
-/* The starfield: one fixed canvas, printed faint by day and lit by night */
-#scan { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
-
-/* Thin solid lines: every section opens on a full-width rule, like plates in an atlas */
+/* Rules: every chapter opens on a hairline, like a page in a catalogue */
 main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
-.recog { border-block: 1px solid var(--line); }
 
-/* Controls: crisp, nearly square */
-.btn { border-radius: var(--radius); height: 50px; }
-.btn-ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text); }
-@media (hover: hover) { .btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--accent-text); background: transparent; } }
-.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast, .layer-maps, .seg, .seg button, .spec-view, .pnet-pick button, .people .face, .event img { border-radius: 3px; }
-.limits, .vs-stage, .pnet-panel, .spec-read, .form-card { box-shadow: inset 0 0 0 1px var(--line-2); }
+/* ----- Header ----- */
+.site-head { border-bottom: 1px solid transparent; transition: border-color 300ms ease, background-color 300ms ease; }
+.site-head.is-solid { border-bottom-color: var(--line); }
+.brand span { font-weight: 600; letter-spacing: -0.03em; }
 
-/* ----- Hero: the sky, and one lens with focus lines converging on it ----- */
-.hero { display: block; min-height: 100svh; overflow: clip; }
+/* ----- Buttons: cobalt, nearly square ----- */
+.btn { border-radius: var(--radius); height: 50px; padding: 0 26px; font-weight: 500; }
+.btn-led { background: var(--cobalt); color: #FFFFFF; box-shadow: none; }
+@media (hover: hover) { .btn-led:hover { background: var(--cobalt-deep); } }
+.btn-ghost { background: rgba(255, 255, 255, 0.7); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+@media (hover: hover) { .btn-ghost:hover { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--cobalt); } }
+
+/* ----- Surfaces: paper panels with one hairline, no shadows, no dark screens ----- */
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast { border-radius: var(--radius); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
+.spec-view, .layer-maps, .pnet-pick button, .seg, .seg button, .people .face, .event img { border-radius: var(--radius); }
+.spec-view { background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
+.layer-maps { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.pn-strip canvas, .pn-cat canvas { background: var(--mist); }
+.seg { background: var(--mist); }
+.seg button[aria-pressed="true"] { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
+.track { background: var(--sky); }
+.fill { background: var(--jasper); }
+
+/* The case lens: the photo stays close to life; the model's view is cobalt ink laid over it */
+.scope:not(.no-eye) .scope-clip img { filter: grayscale(0.45) brightness(1.04) contrast(0.96); }
+.scope-eye { mix-blend-mode: multiply; opacity: 0.9; }
+.scope-clip { background: var(--paper); }
+.scope-sweep { background: var(--cobalt); }
+
+/* ----- Hero: Boudin's open sky, the headline on its calm side, one medallion lens ----- */
+.hero { position: relative; display: block; min-height: 100svh; overflow: clip; }
 .sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 700ms var(--ease); }
-.sky .sky-day { object-position: 60% 40%; -webkit-mask-image: linear-gradient(100deg, transparent 18%, #000 62%); mask-image: linear-gradient(100deg, transparent 18%, #000 62%); }
-.sky::after { content: ""; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(180deg, transparent, var(--ground)); }
-.sky .sky-night { opacity: 0; }
-html:not([data-theme="light"]) .sky .sky-day { opacity: 0; }
-html:not([data-theme="light"]) .sky .sky-night { opacity: 0.75; }
-.sky .sky-night { -webkit-mask-image: linear-gradient(100deg, rgba(0,0,0,.25) 20%, #000 62%); mask-image: linear-gradient(100deg, rgba(0,0,0,.25) 20%, #000 62%); }
-.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 24px); padding-bottom: 72px; }
+.sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.sky::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 34%, rgba(255, 255, 255, 0) 62%),
+  linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, var(--paper) 100%); }
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 24px); padding-bottom: 88px; }
 .hero-top { padding-top: 0; }
-.hero h1 { max-width: 11.5em; }
+.hero h1 { max-width: 11em; color: var(--ink); }
 .hero-row { flex-direction: column; align-items: flex-start; gap: 28px; }
-.hero-sub { color: var(--text-2); }
-.hero-foot { position: absolute; left: 0; right: 0; bottom: 20px; z-index: 1; font-size: 12px; color: var(--muted); }
-.lens-plate { position: relative; margin: 0; justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
+.hero-sub { color: var(--ink-2); max-width: 30em; }
+.hero-foot { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 1; display: flex; justify-content: space-between; gap: 16px; font-size: var(--fs-label); color: var(--ink-3); }
+.hero-foot .label { text-align: right; }
+.lens-plate { position: relative; margin: 0; justify-self: center; width: min(100%, 500px); aspect-ratio: 1; }
 .speed { position: absolute; inset: -34%; width: 168%; height: 168%; overflow: visible; pointer-events: none; }
-.speed line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.lens { position: absolute; inset: 18%; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--accent-text), 0 0 0 10px var(--ground), 0 0 0 11px var(--line-2); overflow: hidden; }
-.lens .moon { position: absolute; inset: 3%; background: var(--ink); -webkit-mask: url(img/sky/moon.webp) center / contain no-repeat; mask: url(img/sky/moon.webp) center / contain no-repeat; transform: translate(var(--px, 0), var(--py, 0)) scale(1.04); transition: transform 600ms var(--ease); }
+.speed line { stroke: var(--paper); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.lens { position: absolute; inset: 18%; border-radius: 50%; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px var(--paper), 0 0 0 9px rgba(255, 255, 255, 0.55), 0 0 0 10px var(--paper); }
+.lens img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; transform: translate(var(--px, 0), var(--py, 0)); transition: transform 600ms var(--ease); }
 .lens-ring { position: absolute; inset: 14.5%; width: 71%; height: 71%; overflow: visible; pointer-events: none; }
-.lens-ring .ticks line { stroke: var(--accent-text); stroke-width: 0.25; }
-.lens-ring .ticks line.major { stroke-width: 0.45; }
-.lens-plate figcaption { position: absolute; left: 50%; bottom: -4%; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 3px 10px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--muted); }
+.lens-ring .ticks line { stroke: var(--paper); stroke-width: 0.3; }
+.lens-ring .ticks line.major { stroke-width: 0.5; }
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding-top: calc(var(--head) + 28px); }
-  .lens-plate { width: min(78vw, 360px); margin-top: 12px; }
-  .sky .sky-day { -webkit-mask-image: linear-gradient(180deg, transparent 30%, #000 75%); mask-image: linear-gradient(180deg, transparent 30%, #000 75%); }
-  .hero-foot { position: static; padding-top: 0; padding-bottom: 28px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding-top: calc(var(--head) + 28px); padding-bottom: 40px; }
+  .sky::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.1) 75%, var(--paper) 100%); }
+  .lens-plate { width: min(76vw, 340px); margin-top: 8px; }
+  .hero-foot { position: static; flex-direction: column; padding-bottom: 24px; }
+  .hero-foot .label { text-align: left; }
 }
 
-/* ----- Plates: public-domain engravings, printed in the page's own ink ----- */
+/* ----- Museum labels: every artwork says what it is, quietly ----- */
+.label { font-size: var(--fs-label); line-height: 1.45; color: var(--ink-3); }
+.label b { font-weight: 500; color: var(--ink-2); }
+
+/* ----- Sky bands: a full-width painting between chapters ----- */
+.band-art { position: relative; margin: 0; height: clamp(220px, 34vw, 460px); overflow: hidden; border-top: 1px solid var(--line); }
+.band-art img { position: absolute; left: 0; width: 100%; height: 124%; top: -12%; object-fit: cover; transform: translateY(calc(var(--bp, 0) * 1px)); will-change: transform; }
+.band-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--paper) 0%, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, 0) 78%, var(--paper) 100%); pointer-events: none; }
+.band-art figcaption { position: absolute; z-index: 1; right: max(var(--side), calc((100vw - var(--max)) / 2)); bottom: 18px; max-width: 26em; padding: 4px 10px; background: rgba(255, 255, 255, 0.86); text-align: right; }
+
+/* ----- Plates: an engraving or relief under a chapter's heading ----- */
 .plate { margin: 0; display: grid; gap: 10px; justify-items: start; }
-.plate i { display: block; width: 100%; background: var(--ink); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
-.plate figcaption { font-size: 12px; color: var(--muted); max-width: 30em; }
-
-/* Privacy: Hooke's microscope inside the room's boundary */
-.room { position: relative; display: grid; place-items: center; margin: 64px auto 8px; width: min(100% - 2 * var(--side), 640px); aspect-ratio: 1.6; }
-.room::before { content: ""; position: absolute; inset: 0 12%; border-radius: 50%; border: 1px dashed var(--accent-text); }
-.room i { position: relative; width: 52%; aspect-ratio: 0.9; background: var(--ink); -webkit-mask: url(img/sky/hooke.webp) center / contain no-repeat; mask: url(img/sky/hooke.webp) center / contain no-repeat; }
-.room .room-in, .room .room-edge { position: absolute; font-size: 12px; color: var(--text-2); padding: 3px 9px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); border-radius: 2px; }
-.room .room-in { top: 10%; left: 50%; transform: translateX(-50%); }
-.room .room-edge { bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-text); }
-.room figcaption { position: absolute; right: 0; bottom: 18%; font-size: 12px; color: var(--muted); max-width: 12em; text-align: right; }
-@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 72px; } .room::before { inset: 0 0 32px; } .room i { width: 70%; } .room .room-edge { bottom: 18px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: -18px; max-width: none; text-align: center; } }
-
-/* Each section's heading carries one engraving, the way an atlas plate carries its figure */
-.sec-head .plate-head { grid-column: 2; justify-self: end; grid-template-columns: 210px minmax(0, 1fr); align-items: end; gap: 20px; width: min(100%, 34em); margin-top: 8px; }
-.plate-head i { width: 210px; }
-.plate-head figcaption { font-size: 13px; line-height: 1.45; }
+.plate i { display: block; width: 100%; background: var(--ink-art); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
+.sec-head .plate-head { grid-column: 2; justify-self: end; grid-template-columns: 200px minmax(0, 1fr); align-items: end; gap: 20px; width: min(100%, 34em); margin-top: 8px; }
+.plate-head i, .plate-head img { width: 200px; }
+.plate-head figcaption { font-size: var(--fs-label); line-height: 1.45; color: var(--ink-3); }
 .plate-pilot { margin-top: 36px; grid-template-columns: minmax(0, 1fr); max-width: 30em; }
 .plate-pilot i { width: 100%; }
-@media (max-width: 900px) { .sec-head .plate-head { grid-column: auto; justify-self: start; grid-template-columns: 140px minmax(0, 1fr); } .plate-head i { width: 140px; } .plate-pilot i { width: 100%; } }
+.medallion { display: block; border-radius: 50%; }
+@media (max-width: 900px) { .sec-head .plate-head { grid-column: auto; justify-self: start; grid-template-columns: 132px minmax(0, 1fr); } .plate-head i, .plate-head img { width: 132px; } .plate-pilot i { width: 100%; } }
 
-/* How a pilot runs: the moon waxes step by step */
-.run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.3; transition: opacity 400ms var(--ease); }
+/* Privacy: Hooke's microscope inside the room's boundary */
+.room { position: relative; display: grid; place-items: center; margin: 64px auto 8px; width: min(100% - 2 * var(--side), 620px); aspect-ratio: 1.6; }
+.room::before { content: ""; position: absolute; inset: 0 12%; border-radius: 50%; border: 1px dashed var(--cobalt); }
+.room i { position: relative; width: 50%; aspect-ratio: 0.9; background: var(--ink-art); -webkit-mask: url(img/sky/hooke.webp) center / contain no-repeat; mask: url(img/sky/hooke.webp) center / contain no-repeat; }
+.room .room-in, .room .room-edge { position: absolute; font-size: var(--fs-label); color: var(--ink-2); padding: 3px 10px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--radius); white-space: nowrap; }
+.room .room-in { top: 10%; left: 50%; transform: translateX(-50%); }
+.room .room-edge { bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
+.room figcaption { position: absolute; right: 0; bottom: 18%; max-width: 12em; text-align: right; }
+@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 72px; } .room::before { inset: 0 0 32px; } .room i { width: 70%; } .room .room-edge { bottom: 18px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: -18px; max-width: none; text-align: center; } }
+
+/* How a pilot runs: Galileo's phases wax step by step */
+.run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink-art); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.28; transition: opacity 400ms var(--ease); }
 .run-steps li.on .run-n { opacity: 1; }
+.run-steps::after { background: var(--cobalt); }
 
-/* The case: a burst of focus lines around the lens whenever a detail changes the score */
+/* Speed lines: focus lines flash around the case lens and behind the matchup's figure */
 .scope { position: relative; }
 .scope .burst { position: absolute; inset: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; z-index: 0; }
-.burst line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
+.burst line, .vs-lines line { stroke: var(--cobalt); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
 .scope-clip { z-index: 1; }
+.vs-big b { position: relative; display: inline-block; width: max-content; isolation: isolate; font-weight: 400; color: var(--cobalt); }
+.vs-lines { position: absolute; left: 50%; top: 50%; width: 260%; height: auto; aspect-ratio: 200 / 120; transform: translate(-50%, -50%); overflow: visible; z-index: -1; pointer-events: none; }
+.vs-stage { overflow: hidden; }
+.vs-grid.us .vs-array i { background: var(--cobalt); }
+.vs-array i { background: var(--jasper); }
 
-/* Photos in duotone: ink and paper, true color under the pointer */
+/* Big figures: light weight, cobalt for the one that matters */
+.pn-gain b, .sites-read b, .freq { font-weight: 400; color: var(--cobalt); }
+
+/* Photos: duotone in ink and paper, true color under the pointer */
 .people .face, .event img { filter: url(#duo-day); }
-html:not([data-theme="light"]) .people .face, html:not([data-theme="light"]) .event img { filter: url(#duo-night); }
 @media (hover: hover) { .people li:hover .face, .event img:hover { filter: none; } }
 .people .face.live, .event img.live { filter: none; }
 
-/* ----- Footer: the horizon, with the wordmark set in stars ----- */
-.horizon { position: relative; height: clamp(160px, 22vw, 300px); overflow: hidden; border-top: 1px solid var(--line); }
-.horizon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transition: opacity 700ms var(--ease); }
-.horizon .sky-night { opacity: 0; }
-html:not([data-theme="light"]) .horizon .sky-day { opacity: 0; }
-html:not([data-theme="light"]) .horizon .sky-night { opacity: 1; }
-.horizon::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--ground) 0%, transparent 45%, transparent 70%, var(--ground) 100%); }
-.horizon .crescent { position: absolute; z-index: 1; right: max(var(--side), calc((100vw - var(--max)) / 2)); top: 18%; width: clamp(56px, 7vw, 96px); aspect-ratio: 1; background: var(--ink); -webkit-mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; }
-.site-foot { border-top: 0; }
+/* Body figures on paper */
+.fig-view .z { --skin-c: #FFFFFF; }
+.fig-view .hair { fill: var(--sky); }
+
+/* ----- Footer: the sky again, pale. Turner's clouds on blue paper, the wordmark set in white stars ----- */
+.horizon { display: none; }
+.site-foot { position: relative; isolation: isolate; background: linear-gradient(180deg, var(--paper) 0%, #E3EDF9 30%, #B9CFEB 100%); border-top: 0; overflow: hidden; }
+.site-foot::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(img/art/turner-clouds.webp) center 30% / cover no-repeat; opacity: 0.28; mix-blend-mode: luminosity; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 35%); mask-image: linear-gradient(180deg, transparent 0%, #000 35%); }
+.site-foot .wrap { padding-top: clamp(96px, 12vw, 176px); }
+.foot-grid { border-top-color: rgba(28, 42, 71, 0.16) !important; }
+.foot-crescent { position: absolute; z-index: 0; right: max(var(--side), calc((100vw - var(--max)) / 2)); top: 96px; width: clamp(56px, 6vw, 88px); aspect-ratio: 1; background: var(--cobalt); opacity: 0.85; -webkit-mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; }
 .art-credits { margin-top: 10px; }
 
-/* Sky swap: the new sky opens from the toggle */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { z-index: 2; }
-
-@media (prefers-reduced-motion: reduce) {
-  .lens .moon { transition: none; }
-}
-
-html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
-@media (max-width: 640px) { .plate-skin { grid-template-columns: 140px minmax(0, 1fr); } }
-
-.room .room-in, .room .room-edge { white-space: nowrap; }
-
-/* Focus lines may run past the edges; the page never scrolls sideways */
+/* Nothing scrolls sideways, whatever runs past the edges */
 main { overflow-x: clip; }
 
-/* The matchup: manga focus lines flash behind the big figure each time a rival is picked */
-.vs-big b { position: relative; display: inline-block; width: max-content; isolation: isolate; }
-.vs-lines { position: absolute; left: 50%; top: 50%; width: 260%; height: auto; aspect-ratio: 200 / 120; transform: translate(-50%, -50%); overflow: visible; z-index: -1; pointer-events: none; }
-.vs-lines line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .lens img { transition: none; } .band-art img { transform: none; } }
+
+/* Inside the footer, the tokens turn to dusk */
+.site-foot { --ascii: 255, 255, 255; --ascii-hot: 42, 82, 181; }

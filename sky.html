@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-849Yc0rjrdJTau/OJsdMr8oDlNERYNJLCBYxWBN3fek=' 'sha256-CCo+AxEKZrQOYQdJIw2po82bhA/G4/Kgf/ue7Ql3xDg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-BkUWxIvwvSsqGuqSekJV+F3kYh4LZ4ww7cuGjlnETow=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems","description":"Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. It reads a dermoscopic photo and up to 17 patient details and suggests how soon to refer. It is not FDA-cleared and does not diagnose.","address":{"@type":"PostalAddress","addressRegion":"PA","addressCountry":"US"},"award":["First place in Computer Science, 2026 Delaware Valley Science Fair","Paper accepted to IEEE HealthCom 2026","Awards and funding from Thermo Fisher Scientific, Johnson & Johnson, and Merck"],"knowsAbout":["Skin lesion triage","Dermoscopy","Melanoma","Basal cell carcinoma","Squamous cell carcinoma","Machine learning in medical imaging"]},{"@type":"WebSite","@id":"https://nevio.systems/#website","url":"https://nevio.systems/","name":"Nevio","publisher":{"@id":"https://nevio.systems/#org"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://nevio.systems/#webpage","url":"https://nevio.systems/","name":"Nevio | AI skin lesion triage for primary care clinics","description":"Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"primaryImageOfPage":"https://nevio.systems/img/og.jpg","inLanguage":"en","significantLink":["https://nevio.systems/research.html","https://nevio.systems/pilot.html","https://nevio.systems/about.html"]}]}</script>
-<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}var t=null;try{t=localStorage.getItem('nevio-sky');}catch(e){}if(t!=='night')document.documentElement.dataset.theme='light';document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
+<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}document.documentElement.dataset.theme='light';document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
 <style>
 @font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("assets/fonts/host-grotesk-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -841,165 +841,205 @@ button, summary, .btn { touch-action: manipulation; }
   .spinner { animation: none; }
 }
 
-/* ================= Sky theme =================
-   Blue ink on white paper by day, a starfield by night; the toggle swaps the sky.
-   World: the old instruments of looking closely (Galileo's moon, Hooke's microscope, star atlases),
-   because reading a mole map is a lot like reading the sky. Thin solid lines, one ink, one lens. */
-:root {
-  --ground: #050C28; --raised: #0A1538; --raised-2: #101D4A;
-  --line: rgba(214, 226, 255, 0.11); --line-2: rgba(214, 226, 255, 0.22);
-  --text: #EEF3FF; --text-2: #B3C0E3; --muted: #8B99C2;
-  --lime: #EEF3FF; --lime-hi: #FFFFFF; --lime-ink: #0A1538;
-  --teal: #7FB0FF; --teal-deep: #1E3FB4; --amber: #CFE0FF;
-  --att-0: #081030; --att-1: #14287A; --att-2: #2147D6; --att-3: #5B8DEF; --att-4: #B0CDFA; --att-5: #FFFFFF;
-  --urgent: #FF7B6E; --review: #F5B342; --routine: #4CC9A0;
-  --accent-text: #A9C4FF; --focus: #A9C4FF; --btn-ring: transparent;
-  --head-bg: rgba(5, 12, 40, 0.86); --menu-bg: rgba(5, 12, 40, 0.97); --tag-bg: rgba(5, 12, 40, 0.78); --toast-bg: rgba(10, 21, 56, 0.96);
-  --card-a: #0C1840; --card-b: #0A1538; --track-off: #22305E; --option-bg: #101D4A; --disabled: #2A3866;
-  --ascii: 157, 187, 255; --ascii-hot: 255, 255, 255;
-  --display: #071034; --ink: #D4E2FF; --paper: #0A1538;
+/* =====================================================================
+   Nevio design system v3, "Open sky"
+   Paper and sky by day, from the first screen to the footer's dusk.
+   Art is content: one public-domain masterwork per chapter, labelled like a museum wall.
+   The model's data is drawn in cobalt ink on paper. One emblem: the medallion.
+   Full system: DESIGN-SKY.md.
+   ===================================================================== */
+:root, html[data-theme="light"] {
+  /* Paper and sky */
+  --paper: #FFFFFF; --mist: #F4F8FC; --sky: #E6EFF9; --jasper: #9DB9E0;
+  /* Ink */
+  --ink: #1C2A47; --ink-2: #4A5877; --ink-3: #6F7D9C;
+  /* The one action color, and its deep shade for text */
+  --cobalt: #2A52B5; --cobalt-deep: #1E3E8E; --cobalt-wash: #DCE7F7;
+  /* Triage, only on results and always with their words. No orange. */
+  --urgent: #B23B35; --review: #2B7887; --routine: #4D8660;
+  /* Dusk, for the footer only */
+  --dusk-1: #1E3567; --dusk-2: #3E5F9C;
+
+  /* Legacy names the page's components use, mapped onto the system */
+  --ground: var(--paper); --raised: var(--mist); --raised-2: var(--sky);
+  --line: rgba(28, 42, 71, 0.11); --line-2: rgba(28, 42, 71, 0.22);
+  --text: var(--ink); --text-2: var(--ink-2); --muted: var(--ink-3);
+  --lime: var(--cobalt); --lime-hi: var(--cobalt-deep); --lime-ink: #FFFFFF;
+  --teal: var(--cobalt); --teal-deep: var(--sky); --amber: var(--cobalt);
+  --att-0: #F4F8FC; --att-1: #D2E0F4; --att-2: #9DB9E0; --att-3: #5C83C8; --att-4: #2A52B5; --att-5: #1E3E8E;
+  --accent-text: var(--cobalt); --focus: var(--cobalt); --btn-ring: transparent;
+  --head-bg: rgba(255, 255, 255, 0.9); --menu-bg: rgba(255, 255, 255, 0.98); --tag-bg: rgba(255, 255, 255, 0.9); --toast-bg: rgba(255, 255, 255, 0.97);
+  --card-a: #FFFFFF; --card-b: var(--mist); --track-off: #D6E2F2; --option-bg: #FFFFFF; --disabled: #D6E2F2;
+  --ascii: 220, 232, 252; --ascii-hot: 255, 255, 255;
+  --display: var(--mist); --ink-art: var(--cobalt);
+
+  /* Type: one family, Host Grotesk, light at display sizes */
+  --fs-display: clamp(46px, 6.4vw, 96px);
+  --fs-h2: clamp(36px, 4.2vw, 60px);
+  --fs-h3: 22px;
+  --fs-lead: clamp(18px, 1.3vw, 20px);
+  --fs-small: 14px;
+  --fs-label: 13px;
+
+  /* Space and shape */
+  --section: clamp(104px, 11vw, 168px);
   --radius: 2px;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
-html[data-theme="light"] {
-  --ground: #FFFFFF; --raised: #F5F8FE; --raised-2: #EBF2FC;
-  --line: rgba(20, 40, 122, 0.13); --line-2: rgba(20, 40, 122, 0.26);
-  --text: #0E1C52; --text-2: #34447C; --muted: #5A6995;
-  --lime: #2147D6; --lime-hi: #1A3BBB; --lime-ink: #FFFFFF;
-  --teal: #2147D6; --teal-deep: #CFE0F7; --amber: #2147D6;
-  --urgent: #C42E22; --review: #8F5E00; --routine: #0B7A57;
-  --accent-text: #2147D6; --focus: #2147D6; --btn-ring: transparent;
-  --head-bg: rgba(255, 255, 255, 0.88); --menu-bg: rgba(255, 255, 255, 0.98); --tag-bg: rgba(255, 255, 255, 0.86); --toast-bg: rgba(255, 255, 255, 0.97);
-  --card-a: #FFFFFF; --card-b: #F7FAFE; --track-off: #D5E1F3; --option-bg: #FFFFFF; --disabled: #D5E1F3;
-  --ascii: 33, 71, 214; --ascii-hot: 14, 28, 82;
-  --ink: #1B3399; --paper: #FFFFFF;
-}
-html { scrollbar-color: var(--line-2) var(--ground); }
-::selection { background: var(--accent-text); color: var(--ground); }
+html { background: var(--paper); scrollbar-color: var(--jasper) var(--paper); }
+body { background: var(--paper); color: var(--ink); font-size: 17px; line-height: 1.65; }
+::selection { background: var(--cobalt-wash); color: var(--ink); }
+h1, h2, .h2, .hero h1, .statement { font-weight: 400; }
+.h2 { letter-spacing: -0.03em; line-height: 1.04; }
+.hero h1 { font-size: var(--fs-display); line-height: 0.98; letter-spacing: -0.042em; }
+.lead { color: var(--ink-2); }
+a { text-decoration-color: color-mix(in srgb, var(--cobalt) 40%, transparent); }
+#scan, .ruler { display: none !important; }
 
-/* The starfield: one fixed canvas, printed faint by day and lit by night */
-#scan { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
-
-/* Thin solid lines: every section opens on a full-width rule, like plates in an atlas */
+/* Rules: every chapter opens on a hairline, like a page in a catalogue */
 main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
-.recog { border-block: 1px solid var(--line); }
 
-/* Controls: crisp, nearly square */
-.btn { border-radius: var(--radius); height: 50px; }
-.btn-ghost { background: transparent; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text); }
-@media (hover: hover) { .btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--accent-text); background: transparent; } }
-.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast, .layer-maps, .seg, .seg button, .spec-view, .pnet-pick button, .people .face, .event img { border-radius: 3px; }
-.limits, .vs-stage, .pnet-panel, .spec-read, .form-card { box-shadow: inset 0 0 0 1px var(--line-2); }
+/* ----- Header ----- */
+.site-head { border-bottom: 1px solid transparent; transition: border-color 300ms ease, background-color 300ms ease; }
+.site-head.is-solid { border-bottom-color: var(--line); }
+.brand span { font-weight: 600; letter-spacing: -0.03em; }
 
-/* ----- Hero: the sky, and one lens with focus lines converging on it ----- */
-.hero { display: block; min-height: 100svh; overflow: clip; }
+/* ----- Buttons: cobalt, nearly square ----- */
+.btn { border-radius: var(--radius); height: 50px; padding: 0 26px; font-weight: 500; }
+.btn-led { background: var(--cobalt); color: #FFFFFF; box-shadow: none; }
+@media (hover: hover) { .btn-led:hover { background: var(--cobalt-deep); } }
+.btn-ghost { background: rgba(255, 255, 255, 0.7); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+@media (hover: hover) { .btn-ghost:hover { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--cobalt); } }
+
+/* ----- Surfaces: paper panels with one hairline, no shadows, no dark screens ----- */
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast { border-radius: var(--radius); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
+.spec-view, .layer-maps, .pnet-pick button, .seg, .seg button, .people .face, .event img { border-radius: var(--radius); }
+.spec-view { background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
+.layer-maps { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+.pn-strip canvas, .pn-cat canvas { background: var(--mist); }
+.seg { background: var(--mist); }
+.seg button[aria-pressed="true"] { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
+.track { background: var(--sky); }
+.fill { background: var(--jasper); }
+
+/* The case lens: the photo stays close to life; the model's view is cobalt ink laid over it */
+.scope:not(.no-eye) .scope-clip img { filter: grayscale(0.45) brightness(1.04) contrast(0.96); }
+.scope-eye { mix-blend-mode: multiply; opacity: 0.9; }
+.scope-clip { background: var(--paper); }
+.scope-sweep { background: var(--cobalt); }
+
+/* ----- Hero: Boudin's open sky, the headline on its calm side, one medallion lens ----- */
+.hero { position: relative; display: block; min-height: 100svh; overflow: clip; }
 .sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 700ms var(--ease); }
-.sky .sky-day { object-position: 60% 40%; -webkit-mask-image: linear-gradient(100deg, transparent 18%, #000 62%); mask-image: linear-gradient(100deg, transparent 18%, #000 62%); }
-.sky::after { content: ""; position: absolute; inset: auto 0 0 0; height: 38%; background: linear-gradient(180deg, transparent, var(--ground)); }
-.sky .sky-night { opacity: 0; }
-html:not([data-theme="light"]) .sky .sky-day { opacity: 0; }
-html:not([data-theme="light"]) .sky .sky-night { opacity: 0.75; }
-.sky .sky-night { -webkit-mask-image: linear-gradient(100deg, rgba(0,0,0,.25) 20%, #000 62%); mask-image: linear-gradient(100deg, rgba(0,0,0,.25) 20%, #000 62%); }
-.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 24px); padding-bottom: 72px; }
+.sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.sky::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.72) 34%, rgba(255, 255, 255, 0) 62%),
+  linear-gradient(180deg, rgba(255, 255, 255, 0) 60%, var(--paper) 100%); }
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: center; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 24px); padding-bottom: 88px; }
 .hero-top { padding-top: 0; }
-.hero h1 { max-width: 11.5em; }
+.hero h1 { max-width: 11em; color: var(--ink); }
 .hero-row { flex-direction: column; align-items: flex-start; gap: 28px; }
-.hero-sub { color: var(--text-2); }
-.hero-foot { position: absolute; left: 0; right: 0; bottom: 20px; z-index: 1; font-size: 12px; color: var(--muted); }
-.lens-plate { position: relative; margin: 0; justify-self: center; width: min(100%, 520px); aspect-ratio: 1; }
+.hero-sub { color: var(--ink-2); max-width: 30em; }
+.hero-foot { position: absolute; left: 0; right: 0; bottom: 22px; z-index: 1; display: flex; justify-content: space-between; gap: 16px; font-size: var(--fs-label); color: var(--ink-3); }
+.hero-foot .label { text-align: right; }
+.lens-plate { position: relative; margin: 0; justify-self: center; width: min(100%, 500px); aspect-ratio: 1; }
 .speed { position: absolute; inset: -34%; width: 168%; height: 168%; overflow: visible; pointer-events: none; }
-.speed line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.lens { position: absolute; inset: 18%; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--accent-text), 0 0 0 10px var(--ground), 0 0 0 11px var(--line-2); overflow: hidden; }
-.lens .moon { position: absolute; inset: 3%; background: var(--ink); -webkit-mask: url(img/sky/moon.webp) center / contain no-repeat; mask: url(img/sky/moon.webp) center / contain no-repeat; transform: translate(var(--px, 0), var(--py, 0)) scale(1.04); transition: transform 600ms var(--ease); }
+.speed line { stroke: var(--paper); stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.lens { position: absolute; inset: 18%; border-radius: 50%; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px var(--paper), 0 0 0 9px rgba(255, 255, 255, 0.55), 0 0 0 10px var(--paper); }
+.lens img { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; transform: translate(var(--px, 0), var(--py, 0)); transition: transform 600ms var(--ease); }
 .lens-ring { position: absolute; inset: 14.5%; width: 71%; height: 71%; overflow: visible; pointer-events: none; }
-.lens-ring .ticks line { stroke: var(--accent-text); stroke-width: 0.25; }
-.lens-ring .ticks line.major { stroke-width: 0.45; }
-.lens-plate figcaption { position: absolute; left: 50%; bottom: -4%; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 3px 10px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--muted); }
+.lens-ring .ticks line { stroke: var(--paper); stroke-width: 0.3; }
+.lens-ring .ticks line.major { stroke-width: 0.5; }
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding-top: calc(var(--head) + 28px); }
-  .lens-plate { width: min(78vw, 360px); margin-top: 12px; }
-  .sky .sky-day { -webkit-mask-image: linear-gradient(180deg, transparent 30%, #000 75%); mask-image: linear-gradient(180deg, transparent 30%, #000 75%); }
-  .hero-foot { position: static; padding-top: 0; padding-bottom: 28px; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding-top: calc(var(--head) + 28px); padding-bottom: 40px; }
+  .sky::after { background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.75) 45%, rgba(255, 255, 255, 0.1) 75%, var(--paper) 100%); }
+  .lens-plate { width: min(76vw, 340px); margin-top: 8px; }
+  .hero-foot { position: static; flex-direction: column; padding-bottom: 24px; }
+  .hero-foot .label { text-align: left; }
 }
 
-/* ----- Plates: public-domain engravings, printed in the page's own ink ----- */
+/* ----- Museum labels: every artwork says what it is, quietly ----- */
+.label { font-size: var(--fs-label); line-height: 1.45; color: var(--ink-3); }
+.label b { font-weight: 500; color: var(--ink-2); }
+
+/* ----- Sky bands: a full-width painting between chapters ----- */
+.band-art { position: relative; margin: 0; height: clamp(220px, 34vw, 460px); overflow: hidden; border-top: 1px solid var(--line); }
+.band-art img { position: absolute; left: 0; width: 100%; height: 124%; top: -12%; object-fit: cover; transform: translateY(calc(var(--bp, 0) * 1px)); will-change: transform; }
+.band-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--paper) 0%, rgba(255, 255, 255, 0) 22%, rgba(255, 255, 255, 0) 78%, var(--paper) 100%); pointer-events: none; }
+.band-art figcaption { position: absolute; z-index: 1; right: max(var(--side), calc((100vw - var(--max)) / 2)); bottom: 18px; max-width: 26em; padding: 4px 10px; background: rgba(255, 255, 255, 0.86); text-align: right; }
+
+/* ----- Plates: an engraving or relief under a chapter's heading ----- */
 .plate { margin: 0; display: grid; gap: 10px; justify-items: start; }
-.plate i { display: block; width: 100%; background: var(--ink); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
-.plate figcaption { font-size: 12px; color: var(--muted); max-width: 30em; }
-
-/* Privacy: Hooke's microscope inside the room's boundary */
-.room { position: relative; display: grid; place-items: center; margin: 64px auto 8px; width: min(100% - 2 * var(--side), 640px); aspect-ratio: 1.6; }
-.room::before { content: ""; position: absolute; inset: 0 12%; border-radius: 50%; border: 1px dashed var(--accent-text); }
-.room i { position: relative; width: 52%; aspect-ratio: 0.9; background: var(--ink); -webkit-mask: url(img/sky/hooke.webp) center / contain no-repeat; mask: url(img/sky/hooke.webp) center / contain no-repeat; }
-.room .room-in, .room .room-edge { position: absolute; font-size: 12px; color: var(--text-2); padding: 3px 9px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--line); border-radius: 2px; }
-.room .room-in { top: 10%; left: 50%; transform: translateX(-50%); }
-.room .room-edge { bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-text); }
-.room figcaption { position: absolute; right: 0; bottom: 18%; font-size: 12px; color: var(--muted); max-width: 12em; text-align: right; }
-@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 72px; } .room::before { inset: 0 0 32px; } .room i { width: 70%; } .room .room-edge { bottom: 18px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: -18px; max-width: none; text-align: center; } }
-
-/* Each section's heading carries one engraving, the way an atlas plate carries its figure */
-.sec-head .plate-head { grid-column: 2; justify-self: end; grid-template-columns: 210px minmax(0, 1fr); align-items: end; gap: 20px; width: min(100%, 34em); margin-top: 8px; }
-.plate-head i { width: 210px; }
-.plate-head figcaption { font-size: 13px; line-height: 1.45; }
+.plate i { display: block; width: 100%; background: var(--ink-art); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }
+.sec-head .plate-head { grid-column: 2; justify-self: end; grid-template-columns: 200px minmax(0, 1fr); align-items: end; gap: 20px; width: min(100%, 34em); margin-top: 8px; }
+.plate-head i, .plate-head img { width: 200px; }
+.plate-head figcaption { font-size: var(--fs-label); line-height: 1.45; color: var(--ink-3); }
 .plate-pilot { margin-top: 36px; grid-template-columns: minmax(0, 1fr); max-width: 30em; }
 .plate-pilot i { width: 100%; }
-@media (max-width: 900px) { .sec-head .plate-head { grid-column: auto; justify-self: start; grid-template-columns: 140px minmax(0, 1fr); } .plate-head i { width: 140px; } .plate-pilot i { width: 100%; } }
+.medallion { display: block; border-radius: 50%; }
+@media (max-width: 900px) { .sec-head .plate-head { grid-column: auto; justify-self: start; grid-template-columns: 132px minmax(0, 1fr); } .plate-head i, .plate-head img { width: 132px; } .plate-pilot i { width: 100%; } }
 
-/* How a pilot runs: the moon waxes step by step */
-.run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.3; transition: opacity 400ms var(--ease); }
+/* Privacy: Hooke's microscope inside the room's boundary */
+.room { position: relative; display: grid; place-items: center; margin: 64px auto 8px; width: min(100% - 2 * var(--side), 620px); aspect-ratio: 1.6; }
+.room::before { content: ""; position: absolute; inset: 0 12%; border-radius: 50%; border: 1px dashed var(--cobalt); }
+.room i { position: relative; width: 50%; aspect-ratio: 0.9; background: var(--ink-art); -webkit-mask: url(img/sky/hooke.webp) center / contain no-repeat; mask: url(img/sky/hooke.webp) center / contain no-repeat; }
+.room .room-in, .room .room-edge { position: absolute; font-size: var(--fs-label); color: var(--ink-2); padding: 3px 10px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); border-radius: var(--radius); white-space: nowrap; }
+.room .room-in { top: 10%; left: 50%; transform: translateX(-50%); }
+.room .room-edge { bottom: -2px; left: 50%; transform: translateX(-50%); color: var(--cobalt); box-shadow: inset 0 0 0 1px var(--cobalt); }
+.room figcaption { position: absolute; right: 0; bottom: 18%; max-width: 12em; text-align: right; }
+@media (max-width: 640px) { .room { aspect-ratio: auto; padding: 56px 0 72px; } .room::before { inset: 0 0 32px; } .room i { width: 70%; } .room .room-edge { bottom: 18px; } .room figcaption { position: absolute; left: 0; right: 0; bottom: -18px; max-width: none; text-align: center; } }
+
+/* How a pilot runs: Galileo's phases wax step by step */
+.run-n, .run-steps li.on .run-n { width: 40px; height: 40px; border-radius: 0; box-shadow: none; font-size: 0; background: var(--ink-art); -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; opacity: 0.28; transition: opacity 400ms var(--ease); }
 .run-steps li.on .run-n { opacity: 1; }
+.run-steps::after { background: var(--cobalt); }
 
-/* The case: a burst of focus lines around the lens whenever a detail changes the score */
+/* Speed lines: focus lines flash around the case lens and behind the matchup's figure */
 .scope { position: relative; }
 .scope .burst { position: absolute; inset: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; z-index: 0; }
-.burst line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
+.burst line, .vs-lines line { stroke: var(--cobalt); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
 .scope-clip { z-index: 1; }
+.vs-big b { position: relative; display: inline-block; width: max-content; isolation: isolate; font-weight: 400; color: var(--cobalt); }
+.vs-lines { position: absolute; left: 50%; top: 50%; width: 260%; height: auto; aspect-ratio: 200 / 120; transform: translate(-50%, -50%); overflow: visible; z-index: -1; pointer-events: none; }
+.vs-stage { overflow: hidden; }
+.vs-grid.us .vs-array i { background: var(--cobalt); }
+.vs-array i { background: var(--jasper); }
 
-/* Photos in duotone: ink and paper, true color under the pointer */
+/* Big figures: light weight, cobalt for the one that matters */
+.pn-gain b, .sites-read b, .freq { font-weight: 400; color: var(--cobalt); }
+
+/* Photos: duotone in ink and paper, true color under the pointer */
 .people .face, .event img { filter: url(#duo-day); }
-html:not([data-theme="light"]) .people .face, html:not([data-theme="light"]) .event img { filter: url(#duo-night); }
 @media (hover: hover) { .people li:hover .face, .event img:hover { filter: none; } }
 .people .face.live, .event img.live { filter: none; }
 
-/* ----- Footer: the horizon, with the wordmark set in stars ----- */
-.horizon { position: relative; height: clamp(160px, 22vw, 300px); overflow: hidden; border-top: 1px solid var(--line); }
-.horizon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; transition: opacity 700ms var(--ease); }
-.horizon .sky-night { opacity: 0; }
-html:not([data-theme="light"]) .horizon .sky-day { opacity: 0; }
-html:not([data-theme="light"]) .horizon .sky-night { opacity: 1; }
-.horizon::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--ground) 0%, transparent 45%, transparent 70%, var(--ground) 100%); }
-.horizon .crescent { position: absolute; z-index: 1; right: max(var(--side), calc((100vw - var(--max)) / 2)); top: 18%; width: clamp(56px, 7vw, 96px); aspect-ratio: 1; background: var(--ink); -webkit-mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; }
-.site-foot { border-top: 0; }
+/* Body figures on paper */
+.fig-view .z { --skin-c: #FFFFFF; }
+.fig-view .hair { fill: var(--sky); }
+
+/* ----- Footer: the sky again, pale. Turner's clouds on blue paper, the wordmark set in white stars ----- */
+.horizon { display: none; }
+.site-foot { position: relative; isolation: isolate; background: linear-gradient(180deg, var(--paper) 0%, #E3EDF9 30%, #B9CFEB 100%); border-top: 0; overflow: hidden; }
+.site-foot::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url(img/art/turner-clouds.webp) center 30% / cover no-repeat; opacity: 0.28; mix-blend-mode: luminosity; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 35%); mask-image: linear-gradient(180deg, transparent 0%, #000 35%); }
+.site-foot .wrap { padding-top: clamp(96px, 12vw, 176px); }
+.foot-grid { border-top-color: rgba(28, 42, 71, 0.16) !important; }
+.foot-crescent { position: absolute; z-index: 0; right: max(var(--side), calc((100vw - var(--max)) / 2)); top: 96px; width: clamp(56px, 6vw, 88px); aspect-ratio: 1; background: var(--cobalt); opacity: 0.85; -webkit-mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; mask: url(img/sky/moon-crescent.webp) center / contain no-repeat; }
 .art-credits { margin-top: 10px; }
 
-/* Sky swap: the new sky opens from the toggle */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::view-transition-new(root) { z-index: 2; }
-
-@media (prefers-reduced-motion: reduce) {
-  .lens .moon { transition: none; }
-}
-
-html[data-theme="light"] .fig-view .hair { fill: var(--raised-2); }
-@media (max-width: 640px) { .plate-skin { grid-template-columns: 140px minmax(0, 1fr); } }
-
-.room .room-in, .room .room-edge { white-space: nowrap; }
-
-/* Focus lines may run past the edges; the page never scrolls sideways */
+/* Nothing scrolls sideways, whatever runs past the edges */
 main { overflow-x: clip; }
 
-/* The matchup: manga focus lines flash behind the big figure each time a rival is picked */
-.vs-big b { position: relative; display: inline-block; width: max-content; isolation: isolate; }
-.vs-lines { position: absolute; left: 50%; top: 50%; width: 260%; height: auto; aspect-ratio: 200 / 120; transform: translate(-50%, -50%); overflow: visible; z-index: -1; pointer-events: none; }
-.vs-lines line { stroke: var(--accent-text); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .lens img { transition: none; } .band-art img { transform: none; } }
+
+/* Inside the footer, the tokens turn to dusk */
+.site-foot { --ascii: 255, 255, 255; --ascii-hot: 42, 82, 181; }
 </style>
 </head>
 
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<canvas id="scan" aria-hidden="true"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <filter id="duo-day" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.055 1"/><feFuncG type="table" tableValues="0.11 1"/><feFuncB type="table" tableValues="0.32 1"/></feComponentTransfer></filter>
+  <filter id="duo-day" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.24 1"/><feFuncG type="table" tableValues="0.37 1"/><feFuncB type="table" tableValues="0.70 1"/></feComponentTransfer></filter>
   <filter id="duo-night" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.02 0.83"/><feFuncG type="table" tableValues="0.05 0.89"/><feFuncB type="table" tableValues="0.16 1"/></feComponentTransfer></filter>
 </svg>
 
@@ -1027,9 +1067,7 @@ main { overflow-x: clip; }
       <a href="#evidence">Evidence</a>
       <a href="#team">Team</a>
       <a href="#faq">FAQ</a>
-      <button class="nav-theme" type="button" data-theme-toggle aria-pressed="false">Night sky</button>
     </nav>
-    <button class="theme-btn" type="button" id="theme-btn" data-theme-toggle aria-pressed="false" aria-label="Night sky"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
     <a class="btn btn-led head-cta" href="#pilot">Request a pilot</a>
   </div>
 </header>
@@ -1037,7 +1075,7 @@ main { overflow-x: clip; }
 <main id="main">
 
 <section class="hero" id="top" aria-labelledby="hero-h">
-  <div class="sky" aria-hidden="true"><img class="sky-day" src="img/sky/clouds-day.webp" width="1280" height="758" alt="" fetchpriority="high"><img class="sky-night" src="img/sky/deep-field.webp" width="1280" height="1280" alt="" loading="lazy"></div>
+  <div class="sky" aria-hidden="true"><img src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" fetchpriority="high"></div>
   <div class="wrap hero-grid">
     <div class="hero-top">
     <h1 id="hero-h">Know which skin lesions need a dermatologist first</h1>
@@ -1051,12 +1089,11 @@ main { overflow-x: clip; }
     </div>
     <figure class="lens-plate" id="lens-plate">
       <svg class="speed" id="speed" viewBox="-520 -520 1040 1040" aria-hidden="true" focusable="false"></svg>
-      <div class="lens" aria-hidden="true"><i class="moon"></i></div>
+      <div class="lens" aria-hidden="true"><img src="img/art/moon-photo.webp" width="1100" height="1349" alt="" loading="lazy"></div>
       <svg class="lens-ring" viewBox="0 0 100 100" data-ticks="47.6" aria-hidden="true" focusable="false"></svg>
-      <figcaption>Galileo's drawing of the moon, 1610. He found its spots by looking closer.</figcaption>
     </figure>
   </div>
-  <p class="wrap hero-foot">Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><b>Seascape with Open Sky</b>, Eugène Boudin, 1860. In the lens, the moon photographed by Maurice Loewy, 1896. Both Cleveland Museum of Art.</p></div>
 </section>
 
 <section class="recog" aria-label="Awards, funding and presentations">
@@ -1195,6 +1232,8 @@ main { overflow-x: clip; }
   <div class="wrap sec-head">
     <h2 class="h2" id="pnet-h">A second network for the patient</h2>
     <p class="lead">Many skin lesion models score the photo alone. Nevio adds a second network that turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers. Both networks feed the same final layers, which produce the three scores.</p>
+  
+    <figure class="plate plate-head"><img class="medallion" src="img/art/hygieia.webp" width="900" height="900" loading="lazy" alt="Wedgwood jasper medallion: white classical figures in relief on blue, offering to Hygieia"><figcaption>Medallion with Sacrifice to Hygieia, the Greek goddess of health. Wedgwood, late 18th century. Art Institute of Chicago.</figcaption></figure>
   </div>
   <div class="wrap">
     <div class="pnet-panel" id="pnet" data-state="photo">
@@ -1275,6 +1314,8 @@ main { overflow-x: clip; }
   </div>
 </section>
 
+<figure class="band-art" aria-label="Cloud study, anonymous, 1800s. Cleveland Museum of Art."><img src="img/art/clouds-study-1.webp" width="2400" height="1157" alt="" loading="lazy"><figcaption class="label">Cloud study, anonymous, 1800s. Cleveland Museum of Art.</figcaption></figure>
+
 <section class="how" id="how" aria-labelledby="how-h">
   <div class="how-track" data-scene="how">
     <div class="how-stage">
@@ -1320,6 +1361,8 @@ main { overflow-x: clip; }
     <a class="btn btn-led" href="#pilot">Request a free pilot</a>
   </div>
 </section>
+
+<figure class="band-art" aria-label="Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Cleveland Museum of Art."><img src="img/art/tiepolo-cupids.webp" width="2000" height="1499" alt="" loading="lazy"><figcaption class="label">Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Cleveland Museum of Art.</figcaption></figure>
 
 <section class="evidence" id="evidence" aria-labelledby="evidence-h">
   <div class="wrap">
@@ -1375,6 +1418,8 @@ main { overflow-x: clip; }
   <div class="wrap layer-bar"><span class="layer-prog" aria-hidden="true"><i id="layer-prog"></i></span><span class="small">Drag or scroll sideways</span></div>
 </section>
 
+<figure class="band-art" aria-label="Sky Study, Paris, Charles Marville, 1856 to 1857. Cleveland Museum of Art."><img src="img/art/marville-sky.webp" width="2400" height="1718" alt="" loading="lazy"><figcaption class="label">Sky Study, Paris, Charles Marville, 1856 to 1857. Cleveland Museum of Art.</figcaption></figure>
+
 <section class="team" id="team" aria-labelledby="team-h">
   <div class="wrap team-grid">
     <div>
@@ -1404,6 +1449,8 @@ main { overflow-x: clip; }
     </ul>
   </div>
 </section>
+
+<figure class="band-art" aria-label="Cloud study, anonymous, 1800s. Cleveland Museum of Art."><img src="img/art/clouds-study-2.webp" width="2400" height="1157" alt="" loading="lazy"><figcaption class="label">Cloud study, anonymous, 1800s. Cleveland Museum of Art.</figcaption></figure>
 
 <section class="runs" id="runs" aria-labelledby="runs-h">
   <div class="wrap">
@@ -1478,8 +1525,8 @@ main { overflow-x: clip; }
 
 </main>
 
-<div class="horizon" aria-hidden="true"><img class="sky-day" src="img/sky/clouds-day.webp" width="1280" height="758" alt="" loading="lazy"><img class="sky-night" src="img/sky/clouds-night.webp" width="1280" height="758" alt="" loading="lazy"><i class="crescent"></i></div>
 <footer class="site-foot">
+  <i class="foot-crescent" aria-hidden="true"></i>
   <div class="wrap">
     <span class="foot-word" aria-hidden="true">nevio</span>
     <div class="foot-grid">
@@ -1490,7 +1537,7 @@ main { overflow-x: clip; }
       <div>
         <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
         <p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p>
-        <p class="art-credits">Art in the public domain, recolored: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray's Anatomy (1918); Sidney Hall, Urania's Mirror (1824); John Constable, cloud study; Hubble Ultra Deep Field, NASA, ESA, and the HUDF Team.</p>
+        <p class="art-credits">Art in the public domain, some of it recolored. Cleveland Museum of Art (CC0): Eugène Boudin, Seascape with Open Sky (1860); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Charles Marville, Sky Study, Paris (1856 to 1857); two anonymous cloud studies (1800s); Maurice Loewy, Photographie Lunaire (1896). Art Institute of Chicago (CC0): Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Gray's Anatomy (1918); Sidney Hall, Urania's Mirror (1824).</p>
       </div>
       <div>
         <p>Questions? Use the <a href="#pilot">pilot request form</a> or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
@@ -1560,7 +1607,7 @@ for (const svg of $$('svg[data-ticks]')) {
 }
 
 // ---- the attention ramp shared by the specimens and the case ----
-const RAMP = [[0, [8, 16, 48]], [0.2, [20, 40, 122]], [0.42, [33, 71, 214]], [0.62, [91, 141, 239]], [0.82, [176, 205, 250]], [1, [255, 255, 255]]];
+const RAMP = [[0, [244, 248, 252]], [0.2, [210, 224, 244]], [0.42, [157, 185, 224]], [0.62, [92, 131, 200]], [0.82, [42, 82, 181]], [1, [30, 62, 142]]];
 function ramp(t) {
   t = clamp(t, 0, 1);
   for (let i = 1; i < RAMP.length; i++) if (t <= RAMP[i][0]) {
@@ -1599,77 +1646,29 @@ function mapSampler(id) {
 
 const MAPS = {"5700648":[1200,1600,"Gree39qWtvZZixe956JNByVZrjj47evzGbgdqElpbttDld23nuBkmgsxii42eoomlpGwBha0esoxGZBSsub2bCoGKONrGppcouEpBImDyLvBvIwolsfpCDTYtqk74586fzTZsj8300248dnD"],"3099700":[1326,994,"a2001322221R311145bb65565568agxCk68aa9gFpADNFc5587QNZtBKvr212jDZzCqAHc617cZJMlAMAu427atZsKMTZq833adkDEPZJi9444a7foEwdd63gd6347755222jt9211222121"],"1464567":[1600,1600,"d3211101133Z2313125223433346aa561322357eskm72221468AFKzh722134eqZZZv7522248vOZVg9253226kzzje24ae1238c9b113cr32234a3302cg751023300146982012221124"],"9178598":[1600,1200,"a3011236ZZRZ330045eeZZJ322379qpwDFm19ggcqsSUxa10msosjADOB731dhmizjvvp65545aLAudg996711fJPpb8846611aEHukgffdc116fmgjplgif213655aff777433442398213"],"9154271":[1200,1600,"zc47ih413kKZdb36kk656hyw5525bea77bda557fktzqecb39bmCQZZNnfa3bctVZZZKpd8468mNPNwte840538vyqqf74313239fba954415435665448749c54313369bdegb300028gin"],"8821098":[960,720,"jea77erZZYCZ9b977eqZZJqh69858dfjfdba7879emjd6776766alAFn9443554eyNMz9422433eHLIk8422344dtzpb53224448cfc76332442386863433520024443221530012442111"],"6249262":[1200,1600,"ZwmGGaed7sRZvrwwvKgdkfPCcjbmFcRtaocd7ngPcSmkB6a2jeSkZskLam849rjZUuMfwk85djnCSTmJh5919cdebtqid711561ab5ha2380fb33cf51359gwq73bc743bEPNw7249612gSZ"],"6991057":[889,667,"42111212110B31123232110023b7b9451111234zyhp4a17121bxGZnH1a23255zZCZai552318bHZFZ2421132bmSZdb1310132bfef2723011236535221111112322121011111012210"]};
 
-// ---- the starfield: one fixed canvas, still until the pointer or the page moves ----
-// Faint printed stars by day, lit stars by night. Near the pointer the closest stars join into a
-// constellation, the way a mole map joins spots; type "scan" for a wider reach. Nothing moves on its own.
+// ---- the page's light layer: no background canvas in this design; these names stay for the code that calls them ----
 const band = $('#lens-plate'), band2 = $('#band2'), hero = $('.hero');
-const scanState = { mx: -9999, my: -9999, light: 0, tlight: 0, wide: 0, twide: 0, drawing: false };
-const gl = (() => {
-  const canvas = $('#scan'), ctx = canvas.getContext('2d');
-  if (!ctx) { canvas.remove(); return null; }
-  let W = 0, H = 0, dpr = 1, stars = [];
-  // Deterministic, so the sky is the same on every visit: a small hash instead of Math.random.
-  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-  function size() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    // A field three screens tall that drifts slower than the page, so stars sit at a depth.
-    const n = Math.round(W * H * 3 / 6500); stars = [];
-    for (let i = 0; i < n; i++) stars.push({ x: rnd(i, 1) * W, y: rnd(i, 2) * H * 3, r: 0.35 + rnd(i, 3) ** 3 * 1.5, a: 0.25 + rnd(i, 4) * 0.75 });
-    draw();
-  }
-  function draw() {
-    const light = document.documentElement.dataset.theme === 'light', s = scanState;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const off = (window.scrollY * 0.12) % (H * 3), R = 150 + s.wide * 190, near = [];
-    const ink = light ? '33, 71, 214' : '226, 236, 255', link = light ? '33, 71, 214' : '169, 196, 255';
-    for (const st of stars) {
-      let y = st.y - off; if (y < -4) y += H * 3; if (y > H + 4) continue;
-      const d = Math.hypot(st.x - s.mx, y - s.my), k = s.light * Math.max(0, 1 - d / R);
-      const a = (light ? 0.16 : 0.55) * st.a + k * (light ? 0.7 : 0.45);
-      ctx.fillStyle = `rgba(${ink}, ${a.toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(st.x, y, st.r + k * 0.9, 0, Math.PI * 2); ctx.fill();
-      if (k > 0.05) near.push([st.x, y, k]);
-    }
-    // Join each lit star to its nearest lit neighbours: a constellation drawn only where you look.
-    ctx.lineWidth = 1;
-    for (let i = 0; i < near.length; i++) {
-      const p = near[i], ds = [];
-      for (let j = 0; j < near.length; j++) if (j !== i) ds.push([Math.hypot(near[j][0] - p[0], near[j][1] - p[1]), j]);
-      ds.sort((a, b) => a[0] - b[0]);
-      for (const [d, j] of ds.slice(0, 2)) {
-        if (j < i || d > 110) continue;
-        ctx.strokeStyle = `rgba(${link}, ${(Math.min(p[2], near[j][2]) * (light ? 0.55 : 0.6)).toFixed(3)})`;
-        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(near[j][0], near[j][1]); ctx.stroke();
-      }
-    }
-  }
-  size();
-  return { size, draw };
-})();
-function frame() {
-  const s = scanState, k = reduce.matches ? 1 : 0.16;
-  s.light += (s.tlight - s.light) * k; s.wide += (s.twide - s.wide) * k;
-  if (gl) gl.draw();
-  if (Math.abs(s.tlight - s.light) > 0.004 || Math.abs(s.twide - s.wide) > 0.004) requestAnimationFrame(frame); else s.drawing = false;
-}
-function wake() { if (!scanState.drawing) { scanState.drawing = true; requestAnimationFrame(frame); } }
+const scanState = { light: 0, tlight: 0, wide: 0, twide: 0, drawing: false };
+const gl = null;
+function wake() {}
 const restScan = () => 0;
 function bloomAt() {}
-window.addEventListener('nevio-theme', () => wake());
+// Looking through the lens: the photograph shifts a little against the ring, the way a real lens does.
 window.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return;
-  scanState.mx = e.clientX; scanState.my = e.clientY; scanState.tlight = 1; wake();
-  // Looking through the lens: the moon shifts a little against the ring, the way a real lens does.
+  if (e.pointerType === 'touch' || reduce.matches) return;
   const r = band.getBoundingClientRect();
-  if (!reduce.matches && e.clientY < r.bottom + 80 && e.clientY > r.top - 80) {
-    const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-    band.style.setProperty('--px', (clamp(dx, -1, 1) * -10).toFixed(1) + 'px'); band.style.setProperty('--py', (clamp(dy, -1, 1) * -10).toFixed(1) + 'px');
-  }
+  if (e.clientY > r.bottom + 80 || e.clientY < r.top - 80) return;
+  const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+  band.style.setProperty('--px', (clamp(dx, -1, 1) * -12).toFixed(1) + 'px'); band.style.setProperty('--py', (clamp(dy, -1, 1) * -12).toFixed(1) + 'px');
 }, { passive: true });
-document.documentElement.addEventListener('pointerleave', () => { scanState.tlight = 0; wake(); });
-window.addEventListener('scroll', () => { if (gl) wake(); }, { passive: true });
-window.addEventListener('resize', () => { if (gl) gl.size(); });
+// The painting bands drift a little slower than the page as it scrolls.
+(() => {
+  const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;
+  let tick = false;
+  const move = () => { tick = false; const vh = innerHeight; bands.forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; b.style.setProperty('--bp', ((r.top + r.height / 2 - vh / 2) * -0.14).toFixed(1)); }); };
+  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
+  move();
+})();
 
 // ---- the hero's focus lines: drawn once, converging on the lens like a manga panel's focus ----
 (() => {
@@ -1801,7 +1800,7 @@ function paintEye(img, id, canvas, mode) {
       // Light only, for screen blending over the photo: black where the model is quiet,
       // a soft glow where it responds. Contour lines are added below.
       const w = 0.3 + smooth(clamp((a - 0.16) / 0.84, 0, 1)) * 0.4, c = ramp(a);
-      D[k] = c[0] * w; D[k + 1] = c[1] * w; D[k + 2] = c[2] * w; D[k + 3] = 255;
+      D[k] = 255 + (c[0] - 255) * w; D[k + 1] = 255 + (c[1] - 255) * w; D[k + 2] = 255 + (c[2] - 255) * w; D[k + 3] = 255;
       if (A) A[y * N + x] = a;
     }
   }
@@ -1812,7 +1811,7 @@ function paintEye(img, id, canvas, mode) {
       for (const lv of [0.45, 0.65, 0.85]) {
         if ((a - lv) * (r - lv) < 0 || (a - lv) * (d - lv) < 0) {
           const k = (y * N + x) * 4, o = 0.72 + 0.25 * lv;
-          D[k] = D[k] + (236 - D[k]) * o; D[k + 1] = D[k + 1] + (243 - D[k + 1]) * o; D[k + 2] = D[k + 2] + (255 - D[k + 2]) * o;
+          D[k] = D[k] + (42 - D[k]) * o; D[k + 1] = D[k + 1] + (82 - D[k + 1]) * o; D[k + 2] = D[k + 2] + (181 - D[k + 2]) * o;
         }
       }
     }
@@ -1820,7 +1819,7 @@ function paintEye(img, id, canvas, mode) {
   ctx.putImageData(out, 0, 0);
 }
 function scanLut(v) {
-  const st = [[0, [5, 10, 32]], [0.3, [12, 28, 84]], [0.6, [33, 71, 214]], [0.85, [127, 170, 245]], [1, [236, 243, 255]]];
+  const st = [[0, [250, 252, 255]], [0.3, [222, 232, 246]], [0.6, [157, 185, 224]], [0.85, [60, 98, 180]], [1, [28, 42, 71]]];
   v = clamp(v, 0, 1);
   for (let i = 1; i < st.length; i++) if (v <= st[i][0]) { const [a, ca] = st[i - 1], [b, cb] = st[i], f = (v - a) / (b - a); return [ca[0] + (cb[0] - ca[0]) * f, ca[1] + (cb[1] - ca[1]) * f, ca[2] + (cb[2] - ca[2]) * f]; }
   return st[st.length - 1][1];
@@ -2001,25 +2000,10 @@ const SPECIMENS = {"5700648":{"photo":[0.0644,0.1817,0.7539],"details":[0.8167,0
 const SITE_RUNS = {"none":{"p":[0.719,0.2663,0.0147],"t":"Refer urgently"},"anterior torso":{"p":[0.5709,0.4106,0.0185],"t":"Refer urgently"},"head/neck":{"p":[0.8167,0.1653,0.018],"t":"Refer urgently"},"lateral torso":{"p":[0.5671,0.4156,0.0173],"t":"Refer urgently"},"lower extremity":{"p":[0.7147,0.2674,0.0179],"t":"Refer urgently"},"oral/genital":{"p":[0.6792,0.3067,0.0141],"t":"Refer urgently"},"palms/soles":{"p":[0.8673,0.1222,0.0105],"t":"Refer urgently"},"posterior torso":{"p":[0.5562,0.4276,0.0162],"t":"Refer urgently"},"upper extremity":{"p":[0.7441,0.2362,0.0196],"t":"Refer urgently"}};
 const LAYERS = {"stem":{"C":48,"H":190,"W":190,"channels":[32,24,27,40]},"b2":{"C":32,"H":95,"W":95,"channels":[2,19,13,10]},"b3":{"C":56,"H":48,"W":48,"channels":[6,44,34,3]},"b4":{"C":112,"H":24,"W":24,"channels":[71,5,25,66]},"b5":{"C":160,"H":24,"W":24,"channels":[133,76,12,49]},"b6":{"C":272,"H":12,"W":12,"channels":[233,201,127,119]},"top":{"C":1792,"H":12,"W":12,"channels":[3,912,1403,1675]}};
 
-// ---- the sky: day by default; the toggle swaps in the night sky, opening from the button, and remembers it ----
+// ---- one sky: this design is day only, so the page keeps its light tokens ----
 const themeMeta = document.querySelector('meta[name="theme-color"]');
-function applyTheme(light) {
-  if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
-  $$('[data-theme-toggle]').forEach(b => { b.setAttribute('aria-pressed', String(!light)); b.setAttribute('aria-label', light ? 'Night sky' : 'Day sky'); if (b.classList.contains('nav-theme')) b.textContent = light ? 'Night sky' : 'Day sky'; });
-  themeMeta.setAttribute('content', light ? '#FFFFFF' : '#050C28');
-  window.dispatchEvent(new Event('nevio-theme'));
-}
-applyTheme(document.documentElement.dataset.theme === 'light');
-$$('[data-theme-toggle]').forEach(b => b.addEventListener('click', e => {
-  const light = document.documentElement.dataset.theme !== 'light';
-  try { if (light) localStorage.removeItem('nevio-sky'); else localStorage.setItem('nevio-sky', 'night'); } catch (err) { /* private mode */ }
-  if (!document.startViewTransition || reduce.matches) { applyTheme(light); return; }
-  const r = b.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
-  const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const t = document.startViewTransition(() => applyTheme(light));
-  t.ready.then(() => document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
-    { duration: 760, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
-}));
+function applyTheme() { document.documentElement.dataset.theme = 'light'; themeMeta.setAttribute('content', '#FFFFFF'); window.dispatchEvent(new Event('nevio-theme')); }
+applyTheme();
 
 // ---- specimens: pick one to read the model's real scores, photo only or with the ISIC record's details ----
 const SITE_WORDS = { 'head/neck': 'Head or neck', 'anterior torso': 'Chest or abdomen', 'posterior torso': 'Back', 'lateral torso': 'Side of torso',
@@ -2497,7 +2481,7 @@ $('#fb-copy').addEventListener('click', () => {
         g.fillStyle = `rgb(${r | 0},${gg | 0},${bb | 0})`; g.fillRect(x, 0, 1, H);
       }
     }
-    if (s.p > 0 && s.p < 1) { g.fillStyle = '#A9C4FF'; g.fillRect(Math.round(edge) - dpr(), 0, Math.round(2 * dpr()), H); }
+    if (s.p > 0 && s.p < 1) { g.fillStyle = '#2A52B5'; g.fillRect(Math.round(edge) - dpr(), 0, Math.round(2 * dpr()), H); }
   }
   const sweep = (key, to) => { const s = S[key]; s.a = s.b || to; s.b = to; s.p = 0; return p => { s.p = p; paint(s); }; };
 

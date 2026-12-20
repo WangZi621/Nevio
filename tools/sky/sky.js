@@ -1,74 +1,26 @@
-// ---- the starfield: one fixed canvas, still until the pointer or the page moves ----
-// Faint printed stars by day, lit stars by night. Near the pointer the closest stars join into a
-// constellation, the way a mole map joins spots; type "scan" for a wider reach. Nothing moves on its own.
+// ---- the page's light layer: no background canvas in this design; these names stay for the code that calls them ----
 const band = $('#lens-plate'), band2 = $('#band2'), hero = $('.hero');
-const scanState = { mx: -9999, my: -9999, light: 0, tlight: 0, wide: 0, twide: 0, drawing: false };
-const gl = (() => {
-  const canvas = $('#scan'), ctx = canvas.getContext('2d');
-  if (!ctx) { canvas.remove(); return null; }
-  let W = 0, H = 0, dpr = 1, stars = [];
-  // Deterministic, so the sky is the same on every visit: a small hash instead of Math.random.
-  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-  function size() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    // A field three screens tall that drifts slower than the page, so stars sit at a depth.
-    const n = Math.round(W * H * 3 / 6500); stars = [];
-    for (let i = 0; i < n; i++) stars.push({ x: rnd(i, 1) * W, y: rnd(i, 2) * H * 3, r: 0.35 + rnd(i, 3) ** 3 * 1.5, a: 0.25 + rnd(i, 4) * 0.75 });
-    draw();
-  }
-  function draw() {
-    const light = document.documentElement.dataset.theme === 'light', s = scanState;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const off = (window.scrollY * 0.12) % (H * 3), R = 150 + s.wide * 190, near = [];
-    const ink = light ? '33, 71, 214' : '226, 236, 255', link = light ? '33, 71, 214' : '169, 196, 255';
-    for (const st of stars) {
-      let y = st.y - off; if (y < -4) y += H * 3; if (y > H + 4) continue;
-      const d = Math.hypot(st.x - s.mx, y - s.my), k = s.light * Math.max(0, 1 - d / R);
-      const a = (light ? 0.16 : 0.55) * st.a + k * (light ? 0.7 : 0.45);
-      ctx.fillStyle = `rgba(${ink}, ${a.toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(st.x, y, st.r + k * 0.9, 0, Math.PI * 2); ctx.fill();
-      if (k > 0.05) near.push([st.x, y, k]);
-    }
-    // Join each lit star to its nearest lit neighbours: a constellation drawn only where you look.
-    ctx.lineWidth = 1;
-    for (let i = 0; i < near.length; i++) {
-      const p = near[i], ds = [];
-      for (let j = 0; j < near.length; j++) if (j !== i) ds.push([Math.hypot(near[j][0] - p[0], near[j][1] - p[1]), j]);
-      ds.sort((a, b) => a[0] - b[0]);
-      for (const [d, j] of ds.slice(0, 2)) {
-        if (j < i || d > 110) continue;
-        ctx.strokeStyle = `rgba(${link}, ${(Math.min(p[2], near[j][2]) * (light ? 0.55 : 0.6)).toFixed(3)})`;
-        ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(near[j][0], near[j][1]); ctx.stroke();
-      }
-    }
-  }
-  size();
-  return { size, draw };
-})();
-function frame() {
-  const s = scanState, k = reduce.matches ? 1 : 0.16;
-  s.light += (s.tlight - s.light) * k; s.wide += (s.twide - s.wide) * k;
-  if (gl) gl.draw();
-  if (Math.abs(s.tlight - s.light) > 0.004 || Math.abs(s.twide - s.wide) > 0.004) requestAnimationFrame(frame); else s.drawing = false;
-}
-function wake() { if (!scanState.drawing) { scanState.drawing = true; requestAnimationFrame(frame); } }
+const scanState = { light: 0, tlight: 0, wide: 0, twide: 0, drawing: false };
+const gl = null;
+function wake() {}
 const restScan = () => 0;
 function bloomAt() {}
-window.addEventListener('nevio-theme', () => wake());
+// Looking through the lens: the photograph shifts a little against the ring, the way a real lens does.
 window.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return;
-  scanState.mx = e.clientX; scanState.my = e.clientY; scanState.tlight = 1; wake();
-  // Looking through the lens: the moon shifts a little against the ring, the way a real lens does.
+  if (e.pointerType === 'touch' || reduce.matches) return;
   const r = band.getBoundingClientRect();
-  if (!reduce.matches && e.clientY < r.bottom + 80 && e.clientY > r.top - 80) {
-    const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-    band.style.setProperty('--px', (clamp(dx, -1, 1) * -10).toFixed(1) + 'px'); band.style.setProperty('--py', (clamp(dy, -1, 1) * -10).toFixed(1) + 'px');
-  }
+  if (e.clientY > r.bottom + 80 || e.clientY < r.top - 80) return;
+  const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+  band.style.setProperty('--px', (clamp(dx, -1, 1) * -12).toFixed(1) + 'px'); band.style.setProperty('--py', (clamp(dy, -1, 1) * -12).toFixed(1) + 'px');
 }, { passive: true });
-document.documentElement.addEventListener('pointerleave', () => { scanState.tlight = 0; wake(); });
-window.addEventListener('scroll', () => { if (gl) wake(); }, { passive: true });
-window.addEventListener('resize', () => { if (gl) gl.size(); });
+// The painting bands drift a little slower than the page as it scrolls.
+(() => {
+  const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;
+  let tick = false;
+  const move = () => { tick = false; const vh = innerHeight; bands.forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; b.style.setProperty('--bp', ((r.top + r.height / 2 - vh / 2) * -0.14).toFixed(1)); }); };
+  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
+  move();
+})();
 
 // ---- the hero's focus lines: drawn once, converging on the lens like a manga panel's focus ----
 (() => {
