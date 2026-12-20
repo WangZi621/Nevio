@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-/QSvh0KPgpRJZCpVWYzJRrlIFJbNQ4ao15cS5KVxbO0=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-xc3X1pPf4Gf/cn+gKEMEzk5CsR2QGajkyyn1g6PvmRM=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1251,6 +1251,81 @@ html.js .hero-card.up { opacity: 1; transform: none; }
 /* Pictures answer the pointer: prints and objects tilt a little toward it, like a work turned to the light */
 .tilt { transition: transform 600ms var(--ease); transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)); will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .tilt { transform: none !important; } }
+
+/* ----- Revision 8: the gallery-style hero. A short headline at the top, the product as a window in the painted sky ----- */
+.hero { min-height: 0; padding-top: calc(var(--head) + clamp(40px, 7vh, 88px)); padding-bottom: 32px; display: block; }
+.hero .sky img { object-position: 50% 45%; }
+.hero .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.88) 0%, rgba(247, 250, 254, 0.5) 34%, rgba(247, 250, 254, 0) 62%); }
+.hero-head { position: relative; z-index: 2; display: grid; justify-items: center; text-align: center; gap: 0; }
+.hero h1 { max-width: 14em; margin: 0; font-size: clamp(44px, 5.6vw, 96px); line-height: 0.98; letter-spacing: -0.05em; text-shadow: 0 0 40px rgba(247, 250, 254, 0.9); }
+.hero-head .hero-sub { max-width: 30em; margin: 20px 0 0; font-size: clamp(17px, 1.25vw, 20px); color: var(--ink); }
+.hero-head .actions { margin-top: 28px; justify-content: center; }
+.hero-speed { position: absolute; z-index: 0; left: 50%; top: calc(var(--head) + 52vh); width: 2600px; height: 2600px; transform: translate(-50%, -50%); inset: auto; pointer-events: none; overflow: visible; }
+.hero-speed line { stroke: #FFFFFF; stroke-width: 1.3; }
+.hero-stage { position: relative; z-index: 2; margin-top: clamp(40px, 6vh, 72px); }
+/* The window: a Nevio result, white paper with a title bar, floating over the painting */
+.app { position: relative; margin: 0 auto; width: min(100%, 1120px); background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(28, 42, 71, 0.12), 0 50px 100px -40px rgba(20, 40, 90, 0.55), 0 18px 36px -24px rgba(20, 40, 90, 0.35);
+  --ink-2: #44526F; --ink-3: #56647F; --text-2: #44526F; --muted: #56647F; }
+.app-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: rgba(244, 248, 254, 0.9); font-size: 13px; color: var(--ink-3); }
+.app-bar > i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(28, 42, 71, 0.25); }
+.app-title { display: inline-flex; align-items: center; gap: 8px; margin-left: 10px; font-weight: 500; color: var(--ink); }
+.app-title svg { width: 18px; height: 18px; }
+.app-case { margin-left: auto; font-variant-numeric: tabular-nums; }
+.app-body { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr) minmax(0, 1.05fr); }
+.app-body > div { padding: 26px 28px 26px; }
+.app-body > div + div { border-left: 1px solid var(--line); }
+.app-h { margin: 0 0 14px; font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.app-lens { display: grid; justify-items: center; align-content: start; gap: 18px; text-align: center; }
+.app-scope { position: relative; width: min(100%, 236px); aspect-ratio: 1; }
+.app-scope .hc-map { position: absolute; inset: 9%; width: 82%; height: 82%; border-radius: 50%; filter: contrast(1.35) saturate(1.3); background: #F4F8FE;
+  box-shadow: 0 0 0 7px #FFFFFF, 0 0 0 8.5px var(--cobalt), 0 0 0 12px #FFFFFF, 0 0 0 13px var(--cobalt), 0 24px 40px -22px rgba(20, 40, 90, 0.5); }
+.app-ticks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.app-ticks line { stroke: var(--cobalt); stroke-opacity: 0.5; stroke-width: 0.35; }
+.app-ticks line.major { stroke-opacity: 0.9; }
+.app-lens p { margin: 0; display: grid; gap: 4px; }
+.app-lens b { font-weight: 500; font-size: 19px; letter-spacing: -0.02em; color: var(--ink); }
+.app-lens span { font-size: 13px; line-height: 1.45; color: var(--ink-3); max-width: 22em; }
+.app-steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.app-steps button { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 6px; border: 0; border-bottom: 1px solid var(--line); background: transparent; font: inherit; font-size: 15px; color: var(--ink-3); text-align: left; cursor: pointer; transition: background-color 250ms var(--ease), color 250ms var(--ease); }
+.app-steps button b { font-weight: 400; color: var(--ink-3); opacity: 0.45; transition: opacity 400ms var(--ease), color 250ms var(--ease); }
+.app-steps .tick { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(42, 82, 181, 0.4); transition: background-color 250ms var(--ease); }
+.app-steps button.on { color: var(--ink); }
+.app-steps button.on b { opacity: 1; color: var(--ink); }
+.app-steps button.on .tick { background: var(--cobalt); box-shadow: none; -webkit-mask: url(img/sky/blot.webp) center / contain no-repeat; mask: url(img/sky/blot.webp) center / contain no-repeat; }
+.app-steps button[aria-pressed="true"] { background: rgba(42, 82, 181, 0.07); }
+@media (hover: hover) { .app-steps button:hover { background: rgba(42, 82, 181, 0.05); } }
+.app-result .hc-scores { gap: 14px; }
+.app-result .hc-scores b { font-size: 34px; }
+.app-result .hc-verdict { margin-top: 18px; padding-top: 18px; }
+.app[data-tone="urgent"] .hc-scores li[data-k="mel"] .fill { background: var(--urgent); }
+.app[data-tone="urgent"] .hc-scores li[data-k="mel"] b { color: var(--urgent); }
+.app figcaption { padding: 12px 18px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); background: rgba(244, 248, 254, 0.7); }
+html.js .app { opacity: 0; transform: translateY(70px) scale(0.98); transition: opacity 1000ms var(--ease), transform 1300ms var(--ease); }
+html.js .app.up { opacity: 1; transform: none; }
+.hero .hero-foot { position: relative; inset: auto; margin-top: 22px; display: flex; justify-content: space-between; gap: 24px; z-index: 2; }
+.hero .hero-foot .label { text-align: right; max-width: 36em; }
+@media (max-width: 1100px) {
+  .app-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .app-lens { grid-column: 1 / -1; grid-template-columns: auto minmax(0, 1fr); justify-items: start; text-align: left; align-items: center; border-bottom: 1px solid var(--line); }
+  .app-scope { width: 140px; }
+  .app-body > div + div { border-left: 0; }
+  .app-result { border-left: 1px solid var(--line) !important; }
+}
+@media (max-width: 720px) {
+  .app-body { grid-template-columns: minmax(0, 1fr); }
+  .app-body > div { padding: 20px; }
+  .app-result { border-left: 0 !important; border-top: 1px solid var(--line); }
+  .app-lens { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; }
+  .app-scope { width: 104px; }
+  .app-case { display: none; }
+  .hero .hero-foot { flex-direction: column; }
+  .hero .hero-foot .label { text-align: left; }
+  .hero-head { justify-items: start; text-align: left; }
+  .hero-head .actions { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { html.js .app { opacity: 1; transform: none; transition: none; } }
+@media (max-width: 720px) { .app-body { display: flex; flex-direction: column; } .app-result { order: 2; } .app-details { order: 3; border-top: 1px solid var(--line); } }
 </style>
 </head>
 
@@ -1296,43 +1371,46 @@ html.js .hero-card.up { opacity: 1; transform: none; }
 
 <section data-room="I" data-medium="Ink painting" class="hero" id="top" aria-labelledby="hero-h">
   <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
-  <div class="beneath" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt=""></div>
-  <div class="lens-rig" id="lens-plate" aria-hidden="true">
-    <svg class="speed" id="speed" viewBox="-320 -320 640 640" focusable="false"></svg>
-    <i class="lens-rim"></i>
-    <svg class="lens-ring" viewBox="0 0 100 100" data-ticks="47.6" focusable="false"></svg>
-  </div>
-  <div class="wrap hero-grid">
-    <div class="hero-top">
-    <h1 id="hero-h">Look closer</h1>
-    <div class="hero-row">
-      <p class="hero-sub">Nevio scores a skin lesion photo with the patient's details and suggests how soon to refer. The clinician decides.</p>
-      <div class="actions">
+  <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
+  <div class="wrap hero-head">
+    <h1 id="hero-h">Which lesion can’t wait?</h1>
+    <p class="hero-sub">Nevio scores a skin lesion photo with the patient’s details and suggests how soon to refer. The clinician decides.</p>
+    <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
       </div>
-    </div>
-    </div>
   </div>
-  <figure class="hero-card" id="hero-card" data-tone="urgent">
-    <div class="hc-top">
-      <canvas class="hc-map" width="180" height="180" aria-hidden="true"></canvas>
-      <p><b>Melanoma in situ</b><span>Biopsy-confirmed sample, ISIC Archive</span></p>
-    </div>
-    <div class="seg hc-seg" role="group" aria-label="What the model is given">
-      <button type="button" data-hc="pt" aria-pressed="false">Photo only</button>
-      <button type="button" data-hc="dt" aria-pressed="true">With patient details</button>
-    </div>
-    <ul class="hc-scores" aria-live="polite">
-      <li data-k="mel"><span>Melanoma</span><b><span class="hc-n">82</span>%</b><span class="track"><span class="fill" style="--v:0.82"></span><span class="cut" aria-hidden="true"></span></span></li>
-      <li data-k="ben"><span>Benign</span><b><span class="hc-n">17</span>%</b><span class="track"><span class="fill" style="--v:0.17"></span></span></li>
-      <li data-k="oth"><span>Other skin cancer</span><b><span class="hc-n">2</span>%</b><span class="track"><span class="fill" style="--v:0.02"></span></span></li>
-    </ul>
-    <p class="hc-verdict" data-tone="urgent"><strong>Refer urgently</strong><span class="hc-why">65, female, head or neck, looks like a mole</span></p>
-    <figcaption>Real outputs of the model in our live demo, on a sample photo. The map is where the model looked.</figcaption>
-  </figure>
-  <div class="lens-spot" aria-hidden="true"></div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I · Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; the lens shows it twice as close. Cleveland Museum of Art.</p></div>
+  <div class="wrap hero-stage">
+    <figure class="app" id="hero-card" data-tone="urgent" data-step="4">
+      <div class="app-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-title"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Nevio</span><span class="app-case">Sample case ISIC_5700648</span></div>
+      <div class="app-body">
+        <div class="app-lens">
+          <div class="app-scope"><canvas class="hc-map" width="300" height="300" aria-hidden="true"></canvas><svg class="app-ticks" viewBox="0 0 100 100" data-ticks="47.6" aria-hidden="true" focusable="false"></svg></div>
+          <p><b>Melanoma in situ</b><span>Biopsy-confirmed, ISIC Archive. The map is where the model looked; the photo stays on the device.</span></p>
+        </div>
+        <div class="app-details">
+          <p class="app-h">What the model is given</p>
+          <ol class="app-steps">
+            <li><button type="button" data-step="1"><span class="tick" aria-hidden="true"></span><span>Dermoscopic photo</span><b>Added</b></button></li>
+            <li><button type="button" data-step="2"><span class="tick" aria-hidden="true"></span><span>Looks like a mole</span><b>Yes</b></button></li>
+            <li><button type="button" data-step="3"><span class="tick" aria-hidden="true"></span><span>Age and sex</span><b>65, female</b></button></li>
+            <li><button type="button" data-step="4"><span class="tick" aria-hidden="true"></span><span>Body site</span><b>Head or neck</b></button></li>
+          </ol>
+        </div>
+        <div class="app-result">
+          <p class="app-h">Scores</p>
+          <ul class="hc-scores" aria-live="polite">
+            <li data-k="mel"><span>Melanoma</span><b><span class="hc-n">82</span>%</b><span class="track"><span class="fill" style="--v:0.82"></span><span class="cut" aria-hidden="true"></span></span></li>
+            <li data-k="ben"><span>Benign</span><b><span class="hc-n">17</span>%</b><span class="track"><span class="fill" style="--v:0.17"></span></span></li>
+            <li data-k="oth"><span>Other skin cancer</span><b><span class="hc-n">2</span>%</b><span class="track"><span class="fill" style="--v:0.02"></span></span></li>
+          </ul>
+          <p class="hc-verdict" data-tone="urgent"><strong>Refer urgently</strong></p>
+        </div>
+      </div>
+      <figcaption>Real outputs of the research model in our live demo, run one detail at a time on this sample. Pick a detail to see that step.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I · Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt. Cleveland Museum of Art.</p></div>
 </section>
 
 <section class="recog" aria-label="Awards, funding and presentations">
@@ -1900,45 +1978,12 @@ function mapSampler(id) {
 const MAPS = {"5700648":[1200,1600,"Gree39qWtvZZixe956JNByVZrjj47evzGbgdqElpbttDld23nuBkmgsxii42eoomlpGwBha0esoxGZBSsub2bCoGKONrGppcouEpBImDyLvBvIwolsfpCDTYtqk74586fzTZsj8300248dnD"],"3099700":[1326,994,"a2001322221R311145bb65565568agxCk68aa9gFpADNFc5587QNZtBKvr212jDZzCqAHc617cZJMlAMAu427atZsKMTZq833adkDEPZJi9444a7foEwdd63gd6347755222jt9211222121"],"1464567":[1600,1600,"d3211101133Z2313125223433346aa561322357eskm72221468AFKzh722134eqZZZv7522248vOZVg9253226kzzje24ae1238c9b113cr32234a3302cg751023300146982012221124"],"9178598":[1600,1200,"a3011236ZZRZ330045eeZZJ322379qpwDFm19ggcqsSUxa10msosjADOB731dhmizjvvp65545aLAudg996711fJPpb8846611aEHukgffdc116fmgjplgif213655aff777433442398213"],"9154271":[1200,1600,"zc47ih413kKZdb36kk656hyw5525bea77bda557fktzqecb39bmCQZZNnfa3bctVZZZKpd8468mNPNwte840538vyqqf74313239fba954415435665448749c54313369bdegb300028gin"],"8821098":[960,720,"jea77erZZYCZ9b977eqZZJqh69858dfjfdba7879emjd6776766alAFn9443554eyNMz9422433eHLIk8422344dtzpb53224448cfc76332442386863433520024443221530012442111"],"6249262":[1200,1600,"ZwmGGaed7sRZvrwwvKgdkfPCcjbmFcRtaocd7ngPcSmkB6a2jeSkZskLam849rjZUuMfwk85djnCSTmJh5919cdebtqid711561ab5ha2380fb33cf51359gwq73bc743bEPNw7249612gSZ"],"6991057":[889,667,"42111212110B31123232110023b7b9451111234zyhp4a17121bxGZnH1a23255zZCZai552318bHZFZ2421132bmSZdb1310132bfef2723011236535221111112322121011111012210"]};
 
 // ---- the page's light layer: no background canvas in this design; these names stay for the code that calls them ----
-const band = $('#lens-plate'), band2 = $('#band2'), hero = $('.hero');
+const band = $('#hero-card'), band2 = $('#band2'), hero = $('.hero');
 const scanState = { light: 0, tlight: 0, wide: 0, twide: 0, drawing: false };
 const gl = null;
 function wake() {}
 const restScan = () => 0;
 function bloomAt() {}
-// The hero's lens follows the pointer across the right of the sky and shows the ceiling painted beneath it.
-// It rests where the layout puts it; scrolling away opens it a little wider. Nothing moves unless the visitor does.
-(() => {
-  const spot = $('.lens-spot'); if (!hero || !spot) return;
-  let home = { x: 0, y: 0, r: 0 }, cur = null, tgt = null, raf = 0, over = false, open = 0;
-  const measure = () => {
-    const h = hero.getBoundingClientRect(), s = spot.getBoundingClientRect();
-    home = { x: s.left - h.left + s.width / 2, y: s.top - h.top + s.height / 2, r: s.width / 2 };
-    if (!over || !cur) { cur = { ...home }; tgt = { ...home }; }
-    paint();
-  };
-  const paint = () => {
-    hero.style.setProperty('--lx', cur.x.toFixed(1) + 'px'); hero.style.setProperty('--ly', cur.y.toFixed(1) + 'px');
-    hero.style.setProperty('--lr', (home.r * (1 + open * 0.55)).toFixed(1) + 'px');
-  };
-  const step = () => {
-    raf = 0; cur.x += (tgt.x - cur.x) * 0.16; cur.y += (tgt.y - cur.y) * 0.16; paint();
-    if (Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) > 0.4) raf = requestAnimationFrame(step);
-  };
-  const go = () => { if (!raf) raf = requestAnimationFrame(step); };
-  hero.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch' || reduce.matches || innerWidth <= 900) return;
-    const h = hero.getBoundingClientRect(), r = home.r, x = e.clientX - h.left, y = e.clientY - h.top;
-    over = true; tgt = { x: clamp(x, h.width * 0.55 + r * 0.4, h.width - r * 0.55), y: clamp(y, r + 96, h.height - r * 0.5 - 90) }; go();
-  }, { passive: true });
-  hero.addEventListener('pointerleave', () => { over = false; tgt = { ...home }; go(); });
-  window.addEventListener('scroll', () => {
-    if (reduce.matches) return;
-    const o = clamp(scrollY / Math.max(1, hero.offsetHeight), 0, 1); if (Math.abs(o - open) < 0.002) return; open = o; paint();
-  }, { passive: true });
-  window.addEventListener('resize', measure); measure();
-  if (document.fonts) document.fonts.ready.then(measure);
-})();
 // The page climbs through the sky: the cloud studies behind everything move with the scroll, slower than the page.
 (() => {
   const img = $('.ground img'); if (!img || reduce.matches) return;
@@ -1956,7 +2001,7 @@ function bloomAt() {}
   move();
 })();
 
-// ---- the hero's focus lines: drawn once, converging on the lens; they travel with it ----
+// ---- the hero's focus lines: drawn once, converging on the product window ----
 (() => {
   const svg = $('#speed'); if (!svg) return;
   const rnd = (i, k) => { const x = Math.sin(i * 91.7 + k * 271.3) * 43758.5453; return x - Math.floor(x); };
@@ -2079,25 +2124,28 @@ function bloomAt() {}
   [...art, ...heads].forEach(el => io.observe(el));
 })();
 
-// ---- the hero card: the real case, photo only, then with the patient's details, played once ----
+// ---- the hero window: the real case, run one detail at a time (the research model's own step outputs), played once ----
 (() => {
   const card = $('#hero-card'); if (!card) return;
-  const STATES = { pt: { mel: 6, ben: 18, oth: 75, word: 'Refer for review', tone: 'review', why: 'Photo only, no details given' },
-                   dt: { mel: 82, ben: 17, oth: 2, word: 'Refer urgently', tone: 'urgent', why: '65, female, head or neck, looks like a mole' } };
+  const STEPS = { 1: { mel: 6, ben: 18, oth: 75, tone: 'review', word: 'Refer for review' },
+                  2: { mel: 74, ben: 24, oth: 2, tone: 'urgent', word: 'Refer urgently' },
+                  3: { mel: 72, ben: 27, oth: 2, tone: 'urgent', word: 'Refer urgently' },
+                  4: { mel: 82, ben: 17, oth: 2, tone: 'urgent', word: 'Refer urgently' } };
   const rows = { mel: card.querySelector('[data-k="mel"]'), ben: card.querySelector('[data-k="ben"]'), oth: card.querySelector('[data-k="oth"]') };
-  const verdict = card.querySelector('.hc-verdict'), word = verdict.querySelector('strong'), why = verdict.querySelector('.hc-why');
-  const btns = card.querySelectorAll('[data-hc]');
-  let shown = { mel: 82, ben: 17, oth: 2 }, anim = 0;
-  const show = (key, motion) => {
-    const st = STATES[key];
-    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hc === key)));
+  const verdict = card.querySelector('.hc-verdict'), word = verdict.querySelector('strong'), steps = [...card.querySelectorAll('.app-steps button')];
+  let shown = { mel: 82, ben: 17, oth: 2 }, anim = 0, timers = [];
+  const show = (n, motion) => {
+    const st = STEPS[n]; card.dataset.step = n;
+    steps.forEach(b => { const on = +b.dataset.step <= n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(+b.dataset.step === n)); });
     for (const k of ['mel', 'ben', 'oth']) rows[k].querySelector('.fill').style.setProperty('--v', (st[k] / 100).toFixed(2));
-    card.dataset.tone = st.tone; verdict.dataset.tone = st.tone; word.textContent = st.word; why.textContent = st.why;
+    const changed = word.textContent !== st.word;
+    card.dataset.tone = st.tone; verdict.dataset.tone = st.tone; word.textContent = st.word;
     const from = { ...shown }; shown = { mel: st.mel, ben: st.ben, oth: st.oth };
     cancelAnimationFrame(anim);
     if (!motion) { for (const k in rows) rows[k].querySelector('.hc-n').textContent = st[k]; return; }
-    verdict.classList.remove('stamp'); void verdict.offsetWidth; verdict.classList.add('stamp');
-    const t0 = performance.now(), D = 1100;
+    if (changed) { verdict.classList.remove('stamp'); void verdict.offsetWidth; verdict.classList.add('stamp'); }
+    window.dispatchEvent(new Event('nevio-hero-step'));
+    const t0 = performance.now(), D = 900;
     const tick = t => {
       const f = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - f, 3);
       for (const k in rows) rows[k].querySelector('.hc-n').textContent = Math.round(from[k] + (st[k] - from[k]) * e);
@@ -2105,18 +2153,18 @@ function bloomAt() {}
     };
     anim = requestAnimationFrame(tick);
   };
-  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.hc, !reduce.matches)));
+  steps.forEach(b => b.addEventListener('click', () => { timers.forEach(clearTimeout); timers = []; show(+b.dataset.step, !reduce.matches); }));
   // The map is the model's real view of this photo, drawn in cobalt; the photo itself never shows here.
   const map = card.querySelector('.hc-map'), im = new Image();
   im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} };
   im.src = 'img/specimens/ISIC_5700648.webp';
   const play = () => {
-    if (reduce.matches) { card.classList.add('up'); return; }
+    if (reduce.matches) { card.classList.add('up'); show(4, false); return; }
     shown = { mel: 0, ben: 0, oth: 0 };
-    for (const k in rows) rows[k].querySelector('.fill').style.setProperty('--v', 0);
+    for (const k in rows) { rows[k].querySelector('.fill').style.setProperty('--v', 0); rows[k].querySelector('.hc-n').textContent = '0'; }
+    steps.forEach(b => b.classList.remove('on'));
     card.classList.add('up');
-    setTimeout(() => show('pt', true), 350);
-    setTimeout(() => show('dt', true), 2300);
+    timers = [setTimeout(() => show(1, true), 500), setTimeout(() => show(2, true), 2000), setTimeout(() => show(3, true), 3100), setTimeout(() => show(4, true), 4200)];
   };
   if (document.documentElement.classList.contains('entered')) play(); else window.addEventListener('nevio-entered', play, { once: true });
 })();
@@ -2147,7 +2195,7 @@ function bloomAt() {}
 // ---- prints and objects tilt a little toward the pointer ----
 (() => {
   if (reduce.matches || !fine.matches) return;
-  $$('.plate-art img, .plaque img, .medallion, .hc-map, .people .face').forEach(el => {
+  $$('.plate-art img, .plaque img, .medallion, .people .face').forEach(el => {
     el.classList.add('tilt');
     el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
     el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });

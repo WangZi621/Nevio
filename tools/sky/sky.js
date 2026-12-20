@@ -1,43 +1,10 @@
 // ---- the page's light layer: no background canvas in this design; these names stay for the code that calls them ----
-const band = $('#lens-plate'), band2 = $('#band2'), hero = $('.hero');
+const band = $('#hero-card'), band2 = $('#band2'), hero = $('.hero');
 const scanState = { light: 0, tlight: 0, wide: 0, twide: 0, drawing: false };
 const gl = null;
 function wake() {}
 const restScan = () => 0;
 function bloomAt() {}
-// The hero's lens follows the pointer across the right of the sky and shows the ceiling painted beneath it.
-// It rests where the layout puts it; scrolling away opens it a little wider. Nothing moves unless the visitor does.
-(() => {
-  const spot = $('.lens-spot'); if (!hero || !spot) return;
-  let home = { x: 0, y: 0, r: 0 }, cur = null, tgt = null, raf = 0, over = false, open = 0;
-  const measure = () => {
-    const h = hero.getBoundingClientRect(), s = spot.getBoundingClientRect();
-    home = { x: s.left - h.left + s.width / 2, y: s.top - h.top + s.height / 2, r: s.width / 2 };
-    if (!over || !cur) { cur = { ...home }; tgt = { ...home }; }
-    paint();
-  };
-  const paint = () => {
-    hero.style.setProperty('--lx', cur.x.toFixed(1) + 'px'); hero.style.setProperty('--ly', cur.y.toFixed(1) + 'px');
-    hero.style.setProperty('--lr', (home.r * (1 + open * 0.55)).toFixed(1) + 'px');
-  };
-  const step = () => {
-    raf = 0; cur.x += (tgt.x - cur.x) * 0.16; cur.y += (tgt.y - cur.y) * 0.16; paint();
-    if (Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) > 0.4) raf = requestAnimationFrame(step);
-  };
-  const go = () => { if (!raf) raf = requestAnimationFrame(step); };
-  hero.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch' || reduce.matches || innerWidth <= 900) return;
-    const h = hero.getBoundingClientRect(), r = home.r, x = e.clientX - h.left, y = e.clientY - h.top;
-    over = true; tgt = { x: clamp(x, h.width * 0.55 + r * 0.4, h.width - r * 0.55), y: clamp(y, r + 96, h.height - r * 0.5 - 90) }; go();
-  }, { passive: true });
-  hero.addEventListener('pointerleave', () => { over = false; tgt = { ...home }; go(); });
-  window.addEventListener('scroll', () => {
-    if (reduce.matches) return;
-    const o = clamp(scrollY / Math.max(1, hero.offsetHeight), 0, 1); if (Math.abs(o - open) < 0.002) return; open = o; paint();
-  }, { passive: true });
-  window.addEventListener('resize', measure); measure();
-  if (document.fonts) document.fonts.ready.then(measure);
-})();
 // The page climbs through the sky: the cloud studies behind everything move with the scroll, slower than the page.
 (() => {
   const img = $('.ground img'); if (!img || reduce.matches) return;
@@ -55,7 +22,7 @@ function bloomAt() {}
   move();
 })();
 
-// ---- the hero's focus lines: drawn once, converging on the lens; they travel with it ----
+// ---- the hero's focus lines: drawn once, converging on the product window ----
 (() => {
   const svg = $('#speed'); if (!svg) return;
   const rnd = (i, k) => { const x = Math.sin(i * 91.7 + k * 271.3) * 43758.5453; return x - Math.floor(x); };
@@ -178,25 +145,28 @@ function bloomAt() {}
   [...art, ...heads].forEach(el => io.observe(el));
 })();
 
-// ---- the hero card: the real case, photo only, then with the patient's details, played once ----
+// ---- the hero window: the real case, run one detail at a time (the research model's own step outputs), played once ----
 (() => {
   const card = $('#hero-card'); if (!card) return;
-  const STATES = { pt: { mel: 6, ben: 18, oth: 75, word: 'Refer for review', tone: 'review', why: 'Photo only, no details given' },
-                   dt: { mel: 82, ben: 17, oth: 2, word: 'Refer urgently', tone: 'urgent', why: '65, female, head or neck, looks like a mole' } };
+  const STEPS = { 1: { mel: 6, ben: 18, oth: 75, tone: 'review', word: 'Refer for review' },
+                  2: { mel: 74, ben: 24, oth: 2, tone: 'urgent', word: 'Refer urgently' },
+                  3: { mel: 72, ben: 27, oth: 2, tone: 'urgent', word: 'Refer urgently' },
+                  4: { mel: 82, ben: 17, oth: 2, tone: 'urgent', word: 'Refer urgently' } };
   const rows = { mel: card.querySelector('[data-k="mel"]'), ben: card.querySelector('[data-k="ben"]'), oth: card.querySelector('[data-k="oth"]') };
-  const verdict = card.querySelector('.hc-verdict'), word = verdict.querySelector('strong'), why = verdict.querySelector('.hc-why');
-  const btns = card.querySelectorAll('[data-hc]');
-  let shown = { mel: 82, ben: 17, oth: 2 }, anim = 0;
-  const show = (key, motion) => {
-    const st = STATES[key];
-    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.hc === key)));
+  const verdict = card.querySelector('.hc-verdict'), word = verdict.querySelector('strong'), steps = [...card.querySelectorAll('.app-steps button')];
+  let shown = { mel: 82, ben: 17, oth: 2 }, anim = 0, timers = [];
+  const show = (n, motion) => {
+    const st = STEPS[n]; card.dataset.step = n;
+    steps.forEach(b => { const on = +b.dataset.step <= n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(+b.dataset.step === n)); });
     for (const k of ['mel', 'ben', 'oth']) rows[k].querySelector('.fill').style.setProperty('--v', (st[k] / 100).toFixed(2));
-    card.dataset.tone = st.tone; verdict.dataset.tone = st.tone; word.textContent = st.word; why.textContent = st.why;
+    const changed = word.textContent !== st.word;
+    card.dataset.tone = st.tone; verdict.dataset.tone = st.tone; word.textContent = st.word;
     const from = { ...shown }; shown = { mel: st.mel, ben: st.ben, oth: st.oth };
     cancelAnimationFrame(anim);
     if (!motion) { for (const k in rows) rows[k].querySelector('.hc-n').textContent = st[k]; return; }
-    verdict.classList.remove('stamp'); void verdict.offsetWidth; verdict.classList.add('stamp');
-    const t0 = performance.now(), D = 1100;
+    if (changed) { verdict.classList.remove('stamp'); void verdict.offsetWidth; verdict.classList.add('stamp'); }
+    window.dispatchEvent(new Event('nevio-hero-step'));
+    const t0 = performance.now(), D = 900;
     const tick = t => {
       const f = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - f, 3);
       for (const k in rows) rows[k].querySelector('.hc-n').textContent = Math.round(from[k] + (st[k] - from[k]) * e);
@@ -204,18 +174,18 @@ function bloomAt() {}
     };
     anim = requestAnimationFrame(tick);
   };
-  btns.forEach(b => b.addEventListener('click', () => show(b.dataset.hc, !reduce.matches)));
+  steps.forEach(b => b.addEventListener('click', () => { timers.forEach(clearTimeout); timers = []; show(+b.dataset.step, !reduce.matches); }));
   // The map is the model's real view of this photo, drawn in cobalt; the photo itself never shows here.
   const map = card.querySelector('.hc-map'), im = new Image();
   im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} };
   im.src = 'img/specimens/ISIC_5700648.webp';
   const play = () => {
-    if (reduce.matches) { card.classList.add('up'); return; }
+    if (reduce.matches) { card.classList.add('up'); show(4, false); return; }
     shown = { mel: 0, ben: 0, oth: 0 };
-    for (const k in rows) rows[k].querySelector('.fill').style.setProperty('--v', 0);
+    for (const k in rows) { rows[k].querySelector('.fill').style.setProperty('--v', 0); rows[k].querySelector('.hc-n').textContent = '0'; }
+    steps.forEach(b => b.classList.remove('on'));
     card.classList.add('up');
-    setTimeout(() => show('pt', true), 350);
-    setTimeout(() => show('dt', true), 2300);
+    timers = [setTimeout(() => show(1, true), 500), setTimeout(() => show(2, true), 2000), setTimeout(() => show(3, true), 3100), setTimeout(() => show(4, true), 4200)];
   };
   if (document.documentElement.classList.contains('entered')) play(); else window.addEventListener('nevio-entered', play, { once: true });
 })();
@@ -246,7 +216,7 @@ function bloomAt() {}
 // ---- prints and objects tilt a little toward the pointer ----
 (() => {
   if (reduce.matches || !fine.matches) return;
-  $$('.plate-art img, .plaque img, .medallion, .hc-map, .people .face').forEach(el => {
+  $$('.plate-art img, .plaque img, .medallion, .people .face').forEach(el => {
     el.classList.add('tilt');
     el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
     el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
