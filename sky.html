@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-BEyrnfiyp1dFp30ZPJO1eByejlLKPzoeOmH3HSsDrJc=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-FoJ/eyZ4vh3xBPC0nTD41evvPpnENv1pgA2GnFxZ3yA=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1364,6 +1364,42 @@ html.js .app.up { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .sky-color { transition: none; } }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] .fill { background: var(--urgent); }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] b { color: var(--urgent); }
+
+/* ----- The rooms: a typographic guide, rows that show their work at the pointer ----- */
+.rooms { position: relative; padding: var(--section) 0 calc(var(--section) * 0.7); }
+.rooms-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 24px 64px; align-items: end; margin-bottom: 48px; }
+.rooms-head .lead { margin: 0; }
+.rooms-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(28, 42, 71, 0.22); counter-reset: none; }
+.rooms-list a { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1.3fr) minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 18px 4px 16px; border-bottom: 1px solid rgba(28, 42, 71, 0.22); color: var(--ink); text-decoration: none; isolation: isolate; }
+.rooms-list a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, 0.72); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 500ms var(--ease); }
+.rn { font-size: 15px; color: var(--cobalt); font-variant-numeric: lining-nums; }
+.rt { font-size: clamp(26px, 3.4vw, 52px); line-height: 1; letter-spacing: -0.04em; transition: transform 500ms var(--ease), color 300ms var(--ease); }
+.rm { font-size: 14px; color: var(--ink-2); text-align: right; }
+.rm b { display: block; font-weight: 500; color: var(--ink); }
+@media (hover: hover) {
+  .rooms-list a:hover::before, .rooms-list a:focus-visible::before { transform: scaleY(1); }
+  .rooms-list a:hover .rt, .rooms-list a:focus-visible .rt { transform: translateX(14px); color: var(--cobalt-deep); }
+  .rooms-list:hover a:not(:hover) .rt { color: rgba(28, 42, 71, 0.55); }
+}
+.rooms-peek { position: fixed; z-index: 30; left: 0; top: 0; width: 300px; aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translate(var(--px, -999px), var(--py, -999px)) translate(-50%, -50%) scale(0.85) rotate(var(--rot, 0deg)); transition: opacity 300ms var(--ease), transform 500ms var(--ease); background: #FFFFFF; box-shadow: 0 0 0 1px rgba(28, 42, 71, 0.12), 0 30px 60px -24px rgba(20, 40, 90, 0.55); padding: 8px; }
+.rooms-peek img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rooms-peek.on { opacity: 1; transform: translate(var(--px), var(--py)) translate(-50%, -50%) scale(1) rotate(var(--rot, 0deg)); }
+.rooms-peek.duo img { filter: url(#duo-day); }
+@media (max-width: 760px) { .rooms-head { grid-template-columns: minmax(0, 1fr); } .rooms-list a { grid-template-columns: 3rem minmax(0, 1fr); } .rm { grid-column: 2; text-align: left; } }
+@media (hover: none) { .rooms-peek { display: none; } }
+
+/* ----- The night room: layer by layer, in deep cobalt ink, with the Iznik tiles glowing ----- */
+.inside { background: linear-gradient(180deg, rgba(14, 27, 61, 0) 0, #0E1B3D 180px, #0E1B3D calc(100% - 180px), rgba(14, 27, 61, 0) 100%);
+  --ink: #EEF3FC; --ink-2: #C9D5EC; --ink-3: #A9B9DC; --text: #EEF3FC; --text-2: #C9D5EC; --muted: #A9B9DC; --line: rgba(238, 243, 252, 0.14); --line-2: rgba(238, 243, 252, 0.26); color: var(--ink); }
+.inside .wall img { opacity: 0.55; }
+main > section.inside:has(> .wall) :is(p, li, dt, dd, h2, h3, summary, figcaption, label, small, span) { text-shadow: 0 0 2px rgba(14, 27, 61, 0.9), 0 0 14px rgba(14, 27, 61, 0.9) !important; }
+.inside .medium { color: #9DB9E0; }
+.inside .plate-art.as-made img { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 24px 40px -20px rgba(0, 0, 0, 0.6); }
+.inside .layer-maps { background: #0B1531; box-shadow: inset 0 0 0 1px rgba(238, 243, 252, 0.16), 0 24px 48px -30px rgba(0, 0, 0, 0.7); outline-color: rgba(238, 243, 252, 0.14); }
+.inside .layer-maps canvas { filter: invert(1) hue-rotate(180deg) brightness(1.05); }
+.inside a { color: #DCE7F7; }
+.inside { background: linear-gradient(180deg, rgba(14, 27, 61, 0) 0, #0E1B3D 160px, #0E1B3D calc(100% - 90px), rgba(14, 27, 61, 0) 100%); padding-bottom: calc(var(--section) + 40px); }
+.inside .wall { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 calc(100% - 120px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 calc(100% - 120px), transparent 100%); }
 </style>
 </head>
 
@@ -1463,6 +1499,14 @@ html.js .app.up { opacity: 1; transform: none; }
       <ul class="recog-list" aria-hidden="true"><li class="k">Awards and funding from</li><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li><li class="k">Presented at</li><li class="logo"><img src="img/logos/ieee-healthcom.webp" width="480" height="98" alt=""></li></ul>
     </div>
   </div>
+</section>
+
+<section class="rooms" id="rooms" aria-labelledby="rooms-h">
+  <div class="wrap">
+    <div class="rooms-head"><h2 class="h2" id="rooms-h">Thirteen rooms, one walk through the model</h2><p class="lead">Each part of this page hangs a different tradition of blue beside a different part of Nevio. Point at a room to see its work; pick one to go there.</p></div>
+    <ol class="rooms-list"><li><a href="#top" data-peek="img/art/shen-clouds.webp"><span class="rn">I</span><span class="rt">The question</span><span class="rm"><b>Ink painting</b> Shen Zhou, China, after 1490</span></a></li><li><a href="#specimens" data-peek="img/art/atkins-fern.webp"><span class="rn">II</span><span class="rt">Three categories</span><span class="rm"><b>Cyanotype</b> Anna Atkins, England, 1852 to 1854</span></a></li><li><a href="#case" data-peek="img/specimens/ISIC_5700648.webp"><span class="rn">III</span><span class="rt">One case, step by step</span><span class="rm"><b>Dermoscopy</b> ISIC Archive, MSK</span></a></li><li><a href="#sites" data-peek="img/sky/ursa-major.webp"><span class="rn">IV</span><span class="rt">Where on the body</span><span class="rm"><b>Star atlas</b> Urania's Mirror, London, 1824</span></a></li><li><a href="#patient-network" data-peek="img/art/hygieia.webp"><span class="rn">V</span><span class="rt">A second network</span><span class="rm"><b>Jasperware</b> Wedgwood, England, late 1700s</span></a></li><li><a href="#how" data-peek="img/art/hiroshige-rain.webp"><span class="rn">VI</span><span class="rt">A normal visit</span><span class="rm"><b>Woodblock print</b> Utagawa Hiroshige, Japan, 1830s</span></a></li><li><a href="#privacy" data-peek="img/sky/hooke.webp"><span class="rn">VII</span><span class="rt">Photos never leave</span><span class="rm"><b>Engraving</b> Robert Hooke, London, 1665</span></a></li><li><a href="#evidence" data-peek="img/art/tiepolo-cupids.webp"><span class="rn">VIII</span><span class="rt">The evidence</span><span class="rm"><b>Italian prints and drawings</b> Domenico Tiepolo, Venice, 1757</span></a></li><li><a href="#inside" data-peek="img/art/iznik-tiles.webp"><span class="rn">IX</span><span class="rt">Layer by layer, at night</span><span class="rm"><b>Iznik tile</b> Ottoman Turkey, 1600s</span></a></li><li><a href="#team" data-peek="img/art/marville-sky.webp"><span class="rn">X</span><span class="rt">Who is building it</span><span class="rm"><b>Photograph</b> Charles Marville, Paris, 1856</span></a></li><li><a href="#runs" data-peek="img/art/boudin-sky.webp"><span class="rn">XI</span><span class="rt">How a pilot runs</span><span class="rm"><b>Oil painting</b> Eugène Boudin, France, 1860</span></a></li><li><a href="#pilot" data-peek="img/sky/hevelius-sky.webp"><span class="rn">XII</span><span class="rt">Request a pilot</span><span class="rm"><b>Book engraving</b> Johannes Hevelius, Danzig, 1647</span></a></li><li><a href="#faq" data-peek="img/art/immortals-plate.webp"><span class="rn">XIII</span><span class="rt">Questions</span><span class="rm"><b>Porcelain</b> Jingdezhen kilns, China, 1720s</span></a></li></ol>
+  </div>
+  <div class="rooms-peek" id="rooms-peek" aria-hidden="true"><img alt=""></div>
 </section>
 
 <section data-room="II" data-medium="Cyanotype" class="specimens" id="specimens" aria-labelledby="spec-h">
@@ -1772,7 +1816,7 @@ html.js .app.up { opacity: 1; transform: none; }
 </section>
 
 <section data-room="IX" data-medium="Iznik tile" class="inside" id="inside" aria-labelledby="inside-h">
-  <div class="wall wall-inside" aria-hidden="true"><img src="img/art/wall-iznik.webp" width="1400" height="1390" alt="" loading="lazy" decoding="async"></div>
+  <div class="wall wall-inside" aria-hidden="true"><img src="img/art/wall-iznik-night.webp" width="1400" height="1390" alt="" loading="lazy" decoding="async"></div>
   <div class="wrap sec-head">
     <h2 class="h2" id="inside-h">What the model sees, layer by layer</h2>
     <p class="lead">Follow the case photo through the image branch. Each square is one of the model's real feature maps: early layers keep edges and the ink marks, and deeper layers keep fewer, larger patterns. The attention module weighs the last layer's 1,792 maps.</p>
@@ -2341,6 +2385,22 @@ setTimeout(() => {
     el.classList.add('tilt');
     el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
     el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+  });
+})();
+
+// ---- the rooms guide: each row shows its work at the pointer, tilted a little as if hung by hand ----
+(() => {
+  const peek = $('#rooms-peek'); if (!peek || !fine.matches) return;
+  const img = peek.querySelector('img'); let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, on = false;
+  const loop = () => { cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; peek.style.setProperty('--px', cx.toFixed(1) + 'px'); peek.style.setProperty('--py', cy.toFixed(1) + 'px'); raf = (on || Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5) ? requestAnimationFrame(loop) : 0; };
+  $$('.rooms-list a').forEach((a, i) => {
+    a.addEventListener('pointerenter', e => {
+      const src = a.dataset.peek; img.src = src; peek.classList.toggle('duo', /specimens|img\/sky\//.test(src));
+      if (!on) { cx = tx = e.clientX + 170; cy = ty = e.clientY; }
+      on = true; peek.style.setProperty('--rot', (i % 2 ? 2.5 : -2.5) + 'deg'); peek.classList.add('on'); if (!raf) raf = requestAnimationFrame(loop);
+    });
+    a.addEventListener('pointermove', e => { tx = e.clientX + 170; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
+    a.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
   });
 })();
 // ---- intro, once a visit: a scan line sweeps across and acquires the mark, which flies to the header ----

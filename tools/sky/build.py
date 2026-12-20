@@ -164,9 +164,35 @@ rep('<main id="main">', '<p class="room-sign" id="room-sign" aria-hidden="true">
 i = s.index('<div class="inputs"'); s = s[:i] + '<div class="case-card">\n          ' + s[i:]
 i = s.index('<div class="verdict"'); j = s.index('</div>', i) + len('</div>'); s = s[:j] + '\n          </div>' + s[j:]
 
+# ---------- the rooms: a typographic guide to the walk, each row showing its work at the pointer ----------
+ROOMS = [('I', '#top', 'The question', 'Ink painting', 'Shen Zhou, China, after 1490', 'img/art/shen-clouds.webp'),
+         ('II', '#specimens', 'Three categories', 'Cyanotype', 'Anna Atkins, England, 1852 to 1854', 'img/art/atkins-fern.webp'),
+         ('III', '#case', 'One case, step by step', 'Dermoscopy', 'ISIC Archive, MSK', 'img/specimens/ISIC_5700648.webp'),
+         ('IV', '#sites', 'Where on the body', 'Star atlas', "Urania's Mirror, London, 1824", 'img/sky/ursa-major.webp'),
+         ('V', '#patient-network', 'A second network', 'Jasperware', 'Wedgwood, England, late 1700s', 'img/art/hygieia.webp'),
+         ('VI', '#how', 'A normal visit', 'Woodblock print', 'Utagawa Hiroshige, Japan, 1830s', 'img/art/hiroshige-rain.webp'),
+         ('VII', '#privacy', 'Photos never leave', 'Engraving', 'Robert Hooke, London, 1665', 'img/sky/hooke.webp'),
+         ('VIII', '#evidence', 'The evidence', 'Italian prints and drawings', 'Domenico Tiepolo, Venice, 1757', 'img/art/tiepolo-cupids.webp'),
+         ('IX', '#inside', 'Layer by layer, at night', 'Iznik tile', 'Ottoman Turkey, 1600s', 'img/art/iznik-tiles.webp'),
+         ('X', '#team', 'Who is building it', 'Photograph', 'Charles Marville, Paris, 1856', 'img/art/marville-sky.webp'),
+         ('XI', '#runs', 'How a pilot runs', 'Oil painting', 'Eug\u00e8ne Boudin, France, 1860', 'img/art/boudin-sky.webp'),
+         ('XII', '#pilot', 'Request a pilot', 'Book engraving', 'Johannes Hevelius, Danzig, 1647', 'img/sky/hevelius-sky.webp'),
+         ('XIII', '#faq', 'Questions', 'Porcelain', 'Jingdezhen kilns, China, 1720s', 'img/art/immortals-plate.webp')]
+ROWS = ''.join(f'<li><a href="{a}" data-peek="{img}"><span class="rn">{n}</span><span class="rt">{title}</span><span class="rm"><b>{med}</b> {who}</span></a></li>' for n, a, title, med, who, img in ROOMS)
+i = s.index('<section class="recog"'); j = s.index('</section>', i) + len('</section>')
+s = s[:j] + f'''
+
+<section class="rooms" id="rooms" aria-labelledby="rooms-h">
+  <div class="wrap">
+    <div class="rooms-head"><h2 class="h2" id="rooms-h">Thirteen rooms, one walk through the model</h2><p class="lead">Each part of this page hangs a different tradition of blue beside a different part of Nevio. Point at a room to see its work; pick one to go there.</p></div>
+    <ol class="rooms-list">{ROWS}</ol>
+  </div>
+  <div class="rooms-peek" id="rooms-peek" aria-hidden="true"><img alt=""></div>
+</section>''' + s[j:]
+
 # ---------- walls: each room's work, printed large in the sky's tones, stays behind the room as you walk through ----------
 for sec, art, w, h in (('specimens', 'wall-atkins', 1400, 2057), ('pnet', 'wall-hygieia', 1012, 1012), ('how', 'wall-hiroshige', 2000, 1004),
-                       ('evidence', 'wall-tiepolo', 2000, 1499), ('inside', 'wall-iznik', 1400, 1390), ('pilot', 'wall-hevelius', 1280, 2157)):
+                       ('evidence', 'wall-tiepolo', 2000, 1499), ('inside', 'wall-iznik-night', 1400, 1390), ('pilot', 'wall-hevelius', 1280, 2157)):
     i = s.index(f'class="{sec}"'); j = s.index('>', i) + 1
     s = s[:j] + f'\n  <div class="wall wall-{sec}" aria-hidden="true"><img src="img/art/{art}.webp" width="{w}" height="{h}" alt="" loading="lazy" decoding="async"></div>' + s[j:]
 

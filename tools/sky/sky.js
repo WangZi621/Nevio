@@ -323,3 +323,19 @@ setTimeout(() => {
     el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
   });
 })();
+
+// ---- the rooms guide: each row shows its work at the pointer, tilted a little as if hung by hand ----
+(() => {
+  const peek = $('#rooms-peek'); if (!peek || !fine.matches) return;
+  const img = peek.querySelector('img'); let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, on = false;
+  const loop = () => { cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; peek.style.setProperty('--px', cx.toFixed(1) + 'px'); peek.style.setProperty('--py', cy.toFixed(1) + 'px'); raf = (on || Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5) ? requestAnimationFrame(loop) : 0; };
+  $$('.rooms-list a').forEach((a, i) => {
+    a.addEventListener('pointerenter', e => {
+      const src = a.dataset.peek; img.src = src; peek.classList.toggle('duo', /specimens|img\/sky\//.test(src));
+      if (!on) { cx = tx = e.clientX + 170; cy = ty = e.clientY; }
+      on = true; peek.style.setProperty('--rot', (i % 2 ? 2.5 : -2.5) + 'deg'); peek.classList.add('on'); if (!raf) raf = requestAnimationFrame(loop);
+    });
+    a.addEventListener('pointermove', e => { tx = e.clientX + 170; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
+    a.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
+  });
+})();

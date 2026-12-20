@@ -522,3 +522,39 @@ html.js .app.up { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .sky-color { transition: none; } }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] .fill { background: var(--urgent); }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] b { color: var(--urgent); }
+
+/* ----- The rooms: a typographic guide, rows that show their work at the pointer ----- */
+.rooms { position: relative; padding: var(--section) 0 calc(var(--section) * 0.7); }
+.rooms-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 24px 64px; align-items: end; margin-bottom: 48px; }
+.rooms-head .lead { margin: 0; }
+.rooms-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(28, 42, 71, 0.22); counter-reset: none; }
+.rooms-list a { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1.3fr) minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 18px 4px 16px; border-bottom: 1px solid rgba(28, 42, 71, 0.22); color: var(--ink); text-decoration: none; isolation: isolate; }
+.rooms-list a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, 0.72); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 500ms var(--ease); }
+.rn { font-size: 15px; color: var(--cobalt); font-variant-numeric: lining-nums; }
+.rt { font-size: clamp(26px, 3.4vw, 52px); line-height: 1; letter-spacing: -0.04em; transition: transform 500ms var(--ease), color 300ms var(--ease); }
+.rm { font-size: 14px; color: var(--ink-2); text-align: right; }
+.rm b { display: block; font-weight: 500; color: var(--ink); }
+@media (hover: hover) {
+  .rooms-list a:hover::before, .rooms-list a:focus-visible::before { transform: scaleY(1); }
+  .rooms-list a:hover .rt, .rooms-list a:focus-visible .rt { transform: translateX(14px); color: var(--cobalt-deep); }
+  .rooms-list:hover a:not(:hover) .rt { color: rgba(28, 42, 71, 0.55); }
+}
+.rooms-peek { position: fixed; z-index: 30; left: 0; top: 0; width: 300px; aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translate(var(--px, -999px), var(--py, -999px)) translate(-50%, -50%) scale(0.85) rotate(var(--rot, 0deg)); transition: opacity 300ms var(--ease), transform 500ms var(--ease); background: #FFFFFF; box-shadow: 0 0 0 1px rgba(28, 42, 71, 0.12), 0 30px 60px -24px rgba(20, 40, 90, 0.55); padding: 8px; }
+.rooms-peek img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rooms-peek.on { opacity: 1; transform: translate(var(--px), var(--py)) translate(-50%, -50%) scale(1) rotate(var(--rot, 0deg)); }
+.rooms-peek.duo img { filter: url(#duo-day); }
+@media (max-width: 760px) { .rooms-head { grid-template-columns: minmax(0, 1fr); } .rooms-list a { grid-template-columns: 3rem minmax(0, 1fr); } .rm { grid-column: 2; text-align: left; } }
+@media (hover: none) { .rooms-peek { display: none; } }
+
+/* ----- The night room: layer by layer, in deep cobalt ink, with the Iznik tiles glowing ----- */
+.inside { background: linear-gradient(180deg, rgba(14, 27, 61, 0) 0, #0E1B3D 180px, #0E1B3D calc(100% - 180px), rgba(14, 27, 61, 0) 100%);
+  --ink: #EEF3FC; --ink-2: #C9D5EC; --ink-3: #A9B9DC; --text: #EEF3FC; --text-2: #C9D5EC; --muted: #A9B9DC; --line: rgba(238, 243, 252, 0.14); --line-2: rgba(238, 243, 252, 0.26); color: var(--ink); }
+.inside .wall img { opacity: 0.55; }
+main > section.inside:has(> .wall) :is(p, li, dt, dd, h2, h3, summary, figcaption, label, small, span) { text-shadow: 0 0 2px rgba(14, 27, 61, 0.9), 0 0 14px rgba(14, 27, 61, 0.9) !important; }
+.inside .medium { color: #9DB9E0; }
+.inside .plate-art.as-made img { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 24px 40px -20px rgba(0, 0, 0, 0.6); }
+.inside .layer-maps { background: #0B1531; box-shadow: inset 0 0 0 1px rgba(238, 243, 252, 0.16), 0 24px 48px -30px rgba(0, 0, 0, 0.7); outline-color: rgba(238, 243, 252, 0.14); }
+.inside .layer-maps canvas { filter: invert(1) hue-rotate(180deg) brightness(1.05); }
+.inside a { color: #DCE7F7; }
+.inside { background: linear-gradient(180deg, rgba(14, 27, 61, 0) 0, #0E1B3D 160px, #0E1B3D calc(100% - 90px), rgba(14, 27, 61, 0) 100%); padding-bottom: calc(var(--section) + 40px); }
+.inside .wall { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 calc(100% - 120px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 calc(100% - 120px), transparent 100%); }

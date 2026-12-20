@@ -107,3 +107,6 @@ save(wall(Image.open(A + 'Hevelius_Selenographia_frontispiece.png'), 1600, 1.0),
 # The hero painting in its own colors, cooled a little, revealed under the pointer
 sc = Image.open(R6 + 'thousand-clouds.jpg'); w, h = sc.size
 save(fit(cool(sc.crop((int(w * .022), int(h * .03), int(w * .978), int(h * .97))).convert('RGB'), 0.55), 2600), 'shen-clouds-color.webp', 80)
+# The night room: the Iznik tiles drawn in glowing cobalt on deep ink
+tn = Image.open(R5 + 'wall-tiles.jpg'); w, h = tn.size
+save(fit(duo(tn.crop((int(w * .058), int(h * .055), int(w * .935), int(h * .94))), '#0E1B3D', '#5D82D6', 1.2, (1, 99.5)), 1400), 'wall-iznik-night.webp', 70)

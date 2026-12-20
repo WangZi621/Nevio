@@ -1,4 +1,4 @@
-# Nevio design system v3: "Open sky" (revision 8, Dec 20, 2026)
+# Nevio design system v3: "Open sky" (revision 9, Dec 20, 2026)
 
 Jason, Dec 20, 2026: make Nevio look cultured and artistic (Nous Research's clouds and classical art as the reference), lighter ("things are too dark"), with no orange, and as a complete design system rather than a color change. This file is that system. It is built into `sky.html` by `python3 tools/sky/build.py`; `index.html` stays live until Jason says to switch.
 
@@ -74,6 +74,15 @@ Sources are the Cleveland Museum of Art and the Art Institute of Chicago open ac
 - **Labels:** `.label`, 13 px in `--ink-3`, with the title in `--ink-2`.
 - **Hero lens:** a white-rimmed circle with a tick ring and focus lines. It rests where the layout puts it (`.lens-spot`), follows a mouse or pen over the right of the hero with a short glide, returns when the pointer leaves, and opens a little wider as the hero scrolls away. Through it, the ceiling painted beneath the sky. On touch and under reduced motion it stays at rest. The headline sits on the painting's calm left side at up to 108 px.
 - **Footer:** the page's sky deepens to a pale blue, with the wordmark set in white stars.
+
+## Revision 9: the demo in the hero, the painting under the pointer, a rooms guide and a night room
+
+Jason, Dec 20, 2026: more art, culture and animation in the hero; bring back the demo with the patient data added or not, the numbers and the layers switching; the pointer effect where color changes; a swarm; look at everything in Godly, Minimal Gallery and On Display; dark themes are fine.
+
+- **Hero window = the patient network demo, small:** eight biopsy-confirmed samples shown as the model's maps (never photos), a Photo only / With patient details switch, and the research model's real layer outputs (`assets/patient-network.json`: image network, the patient network's three layers, the three combining layers) sweeping in layer by layer with a counter, then the scores counting and the seal changing (scores and suggestions from `SPECIMENS`). Plays once on arrival for the case; pick any sample.
+- **The painting answers the pointer:** under the pointer, a soft circle shows the painting's own ink (`shen-clouds-color.webp`) through the cobalt print, as the specimens do. Loose ink lifts off the painting into a swirl around the pointer and settles back when it stops (canvas `#swarm`, particles seeded on the painting's dark pixels; nothing moves without the pointer; off on touch and under reduced motion).
+- **Thirteen rooms guide** (after the awards strip; from On Display's and Minimal Gallery's typographic hover lists): one large row per room, number, topic, medium and artist; pointing at a row floats its work beside the pointer on a white mount, tilted a little; the other rows fade; each row links to its section.
+- **The night room** (from the galleries' dark sections): "What the model sees, layer by layer" sits on deep cobalt ink `#0E1B3D` with the Iznik tiles glowing in it (`wall-iznik-night.webp`), the feature maps shown as light on dark, text in pale ink.
 
 ## Revision 8: the gallery hero
 
