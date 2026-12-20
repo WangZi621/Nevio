@@ -55,7 +55,7 @@ a { text-decoration-color: color-mix(in srgb, var(--cobalt) 40%, transparent); }
 #scan, .ruler { display: none !important; }
 
 /* Rules: every chapter opens on a hairline, like a page in a catalogue */
-main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
+main > section:not(.hero):not(.recog) { border-top: 0; }
 
 /* ----- Header ----- */
 .site-head { border-bottom: 1px solid transparent; transition: border-color 300ms ease, background-color 300ms ease; }
@@ -90,16 +90,17 @@ main > section:not(.hero):not(.recog) { border-top: 1px solid var(--line); }
 html { background: #F7FAFE; }
 body { background: transparent; }
 .ground { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.ground img { position: absolute; left: 50%; top: 0; width: auto; min-width: 100%; height: max(237vw, 240vh); max-width: none; opacity: 0.55; transform: translate3d(-50%, calc(var(--gp, 0) * -1px), 0); will-change: transform; }
-.ground::after { content: ""; position: absolute; inset: 0; background: url(img/sky/grain.webp) 0 0 / 240px 240px repeat; opacity: 0.4; }
+.ground img { position: absolute; left: 50%; top: 0; width: auto; min-width: 100%; height: max(214vw, 240vh); max-width: none; opacity: 1; transform: translate3d(-50%, calc(var(--gp, 0) * -1px), 0); will-change: transform; }
+.ground::after { content: ""; position: absolute; inset: 0; background: url(img/sky/grain.webp) 0 0 / 240px 240px repeat; opacity: 0.35; }
 
 /* ----- Hero: Boudin's open sky. A lens follows the pointer and shows the ceiling painted beneath it ----- */
 .hero { --lx: 74%; --ly: 50%; --lr: clamp(120px, 15vw, 230px); position: relative; display: block; min-height: 100svh; overflow: clip; }
 .sky, .beneath { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
 .sky img, .beneath img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247, 250, 254, 0.94) 0%, rgba(247, 250, 254, 0.74) 36%, rgba(247, 250, 254, 0) 60%); }
+.sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247, 250, 254, 0.86) 0%, rgba(247, 250, 254, 0.6) 34%, rgba(247, 250, 254, 0) 56%); }
+.sky img { object-position: 60% 40%; }
 .beneath { clip-path: circle(var(--lr) at var(--lx) var(--ly)); -webkit-mask-image: none; mask-image: none; }
-.beneath img { object-position: 50% 16%; transform: scale(1.04); transform-origin: 50% 16%; }
+.beneath img { object-position: 60% 40%; transform: scale(2); transform-origin: var(--lx) var(--ly); }
 .lens-rig { position: absolute; z-index: 0; left: var(--lx); top: var(--ly); width: calc(var(--lr) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
 .lens-rim { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #FFFFFF, 0 0 0 9px rgba(255, 255, 255, 0.5), 0 0 0 10px #FFFFFF, 0 30px 60px -30px rgba(28, 42, 71, 0.35); }
 .speed { position: absolute; inset: -110%; width: 320%; height: 320%; overflow: visible; }
@@ -229,3 +230,78 @@ main { overflow-x: clip; }
 @keyframes room-swap { from { opacity: 0; } }
 @media (max-width: 1199px) { .room-sign { display: none; } }
 @media (prefers-reduced-motion: reduce) { .room-sign { transition: none; } .room-sign.swap b, .room-sign.swap span { animation: none; } }
+
+
+/* ----- Revision 6: every surface is sky or art ----- */
+/* On the sky, text is set in ink only; on paper, the three inks return */
+:root, html[data-theme="light"] { --ink-2: #1F2D4B; --ink-3: #26355A; --text-2: #1F2D4B; --muted: #26355A; }
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast, .layer-maps, .menu, .card-paper, .site-foot .foot-grid {
+  --ink-2: #44526F; --ink-3: #56647F; --text-2: #44526F; --muted: #56647F; }
+/* Paper surfaces are real paper: white with grain, a hairline, and a soft shadow onto the sky */
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .layer-maps {
+  background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); }
+/* Buttons are made of sky: deep cloud for the action, pale cloud for the ghost; the clouds drift under the pointer */
+.btn-led { background: var(--cobalt) url(img/art/btn-sky.webp) 30% 50% / 260% auto no-repeat; color: #FFFFFF; text-shadow: 0 1px 0 rgba(10, 25, 70, 0.35); transition: background-position 900ms var(--ease), transform 200ms var(--ease), box-shadow 300ms var(--ease); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.btn-ghost { background: #FFFFFF url(img/art/btn-mist.webp) 30% 50% / 260% auto no-repeat; transition: background-position 900ms var(--ease), transform 200ms var(--ease), box-shadow 300ms var(--ease); }
+@media (hover: hover) {
+  .btn-led:not(:disabled):hover { background-color: var(--cobalt-deep); background-position: 72% 50%; }
+  .btn-ghost:hover { background-color: #FFFFFF; background-position: 72% 50%; }
+}
+.btn-led:disabled { background-image: none; text-shadow: none; }
+/* The header is frosted glass over the sky */
+.site-head { background: rgba(247, 250, 254, 0.72) !important; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+/* Hero text sits on the painting's mist */
+.hero h1 { text-shadow: 0 0 40px rgba(247, 250, 254, 0.9); }
+.hero-sub { color: var(--ink); }
+
+/* Speed lines: when the page moves fast, wind streaks cross the sky; they fade as it slows */
+.streaks { position: fixed; inset: 0; z-index: 4; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
+.streaks line { stroke: #FFFFFF; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+/* Art arrives like a scroll being unrolled: top to bottom, once */
+html.js .unroll { clip-path: inset(0 0 100% 0); transition: clip-path 1300ms var(--ease); }
+html.js .unroll.seen { clip-path: inset(0 0 0 0); }
+html.js .band-art.unroll img { transform: translateY(calc(var(--bp, 0) * 1px)) scale(1.08); transition: transform 1600ms var(--ease); }
+html.js .band-art.unroll.seen img { transform: translateY(calc(var(--bp, 0) * 1px)) scale(1); }
+/* Headings rise word by word */
+.words .w { display: inline-block; overflow: clip; vertical-align: top; padding: 0 0.04em 0.16em; margin: 0 -0.04em -0.16em; }
+.words .w > span { display: inline-block; transform: translateY(105%); transition: transform 900ms var(--ease); transition-delay: calc(var(--i) * 45ms); }
+.words.seen .w > span { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.js .unroll, html.js .unroll.seen { clip-path: none; transition: none; }
+  html.js .band-art.unroll img { transform: none; transition: none; }
+  .words .w > span { transform: none; transition: none; }
+  .streaks { display: none; }
+  .btn-led, .btn-ghost { transition: none; }
+}
+
+/* ----- Walls: the room's work behind the whole section, held still while you walk through it ----- */
+main > section:has(> .wall) { position: relative; isolation: isolate; }
+.wall { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%); }
+.wall img { position: sticky; top: 0; display: block; width: 100%; height: 100vh; object-fit: cover; opacity: 0.9; }
+.wall-specimens img { object-position: 50% 30%; }
+.wall-pnet img { object-fit: contain; object-position: 100% 50%; opacity: 0.85; }
+.wall-inside img { object-fit: cover; }
+.wall-pilot img { object-position: 50% 20%; }
+
+/* ----- Data in ink: bars are brush strokes, dots are ink drops, cards are mounted prints ----- */
+.track { height: 10px; border-radius: 0; background: rgba(42, 82, 181, 0.14); -webkit-mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; }
+.fill { border-radius: 0; background: var(--cobalt); -webkit-mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; }
+.sr-scores .track { height: 8px; }
+.vs-array i { border-radius: 0; background: var(--jasper); -webkit-mask: url(img/sky/blot.webp) center / contain no-repeat; mask: url(img/sky/blot.webp) center / contain no-repeat; }
+.vs-grid.us .vs-array i { background: var(--cobalt); }
+.vs-array i.miss, .vs-grid.us .vs-array i.miss { -webkit-mask: none; mask: none; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+/* Cards are mounted like prints: paper, a hairline, and an inner mat line */
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card { outline: 1px solid rgba(28, 42, 71, 0.12); outline-offset: -9px; }
+/* The figures that matter are set large, like a gallery's wall numbers */
+.vs-big b { font-weight: 400; font-size: clamp(96px, 11vw, 188px); line-height: 0.84; letter-spacing: -0.06em; }
+.sites-read b { font-weight: 400; font-size: clamp(64px, 7.4vw, 120px); letter-spacing: -0.055em; }
+.pn-gain b { font-weight: 400; font-size: clamp(72px, 8vw, 132px); letter-spacing: -0.055em; }
+.score .s-val { font-weight: 400; font-size: 40px; letter-spacing: -0.04em; }
+.sr-scores b { font-weight: 400; font-size: 28px; }
+.freq { font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .wall img { position: static; height: 100%; } }
+/* Text on a wall sits in a little mist, the way ink sits on a cloud in the paintings */
+.wall img { opacity: 0.62; }
+main > section:has(> .wall) :is(p, li, dt, dd, h2, h3, summary, figcaption, label, small, span):not(.btn *):not(.form-card *):not(.vs-stage *):not(.limits *):not(.pnet-panel *):not(.spec-read *):not(.layer-maps *) {
+  text-shadow: 0 0 2px rgba(247, 250, 254, 0.95), 0 0 10px rgba(247, 250, 254, 0.95), 0 0 22px rgba(247, 250, 254, 0.8); }

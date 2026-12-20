@@ -129,3 +129,51 @@ function bloomAt() {}
   const vis = () => { const past = scrollY > innerHeight * 0.6, atFoot = foot && foot.getBoundingClientRect().top < innerHeight * 0.85; sign.classList.toggle('on', past && !atFoot); };
   window.addEventListener('scroll', vis, { passive: true }); vis();
 })();
+
+// ---- speed lines: wind streaks cross the sky while the page moves fast, and fade as it settles ----
+(() => {
+  if (reduce.matches) return;
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('class', 'streaks'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', '0 0 1000 1000'); svg.setAttribute('preserveAspectRatio', 'none');
+  const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const lines = [];
+  for (let i = 0; i < 46; i++) {
+    const l = document.createElementNS(NS, 'line'), x = rnd(i, 1) * 1000, y = rnd(i, 2) * 1000, len = 60 + rnd(i, 3) * 220;
+    l.setAttribute('x1', x.toFixed(1)); l.setAttribute('x2', x.toFixed(1)); l.setAttribute('y1', y.toFixed(1)); l.setAttribute('y2', (y + len).toFixed(1));
+    l.style.strokeWidth = (0.6 + rnd(i, 4) * 1.4).toFixed(2); l.style.opacity = (0.25 + rnd(i, 5) * 0.6).toFixed(2);
+    svg.appendChild(l); lines.push({ l, y, len, k: 0.5 + rnd(i, 6) });
+  }
+  document.body.appendChild(svg);
+  let lastY = scrollY, lastT = performance.now(), v = 0, raf = 0, shift = 0;
+  const tick = t => {
+    raf = 0; const dt = Math.max(8, t - lastT); lastT = t;
+    const dy = scrollY - lastY; lastY = scrollY;
+    v += ((dy / dt) - v) * 0.25; // px per ms, smoothed
+    const a = Math.min(1, Math.max(0, (Math.abs(v) - 1.1) / 3));
+    svg.style.opacity = a.toFixed(3);
+    shift = (shift - dy * 0.6) % 1000;
+    for (const s of lines) { const y = ((s.y + shift * s.k) % 1000 + 1000) % 1000; s.l.setAttribute('y1', y.toFixed(1)); s.l.setAttribute('y2', (y + s.len * (0.6 + a)).toFixed(1)); }
+    if (a > 0.001 || Math.abs(v) > 0.05) raf = requestAnimationFrame(tick);
+  };
+  window.addEventListener('scroll', () => { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); } }, { passive: true });
+})();
+
+// ---- art unrolls into view, headings rise word by word: each once, the first time it is seen ----
+(() => {
+  if (reduce.matches || !('IntersectionObserver' in window)) return;
+  const art = $$('.band-art, .plate-art, .plate-head, .plaque, .room, .medallion');
+  art.forEach(el => el.classList.add('unroll'));
+  // Split headings into words, only where a heading is plain text, so nothing inside it is lost.
+  const heads = $$('main h2').filter(h => [...h.childNodes].every(n => n.nodeType === 3));
+  heads.forEach(h => {
+    const words = h.textContent.trim().split(/\s+/); h.setAttribute('aria-label', h.textContent.trim()); h.textContent = '';
+    words.forEach((w, i) => {
+      const o = document.createElement('span'), inner = document.createElement('span');
+      o.className = 'w'; o.setAttribute('aria-hidden', 'true'); inner.textContent = w; inner.style.setProperty('--i', i);
+      o.appendChild(inner); h.appendChild(o); if (i < words.length - 1) h.appendChild(document.createTextNode(' '));
+    });
+    h.classList.add('words');
+  });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+  [...art, ...heads].forEach(el => io.observe(el));
+})();

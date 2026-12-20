@@ -53,8 +53,8 @@ h1 = re.search(r'<h1 id="hero-h">.*?</h1>', old).group(0)
 sub = re.search(r'<p class="hero-sub">.*?</p>', old, re.S).group(0)
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
-  <div class="sky" aria-hidden="true"><img src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" fetchpriority="high"></div>
-  <div class="beneath" aria-hidden="true"><img src="img/art/ferretti-lens.webp" width="1686" height="2168" alt="" decoding="async"></div>
+  <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
+  <div class="beneath" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt=""></div>
   <div class="lens-rig" id="lens-plate" aria-hidden="true">
     <svg class="speed" id="speed" viewBox="-320 -320 640 640" focusable="false"></svg>
     <i class="lens-rim"></i>
@@ -70,7 +70,7 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
     </div>
     <div class="lens-spot" aria-hidden="true"></div>
   </div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Oil painting</span><b>Seascape with Open Sky</b>, Eug\u00e8ne Boudin, 1860, Cleveland Museum of Art. Under the lens, <b>Sketch for a Ceiling Fresco</b>, Giovanni Domenico Ferretti, about 1740, Art Institute of Chicago.</p></div>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; the lens shows it twice as close. Cleveland Museum of Art.</p></div>
 </section>'''
 s = s[:i] + HERO + s[j:]
 
@@ -123,14 +123,20 @@ def band(before, art, w, h, label, room, medium):
 band('how', 'hiroshige-rain.webp', 2400, 1171, 'Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art.', 'VI', 'Woodblock print')
 band('evidence', 'tiepolo-cupids.webp', 2000, 1499, 'Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art.', 'VIII', 'Italian prints and drawings')
 band('team', 'marville-sky.webp', 2400, 1718, 'Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art.', 'X', 'Photograph')
-band('runs', 'fang-mountains.webp', 2400, 1633, 'Landscape Ink-Play, Fang Congyi, 1300s. Ink on paper, printed here in cobalt. Cleveland Museum of Art.', 'XI', 'Ink painting')
+band('runs', 'boudin-sky.webp', 2400, 1811, 'Seascape with Open Sky, Eug\u00e8ne Boudin, France, 1860. Oil on wood. Cleveland Museum of Art.', 'XI', 'Oil painting')
 
-for sec, room, medium in (('hero', 'I', 'Oil painting'), ('specimens', 'II', 'Cyanotype'), ('case', 'III', 'Dermoscopy'), ('sites', 'IV', 'Star atlas'),
+for sec, room, medium in (('hero', 'I', 'Ink painting'), ('specimens', 'II', 'Cyanotype'), ('case', 'III', 'Dermoscopy'), ('sites', 'IV', 'Star atlas'),
                           ('pnet', 'V', 'Jasperware'), ('how', 'VI', 'Woodblock print'), ('privacy', 'VII', 'Engraving'), ('evidence', 'VIII', 'Italian prints and drawings'),
-                          ('inside', 'IX', 'Iznik tile'), ('team', 'X', 'Photograph'), ('runs', 'XI', 'Ink painting'), ('pilot', 'XII', 'Book engraving')):
+                          ('inside', 'IX', 'Iznik tile'), ('team', 'X', 'Photograph'), ('runs', 'XI', 'Oil painting'), ('pilot', 'XII', 'Book engraving')):
     rep(f'<section class="{sec}"', f'<section data-room="{room}" data-medium="{medium}" class="{sec}"')
 # The room sign: which room of the museum of blue the visitor is standing in
-rep('<main id="main">', '<p class="room-sign" id="room-sign" aria-hidden="true"><b>I</b><span>Oil painting</span></p>\n<main id="main">')
+rep('<main id="main">', '<p class="room-sign" id="room-sign" aria-hidden="true"><b>I</b><span>Ink painting</span></p>\n<main id="main">')
+
+# ---------- walls: each room's work, printed large in the sky's tones, stays behind the room as you walk through ----------
+for sec, art, w, h in (('specimens', 'wall-atkins', 1400, 2057), ('pnet', 'wall-hygieia', 1012, 1012), ('how', 'wall-hiroshige', 2000, 1004),
+                       ('evidence', 'wall-tiepolo', 2000, 1499), ('inside', 'wall-iznik', 1400, 1390), ('pilot', 'wall-hevelius', 1280, 2157)):
+    i = s.index(f'class="{sec}"'); j = s.index('>', i) + 1
+    s = s[:j] + f'\n  <div class="wall wall-{sec}" aria-hidden="true"><img src="img/art/{art}.webp" width="{w}" height="{h}" alt="" loading="lazy" decoding="async"></div>' + s[j:]
 
 # ---------- how a pilot runs: Galileo's five phases mark the five steps ----------
 for n in range(1, 6):
@@ -142,8 +148,12 @@ rep("    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }", "    window
 
 # ---------- footer: the horizon ----------
 m = re.search(r'(<p>Dermoscopic photos via the ISIC Archive.*?</p>)', s, re.S)
-s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, some of it printed here in cobalt. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Anna Atkins, Scolopendrium Vulgare (1852 to 1854); Utagawa Hiroshige, Night Rain at the Azuma Shrine (mid-1830s); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Tarocchi engraving, Urania (before 1467); Wall Tiles, Iznik (1600s); Charles Marville, Sky Study, Paris (1856 to 1857); Fang Congyi, Landscape Ink-Play (1300s); Plate with Isle of the Immortals, Jingdezhen (1723 to 1735); anonymous cloud studies (1800s). Art Institute of Chicago (CC0): Giovanni Domenico Ferretti, Sketch for a Ceiling Fresco (about 1740); Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Sidney Hall, Urania\'s Mirror (1824).</p>', 1)
+s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, some of it printed here in cobalt. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Anna Atkins, Scolopendrium Vulgare (1852 to 1854); Shen Zhou, The Thousand Acres of Clouds (after 1490); Utagawa Hiroshige, Night Rain at the Azuma Shrine (mid-1830s); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Tarocchi engraving, Urania (before 1467); Wall Tiles, Iznik (1600s); Charles Marville, Sky Study, Paris (1856 to 1857); Plate with Isle of the Immortals, Jingdezhen (1723 to 1735); anonymous cloud studies (1800s). Art Institute of Chicago (CC0): Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Sidney Hall, Urania\'s Mirror (1824).</p>', 1)
 
+
+# ---------- scrolling with momentum: every wheel and trackpad glides (touch keeps its own) ----------
+rep("      const notched = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));\n      if (!notched || inScroller(e.target)", "      if (inScroller(e.target)")
+rep("cur += (target - cur) * (1 - Math.exp(-dt / 110));", "cur += (target - cur) * (1 - Math.exp(-dt / 150));")
 
 # ---------- scripts ----------
 cut('// ---- the scan layer: one fixed WebGL canvas', '// ---- intro, once a visit', open(SK + 'sky.js').read())

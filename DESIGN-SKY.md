@@ -1,4 +1,4 @@
-# Nevio design system v3: "Open sky" (revision 5, Dec 20, 2026)
+# Nevio design system v3: "Open sky" (revision 6, Dec 20, 2026)
 
 Jason, Dec 20, 2026: make Nevio look cultured and artistic (Nous Research's clouds and classical art as the reference), lighter ("things are too dark"), with no orange, and as a complete design system rather than a color change. This file is that system. It is built into `sky.html` by `python3 tools/sky/build.py`; `index.html` stays live until Jason says to switch.
 
@@ -75,13 +75,26 @@ Sources are the Cleveland Museum of Art and the Art Institute of Chicago open ac
 - **Hero lens:** a white-rimmed circle with a tick ring and focus lines. It rests where the layout puts it (`.lens-spot`), follows a mouse or pen over the right of the hero with a short glide, returns when the pointer leaves, and opens a little wider as the hero scrolls away. Through it, the ceiling painted beneath the sky. On touch and under reduced motion it stays at rest. The headline sits on the painting's calm left side at up to 108 px.
 - **Footer:** the page's sky deepens to a pale blue, with the wordmark set in white stars.
 
+## Revision 6: every surface is sky or art
+
+Jason, Dec 20, 2026: too much white; not snippets of art; every surface should be clouds or art, as Hermès does; a skyscape hero, maybe an Asian landscape in blue and white with speed lines and duotone; scrolling with momentum; more animation; charts, text and boxes in the theme; use the galleries (Godly, Minimal Gallery, On Display) more.
+
+- **Hero:** Shen Zhou's *The Thousand Acres of Clouds* (after 1490), full bleed in cobalt and white. The lens is a real magnifier: it shows the same painting at twice the size under it. Focus lines converge on it. Room I is now ink painting; Boudin moved to the band before the pilot steps (Room XI, oil painting).
+- **Sky:** the page's sky is at full strength (`#7A9FD7` to `#F4F8FE`), one tall strip with no seams. Sections have no hairlines between them.
+- **Walls:** six rooms carry their work across the whole section, printed in the sky's own tones so it is never darker than the sky (`wall-*.webp`; specimens, patient network, the visit, evidence, layers, pilot). The image is sticky, so the room's art stays behind you as you scroll through it. Text on a wall gets a mist halo.
+- **Ink on sky:** outside paper, all text is set in ink (`--ink-2` and `--ink-3` are near ink); on paper cards the three inks return. Ink on the darkest sky is 5:1.
+- **Paper cards:** white with grain, a hairline, a soft shadow onto the sky, and an inner mat line 9 px in (`outline-offset: -9px`), like a mounted print. From the galleries: product cards floating on full-bleed landscapes (Godly's Solidroad, Deck).
+- **Data in ink:** bars are dry-brush strokes (`img/sky/brush.webp` mask), filled dots are ink drops (`img/sky/blot.webp`), hollow dots stay thin rings. Big figures are set at weight 400 and gallery scale (up to 188 px), after On Display's oversized type.
+- **Buttons are sky:** the cobalt button is a strip of deep watercolor cloud, the ghost button pale cloud; the clouds drift across under the pointer. The header is frosted glass.
+- **Motion:** every wheel and trackpad scroll glides with momentum (150 ms ease; touch keeps its own); fast scrolling brings white speed lines that fade as it settles; art unrolls top to bottom the first time it is seen; headings rise word by word. All off under reduced motion, and nothing moves on its own.
+
 ## The museum of blue (revision 5)
 
 Jason, Dec 20, 2026: "make us unique, I don't want to look 1 to 1 with Hermès ... what if each section is a different style of art?" So the page is a walk through a museum where every room is a different tradition, and every tradition is blue: some were made blue (cobalt glaze, cyanotype, jasper), the rest are printed here in the page's cobalt. The UI stays one system; only the art changes from room to room.
 
 | Room | Section | Tradition | Work |
 | --- | --- | --- | --- |
-| I | Hero | Oil painting | Boudin, Seascape with Open Sky; Ferretti's ceiling sketch under the lens |
+| I | Hero | Ink painting | Shen Zhou, The Thousand Acres of Clouds, after 1490 (cobalt; the lens magnifies it) |
 | II | Specimens | Cyanotype | Anna Atkins, Scolopendrium Vulgare, 1852 to 1854 (as made) |
 | III | The case | Dermoscopy | The case photo itself: the clinic's own medium |
 | IV | Body sites | Star atlas | Ursa Major, Urania's Mirror, 1824 |
@@ -91,7 +104,7 @@ Jason, Dec 20, 2026: "make us unique, I don't want to look 1 to 1 with Hermès .
 | VIII | Evidence | Italian prints and drawings | Domenico Tiepolo's cupids (band); the Tarocchi Urania |
 | IX | Layer by layer | Iznik tile | Wall Tiles, Iznik, 1600s (as made) |
 | X | Team | Photograph | Marville, Sky Study, Paris (band) |
-| XI | Pilot steps | Ink painting | Fang Congyi, Landscape Ink-Play (band, cobalt); Galileo's moon phases |
+| XI | Pilot steps | Oil painting | Boudin, Seascape with Open Sky (band); Galileo's moon phases |
 | XII | Pilot form | Book engraving | Hevelius, Selenographia, 1647 |
 | XIII | Questions | Porcelain | Plate with Isle of the Immortals, Jingdezhen, 1723 to 1735 (as made) |
 

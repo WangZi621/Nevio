@@ -38,22 +38,21 @@ for name, out, r in (('hygieia-medallion.jpg', 'hygieia.webp', 0.282),):
     save(fit(im, 900), out, 84)
 
 # ---- v4: the lens, the page's sky and more pieces ----
-# Under the hero's lens: Ferretti's sketch for a ceiling fresco, figures in clouds, pale cobalt so the headline stays readable over it
-save(fit(duo(Image.open(SRC + 'ferretti-ceiling.jpg'), '#3F68C2', '#F6F9FE', 0.85, (1, 99.5)), 1686), 'ferretti-lens.webp', 80)
 # The page's sky: watercolor cloud studies stacked into one tall, very pale strip that the whole page scrolls through
 def pale(im, w=1600):
     im = fit(im.convert('RGB'), w); im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
-    return duo(im, '#B9CDEA', '#FBFDFF', 0.95, (1, 99.5))
+    return duo(im, '#7A9FD7', '#F4F8FE', 0.78, (1, 99.5))
 def crop(n, box): im = Image.open(SRC + n); w, h = im.size; return im.crop((int(w * box[0]), int(h * box[1]), int(w * box[2]), int(h * box[3])))
-parts = [pale(crop(*a)) for a in (('marville-hq.jpg', (.04, .04, .96, .7)), ('cloudc-hq.jpg', (.06, .08, .94, .9)), ('cloude-hq.jpg', (.115, .31, .885, .82)),
+parts = [pale(crop(*a)) for a in (('marville-hq.jpg', (.04, .04, .96, .7)), ('cloudc-hq.jpg', (.11, .1, .89, .88)), ('cloude-hq.jpg', (.115, .31, .885, .82)),
                                     ('turner-clouds.jpg', (.08, .08, .92, .92)), ('cloud-b.jpg', (.05, .08, .95, .92)), ('marville-hq.jpg', (.04, .3, .96, .96)))]
 W = 1600; ov = 360
-H = sum(p.height for p in parts) - ov * (len(parts) - 1) + 2 * ov
-canvas = np.full((H, W, 3), hexrgb('#FBFDFF'), float); y = ov
+H = sum(p.height for p in parts) - ov * (len(parts) - 1) + ov
+canvas = np.full((H, W, 3), hexrgb('#F7FAFE'), float); y = ov
 for p in parts:
     a = np.asarray(p, float); h = a.shape[0]
-    ramp = np.ones(h); ramp[:ov] = np.linspace(0, 1, ov); ramp[-ov:] = np.linspace(1, 0, ov); ramp = (ramp ** 1.5)[:, None, None]
-    canvas[y:y + h] = canvas[y:y + h] * (1 - ramp) + np.minimum(canvas[y:y + h], a) * ramp
+    # Each study fades in over the one before it, so the sky runs on without white seams
+    ramp = np.ones(h); ramp[:ov] = np.linspace(0, 1, ov) ** 1.2; ramp = ramp[:, None, None]
+    canvas[y:y + h] = canvas[y:y + h] * (1 - ramp) + a * ramp
     y += h - ov
 # A collector's stamp on one study would read as a mark on the page: fill it with the paper around it
 yy, xx = np.ogrid[:H, :W]
@@ -82,6 +81,26 @@ save(fit(tl.crop((int(w * .058), int(h * .055), int(w * .935), int(h * .94))), 9
 # Woodblock print, printed in cobalt: Hiroshige's night rain, as a band
 hr = Image.open(R5 + 'hiro-night.jpg'); w, h = hr.size
 save(fit(duo(hr.crop((int(w * .03), int(h * .22), int(w * .97), int(h * .93))), '#1E3E8E', '#F6F9FE', 1.0, (1, 99.5)), 2400), 'hiroshige-rain.webp', 78)
-# Ink painting, printed in cobalt: Fang Congyi's mountains in mist, as a band
-fg = Image.open(R5 + 'fang-inkplay.jpg'); w, h = fg.size
-save(fit(duo(fg.crop((int(w * .06), int(h * .06), int(w * .94), int(h * .62))), '#22458F', '#F6F9FE', 1.05, (1, 99.6)), 2400), 'fang-mountains.webp', 78)
+
+# ---- revision 6: the hero is an ink skyscape, and the controls are made of sky ----
+R6 = '/tmp/claude-0/museum/raw6/'
+# Shen Zhou, The Thousand Acres of Clouds (after 1490), printed in cobalt and white for the hero
+sz = Image.open(R6 + 'thousand-clouds.jpg'); w, h = sz.size
+save(fit(duo(sz.crop((int(w * .022), int(h * .03), int(w * .978), int(h * .97))), '#1B3A86', '#F7FAFE', 0.9, (0.6, 99.7)), 2600), 'shen-clouds.webp', 80)
+# Button skies: a strip of watercolor cloud, deep for the cobalt button and pale for the ghost button
+cl = Image.open(SRC + 'cloudc-hq.jpg'); w, h = cl.size; strip = cl.crop((int(w * .08), int(h * .3), int(w * .92), int(h * .62)))
+save(fit(duo(strip, '#1A3780', '#4D78D4', 1.0, (1, 99)), 900), 'btn-sky.webp', 76)
+save(fit(duo(strip, '#D3E0F4', '#FFFFFF', 1.0, (1, 99)), 900), 'btn-mist.webp', 76)
+# Walls: each room's work printed large in the sky's own tones (never darker than the sky), so text in ink reads anywhere on it
+def wall(im, w=1800, gamma=0.9):
+    return fit(duo(im.convert('RGB'), '#86A8DA', '#F5F9FE', gamma, (1, 99.5)), w)
+A = '/tmp/claude-0/art_raw/'
+save(wall(Image.open(R5 + 'atkins.jpg').crop((80, 80, 2285, 3320)), 1400), 'wall-atkins.webp', 70)
+hy = Image.open(SRC + 'hygieia-medallion.jpg'); w, h = hy.size; s0 = min(w, h)
+save(wall(hy.crop(((w - s0) // 2 + int(s0 * .2), (h - s0) // 2 + int(s0 * .2), (w + s0) // 2 - int(s0 * .2), (h + s0) // 2 - int(s0 * .2))), 1400, 0.8), 'wall-hygieia.webp', 70)
+hw = Image.open(R5 + 'hiro-night.jpg'); w, h = hw.size
+save(wall(hw.crop((int(w * .03), int(h * .2), int(w * .97), int(h * .93))), 2000), 'wall-hiroshige.webp', 70)
+save(wall(Image.open(SRC + 'dtiepolo-hq.jpg'), 2000, 1.1), 'wall-tiepolo.webp', 70)
+tw = Image.open(R5 + 'wall-tiles.jpg'); w, h = tw.size
+save(wall(tw.crop((int(w * .058), int(h * .055), int(w * .935), int(h * .94))), 1400, 0.85), 'wall-iznik.webp', 70)
+save(wall(Image.open(A + 'Hevelius_Selenographia_frontispiece.png'), 1600, 1.0), 'wall-hevelius.webp', 70)
