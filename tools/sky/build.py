@@ -69,7 +69,7 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
     </div>
     </div>
   </div>
-  <figure class="hero-card" id="hero-card">
+  <figure class="hero-card" id="hero-card" data-tone="urgent">
     <div class="hc-top">
       <canvas class="hc-map" width="180" height="180" aria-hidden="true"></canvas>
       <p><b>Melanoma in situ</b><span>Biopsy-confirmed sample, ISIC Archive</span></p>
