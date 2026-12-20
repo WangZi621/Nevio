@@ -54,6 +54,8 @@ sub = '<p class="hero-sub">Nevio scores a skin lesion photo with the patient\'s 
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
   <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
+  <div class="sky-color" aria-hidden="true"><img src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
+  <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
     <h1 id="hero-h">Which lesion can\u2019t wait?</h1>
@@ -61,36 +63,37 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
     {acts}
   </div>
   <div class="wrap hero-stage">
-    <figure class="app" id="hero-card" data-tone="urgent" data-step="4">
-      <div class="app-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-title"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Nevio</span><span class="app-case">Sample case ISIC_5700648</span></div>
+    <figure class="app" id="hero-card" data-mode="details" data-tone="urgent">
+      <div class="app-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-title"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Nevio</span><span class="app-case" id="hp-case">Sample ISIC_5700648</span></div>
       <div class="app-body">
         <div class="app-lens">
-          <div class="app-scope"><canvas class="hc-map" width="300" height="300" aria-hidden="true"></canvas><svg class="app-ticks" viewBox="0 0 100 100" data-ticks="47.6" aria-hidden="true" focusable="false"></svg></div>
-          <p><b>Melanoma in situ</b><span>Biopsy-confirmed, ISIC Archive. The map is where the model looked; the photo stays on the device.</span></p>
+          <div class="app-scope"><canvas class="hc-map" id="hp-map" width="300" height="300" aria-hidden="true"></canvas><svg class="app-ticks" viewBox="0 0 100 100" data-ticks="47.6" aria-hidden="true" focusable="false"></svg></div>
+          <p><b id="hp-name">Melanoma in situ</b><span id="hp-bx">Biopsy-confirmed melanoma, ISIC Archive</span></p>
+          <div class="hp-pick" id="hp-pick" role="group" aria-label="Pick one of eight biopsy-confirmed samples"></div>
         </div>
-        <div class="app-details">
-          <p class="app-h">What the model is given</p>
-          <ol class="app-steps">
-            <li><button type="button" data-step="1"><span class="tick" aria-hidden="true"></span><span>Dermoscopic photo</span><b>Added</b></button></li>
-            <li><button type="button" data-step="2"><span class="tick" aria-hidden="true"></span><span>Looks like a mole</span><b>Yes</b></button></li>
-            <li><button type="button" data-step="3"><span class="tick" aria-hidden="true"></span><span>Age and sex</span><b>65, female</b></button></li>
-            <li><button type="button" data-step="4"><span class="tick" aria-hidden="true"></span><span>Body site</span><b>Head or neck</b></button></li>
-          </ol>
+        <div class="app-model">
+          <div class="seg hc-seg" role="group" aria-label="What the model is given"><button type="button" data-mode="photo" aria-pressed="false">Photo only</button><button type="button" data-mode="details" aria-pressed="true">With patient details</button></div>
+          <p class="hp-given"><span>Patient details</span><b id="hp-given">65, female, head or neck, looks like a mole</b></p>
+          <div class="hp-layers" id="hp-layers">
+            <p class="hp-lh">Image network<span>1,792</span></p><canvas data-l="img" aria-hidden="true"></canvas>
+            <p class="hp-lh">Patient network<span>256, 128, 64</span></p><canvas data-l="m1" aria-hidden="true"></canvas><canvas data-l="m2" aria-hidden="true"></canvas><canvas data-l="m3" aria-hidden="true"></canvas>
+            <p class="hp-lh">Combining layers<span>768, 384, 128</span></p><canvas data-l="h1" aria-hidden="true"></canvas><canvas data-l="h2" aria-hidden="true"></canvas><canvas data-l="h3" aria-hidden="true"></canvas>
+          </div>
         </div>
         <div class="app-result">
-          <p class="app-h">Scores</p>
+          <p class="app-h">Scores <span class="hp-count" id="hp-count" aria-hidden="true"></span></p>
           <ul class="hc-scores" aria-live="polite">
-            <li data-k="mel"><span>Melanoma</span><b><span class="hc-n">82</span>%</b><span class="track"><span class="fill" style="--v:0.82"></span><span class="cut" aria-hidden="true"></span></span></li>
-            <li data-k="ben"><span>Benign</span><b><span class="hc-n">17</span>%</b><span class="track"><span class="fill" style="--v:0.17"></span></span></li>
-            <li data-k="oth"><span>Other skin cancer</span><b><span class="hc-n">2</span>%</b><span class="track"><span class="fill" style="--v:0.02"></span></span></li>
+            <li data-k="0"><span>Melanoma</span><b><span class="hc-n">82</span>%</b><span class="track"><span class="fill" style="--v:0.82"></span><span class="cut" aria-hidden="true"></span></span></li>
+            <li data-k="1"><span>Benign</span><b><span class="hc-n">17</span>%</b><span class="track"><span class="fill" style="--v:0.17"></span></span></li>
+            <li data-k="2"><span>Other skin cancer</span><b><span class="hc-n">2</span>%</b><span class="track"><span class="fill" style="--v:0.02"></span></span></li>
           </ul>
-          <p class="hc-verdict" data-tone="urgent"><strong>Refer urgently</strong></p>
+          <p class="hc-verdict" data-tone="urgent"><strong id="hp-word">Refer urgently</strong></p>
         </div>
       </div>
-      <figcaption>Real outputs of the research model in our live demo, run one detail at a time on this sample. Pick a detail to see that step.</figcaption>
+      <figcaption>Real layer outputs and scores of the research model in our live demo, on eight biopsy-confirmed samples, with the patient\u2019s details left blank and then added. Pick a sample, then switch.</figcaption>
     </figure>
   </div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt. Cleveland Museum of Art.</p></div>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; under the pointer it shows its own ink. Cleveland Museum of Art.</p></div>
 </section>'''
 s = s[:i] + HERO + s[j:]
 

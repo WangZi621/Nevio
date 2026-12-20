@@ -145,50 +145,151 @@ function bloomAt() {}
   [...art, ...heads].forEach(el => io.observe(el));
 })();
 
-// ---- the hero window: the real case, run one detail at a time (the research model's own step outputs), played once ----
-(() => {
+// ---- the hero window: the patient network demo, small. Eight samples, photo only or with the patient's details,
+// the research model's real layer outputs sweeping through layer by layer, then the scores and the suggestion. ----
+// (Runs after the rest of the page script, which defines SPECIMENS, MAP_KEY, ramp and paintEye.)
+setTimeout(() => {
   const card = $('#hero-card'); if (!card) return;
-  const STEPS = { 1: { mel: 6, ben: 18, oth: 75, tone: 'review', word: 'Refer for review' },
-                  2: { mel: 74, ben: 24, oth: 2, tone: 'urgent', word: 'Refer urgently' },
-                  3: { mel: 72, ben: 27, oth: 2, tone: 'urgent', word: 'Refer urgently' },
-                  4: { mel: 82, ben: 17, oth: 2, tone: 'urgent', word: 'Refer urgently' } };
-  const rows = { mel: card.querySelector('[data-k="mel"]'), ben: card.querySelector('[data-k="ben"]'), oth: card.querySelector('[data-k="oth"]') };
-  const verdict = card.querySelector('.hc-verdict'), word = verdict.querySelector('strong'), steps = [...card.querySelectorAll('.app-steps button')];
-  let shown = { mel: 82, ben: 17, oth: 2 }, anim = 0, timers = [];
-  const show = (n, motion) => {
-    const st = STEPS[n]; card.dataset.step = n;
-    steps.forEach(b => { const on = +b.dataset.step <= n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(+b.dataset.step === n)); });
-    for (const k of ['mel', 'ben', 'oth']) rows[k].querySelector('.fill').style.setProperty('--v', (st[k] / 100).toFixed(2));
-    const changed = word.textContent !== st.word;
-    card.dataset.tone = st.tone; verdict.dataset.tone = st.tone; word.textContent = st.word;
-    const from = { ...shown }; shown = { mel: st.mel, ben: st.ben, oth: st.oth };
+  const ORDER = ['5700648', '1464567', '9154271', '6249262', '3099700', '9178598', '8821098', '6991057'];
+  const NAMES = { 5700648: ['Melanoma in situ', 'melanoma'], 1464567: ['Basal cell carcinoma', 'other skin cancer'], 9154271: ['Basal cell carcinoma', 'other skin cancer'], 6249262: ['Basal cell carcinoma', 'other skin cancer'],
+                  3099700: ['Seborrheic keratosis', 'benign'], 9178598: ['Seborrheic keratosis', 'benign'], 8821098: ['Seborrheic keratosis', 'benign'], 6991057: ['Seborrheic keratosis', 'benign'] };
+  const L = ['img', 'm1', 'm2', 'm3', 'h1', 'h2', 'h3'];
+  const cv = {}; L.forEach(k => { cv[k] = { el: card.querySelector(`canvas[data-l="${k}"]`) }; });
+  const rows = [...card.querySelectorAll('.hc-scores li')], word = $('#hp-word'), verdict = card.querySelector('.hc-verdict'), count = $('#hp-count');
+  const modeBtns = [...card.querySelectorAll('.hc-seg button')], pick = $('#hp-pick'), map = $('#hp-map');
+  const dec = s => Float32Array.from(s, ch => MAP_KEY.indexOf(ch) / 61);
+  const given = id => {
+    const pt = SPECIMENS[id].patient, bits = [pt.age, pt.sex, ((typeof SITE_WORDS !== 'undefined' && SITE_WORDS[pt.site]) || 'site not given').toLowerCase()];
+    if (pt.diameterMm) bits.push(pt.diameterMm + ' mm');
+    if (pt.melanocytic === 'yes') bits.push('looks like a mole'); else if (pt.melanocytic === 'no') bits.push('doesn\u2019t look like a mole');
+    return bits.join(', ');
+  };
+  const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+  const paint = s => {
+    if (!s.b) return;
+    const g = s.el.getContext('2d'), W = s.el.width, H = s.el.height, n = s.b.length, edge = s.p < 1 ? s.p * W : W;
+    g.clearRect(0, 0, W, H);
+    for (let x = 0; x < W; x++) {
+      const arr = x < edge ? s.b : (s.a || s.b), i0 = Math.floor(x * n / W), i1 = Math.max(i0 + 1, Math.ceil((x + 1) * n / W));
+      let v = 0; for (let i = i0; i < i1; i++) v = Math.max(v, arr[i] || 0);
+      const [r, gg, bb] = ramp(v); g.fillStyle = `rgb(${r | 0},${gg | 0},${bb | 0})`; g.fillRect(x, 0, 1, H);
+    }
+    if (s.p > 0 && s.p < 1) { g.fillStyle = '#1E3E8E'; g.fillRect(Math.round(edge) - dpr(), 0, Math.round(2 * dpr()), H); }
+  };
+  const size = () => L.forEach(k => { const s = cv[k], w = s.el.clientWidth, h = s.el.clientHeight; s.el.width = Math.max(1, Math.round(w * dpr())); s.el.height = Math.max(1, Math.round(h * dpr())); paint(s); });
+  const sweep = (k, to, dur, delay) => new Promise(res => {
+    const s = cv[k]; s.a = s.b || to; s.b = to; s.p = 0;
+    if (!dur || reduce.matches) { s.p = 1; paint(s); return res(); }
+    setTimeout(() => { const t0 = performance.now(); const f = t => { s.p = Math.min(1, (t - t0) / dur); paint(s); if (s.p < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }, delay || 0);
+  });
+  let shown = [0.82, 0.17, 0.02], anim = 0;
+  const scores = (p, w, motion) => {
+    const tone = TONE[w] || 'review', from = shown.slice(); shown = p.slice();
+    card.dataset.tone = tone; verdict.dataset.tone = tone;
+    const changed = word.textContent !== w; word.textContent = w;
+    rows.forEach((li, i) => li.querySelector('.fill').style.setProperty('--v', p[i].toFixed(3)));
     cancelAnimationFrame(anim);
-    if (!motion) { for (const k in rows) rows[k].querySelector('.hc-n').textContent = st[k]; return; }
+    if (!motion) { rows.forEach((li, i) => { li.querySelector('.hc-n').textContent = Math.round(p[i] * 100); }); return; }
     if (changed) { verdict.classList.remove('stamp'); void verdict.offsetWidth; verdict.classList.add('stamp'); }
-    window.dispatchEvent(new Event('nevio-hero-step'));
-    const t0 = performance.now(), D = 900;
-    const tick = t => {
-      const f = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - f, 3);
-      for (const k in rows) rows[k].querySelector('.hc-n').textContent = Math.round(from[k] + (st[k] - from[k]) * e);
-      if (f < 1) anim = requestAnimationFrame(tick);
+    const t0 = performance.now();
+    const f = t => { const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3); rows.forEach((li, i) => { li.querySelector('.hc-n').textContent = Math.round((from[i] + (p[i] - from[i]) * e) * 100); }); if (k < 1) anim = requestAnimationFrame(f); };
+    anim = requestAnimationFrame(f);
+  };
+  let D = null, cur = '5700648', mode = 'details', run = 0, played = false;
+  const setHead = id => {
+    $('#hp-name').textContent = NAMES[id][0]; $('#hp-bx').textContent = `Biopsy-confirmed ${NAMES[id][1]}, ISIC Archive`; $('#hp-case').textContent = `Sample ISIC_${id}`;
+    const im = new Image(); im.onload = () => { try { paintEye(im, id, map, 'tint'); } catch (e) {} }; im.src = `img/specimens/ISIC_${id}.webp`;
+    [...pick.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  };
+  const show = async (id, next, how) => {
+    if (!D) return; const my = ++run, r = D[id], st = r[next], motion = how !== 'instant' && !reduce.matches;
+    if (id !== cur || how === 'instant') { setHead(id); }
+    cur = id; mode = next; card.dataset.mode = next;
+    modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === next)));
+    $('#hp-given').textContent = next === 'photo' ? 'Left blank' : given(id);
+    const w = SPECIMENS[id][next === 'photo' ? 'pt' : 'dt'], p = SPECIMENS[id][next === 'photo' ? 'photo' : 'details'];
+    if (!motion) { L.forEach(k => sweep(k, k === 'img' ? r.img : st[k], 0)); scores(p, w, false); count.textContent = ''; return; }
+    if (how === 'add') {
+      await sweep('img', r.img, cv.img.b ? 0 : 300);
+      const seq = ['m1', 'm2', 'm3', 'h1', 'h2', 'h3'];
+      for (let i = 0; i < seq.length; i++) {
+        if (my !== run) return;
+        count.textContent = `layer ${i + 2} of 7`;
+        await sweep(seq[i], st[seq[i]], 340, i === 3 ? 160 : 40);
+      }
+      if (my !== run) return;
+      count.textContent = ''; scores(p, w, true); return;
+    }
+    await Promise.all(L.map(k => sweep(k, k === 'img' ? r.img : st[k], 420)));
+    if (my === run) scores(p, w, true);
+  };
+  modeBtns.forEach(b => b.addEventListener('click', () => { played = true; if (b.dataset.mode !== mode) show(cur, b.dataset.mode, b.dataset.mode === 'details' ? 'add' : 'quick'); }));
+  // The sample picker: each sample shown as the model's map, never the photo.
+  pick.innerHTML = ORDER.map(id => `<button type="button" data-id="${id}" aria-pressed="${id === cur}" aria-label="${NAMES[id][0]}"><canvas width="96" height="96"></canvas></button>`).join('');
+  [...pick.children].forEach(b => {
+    const im = new Image(); im.onload = () => { try { paintEye(im, b.dataset.id, b.querySelector('canvas'), 'tint'); } catch (e) {} }; im.src = `img/specimens/ISIC_${b.dataset.id}.webp`;
+    b.addEventListener('click', () => { played = true; show(b.dataset.id, 'photo', 'quick').then(() => setTimeout(() => { if (cur === b.dataset.id && mode === 'photo') show(cur, 'details', 'add'); }, 700)); });
+  });
+  setHead(cur);
+  fetch('assets/patient-network.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+    D = {};
+    const un = s => ({ m1: dec(s.m1), m2: dec(s.m2), m3: dec(s.m3), h1: dec(s.h1), h2: dec(s.h2), h3: dec(s.h3) });
+    for (const [id, r] of Object.entries(j.runs)) D[id] = { img: dec(r.img), photo: un(r.photo), details: un(r.details) };
+    size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
+    const start = () => {
+      card.classList.add('up');
+      if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
+      show(cur, 'photo', 'instant'); setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1500);
     };
-    anim = requestAnimationFrame(tick);
+    if (document.documentElement.classList.contains('entered')) start(); else window.addEventListener('nevio-entered', start, { once: true });
+  }).catch(() => card.classList.add('up'));
+}, 0);
+
+// ---- the painting under the pointer: its own ink shows through the cobalt print, and loose ink swarms around the pointer ----
+setTimeout(() => {
+  const heroEl = $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
+  if (!fine.matches) return;
+  // Where the pointer rests, the print develops into the painting itself.
+  heroEl.addEventListener('pointermove', e => { const r = heroEl.getBoundingClientRect(); heroEl.style.setProperty('--mx', (e.clientX - r.left) + 'px'); heroEl.style.setProperty('--my', (e.clientY - r.top) + 'px'); heroEl.classList.add('lit'); }, { passive: true });
+  heroEl.addEventListener('pointerleave', () => heroEl.classList.remove('lit'));
+  if (reduce.matches) return;
+  // Ink swarm: particles sit on the painting's own ink; the pointer lifts them into a swirl, and they settle back when it stops.
+  const art = $('.hero .sky img'), g = cvs.getContext('2d');
+  let P = [], W = 0, H = 0, mx = -9999, my = -9999, lastMove = 0, raf = 0;
+  const build = () => {
+    const r = heroEl.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    cvs.width = Math.round(W * d); cvs.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
+    if (!art.naturalWidth) return;
+    const sw = 320, sh = Math.round(sw * art.naturalHeight / art.naturalWidth), off = document.createElement('canvas'); off.width = sw; off.height = sh;
+    const o = off.getContext('2d', { willReadFrequently: true }); o.drawImage(art, 0, 0, sw, sh);
+    let px; try { px = o.getImageData(0, 0, sw, sh).data; } catch (e) { return; }
+    const s = Math.max(W / sw, H / sh), ox = (W - sw * s) * 0.5, oy = (H - sh * s) * 0.45, pts = [];
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const k = (y * sw + x) * 4, l = (px[k] + px[k + 1] + px[k + 2]) / 765; if (l < 0.58) pts.push([ox + x * s, oy + y * s]); }
+    let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    P = []; const N = Math.min(1800, pts.length);
+    for (let i = 0; i < N; i++) { const q = pts[Math.floor(rnd() * pts.length)], hx = q[0] + (rnd() - 0.5) * s, hy = q[1] + (rnd() - 0.5) * s; P.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, k: 0.7 + rnd() * 0.6, sz: 0.8 + rnd() * 1.6 }); }
   };
-  steps.forEach(b => b.addEventListener('click', () => { timers.forEach(clearTimeout); timers = []; show(+b.dataset.step, !reduce.matches); }));
-  // The map is the model's real view of this photo, drawn in cobalt; the photo itself never shows here.
-  const map = card.querySelector('.hc-map'), im = new Image();
-  im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} };
-  im.src = 'img/specimens/ISIC_5700648.webp';
-  const play = () => {
-    if (reduce.matches) { card.classList.add('up'); show(4, false); return; }
-    shown = { mel: 0, ben: 0, oth: 0 };
-    for (const k in rows) { rows[k].querySelector('.fill').style.setProperty('--v', 0); rows[k].querySelector('.hc-n').textContent = '0'; }
-    steps.forEach(b => b.classList.remove('on'));
-    card.classList.add('up');
-    timers = [setTimeout(() => show(1, true), 500), setTimeout(() => show(2, true), 2000), setTimeout(() => show(3, true), 3100), setTimeout(() => show(4, true), 4200)];
+  const step = t => {
+    raf = 0; g.clearRect(0, 0, W, H);
+    const active = t - lastMove < 1400, R = 170; let moving = false;
+    g.fillStyle = '#1E3E8E';
+    for (const p of P) {
+      if (active) {
+        const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1;
+        if (d < R) { const f = (1 - d / R) * 1.4 * p.k; p.vx += (dx / d) * f * 0.6 + (-dy / d) * f * 1.6; p.vy += (dy / d) * f * 0.6 + (dx / d) * f * 1.6; }
+      }
+      p.vx += (p.hx - p.x) * 0.018; p.vy += (p.hy - p.y) * 0.018; p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx; p.y += p.vy;
+      const disp = Math.hypot(p.x - p.hx, p.y - p.hy);
+      if (disp > 0.4 || Math.abs(p.vx) + Math.abs(p.vy) > 0.05) moving = true;
+      if (disp > 1.2) { g.globalAlpha = Math.min(0.9, disp / 26); g.fillRect(p.x, p.y, p.sz, p.sz); }
+    }
+    g.globalAlpha = 1;
+    if (active || moving) raf = requestAnimationFrame(step);
   };
-  if (document.documentElement.classList.contains('entered')) play(); else window.addEventListener('nevio-entered', play, { once: true });
-})();
+  heroEl.addEventListener('pointermove', e => { const r = heroEl.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; lastMove = performance.now(); if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+  const go = () => build(); if (art.complete && art.naturalWidth) go(); else art.addEventListener('load', go, { once: true });
+  let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
+}, 0);
 
 // ---- numbers count up the first time they are seen ----
 (() => {

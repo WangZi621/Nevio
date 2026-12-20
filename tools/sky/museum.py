@@ -104,3 +104,6 @@ save(wall(Image.open(SRC + 'dtiepolo-hq.jpg'), 2000, 1.1), 'wall-tiepolo.webp', 
 tw = Image.open(R5 + 'wall-tiles.jpg'); w, h = tw.size
 save(wall(tw.crop((int(w * .058), int(h * .055), int(w * .935), int(h * .94))), 1400, 0.85), 'wall-iznik.webp', 70)
 save(wall(Image.open(A + 'Hevelius_Selenographia_frontispiece.png'), 1600, 1.0), 'wall-hevelius.webp', 70)
+# The hero painting in its own colors, cooled a little, revealed under the pointer
+sc = Image.open(R6 + 'thousand-clouds.jpg'); w, h = sc.size
+save(fit(cool(sc.crop((int(w * .022), int(h * .03), int(w * .978), int(h * .97))).convert('RGB'), 0.55), 2600), 'shen-clouds-color.webp', 80)
