@@ -12,6 +12,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
   Cross-Origin-Opener-Policy: same-origin
 
+# The pilot app may use its own camera (a USB dermatoscope); a second Transform Rule
+# ("Pilot app: allow its own camera") sends this for /app/.
+/app/*
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
+
 /*.md
   X-Robots-Tag: noindex
 

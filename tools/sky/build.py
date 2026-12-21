@@ -1,6 +1,7 @@
 import re, hashlib, base64
 ROOT = '/home/user/Nevio/'; SK = ROOT + 'tools/sky/'
-s = open(ROOT + 'index.html').read()
+# The source is classic.html (the dark site, kept as the backup); the output is the live home page, index.html.
+s = open(ROOT + 'classic.html').read()
 
 
 def rep(a, b, n=1):
@@ -19,8 +20,7 @@ def cut(start, end, new):
 rep("var t=null;try{t=localStorage.getItem('nevio-theme-choice');}catch(e){}if(t==='light'||(t!=='dark'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.dataset.theme='light';",
     "document.documentElement.dataset.theme='light';")
 s = re.sub(r'<meta name="theme-color" content="[^"]*">', '<meta name="theme-color" content="#FFFFFF">', s, count=1)
-s = re.sub(r'<link rel="canonical"[^>]*>\n?', '', s, count=1)
-rep('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"')
+rep('<meta name="robots" content="noindex">\n', '')  # the source is kept out of search; the home page is not
 
 # ---------- styles: hard-coded colors follow the tokens ----------
 i = s.index('<style>'); j = s.index('</style>', i)
@@ -45,6 +45,9 @@ DUO = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true" 
 rep('<canvas id="scan" aria-hidden="true"></canvas>', DUO + '<div class="ground" aria-hidden="true"><img src="img/art/sky-ground.webp" width="1200" height="2844" alt="" decoding="async"></div>\n')
 s = re.sub(r'\s*<button class="nav-theme"[^>]*>.*?</button>', '', s, count=1, flags=re.S)
 s = re.sub(r'\s*<button class="theme-btn"[^>]*>.*?</button>', '', s, count=1, flags=re.S)
+
+# ---------- header: a sign-in for enrolled clinics ----------
+rep('      <a href="#faq">FAQ</a>\n', '      <a href="#faq">FAQ</a>\n      <a href="signin.html" class="nav-in">Sign in</a>\n')
 
 # ---------- hero ----------
 i = s.index('<section class="hero" id="top"'); j = s.index('</section>', i) + len('</section>')
@@ -95,7 +98,15 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
           <p class="hc-verdict" data-tone="urgent"><strong id="hp-word">Refer urgently</strong></p>
         </div>
       </div>
-      <figcaption>Real layer outputs and scores of the research model in our live demo, on eight biopsy-confirmed samples, with the patient\u2019s details left blank and then added. Pick a sample, then switch.</figcaption>
+      <figcaption id="hp-cap">Real layer outputs and scores of the research model in our live demo, on eight biopsy-confirmed samples, with the patient\u2019s details left blank and then added. Pick a sample, then switch. <button type="button" class="hp-run" id="hp-run" hidden>Run it live on this device</button></figcaption>
+      <div class="hp-load" id="hp-load" role="status" aria-live="polite" hidden>
+        <div class="hp-load-in">
+          <p class="hp-load-t" id="hp-load-t">Loading the research model</p>
+          <p class="hp-load-s" id="hp-load-s">Downloading it once. It runs here, on this device, and nothing is uploaded.</p>
+          <div class="hp-bar" aria-hidden="true"><i id="hp-bar"></i></div>
+          <p class="hp-load-n" id="hp-load-n" aria-hidden="true"></p>
+        </div>
+      </div>
     </figure>
   </div>
    </div>
@@ -228,6 +239,9 @@ s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in 
 rep("      const notched = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));\n      if (!notched || inScroller(e.target)", "      if (inScroller(e.target)")
 rep("cur += (target - cur) * (1 - Math.exp(-dt / 110));", "cur += (target - cur) * (1 - Math.exp(-dt / 150));")
 
+# ---------- the hero runs the real model: module scripts from this site, and WebAssembly ----------
+s = re.sub(r"(<meta http-equiv=\"Content-Security-Policy\" content=\"[^\"]*?script-src )", r"\1'self' 'wasm-unsafe-eval' ", s, count=1)
+
 # ---------- scripts ----------
 cut('// ---- the scan layer: one fixed WebGL canvas', '// ---- intro, once a visit', open(SK + 'sky.js').read())
 cut('// ---- theme: follows the system setting', '// ---- specimens: pick one to read', open(SK + 'theme.js').read())
@@ -252,6 +266,6 @@ rep("    stage.dataset.mode = v.mode;\n", "    stage.dataset.mode = v.mode;\n   
 # ---------- CSP: hash the inline scripts again ----------
 scripts = re.findall(r'<script>(.*?)</script>', s, re.S)
 hashes = ["'sha256-" + base64.b64encode(hashlib.sha256(x.encode()).digest()).decode() + "'" for x in scripts]
-s = re.sub(r"script-src (?:'sha256-[^']+' ?)+", 'script-src ' + ' '.join(hashes) + ' ', s, count=1)
-open(ROOT + 'sky.html', 'w').write(s)
-print('sky.html', len(s), 'bytes,', len(hashes), 'script hashes')
+s = re.sub(r"script-src ((?:'self' |'wasm-unsafe-eval' )*)(?:'sha256-[^']+' ?)+", lambda m: 'script-src ' + m.group(1) + ' '.join(hashes) + ' ', s, count=1)
+open(ROOT + 'index.html', 'w').write(s)
+print('index.html', len(s), 'bytes,', len(hashes), 'script hashes')

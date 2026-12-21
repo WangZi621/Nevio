@@ -172,3 +172,36 @@ button, .btn { touch-action: manipulation; }
   main > * { animation: none; }
   .btn, .btn:hover, .btn:active { transform: none; transition: none; }
 }
+
+/* =====================================================================
+   Open sky, for every page (since Dec 21, 2026, when it became the live design; DESIGN-SKY.md).
+   Paper and pale sky by day, one cobalt ink, the page's cloud studies behind everything, paper cards.
+   Day only: these pages no longer follow the system dark setting.
+   ===================================================================== */
+:root, :root:root {
+  --ground: #F7FAFE; --raised: #FFFFFF;
+  --line: rgba(28, 42, 71, 0.12); --line-2: rgba(28, 42, 71, 0.22);
+  --text: #1C2A47; --text-2: #3A4866; --muted: #56647F;
+  --lime: #2A52B5; --lime-hi: #1E3E8E; --lime-ink: #FFFFFF; --accent-text: #2A52B5; --focus: #2A52B5; --btn-ring: transparent;
+  --urgent: #B23B35; --review: #2B7887; --routine: #4D8660; --radius: 2px;
+  color-scheme: light;
+}
+html { background: #F7FAFE; }
+body { position: relative; background: transparent; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url(/img/sky/grain.webp) 0 0 / 240px repeat, url(/img/art/sky-ground.webp) 50% 0 / max(100%, 1200px) auto repeat-y; opacity: 0.85; }
+.head { position: sticky; top: 0; z-index: 20; background: rgba(247, 250, 254, 0.78); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+.brand { font-weight: 500; letter-spacing: -0.045em; }
+.nav .nav-in { padding-left: 18px; border-left: 1px solid var(--line-2); }
+h1 { font-weight: 400; letter-spacing: -0.045em; }
+h2, h3 { font-weight: 400; letter-spacing: -0.025em; }
+.btn { background: var(--lime) url(/img/art/btn-sky.webp) 30% 50% / 260% auto no-repeat; color: #FFFFFF; text-shadow: 0 1px 0 rgba(10, 25, 70, 0.35); transition: background-position 900ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms; }
+@media (hover: hover) { .btn:hover { background-color: var(--lime-hi); background-position: 72% 50%; } }
+.btn-ghost { background: #FFFFFF url(/img/art/btn-mist.webp) 30% 50% / 260% auto no-repeat; color: var(--text); text-shadow: none; box-shadow: inset 0 0 0 1px var(--line-2); }
+@media (hover: hover) { .btn-ghost:hover { background-color: #FFFFFF; } }
+.answer, .tbl, .table, .figs div, .qa, .notice, .d-step { background: #FFFFFF url(/img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); outline: 1px solid rgba(28, 42, 71, 0.1); outline-offset: -8px; border-radius: 2px; }
+.figs b { font-weight: 400; color: var(--accent-text); }
+.foot { background: linear-gradient(180deg, rgba(232, 240, 250, 0) 0%, rgba(216, 230, 248, 0.85) 100%); }
+.note { margin-top: 32px; font-size: 14px; color: var(--muted); }
+.team .face { filter: grayscale(1) sepia(0.2) hue-rotate(185deg) saturate(2.4) brightness(1.05); }
+@media (hover: hover) { .team li:hover .face { filter: none; } }

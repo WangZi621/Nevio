@@ -8,9 +8,9 @@ const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 const warn = msg => { console.log(`::warning::Turnstile hostnames not updated: ${msg}`); process.exit(0); };
 if (!token || !account) warn('no Cloudflare credentials');
 
-const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const page = readFileSync(new URL('../classic.html', import.meta.url), 'utf8');
 const sitekey = (page.match(/const TURNSTILE_SITEKEY = "([^"]*)";/) || [])[1];
-if (!sitekey) { console.log('Turnstile is off in index.html; nothing to sync.'); process.exit(0); }
+if (!sitekey) { console.log('Turnstile is off in classic.html; nothing to sync.'); process.exit(0); }
 
 // wrangler.jsonc: only whole-line comments are used, so dropping them leaves plain JSON
 const config = JSON.parse(readFileSync(new URL('./wrangler.jsonc', import.meta.url), 'utf8').split('\n').filter(l => !l.trim().startsWith('//')).join('\n'));

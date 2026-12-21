@@ -607,3 +607,16 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .hz-on .hz-hint::after { margin: 10px 0 0; }
 @media (max-width: 1100px) { .app-lens .app-scope { width: 150px; flex: none; } }
 @media (max-width: 720px) { .app-lens .app-scope { width: 112px; } }
+
+/* ----- The hero window, live: the model downloads, prepares and runs here before the window plays ----- */
+.app { position: relative; }
+.hp-load { position: absolute; inset: 45px 0 0; z-index: 5; display: grid; place-items: center; background: rgba(255, 255, 255, 0.9); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hp-load[hidden] { display: none; }
+.hp-load-in { width: min(420px, 86%); display: grid; gap: 10px; text-align: center; }
+.hp-load-t { margin: 0; font-size: clamp(22px, 2vw, 30px); letter-spacing: -0.03em; color: var(--ink); }
+.hp-load-s { margin: 0; font-size: 15px; color: var(--ink-2); }
+.hp-bar { height: 10px; margin-top: 8px; background: rgba(42, 82, 181, 0.14); -webkit-mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; overflow: hidden; }
+.hp-bar i { display: block; height: 100%; background: var(--cobalt); transform: scaleX(0); transform-origin: left center; transition: transform 200ms linear; }
+.hp-load-n { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.hp-run { margin-left: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--cobalt-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.app.loading .app-body { filter: saturate(0.4); }

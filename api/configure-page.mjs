@@ -5,13 +5,14 @@
 //   node api/configure-page.mjs --off            (back to email only)
 //   node api/configure-page.mjs --hashes         (after editing an inline script: refresh its hashes only)
 //
-// It edits index.html in place and prints what changed.
+// It edits classic.html (the source the home page is built from) in place and prints what changed.
+// Then rebuild the home page: python3 tools/sky/build.py (it copies the settings and hashes the scripts again).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const args = process.argv.slice(2);
 const opt = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-const file = new URL('../index.html', import.meta.url);
+const file = new URL('../classic.html', import.meta.url);
 const scriptHashes = html => [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
 
 // --hashes: after editing an inline script, refresh only its hashes and keep every other source
@@ -23,7 +24,7 @@ if (args.includes('--hashes')) {
   const hashes = scriptHashes(html);
   html = html.replace(m[0], `script-src ${[...hashes, ...others].join(' ')};`);
   writeFileSync(file, html);
-  console.log(`index.html: ${hashes.length} script hashes updated; kept ${others.join(' ') || 'no other sources'}.`);
+  console.log(`classic.html: ${hashes.length} script hashes updated; kept ${others.join(' ') || 'no other sources'}. Now run python3 tools/sky/build.py.`);
   process.exit(0);
 }
 const off = args.includes('--off');
@@ -58,4 +59,4 @@ const hashes = scriptHashes(s);
 swap(/script-src [^;"]*;/, `script-src ${hashes.join(' ')}${ts ? ' https://challenges.cloudflare.com' : ''};`, 'script-src');
 
 writeFileSync(file, s);
-console.log(`index.html: SIGNUP_API ${api ? `${origin}/v1/signup` : 'off'}; Turnstile ${ts ? 'on' : 'off'}; ${hashes.length} script hashes updated.`);
+console.log(`classic.html: SIGNUP_API ${api ? `${origin}/v1/signup` : 'off'}; Turnstile ${ts ? 'on' : 'off'}; ${hashes.length} script hashes updated. Now run python3 tools/sky/build.py.`);

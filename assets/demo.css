@@ -104,3 +104,9 @@ main.demo .lead { max-width: 46em; }
 .tr-stage figcaption .pk { color: var(--accent-text); font-size: 12px; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { .tr-bar i { transition: none; } }
 .d-fillnote { margin: -8px 0 16px; }
+
+/* Open sky (DESIGN-SKY.md): the tool's panels are paper cards on the page's sky */
+.d-step, .notice { background: #FFFFFF url(/img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); border-radius: 2px; }
+.d-samples button, .d-lens { background: #F4F8FE; }
+.d-lens { box-shadow: 0 0 0 7px #FFFFFF, 0 0 0 8.5px var(--accent-text), 0 0 0 12px #FFFFFF, 0 0 0 13px var(--accent-text); }
+.d-field input, .d-field select { background: #F7FAFE; }

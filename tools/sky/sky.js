@@ -196,18 +196,47 @@ setTimeout(() => {
     anim = requestAnimationFrame(f);
   };
   let D = null, cur = '5700648', mode = 'details', run = 0, played = false;
+  // Live: the real model, loaded once and run here. LIVE holds each sample's live outputs once computed.
+  const LIVE = {}; let live = null, liveState = 'idle';
+  const load = $('#hp-load'), loadT = $('#hp-load-t'), loadS = $('#hp-load-s'), bar = $('#hp-bar'), loadN = $('#hp-load-n'), cap = $('#hp-cap'), runBtn = $('#hp-run');
+  const mb = n => (n / 1048576).toFixed(1);
+  const captionLive = r => { cap.firstChild.textContent = `Computed on this device just now: ${r.runs} runs of the research model in ${(r.ms / 1000).toFixed(1)} s, and nothing was uploaded. The same model as our live demo, on biopsy-confirmed sample photos from the ISIC Archive. Pick a sample, then switch. `; };
+  const compute = async id => { if (!LIVE[id]) { count.textContent = 'running here'; LIVE[id] = await live.run(id); count.textContent = ''; } captionLive(LIVE[id]); return LIVE[id]; };
+  const beginLive = async () => {
+    if (liveState !== 'idle') return; liveState = 'loading'; runBtn.hidden = true;
+    load.hidden = false; card.classList.add('loading');
+    loadT.textContent = 'Loading the research model'; loadS.textContent = 'Downloading it once (about 21 MB). It runs here, on this device, and nothing is uploaded.';
+    try {
+      live = await import('/assets/hero-live.js?v=20261221');
+      await live.prepare({
+        onProgress: (got, total) => { const f = Math.min(1, got / total); bar.style.transform = `scaleX(${f.toFixed(3)})`; loadN.textContent = `${mb(got)} of ${mb(total)} MB`; },
+        onPreparing: () => { bar.style.transform = 'scaleX(1)'; loadT.textContent = 'Preparing it on this device'; loadS.textContent = `Starting the runtime (about ${live.RUNTIME_MB} MB, also once).`; loadN.textContent = ''; },
+      });
+      loadT.textContent = 'Running on this device'; loadS.textContent = 'Scoring the sample photo alone, then with the patient\u2019s details.'; loadN.textContent = '';
+      await compute(cur);
+      liveState = 'ready'; load.hidden = true; card.classList.remove('loading');
+      played = true; show(cur, 'photo', 'instant'); setTimeout(() => { if (mode === 'photo') show(cur, 'details', 'add'); }, 900);
+    } catch (e) {
+      liveState = 'failed'; loadT.textContent = 'The model could not load here'; loadS.textContent = `${e && e.message ? e.message + ' ' : ''}Showing the outputs recorded from the same model instead.`; loadN.textContent = '';
+      setTimeout(() => { load.hidden = true; card.classList.remove('loading'); show(cur, 'photo', 'instant'); setTimeout(() => show(cur, 'details', 'add'), 900); }, 2600);
+    }
+  };
+  runBtn.addEventListener('click', () => beginLive());
   const setHead = id => {
     $('#hp-name').textContent = NAMES[id][0]; $('#hp-bx').textContent = `Biopsy-confirmed ${NAMES[id][1]}, ISIC Archive`; $('#hp-case').textContent = `Sample ISIC_${id}`;
     const im = new Image(); im.onload = () => { try { paintEye(im, id, map, 'tint'); } catch (e) {} }; im.src = `img/specimens/ISIC_${id}.webp`;
     [...pick.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   };
   const show = async (id, next, how) => {
-    if (!D) return; const my = ++run, r = D[id], st = r[next], motion = how !== 'instant' && !reduce.matches;
+    if (!D) return; const my = ++run;
+    if (liveState === 'ready' && !LIVE[id]) { try { await compute(id); } catch (e) {} if (my !== run) return; }
+    const src = LIVE[id], r = src ? { img: src.img } : D[id], st = src ? src[next] : r[next], motion = how !== 'instant' && !reduce.matches;
+    if (src) captionLive(src);
     if (id !== cur || how === 'instant') { setHead(id); }
     cur = id; mode = next; card.dataset.mode = next;
     modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === next)));
     $('#hp-given').textContent = next === 'photo' ? 'Left blank' : given(id);
-    const w = SPECIMENS[id][next === 'photo' ? 'pt' : 'dt'], p = SPECIMENS[id][next === 'photo' ? 'photo' : 'details'];
+    const w = src ? src[next].w : SPECIMENS[id][next === 'photo' ? 'pt' : 'dt'], p = src ? src[next].p : SPECIMENS[id][next === 'photo' ? 'photo' : 'details'];
     if (!motion) { L.forEach(k => sweep(k, k === 'img' ? r.img : st[k], 0)); scores(p, w, false); count.textContent = ''; return; }
     if (how === 'add') {
       await sweep('img', r.img, cv.img.b ? 0 : 300);
@@ -238,6 +267,9 @@ setTimeout(() => {
     size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
     const start = () => {
       card.classList.add('up');
+      // On a laptop or desktop the real model loads and runs at once; on a phone it waits for a tap (about 35 MB).
+      if (fine.matches && innerWidth >= 900 && !navigator.connection?.saveData) { show(cur, 'photo', 'instant'); beginLive(); return; }
+      runBtn.hidden = false;
       if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
       show(cur, 'photo', 'instant'); setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1500);
     };

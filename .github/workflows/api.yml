@@ -8,7 +8,7 @@ name: Signup API
 on:
   push:
     branches: [main]
-    paths: ['api/**', 'index.html', '.github/workflows/api.yml']
+    paths: ['api/**', 'classic.html', '.github/workflows/api.yml']
   pull_request:
     paths: ['api/**', '.github/workflows/api.yml']
   workflow_dispatch:

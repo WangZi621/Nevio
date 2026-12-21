@@ -137,6 +137,43 @@ function wire() {
 
   // new case
   $('#c-camera').addEventListener('change', e => usePhoto(e.target.files[0]));
+  // A dermatoscope plugged in by USB usually shows up as a camera (a USB video device): live view, pick
+  // the device, capture one frame at the camera's full resolution. Nothing is recorded or kept until
+  // Capture, and the frame goes through the same checks as any other photo.
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    const panel = $('#scope-cam'), video = $('#cam-video'), pick = $('#cam-pick'), note = $('#cam-note'), shot = $('#cam-shot');
+    const intro = note.textContent;
+    let stream = null;
+    const stop = () => { if (stream) stream.getTracks().forEach(tr => tr.stop()); stream = null; video.srcObject = null; };
+    const start = async id => {
+      stop(); note.textContent = intro; shot.disabled = true;
+      const size = { width: { ideal: 3840 }, height: { ideal: 2160 } };
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, ...size } : size, audio: false });
+      } catch (e) {
+        if (id && e.name === 'OverconstrainedError') return start(null);
+        note.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this app in the browser settings, then try again.'
+          : e.name === 'NotFoundError' ? 'No camera was found. Check that the dermatoscope is plugged in and switched on, then try again.'
+          : `The camera did not start (${e.name}). Try unplugging the dermatoscope and plugging it in again.`;
+        return;
+      }
+      video.srcObject = stream; shot.disabled = false;
+      const cur = stream.getVideoTracks()[0].getSettings().deviceId;
+      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+      pick.replaceChildren(...cams.map((d, i) => h('option', { value: d.deviceId, text: d.label || `Camera ${i + 1}` })));
+      if (cur) pick.value = cur;
+    };
+    $('#c-scope').hidden = false;
+    $('#c-scope').addEventListener('click', () => { panel.hidden = false; start(null); });
+    pick.addEventListener('change', () => start(pick.value));
+    $('#cam-close').addEventListener('click', () => { stop(); panel.hidden = true; });
+    shot.addEventListener('click', () => {
+      if (!stream || !video.videoWidth) return;
+      const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+      c.toBlob(b => { stop(); panel.hidden = true; if (b) usePhoto(b); }, 'image/jpeg', 0.95);
+    });
+  }
   $('#c-file').addEventListener('change', e => usePhoto(e.target.files[0]));
   $('#q-override').addEventListener('change', e => { if (W) { W.override = e.target.checked; W.dirty = true; } });
   $('#c-consent').addEventListener('change', () => { if (W) W.dirty = true; });

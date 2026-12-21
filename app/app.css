@@ -59,7 +59,7 @@ main:focus { outline: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
 /* controls */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--lime); color: var(--lime-ink); box-shadow: inset 0 0 0 1px var(--ring); font: 500 16px/1 inherit; font-family: inherit; text-decoration: none; cursor: pointer; transition: transform 0.15s var(--ease), background-color 0.15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--lime); color: var(--lime-ink); box-shadow: inset 0 0 0 1px var(--ring); font-family: inherit; font-weight: 500; font-size: 16px; line-height: 1; text-decoration: none; cursor: pointer; transition: transform 0.15s var(--ease), background-color 0.15s; }
 .btn:hover { transform: translateY(-1px); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 .btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
@@ -202,3 +202,8 @@ progress::-moz-progress-bar { background: var(--lime); }
   .note-print dt { color: #444; } .note-print dd { margin: 0; }
   .note-scores { margin: 12pt 0; font-size: 13pt; }
 }
+
+/* A dermatoscope plugged in by USB: live view and capture */
+.scope-cam { margin: 12px 0 16px; padding: 16px; display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.scope-cam video { width: min(100%, 420px); aspect-ratio: 1; object-fit: cover; background: #000; border-radius: 10px; }
+.scope-cam .actions { margin: 0; }
