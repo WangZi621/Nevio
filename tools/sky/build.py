@@ -54,7 +54,7 @@ rep('      <a href="#faq">FAQ</a>\n', '      <a href="#faq">FAQ</a>\n      <a hr
 i = s.index('<section class="hero" id="top"'); j = s.index('</section>', i) + len('</section>')
 old = s[i:j]
 h1 = '<h1 id="hero-h">Look closer</h1>'
-sub = '<p class="hero-sub">Nevio scores a skin lesion photo with the patient\'s details and suggests how soon to refer. The clinician decides.</p>'
+sub = '<p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient\'s details, then suggests how soon to refer. The clinician decides.</p>'
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
  <div class="hz-stage">
@@ -64,7 +64,7 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
     <h1 id="hero-h"><span class="hz-l">Which lesion</span> <span class="hz-r">can\u2019t wait?</span></h1>
-    <p class="hero-sub">Nevio scores a skin lesion photo with the patient\u2019s details and suggests how soon to refer. The clinician decides.</p>
+    <p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient\u2019s details, then suggests how soon to refer. The clinician decides.</p>
     {acts}
   </div>
   <div class="hz-ring" aria-hidden="true"></div>

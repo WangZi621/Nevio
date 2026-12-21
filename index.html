@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-YucL5V6JCp1+ZguEKXnGdzqwvnt7dbIrRUuUGUs5X7Y=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-fX0y388O9HuGCK37Trm0v7rO7MfnYakosNCsSnn0JUg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -681,7 +681,7 @@ html[data-theme="light"] .fig-view .outline { stroke: var(--text); stroke-width:
 @media (max-width: 900px) { .run-steps { grid-template-columns: minmax(0, 1fr); padding-top: 0; padding-left: 28px; } .run-steps::before, .run-steps::after { right: auto; bottom: 0; width: 2px; height: auto; } .run-steps::after { transform: scaleY(var(--p, 0)); transform-origin: top; } }
 .pilot { padding-top: clamp(64px, 7vw, 104px); }
 
-/* The patient network: the research model's real layer outputs, details left blank and then added */
+/* The patient neural network: the research model's real layer outputs, details left blank and then added */
 .pnet { padding-top: var(--section); }
 .pnet-panel { margin-top: 56px; padding: clamp(20px, 2.4vw, 32px); border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
 .pnet-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; }
@@ -803,9 +803,10 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 .vs-array i.miss, .vs-grid.us .vs-array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-2); }
 .js .vs:not(.is-in) .vs-array i { opacity: 0; transform: scale(0.3); }
 .vs-gains { display: grid; gap: 16px; }
-.vs-gains .fill { transition-duration: 900ms; }
-.js .vs-stage:not([data-mode="gains"]) .vs-gains .fill { transform: scaleX(0); }
-.vs-stage[data-mode="gains"] .vs-grids, .vs-stage:not([data-mode="gains"]) .vs-gains { display: none; }
+.vs-gains .fill { left: calc(var(--a) * 100%); right: calc((1 - var(--b)) * 100%); transition-duration: 900ms; }
+.vs-gains .pn-row:nth-of-type(2) .fill { transition-delay: 120ms; } .vs-gains .pn-row:nth-of-type(3) .fill { transition-delay: 240ms; } .vs-gains .pn-row:nth-of-type(4) .fill { transition-delay: 360ms; }
+.vs-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.vs-stage[data-mode="bars"] .vs-grids, .vs-stage:not([data-mode="bars"]) .vs-gains { display: none; }
 .vs-note { padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 15px; min-height: 5.6em; }
 .vs-limits { grid-area: limits; }
 @media (max-width: 1000px) {
@@ -1529,7 +1530,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
     <h1 id="hero-h"><span class="hz-l">Which lesion</span> <span class="hz-r">can’t wait?</span></h1>
-    <p class="hero-sub">Nevio scores a skin lesion photo with the patient’s details and suggests how soon to refer. The clinician decides.</p>
+    <p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient’s details, then suggests how soon to refer. The clinician decides.</p>
     <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
@@ -1724,8 +1725,8 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 <section data-room="V" data-medium="Jasperware" class="pnet" id="patient-network" aria-labelledby="pnet-h">
   <div class="wall wall-pnet" aria-hidden="true"><img src="img/art/wall-hygieia.webp" width="1012" height="1012" alt="" loading="lazy" decoding="async"></div>
   <div class="wrap sec-head">
-    <h2 class="h2" id="pnet-h">A second network for the patient</h2>
-    <p class="lead">Many skin lesion models score the photo alone. Nevio adds a second network that turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers. Both networks feed the same final layers, which produce the three scores.</p>
+    <h2 class="h2" id="pnet-h">A second neural network for the patient</h2>
+    <p class="lead">To our knowledge, today's skin triage tools, including the FDA-cleared DermaSensor, score only the lesion itself. Doctors don't work that way, so Nevio adds a second neural network that turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers. Both networks feed the same final layers, which produce the three scores.</p>
   
     <figure class="plate plate-head"><img class="medallion" src="img/art/hygieia.webp" width="900" height="900" loading="lazy" alt="Wedgwood jasper medallion: white classical figures in relief on blue, offering to Hygieia"><figcaption><span class="medium">Room V · Jasperware</span>Medallion with Sacrifice to Hygieia, the Greek goddess of health. Wedgwood, late 18th century. Art Institute of Chicago.</figcaption></figure>
   </div>
@@ -1743,14 +1744,14 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
         </figure>
         <div class="pn-block pn-meta">
           <p class="pn-label"><b>Patient details</b><span id="pn-given">Left blank</span></p>
-          <div class="pn-cells" id="pn-cells" role="group" aria-label="The 17 numbers the patient network takes"></div>
+          <div class="pn-cells" id="pn-cells" role="group" aria-label="The 17 numbers the patient neural network takes"></div>
         </div>
         <div class="pn-block pn-image">
           <p class="pn-label"><b>Image network</b><span>EfficientNet-B4 with attention</span></p>
           <div class="pn-strip" data-layer="img"><canvas aria-hidden="true"></canvas><span>1,792</span></div>
         </div>
         <div class="pn-block pn-patient">
-          <p class="pn-label"><b>Patient network</b><span id="pn-pstate">Running on blank details</span></p>
+          <p class="pn-label"><b>Patient neural network</b><span id="pn-pstate">Running on blank details</span></p>
           <div class="pn-strip" data-layer="m1"><canvas aria-hidden="true"></canvas><span>256</span></div>
           <div class="pn-strip" data-layer="m2"><canvas aria-hidden="true"></canvas><span>128</span></div>
           <div class="pn-strip" data-layer="m3"><canvas aria-hidden="true"></canvas><span>64</span></div>
@@ -1780,13 +1781,13 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
       <p class="pn-say" id="pn-say" aria-live="polite">With the details left blank, the model suggests Refer for review for this melanoma in situ. With the patient's details (65, female, head or neck, looks like a mole), it scores 82% melanoma and suggests Refer urgently.</p>
       <p class="small pn-note">Real layer outputs from the model in our live demo, for each sample photo, first with the details left blank, then with the details recorded in the ISIC Archive. Each strip is one layer and each line in it is one unit, brighter where the unit responds more. The photo's 1,792 numbers don't change when details are added; only the patient's 64 do.</p>
       <div class="pnet-foot">
-        <p class="pn-gain"><b>+8.4</b><span>points of three-class AUC from the patient network alone, in our IEEE HealthCom 2026 paper: 84.8% without it, 93.2% with it, on 9,080 held-out images</span></p>
+        <p class="pn-gain"><b>+8.4</b><span>points of three-class AUC from the patient neural network alone, in our IEEE HealthCom 2026 paper: 84.8% without it, 93.2% with it, on 9,080 held-out images</span></p>
         <div class="pn-bars" id="pn-bars">
-          <p class="pn-bars-h">Beat the method the ISIC 2024 winners used to add patient data, on all three outside test sets</p>
-          <p class="pn-row pn-row-hi"><span>PAD-UFES-20, Brazil, phone photos</span><b>+0.072 AUC</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.9"></span></span></p>
-          <p class="pn-row pn-row-hi"><span>MIDAS, Stanford, United States</span><b>+0.035 AUC</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.4375"></span></span></p>
-          <p class="pn-row pn-row-hi"><span>Korean dataset</span><b>+0.008 AUC</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.1"></span></span></p>
-          <p class="small">Every gain statistically significant, even with their method tuned on each test set's own patients.</p>
+          <p class="pn-bars-h">Cancer AUC on three outside test sets: Nevio's patient neural network vs the method the ISIC 2024 winners used to add patient data</p>
+          <p class="pn-row pn-row-hi"><span>PAD-UFES-20, Brazil, phone photos</span><b>0.89 vs 0.81</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.77"></span></span></p>
+          <p class="pn-row pn-row-hi"><span>Korean dataset</span><b>0.92 vs 0.91</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.84"></span></span></p>
+          <p class="pn-row pn-row-hi"><span>MIDAS, Stanford, United States</span><b>0.82 vs 0.79</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.64"></span></span></p>
+          <p class="small">Nevio first. Each lead is statistically significant, even with their method tuned on each test set's own patients.</p>
         </div>
       </div>
     </div>
@@ -1863,37 +1864,35 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
   <div class="wall wall-evidence" aria-hidden="true"><img src="img/art/wall-tiepolo.webp" width="2000" height="1499" alt="" loading="lazy" decoding="async"></div>
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="h2" id="evidence-h">Ahead of the published skin cancer AIs, including the ISIC 2020 winner</h2>
-      <p class="lead">On the same outside datasets, Nevio outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm, and its patient network beat the method the ISIC 2024 winners used. With a dermatoscope, it catches cancers about as often as dermatologists.</p>
+      <h2 class="h2" id="evidence-h">The patient neural network beat the ISIC 2024 winners' method on every outside test</h2>
+      <p class="lead">Today's skin AI, DermaSensor included, scores only the lesion. The top ISIC 2024 teams added patient data with a separate model stacked on the image score. Nevio builds a patient neural network into the model itself, and it won on all three outside datasets, even with their method tuned on each dataset's own patients. On the same datasets, Nevio also outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm. With a dermatoscope, it catches cancers about as often as dermatologists. Alongside Stanford's DDI study and the FDA-cleared DermaSensor, its numbers hold up too.</p>
     
     <figure class="plate plate-head plate-art"><img src="img/art/urania.webp" width="900" height="1422" loading="lazy" alt="Engraving of Urania, the muse of astronomy, holding a sphere"><figcaption><span class="medium">Room VIII · Italian prints and drawings</span><b>Urania</b>, the muse of astronomy, holding the heavens up to measure them. Tarocchi engraving, before 1467. Cleveland Museum of Art.</figcaption></figure>
   </div>
     <div class="vs" id="vs">
       <div class="vs-pick" role="group" aria-label="Pick a comparison">
-        <button type="button" data-vs="adae" aria-pressed="true"><span class="n">ADAE</span><small>Won the ISIC 2020 challenge</small><b>0.92 vs 0.82</b></button>
+        <button type="button" data-vs="isic24" aria-pressed="true"><span class="n">ISIC 2024 winners</span><small>Their way of adding patient data</small><b>0.89 vs 0.81</b></button>
+        <button type="button" data-vs="adae" aria-pressed="false"><span class="n">ADAE</span><small>Won the ISIC 2020 challenge</small><b>0.92 vs 0.82</b></button>
+        <button type="button" data-vs="ddi" aria-pressed="false"><span class="n">Stanford's DDI study</span><small>Published AIs on photos they never saw</small><b>0.79 vs 0.67</b></button>
+        <button type="button" data-vs="dsensor" aria-pressed="false"><span class="n">DermaSensor</span><small>FDA-cleared device, benign spots cleared</small><b>35% vs 21%</b></button>
         <button type="button" data-vs="han" aria-pressed="false"><span class="n">Han et al. 2020</span><small>Published AI, Korean dataset</small><b>0.92 vs 0.86</b></button>
         <button type="button" data-vs="mderm" aria-pressed="false"><span class="n">ModelDerm</span><small>Published AI, camera photos</small><b>0.79 vs 0.68</b></button>
-        <button type="button" data-vs="isic24" aria-pressed="false"><span class="n">ISIC 2024 winners</span><small>Their way of adding patient data</small><b>3 of 3 won</b></button>
         <button type="button" data-vs="derm" aria-pressed="false"><span class="n">Dermatologists</span><small>Cancers caught with a dermatoscope</small><b>82% vs 78%</b></button>
       </div>
       <div class="vs-stage" id="vs-stage" data-mode="pairs">
-        <p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">56</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than ADAE, the AI that won the ISIC 2020 challenge</span></p>
+        <p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">42</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than the method the ISIC 2024 winners used to add patient data, on Brazil's PAD-UFES-20 phone photos</span></p>
         <div class="vs-grids" aria-hidden="true">
-          <figure class="vs-grid us"><figcaption><b>Nevio</b><span id="vs-us-cap">8 mix-ups, AUC 0.92</span></figcaption><div class="vs-array" id="vs-us"></div></figure>
-          <figure class="vs-grid them"><figcaption><b id="vs-them">ADAE</b><span id="vs-them-cap">18 mix-ups, AUC 0.82</span></figcaption><div class="vs-array" id="vs-th"></div></figure>
+          <figure class="vs-grid us"><figcaption><b>Nevio</b><span id="vs-us-cap">11 mix-ups, AUC 0.89</span></figcaption><div class="vs-array" id="vs-us"></div></figure>
+          <figure class="vs-grid them"><figcaption><b id="vs-them">ISIC 2024 method</b><span id="vs-them-cap">19 mix-ups, AUC 0.81</span></figcaption><div class="vs-array" id="vs-th"></div></figure>
         </div>
-        <div class="vs-gains" aria-hidden="true">
-          <p class="pn-row pn-row-hi"><span>PAD-UFES-20, Brazil, phone photos</span><b>+0.072</b><span class="track"><span class="fill" style="--v:0.9"></span></span></p>
-          <p class="pn-row pn-row-hi"><span>MIDAS, Stanford, United States</span><b>+0.035</b><span class="track"><span class="fill" style="--v:0.4375"></span></span></p>
-          <p class="pn-row pn-row-hi"><span>Korean dataset</span><b>+0.008</b><span class="track"><span class="fill" style="--v:0.1"></span></span></p>
-        </div>
-        <p class="vs-note" id="vs-note" aria-live="polite">Melanoma AUC on Stanford's MIDAS dermatoscope photos: Nevio 0.92, ADAE 0.82. AUC is the chance an AI scores a random melanoma above a random non-melanoma lesion, so each grid is 100 such pairs, and a hollow dot is a pair it got the wrong way round.</p>
+        <div class="vs-gains" id="vs-bars" aria-hidden="true"></div>
+        <p class="vs-note" id="vs-note" aria-live="polite">The top ISIC 2024 teams added patient data with a separate model stacked on the image score; Nevio builds it into the network. Cancer AUC, Nevio first: PAD-UFES-20 0.89 vs 0.81, Korean dataset 0.92 vs 0.91, MIDAS 0.82 vs 0.79. Each lead is statistically significant, even with their method tuned on each test set's own patients. Each grid is 100 pairs of one skin cancer and one benign lesion; a hollow dot is a pair the AI got the wrong way round.</p>
       </div>
       <div class="limits vs-limits">
         <h3>How these were tested</h3>
         <ul>
           <li>Nevio was scored on held-out patients it never trained on; the published results come from the whole datasets. These are side-by-side results, not head-to-head trials, and retrospective, not a clinical study.</li>
-          <li>On ordinary camera photos, without a dermatoscope, Nevio still trails dermatologists. That's why pilot clinics get a clip-on dermatoscope.</li>
+          <li>On ordinary camera photos, without a dermatoscope, Nevio still trails dermatologists, and at the same cutoff it clears far fewer benign spots on US camera photos. That's why pilot clinics get a clip-on dermatoscope.</li>
           <li>The live demo runs an earlier model (melanoma AUC 0.940 on 9,080 held-out ISIC images). The newest model replaces it once it's packaged for the browser.</li>
           <li>Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</li>
         </ul>
@@ -3283,9 +3282,9 @@ $('#fb-copy').addEventListener('click', () => {
   try { navigator.clipboard.writeText(ta.value).then(() => { note.textContent = 'Copied.'; }, manual); } catch (err) { manual(); }
 });
 
-// ---- the patient network: real layer outputs for each sample, with the details left blank and then added ----
+// ---- the patient neural network: real layer outputs for each sample, with the details left blank and then added ----
 // assets/patient-network.json holds the research model's own outputs for every layer drawn here, packed on the
-// MAP_KEY scale. Adding details replays them in order: inputs, patient network, the joined layer, the combining
+// MAP_KEY scale. Adding details replays them in order: inputs, patient neural network, the joined layer, the combining
 // layers, the scores. The photo's half of the joined layer is the same in both runs, so it never moves.
 (() => {
   const panel = $('#pnet'); if (!panel) return;
@@ -3403,7 +3402,7 @@ $('#fb-copy').addEventListener('click', () => {
   function tell() {
     const r = D[cur], k = BIOPSY[cur], a = r.photo.p, b = r.details.p, w0 = wordFor(cur, 'photo'), w1 = wordFor(cur, 'details'), name = specName(cur).toLowerCase();
     say.textContent = mode === 'photo'
-      ? `With the details left blank, the patient network gets default values and the model suggests ${w0} for this ${name}.`
+      ? `With the details left blank, the patient neural network gets default values and the model suggests ${w0} for this ${name}.`
       : `With this patient's details, the ${SCORE_WORDS[k]} score for this ${name} moves from ${pct(a[k])}% to ${pct(b[k])}%` + (w0 !== w1 ? `, and the suggestion changes from ${w0} to ${w1}.` : `. The suggestion stays ${w1}.`);
   }
   function timeline(steps, total) {
@@ -3505,15 +3504,30 @@ $('#fb-copy').addEventListener('click', () => {
       note: 'Cancer AUC on the Korean dataset: Nevio 0.92, Han et al. 2020 0.86. ' + PAIRS },
     mderm: { mode: 'pairs', num: 34, unit: '%', what: 'fewer mix-ups than ModelDerm, on ordinary camera photos', them: 'ModelDerm', us: 79, th: 68, usCap: '21 mix-ups, AUC 0.79', thCap: '32 mix-ups, AUC 0.68',
       note: 'Cancer AUC on camera photos from Stanford\'s MIDAS dataset, taken without a dermatoscope: Nevio 0.79, ModelDerm 0.68. ' + PAIRS },
-    isic24: { mode: 'gains', num: 3, unit: ' of 3', what: 'outside test sets where Nevio\'s patient network beat the method the ISIC 2024 winners used',
-      note: 'The top ISIC 2024 teams added patient data with a separate model stacked on the image score. Nevio builds it into the network instead, and won on all three outside test sets, each gain in cancer AUC statistically significant, even with their method tuned on each test set\'s own patients.' },
+    isic24: { mode: 'pairs', num: 42, unit: '%', what: 'fewer mix-ups than the method the ISIC 2024 winners used to add patient data, on Brazil\'s PAD-UFES-20 phone photos', them: 'ISIC 2024 method', us: 89, th: 81, usCap: '11 mix-ups, AUC 0.89', thCap: '19 mix-ups, AUC 0.81',
+      note: 'The top ISIC 2024 teams added patient data with a separate model stacked on the image score; Nevio builds it into the network. Cancer AUC, Nevio first: PAD-UFES-20 0.89 vs 0.81, Korean dataset 0.92 vs 0.91, MIDAS 0.82 vs 0.79. Each lead is statistically significant, even with their method tuned on each test set\'s own patients. ' + PAIRS },
     derm: { mode: 'caught', num: 82, unit: '%', what: 'of cancers caught with a dermatoscope, about as often as dermatologists', them: 'Dermatologists', us: 82, th: 78, usCap: '82 caught of 100', thCap: '78 caught of 100',
       note: 'Cancers caught while leaving 80% of benign lesions alone, on Stanford\'s MIDAS dermatoscope photos: Nevio 81.9%; dermatologists in the MIDAS study, 78%. Each grid is 100 cancers; a hollow dot is one missed.' },
+    ddi: { mode: 'bars', num: 79, unit: ' of 100', what: 'pairs ranked right on camera photos Nevio never trained on. The best AI in Stanford\'s DDI study got 67 on the photos it never saw.', them: 'Best AI in Stanford\'s DDI study', us: 79, th: 67, usCap: '21 mix-ups, AUC 0.79', thCap: '33 mix-ups, AUC 0.67',
+      note: 'Stanford\'s DDI study (Daneshjou et al., Science Advances, 2022) tested three published skin cancer AIs that scored AUC 0.88 to 0.94 on their own test photos. On Stanford\'s new clinical photos they fell to 0.56 to 0.67. On camera photos from Stanford\'s MIDAS dataset, which it never trained on, Nevio scores 0.79, and 0.82 to 0.92 with patient details on three outside datasets. Different photos, so this is side by side, not head-to-head.', axis: ['AUC 0.5, a coin flip', '0.75', '1.0'], lo: 0.5, hi: 1,
+      bars: [['Published AIs on their own test photos', '0.88 to 0.94', 0.88, 0.94], ['The same AIs on Stanford\'s new photos', '0.56 to 0.67', 0.56, 0.67], ['Nevio on MIDAS camera photos it never trained on', '0.79', 0.79], ['Nevio with patient details, three outside datasets', '0.82 to 0.92', 0.82, 0.92]] },
+    dsensor: { mode: 'bars', num: 35, unit: '%', what: 'of benign spots cleared while still referring 97.6% of cancers. DermaSensor cleared 20.7% while flagging 95.5%.', them: 'DermaSensor', us: 35, th: 21, usCap: '35 of 100 benign cleared', thCap: '21 of 100 benign cleared',
+      note: 'DermaSensor, FDA-cleared in 2024 for primary care, flagged 95.5% of skin cancers and cleared 20.7% of benign lesions in its 1,579-lesion DERM-SUCCESS study. On the 599 lesions of the Derm7pt dataset, never used in training, Nevio referred 97.6% of cancers and cleared 35.4% of benign lesions from a regular and a dermatoscope photo, at a cutoff fixed beforehand. Different patients, so this is side by side, not head-to-head.', axis: ['0%', '50%', '100%'], lo: 0, hi: 100,
+      bars: [['DermaSensor: skin cancers flagged', '95.5%', 0, 95.5], ['Nevio: skin cancers referred', '97.6%', 0, 97.6], ['DermaSensor: benign lesions cleared', '20.7%', 0, 20.7], ['Nevio: benign lesions cleared', '35.4%', 0, 35.4]] },
   };
   const cells = n => Array.from({ length: 100 }, (_, i) => `<i style="--c:${i % 10};--r:${Math.floor(i / 10)}"></i>`).join('');
   const us = $('#vs-us'), th = $('#vs-th'), stage = $('#vs-stage');
   us.innerHTML = cells(); th.innerHTML = cells();
   const fill = (grid, hit) => [...grid.children].forEach((c, i) => c.classList.toggle('miss', i >= hit));
+  const bars = $('#vs-bars');
+  function drawBars(v) {
+    const at = x => ((x - v.lo) / (v.hi - v.lo)).toFixed(3);
+    bars.innerHTML = v.bars.map(([label, val, a, b]) => {
+      if (b === undefined) { b = a + (v.hi - v.lo) * 0.012; a -= (v.hi - v.lo) * 0.012; }
+      return `<p class="pn-row${label.startsWith('Nevio') ? ' pn-row-hi' : ''}"><span>${label}</span><b>${val}</b><span class="track"><span class="fill" style="--a:${at(a)};--b:${at(b)};--v:0"></span></span></p>`;
+    }).join('') + `<p class="vs-axis">${v.axis.map(t => `<span>${t}</span>`).join('')}</p>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => bars.querySelectorAll('.fill').forEach(f => f.style.setProperty('--v', 1))));
+  }
   function pick(id) {
     const v = VS[id];
     $$('#vs .vs-pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vs === id)));
@@ -3521,13 +3535,14 @@ $('#fb-copy').addEventListener('click', () => {
     window.dispatchEvent(new Event('nevio-vs'));
     tween($('#vs-num'), v.num, 700, 0);
     $('#vs-unit').textContent = v.unit; $('#vs-what').textContent = v.what; $('#vs-note').textContent = v.note;
-    if (v.mode !== 'gains') {
+    if (v.mode === 'bars') drawBars(v);
+    else {
       $('#vs-them').textContent = v.them; $('#vs-us-cap').textContent = v.usCap; $('#vs-them-cap').textContent = v.thCap;
       fill(us, v.us); fill(th, v.th);
     }
   }
   $$('#vs .vs-pick button').forEach(b => b.addEventListener('click', () => pick(b.dataset.vs)));
-  fill(us, 92); fill(th, 82);
+  fill(us, 89); fill(th, 81);
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-pick [aria-pressed="true"]').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
     io.observe(stage);
