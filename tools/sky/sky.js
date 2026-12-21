@@ -8,16 +8,25 @@ function bloomAt() {}
 // The page climbs through the sky: the cloud studies behind everything move with the scroll, slower than the page.
 (() => {
   const img = $('.ground img'); if (!img || reduce.matches) return;
-  let tick = false;
-  const move = () => { tick = false; const span = img.offsetHeight - innerHeight, doc = document.documentElement.scrollHeight - innerHeight; img.parentNode.style.setProperty('--gp', (clamp(scrollY / Math.max(1, doc), 0, 1) * Math.max(0, span)).toFixed(1)); };
+  let tick = false, span = 0, doc = 1;
+  // Sizes are measured only when they change, never while scrolling.
+  const measure = () => { span = Math.max(0, img.offsetHeight - innerHeight); doc = Math.max(1, document.documentElement.scrollHeight - innerHeight); move(); };
+  const move = () => { tick = false; if (isLite()) return; img.parentNode.style.setProperty('--gp', (clamp(scrollY / doc, 0, 1) * span).toFixed(1)); };
   window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
-  window.addEventListener('resize', move); move();
+  window.addEventListener('resize', measure);
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+  window.addEventListener('nevio-lite', () => img.parentNode.style.removeProperty('--gp'));
+  measure();
 })();
 // The painting bands drift a little slower than the page as it scrolls.
 (() => {
   const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;
   let tick = false;
-  const move = () => { tick = false; const vh = innerHeight; bands.forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; b.style.setProperty('--bp', ((r.top + r.height / 2 - vh / 2) * -0.14).toFixed(1)); }); };
+  const move = () => {
+    tick = false; if (isLite()) return;
+    const vh = innerHeight, at = bands.map(b => b.getBoundingClientRect()); // read everything, then write
+    bands.forEach((b, i) => { const r = at[i]; if (r.bottom < -50 || r.top > vh + 50) return; b.style.setProperty('--bp', ((r.top + r.height / 2 - vh / 2) * -0.14).toFixed(1)); });
+  };
   window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
   move();
 })();
@@ -99,7 +108,7 @@ function bloomAt() {}
 
 // ---- speed lines: wind streaks cross the sky while the page moves fast, and fade as it settles ----
 (() => {
-  if (reduce.matches) return;
+  if (reduce.matches || isLite()) return;
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'streaks'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', '0 0 1000 1000'); svg.setAttribute('preserveAspectRatio', 'none');
   const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -111,14 +120,19 @@ function bloomAt() {}
     svg.appendChild(l); lines.push({ l, y, len, k: 0.5 + rnd(i, 6) });
   }
   document.body.appendChild(svg);
-  let lastY = scrollY, lastT = performance.now(), v = 0, raf = 0, shift = 0;
+  let lastY = scrollY, lastT = performance.now(), v = 0, raf = 0, shift = 0, shown = false;
+  svg.style.display = 'none';
   const tick = t => {
     raf = 0; const dt = Math.max(8, t - lastT); lastT = t;
     const dy = scrollY - lastY; lastY = scrollY;
     v += ((dy / dt) - v) * 0.25; // px per ms, smoothed
-    const a = Math.min(1, Math.max(0, (Math.abs(v) - 1.1) / 3));
-    svg.style.opacity = a.toFixed(3);
+    const a = isLite() ? 0 : Math.min(1, Math.max(0, (Math.abs(v) - 1.1) / 3));
     shift = (shift - dy * 0.6) % 1000;
+    // Only touch the drawing while it shows: an invisible full-screen SVG still costs a repaint per frame.
+    const show = a > 0.001;
+    if (show !== shown) { svg.style.display = show ? '' : 'none'; shown = show; }
+    if (!show) { if (Math.abs(v) > 0.05) raf = requestAnimationFrame(tick); return; }
+    svg.style.opacity = a.toFixed(3);
     for (const s of lines) { const y = ((s.y + shift * s.k) % 1000 + 1000) % 1000; s.l.setAttribute('y1', y.toFixed(1)); s.l.setAttribute('y2', (y + s.len * (0.6 + a)).toFixed(1)); }
     if (a > 0.001 || Math.abs(v) > 0.05) raf = requestAnimationFrame(tick);
   };
@@ -210,7 +224,7 @@ setTimeout(() => {
     load.hidden = false; card.classList.add('loading'); body.inert = true;
     loadT.textContent = 'Loading the research model'; loadS.textContent = 'Downloading it once (about 21 MB). It runs here, on this device, and nothing is uploaded.';
     try {
-      live = await import('/assets/hero-live.js?v=20261221c');
+      live = await import('/assets/hero-live.js?v=20261222');
       await live.prepare({
         onProgress: (got, total) => { const f = Math.min(1, got / total); bar.style.transform = `scaleX(${f.toFixed(3)})`; loadN.textContent = `${mb(got)} of ${mb(total)} MB`; },
         onPreparing: () => { bar.style.transform = 'scaleX(1)'; loadT.textContent = 'Preparing it on this device'; loadS.textContent = `Starting the runtime (about ${live.RUNTIME_MB} MB, also once).`; loadN.textContent = ''; },
@@ -272,7 +286,7 @@ setTimeout(() => {
     const start = () => {
       card.classList.add('up');
       // On a laptop or desktop the real model loads and runs at once; on a phone it waits for a tap (about 35 MB).
-      if (fine.matches && innerWidth >= 900 && !navigator.connection?.saveData) { show(cur, 'photo', 'instant'); beginLive(); return; }
+      if (fine.matches && innerWidth >= 900 && !navigator.connection?.saveData && (!isLite() || document.documentElement.dataset.lite === 'size')) { show(cur, 'photo', 'instant'); beginLive(); return; }
       runBtn.hidden = false;
       if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
       show(cur, 'photo', 'instant'); setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1500);
@@ -285,16 +299,18 @@ setTimeout(() => {
 // ---- the painting under the pointer: its own ink shows through the cobalt print, and loose ink swarms around the pointer ----
 setTimeout(() => {
   const heroEl = $('.hz-stage') || $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
-  if (!fine.matches) return;
-  // Where the pointer rests, the print develops into the painting itself.
-  heroEl.addEventListener('pointermove', e => { const r = heroEl.getBoundingClientRect(); heroEl.style.setProperty('--mx', (e.clientX - r.left) + 'px'); heroEl.style.setProperty('--my', (e.clientY - r.top) + 'px'); heroEl.classList.add('lit'); }, { passive: true });
+  if (!fine.matches || isLite()) return;
+  // Where the pointer rests, the print develops into the painting itself (one style write a frame, at most).
+  let px = 0, py = 0, pend = 0;
+  const put = () => { pend = 0; if (isLite()) { heroEl.classList.remove('lit'); return; } heroEl.style.setProperty('--mx', px + 'px'); heroEl.style.setProperty('--my', py + 'px'); heroEl.classList.add('lit'); };
+  heroEl.addEventListener('pointermove', e => { const r = heroEl.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; if (!pend) pend = requestAnimationFrame(put); }, { passive: true });
   heroEl.addEventListener('pointerleave', () => heroEl.classList.remove('lit'));
   if (reduce.matches) return;
   // Ink swarm: particles sit on the painting's own ink; the pointer lifts them into a swirl, and they settle back when it stops.
   const art = $('.hero .sky img'), g = cvs.getContext('2d');
   let P = [], W = 0, H = 0, mx = -9999, my = -9999, lastMove = 0, raf = 0;
   const build = () => {
-    const r = heroEl.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+    const r = heroEl.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); W = r.width; H = r.height;
     cvs.width = Math.round(W * d); cvs.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
     if (!art.naturalWidth) return;
     const sw = 320, sh = Math.round(sw * art.naturalHeight / art.naturalWidth), off = document.createElement('canvas'); off.width = sw; off.height = sh;
@@ -323,7 +339,8 @@ setTimeout(() => {
     g.globalAlpha = 1;
     if (active || moving) raf = requestAnimationFrame(step);
   };
-  heroEl.addEventListener('pointermove', e => { const r = heroEl.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; lastMove = performance.now(); if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+  heroEl.addEventListener('pointermove', e => { if (isLite()) return; const r = heroEl.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; lastMove = performance.now(); if (!raf) raf = requestAnimationFrame(step); }, { passive: true });
+  window.addEventListener('nevio-lite', () => { cancelAnimationFrame(raf); raf = 0; g.clearRect(0, 0, W, H); });
   const go = () => build(); if (art.complete && art.naturalWidth) go(); else art.addEventListener('load', go, { once: true });
   let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
 }, 0);
@@ -372,7 +389,7 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { wall.classList.add('hung'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
   io.observe(wall);
   const works = $$('.fw'); let tick = false;
-  const move = () => { tick = false; const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2); works.forEach(w => w.style.setProperty('--sy', (c * parseFloat(w.dataset.s)).toFixed(1))); };
+  const move = () => { tick = false; if (isLite()) return; const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2); works.forEach(w => w.style.setProperty('--sy', (c * parseFloat(w.dataset.s)).toFixed(1))); };
   window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
   move();
 })();

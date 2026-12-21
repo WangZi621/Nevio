@@ -90,7 +90,7 @@ main > section:not(.hero):not(.recog) { border-top: 0; }
 html { background: #F7FAFE; }
 body { background: transparent; }
 .ground { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.ground img { position: absolute; left: 50%; top: 0; width: auto; min-width: 100%; height: max(214vw, 240vh); max-width: none; opacity: 1; transform: translate3d(-50%, calc(var(--gp, 0) * -1px), 0); will-change: transform; }
+.ground img { position: absolute; left: 0; top: 0; width: 100%; height: 175vh; max-width: none; object-fit: cover; object-position: 50% 0; opacity: 1; transform: translate3d(0, calc(var(--gp, 0) * -1px), 0); will-change: transform; }
 .ground::after { content: ""; position: absolute; inset: 0; background: url(img/sky/grain.webp) 0 0 / 240px 240px repeat; opacity: 0.35; }
 
 /* ----- Hero: Boudin's open sky. A lens follows the pointer and shows the ceiling painted beneath it ----- */
@@ -207,7 +207,7 @@ body { background: transparent; }
 /* Nothing scrolls sideways, whatever runs past the edges */
 main { overflow-x: clip; }
 
-@media (prefers-reduced-motion: reduce) { .band-art img, .ground img { transform: translate3d(-50%, 0, 0); } .band-art img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ground img, .band-art img { transform: none; } }
 
 /* Inside the footer, the tokens turn to dusk */
 .site-foot { --ascii: 255, 255, 255; --ascii-hot: 42, 82, 181; }
@@ -601,7 +601,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .hz-on .app { opacity: 1 !important; transform: none !important; }
 .hz-on .hz-hint { display: block; position: absolute; z-index: 2; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-size: 13px; color: var(--ink); opacity: calc(1 - var(--a, 0) * 4); }
 .hz-on .hz-hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(var(--ink), transparent); }
-.hz-on .hero-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 26px; margin: 0; opacity: calc(1 - var(--a, 0) * 3); }
+.hz-on .hero-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 26px; margin: 0 auto; opacity: calc(1 - var(--a, 0) * 3); }
 .hz-on .hero-foot .label { max-width: min(36em, calc(50vw - var(--cr, 120px) - 56px)); }
 .hz-on .hero-foot p:first-child { visibility: hidden; }
 .hz-on .hz-hint { left: max(var(--side), calc((100vw - var(--max)) / 2)); right: auto; text-align: left; }
@@ -635,3 +635,19 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .vs-pick { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* The footer's ASCII wordmark shows faintly against the pale sky. */
 .site-foot { --ascii: 120, 148, 205; --ascii-hot: 42, 82, 181; }
+
+/* ---- Light mode (html.lite, set by the page script on slow computers and very large screens) ----
+   The same page and content, without the extras that repaint every frame. */
+.lite .ground img { height: 100vh; transform: none; will-change: auto; }
+.lite .sky-color, .lite #swarm, .lite .streaks { display: none !important; }
+.lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lite .site-head { background: rgba(247, 250, 254, 0.97); }
+.lite .vs-pick, .lite .hp-load, .lite .toast { background-color: rgba(255, 255, 255, 0.96); }
+.lite .band-art img, .lite .fw { transform: none !important; will-change: auto; }
+.lite span.w { filter: none !important; }
+/* Promote a layer only while it moves, not for the life of the page. */
+.tilt, .face.tilt, .medallion.unroll { will-change: auto; }
+@media (hover: hover) { .tilt:hover, .face.tilt:hover { will-change: transform; } }
+
+/* The smallest phones (under 360 px): the header keeps the logo and the menu; the hero's own button asks for the pilot. */
+@media (max-width: 359px) { .head-cta { display: none; } }

@@ -43,7 +43,8 @@ export function readPixels(source) {
   const scale = Math.min(1, 4096 / Math.max(source.width, source.height));
   const w = Math.max(1, Math.round(source.width * scale));
   const h = Math.max(1, Math.round(source.height * scale));
-  const canvas = document.createElement('canvas');
+  // A page canvas, or in a worker (the home page runs the model off the main thread) an OffscreenCanvas.
+  const canvas = typeof document !== 'undefined' ? document.createElement('canvas') : new OffscreenCanvas(w, h);
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
