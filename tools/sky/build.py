@@ -190,6 +190,38 @@ s = s[:j] + f'''
   <div class="rooms-peek" id="rooms-peek" aria-hidden="true"><img alt=""></div>
 </section>''' + s[j:]
 
+# ---------- the collection: every work on the page, hung salon style on one cobalt wall before the footer ----------
+WORKS = [  # (room anchor, numeral, file, kind, cols, rows, title, maker)
+    ('#top', 'I', 'img/art/shen-clouds.webp', 'img', 5, 6, 'The Thousand Acres of Clouds', 'Shen Zhou, China, after 1490'),
+    ('#how', 'VI', 'img/art/hiroshige-rain.webp', 'img', 4, 3, 'Night Rain at the Azuma Shrine', 'Utagawa Hiroshige, Japan, 1830s'),
+    ('#specimens', 'II', 'img/art/atkins-fern.webp', 'img', 2, 5, 'Scolopendrium Vulgare', 'Anna Atkins, England, 1852 to 1854'),
+    ('#runs', 'XI', 'img/art/boudin-sky.webp', 'img', 4, 5, 'Seascape with Open Sky', 'Eug\u00e8ne Boudin, France, 1860'),
+    ('#faq', 'XIII', 'img/art/immortals-plate.webp', 'obj', 3, 4, 'Plate with Isle of the Immortals', 'Jingdezhen kilns, China, 1723 to 1735'),
+    ('#inside', 'IX', 'img/art/iznik-tiles.webp', 'img', 3, 5, 'Wall Tiles', 'Iznik, Ottoman Turkey, 1600s'),
+    ('#evidence', 'VIII', 'img/art/urania.webp', 'img', 2, 5, 'Urania', 'Tarocchi engraving, Italy, before 1467'),
+    ('#evidence', 'VIII', 'img/art/tiepolo-cupids.webp', 'img', 4, 5, 'Cupid in the Clouds', 'Domenico Tiepolo, Venice, 1757 or after'),
+    ('#patient-network', 'V', 'img/art/hygieia.webp', 'obj', 2, 3, 'Medallion with Sacrifice to Hygieia', 'Wedgwood, England, late 1700s'),
+    ('#sites', 'IV', 'img/sky/ursa-major.webp', 'mask', 3, 3, 'Ursa Major', "Urania's Mirror, London, 1824"),
+    ('#team', 'X', 'img/art/marville-sky.webp', 'img', 3, 3, 'Sky Study, Paris', 'Charles Marville, France, 1856 to 1857'),
+    ('#privacy', 'VII', 'img/sky/hooke.webp', 'mask', 2, 3, 'Microscope', 'Robert Hooke, Micrographia, London, 1665'),
+    ('#pilot', 'XII', 'img/sky/hevelius-sky.webp', 'mask', 4, 3, 'Selenographia', 'Johannes Hevelius, Danzig, 1647'),
+    ('#case', 'III', 'img/specimens/ISIC_5700648.webp', 'duo', 2, 3, 'Melanoma in situ', 'Dermoscopic photograph, ISIC Archive, MSK'),
+]
+def hang(w, i):
+    a, n, src, kind, c, r, title, maker = w
+    art = f'<i class="fw-mask" style="--art:url({src})"></i>' if kind == 'mask' else f'<img src="{src}" alt="" loading="lazy" decoding="async">'
+    return (f'<a class="fw fw-k-{kind}" href="{a}" style="--fc:{c};--fr:{r};--i:{i}" data-s="{[-0.07, 0.05, -0.03, 0.08, -0.05, 0.03][i % 6]}">'
+            f'<span class="fw-frame">{art}</span><span class="fw-label"><b>{title}</b>{maker}<span class="fw-room">Room {n}</span></span></a>')
+WALL = ''.join(hang(w, i) for i, w in enumerate(WORKS))
+i = s.index('</main>')
+s = s[:i] + f'''<section class="salon" id="collection" aria-labelledby="salon-h">
+  <div class="wrap">
+    <div class="salon-head"><h2 class="h2" id="salon-h">The collection</h2><p class="lead">Fourteen works hang in this page\u2019s rooms, from China, Japan, Ottoman Turkey, Italy, France, Poland, and England, beside the clinic\u2019s own medium, a dermoscopic photograph. Pick one to visit its room.</p></div>
+    <div class="salon-wall">{WALL}</div>
+  </div>
+</section>
+''' + s[i:]
+
 # ---------- walls: each room's work, printed large in the sky's tones, stays behind the room as you walk through ----------
 for sec, art, w, h in (('specimens', 'wall-atkins', 1400, 2057), ('pnet', 'wall-hygieia', 1012, 1012), ('how', 'wall-hiroshige', 2000, 1004),
                        ('evidence', 'wall-tiepolo', 2000, 1499), ('inside', 'wall-iznik-night', 1400, 1390), ('pilot', 'wall-hevelius', 1280, 2157)):

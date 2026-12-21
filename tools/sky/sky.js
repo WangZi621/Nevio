@@ -339,3 +339,15 @@ setTimeout(() => {
     a.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
   });
 })();
+
+// ---- the collection: the works are hung once when the wall comes into view, then drift at their own pace as you scroll ----
+(() => {
+  const wall = $('.salon-wall'); if (!wall) return;
+  if (reduce.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { wall.classList.add('hung'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+  io.observe(wall);
+  const works = $$('.fw'); let tick = false;
+  const move = () => { tick = false; const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2); works.forEach(w => w.style.setProperty('--sy', (c * parseFloat(w.dataset.s)).toFixed(1))); };
+  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
+  move();
+})();
