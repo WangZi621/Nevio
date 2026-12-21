@@ -69,6 +69,7 @@ function fillSelect(sel, list, keepFirst = false) {
 // ---------------------------------------------------------------- routing
 const TITLES = { setup: 'Set up', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help' };
 let skipReset = false;
+let camOff = () => {}; // set when the dermatoscope camera panel exists
 
 async function route() {
   const [name = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/');
@@ -163,6 +164,11 @@ function wire() {
       pick.replaceChildren(...cams.map((d, i) => h('option', { value: d.deviceId, text: d.label || `Camera ${i + 1}` })));
       if (cur) pick.value = cur;
     };
+    // Never leave the camera on behind the user's back: stop it when they leave the case, hide the tab or close the app.
+    camOff = () => { stop(); panel.hidden = true; };
+    addEventListener('hashchange', () => { if (!/^#\/?(new|practice)\b/.test(location.hash)) camOff(); });
+    addEventListener('pagehide', camOff);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) camOff(); });
     $('#c-scope').hidden = false;
     $('#c-scope').addEventListener('click', () => { panel.hidden = false; start(null); });
     pick.addEventListener('change', () => start(pick.value));
@@ -278,6 +284,7 @@ function showInstall() {
 
 // ---------------------------------------------------------------- new case
 function startCase(practice) {
+  camOff();
   if (W && W.url) URL.revokeObjectURL(W.url);
   W = { practice, step: 1, dirty: false, saved: null, override: false };
   $('#case-form').reset();
