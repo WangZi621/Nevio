@@ -9,20 +9,19 @@
 <link rel="canonical" href="https://nevio.systems/privacy.html">
 <meta name="description" content="What the Nevio website collects through its pilot request form, why, where it goes, and how long it is kept.">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
-<meta name="theme-color" content="#05080A">
-<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#F7FAFE">
+<meta name="color-scheme" content="light">
 <style>
 @font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("assets/fonts/host-grotesk-latin.woff2") format("woff2"); }
-:root { --ground: #05080A; --text: #EAF0EE; --text-2: #A5B2B0; --muted: #7D8A88; --line: rgba(226, 240, 236, 0.12); --accent-text: #D7F25A; }
-@media (prefers-color-scheme: light) {
-  :root { --ground: #EDF1EF; --text: #0A1412; --text-2: #36443F; --muted: #56635F; --line: rgba(10, 20, 18, 0.16); --accent-text: #3F5A00; }
-}
+:root { --ground: #F7FAFE; --text: #1C2A47; --text-2: #3A4866; --muted: #56647F; --line: rgba(28, 42, 71, 0.14); --line-2: rgba(28, 42, 71, 0.22); --accent-text: #2A52B5; --lime: #2A52B5; --lime-ink: #FFFFFF; --ring: transparent; color-scheme: light; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--ground); color: var(--text); font: 400 17px/1.65 "Host Grotesk", system-ui, sans-serif; }
+html { background: #F7FAFE; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url(img/sky/grain.webp) 0 0 / 240px repeat, url(img/art/sky-ground.webp) 50% 0 / max(100%, 1200px) auto repeat-y; opacity: 0.85; }
+body { margin: 0; position: relative; background: transparent; color: var(--text); font: 400 17px/1.65 "Host Grotesk", system-ui, sans-serif; }
 main { width: min(100% - 40px, 720px); margin: 0 auto; padding: 40px 0 96px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; font-size: 22px; letter-spacing: -0.02em; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 500; font-size: 22px; letter-spacing: -0.02em; }
 .brand svg { width: 28px; height: 28px; }
-h1 { margin: 56px 0 8px; font-weight: 500; font-size: clamp(36px, 6vw, 52px); line-height: 1.05; letter-spacing: -0.035em; }
+h1 { margin: 56px 0 8px; font-weight: 400; font-size: clamp(36px, 6vw, 52px); line-height: 1.05; letter-spacing: -0.035em; }
 .meta { margin: 0 0 40px; color: var(--muted); font-size: 15px; }
 h2 { margin: 40px 0 8px; padding-top: 24px; border-top: 1px solid var(--line); font-weight: 500; font-size: 22px; letter-spacing: -0.015em; }
 p, li { color: var(--text-2); }
@@ -37,7 +36,7 @@ a:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 <body>
 <main>
   <a class="brand" href="./" aria-label="Nevio home">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 28.5h28" stroke="#D7F25A" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4" fill="currentColor"/></svg>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="#2A52B5"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
     <span>nevio</span>
   </a>
 

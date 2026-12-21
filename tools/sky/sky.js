@@ -378,21 +378,24 @@ setTimeout(() => {
   const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), map = $('#hz-map');
   const im = new Image(); im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} }; im.src = 'img/specimens/ISIC_5700648.webp';
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
-  let on = false, raf = 0, fit = 1;
+  let on = false, raf = 0, fit = 1, r0 = 120;
   const setup = () => {
     const want = wideEnough(); if (want !== on) { on = want; hero.classList.toggle('hz-on', on); }
     if (!on) { portal.inert = false; ['--cr', '--a', '--wo', '--do', '--ds'].forEach(k => hero.style.removeProperty(k)); return; }
     win.style.transform = 'none'; const h = win.offsetHeight; win.style.transform = '';
     fit = Math.min(1, (innerHeight - 96) / Math.max(1, h)); hero.style.setProperty('--fit', fit.toFixed(3));
     // The lens sits under the headline and its buttons, never over them.
-    const r0 = Math.min(innerWidth * 0.09, 132), hb = $('.hz-on .hero-head').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
-    hero.style.setProperty('--cy', Math.round(Math.min(innerHeight - r0 - 64, Math.max(innerHeight * 0.6, hb + r0 + 40))) + 'px');
+    // On short windows the lens shrinks to the room left below the buttons.
+    const hb = $('.hz-on .hero-head').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+    r0 = Math.max(48, Math.min(innerWidth * 0.09, 132, (innerHeight - hb - 64) / 2));
+    const lo = hb + r0 + 28;
+    hero.style.setProperty('--cy', Math.round(Math.max(lo, Math.min(innerHeight - r0 - 64, Math.max(innerHeight * 0.6, lo)))) + 'px');
     frame();
   };
   const frame = () => {
     raf = 0; if (!on) return;
     const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight), p = cl(-r.top / span, 0, 1);
-    const a = ease(cl(p / 0.55, 0, 1)), r0 = Math.min(innerWidth * 0.09, 132), R = Math.hypot(innerWidth, innerHeight) * 0.75;
+    const a = ease(cl(p / 0.55, 0, 1)), R = Math.hypot(innerWidth, innerHeight) * 0.75;
     hero.style.setProperty('--cr', (r0 + (R - r0) * a).toFixed(1) + 'px');
     hero.style.setProperty('--a', a.toFixed(4));
     hero.style.setProperty('--do', (1 - cl((p - 0.3) / 0.16, 0, 1)).toFixed(3));

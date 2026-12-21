@@ -34,6 +34,8 @@ Disallow: /assets/model/
 Disallow: /assets/ort/
 Disallow: /app/
 Disallow: /pilot-kit/
+Disallow: /tools/
+Disallow: /classic.html
 Disallow: /*.md$
 
 Sitemap: https://nevio.systems/sitemap.xml

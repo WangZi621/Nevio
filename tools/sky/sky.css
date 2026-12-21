@@ -602,6 +602,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .hz-on .hz-hint { display: block; position: absolute; z-index: 2; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-size: 13px; color: var(--ink); opacity: calc(1 - var(--a, 0) * 4); }
 .hz-on .hz-hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(var(--ink), transparent); }
 .hz-on .hero-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 26px; margin: 0; opacity: calc(1 - var(--a, 0) * 3); }
+.hz-on .hero-foot .label { max-width: min(36em, calc(50vw - var(--cr, 120px) - 56px)); }
 .hz-on .hero-foot p:first-child { visibility: hidden; }
 .hz-on .hz-hint { left: max(var(--side), calc((100vw - var(--max)) / 2)); right: auto; text-align: left; }
 .hz-on .hz-hint::after { margin: 10px 0 0; }
