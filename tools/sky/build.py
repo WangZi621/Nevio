@@ -1,5 +1,6 @@
 import re, hashlib, base64
-ROOT = '/home/user/Nevio/'; SK = ROOT + 'tools/sky/'
+import os
+ROOT = os.environ.get('NEVIO_ROOT', '/home/user/Nevio/'); SK = ROOT + 'tools/sky/'
 # The source is classic.html (the dark site, kept as the backup); the output is the live home page, index.html.
 s = open(ROOT + 'classic.html').read()
 
@@ -264,6 +265,47 @@ s = s[:i] + """      // A star per cell: bigger and brighter where the letter is
 # ---------- the matchup: focus lines burst behind the big figure on every pick ----------
 rep('<p class="vs-big"><b><span id="vs-num">', '<p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">')
 rep("    stage.dataset.mode = v.mode;\n", "    stage.dataset.mode = v.mode;\n    window.dispatchEvent(new Event('nevio-vs'));\n")
+
+# ---------- speed and fit (Dec 21: "slow and clunky on other computers", wide monitors "don't fit") ----------
+# Lite mode for phones, tablets and modest computers, sizes read once instead of every scroll frame, and the
+# colour print fetched only where a mouse can reveal it. The styles are in fit.css.
+rep("const fine = window.matchMedia('(hover: hover) and (pointer: fine)');",
+"""const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+// Lite: phones, tablets and modest computers get the same page without the effects that redraw on every scroll frame
+// (the drifting sky, painting drift, wind streaks, ink swarm, the lens portal). A slow first second turns it on too.
+const LITE = (() => { try { const n = navigator, c = n.connection || {}; return !!(reduce.matches || c.saveData || !fine.matches || (n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || /[?&]lite\\b/.test(location.search)); } catch (e) { return false; } })();
+if (LITE) document.documentElement.classList.add('lite');
+const calm = { get matches() { return reduce.matches || document.documentElement.classList.contains('lite'); } };
+if (!LITE && !/[?&]full\\b/.test(location.search)) addEventListener('load', () => {
+  let n = 0, t0 = 0, slow = 0;
+  const f = t => { if (t0) { if (t - t0 > 34) slow++; } t0 = t; if (++n < 48) requestAnimationFrame(f); else if (slow > 12) document.documentElement.classList.add('lite'); };
+  setTimeout(() => requestAnimationFrame(f), 600);
+}, { once: true });""")
+m = re.search(r"  const img = \$\('\.ground img'\); if \(!img \|\| reduce\.matches\) return;\n  let tick = false;\n  const move = \(\) => \{.*?\};\n  window\.addEventListener\('scroll', \(\) => \{ if \(!tick\) \{ tick = true; requestAnimationFrame\(move\); \} \}, \{ passive: true \}\);\n  window\.addEventListener\('resize', move\); move\(\);", s, re.S)
+rep(m.group(0), """  const img = $('.ground img'); if (!img || calm.matches) return;
+  let tick = false, span = 0, doc = 1;
+  // Sizes are read once and again on resize, never on every scroll frame.
+  const measure = () => { span = Math.max(0, img.offsetHeight - innerHeight); doc = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
+  const move = () => { tick = false; if (calm.matches) { img.parentNode.style.removeProperty('--gp'); return; } img.parentNode.style.setProperty('--gp', (clamp(scrollY / doc, 0, 1) * span).toFixed(1)); };
+  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
+  window.addEventListener('resize', () => { measure(); move(); });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); move(); }).observe(document.body);
+  measure(); move();""")
+rep("const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;", "const bands = $$('.band-art'); if (!bands.length || calm.matches) return;")
+rep("const move = () => { tick = false; const vh = innerHeight; bands.forEach(", "const move = () => { tick = false; if (calm.matches) return; const vh = innerHeight; bands.forEach(")
+_i = s.index("// ---- speed lines: wind streaks cross the sky"); _j = s.index("if (reduce.matches) return;", _i)
+s = s[:_j] + "if (calm.matches) return;" + s[_j + len("if (reduce.matches) return;"):]
+rep("if (reduce.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }", "if (calm.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }")
+_i = s.index("// Ink swarm: particles sit on the painting"); _j = s.rindex("if (reduce.matches) return;", 0, _i)
+s = s[:_j] + "if (calm.matches) return;" + s[_j + len("if (reduce.matches) return;"):]
+rep("const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches;", "const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !calm.matches;")
+rep("    if (!reduce.matches) {\n      scope.style.setProperty('--zoom'", "    if (!calm.matches) {\n      scope.style.setProperty('--zoom'")
+m = re.search(r'<img src="img/art/shen-clouds-color\.webp"([^>]*)>', s)
+rep(m.group(0), '<img data-src="img/art/shen-clouds-color.webp"' + m.group(1) + '>')
+rep("// ---- the painting under the pointer:", "// The colour print loads only where a mouse can reveal it, after the page has loaded.\naddEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !calm.matches) setTimeout(() => { c.src = c.dataset.src; }, 400); }, { once: true });\n// ---- the painting under the pointer:")
+_i = s.rindex('</style>', 0, s.index('<body'))
+s = s[:_i] + open(SK + 'fit.css').read() + s[_i:]
+s = s.replace('<a href="signin.html" class="nav-in">Sign in</a>', '<a href="signin.html" class="nav-in">Sign up</a>')
 
 # ---------- CSP: hash the inline scripts again ----------
 scripts = re.findall(r'<script>(.*?)</script>', s, re.S)

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-6y+IqpC6KyT8rzFyjbFdLkNNICgZZaHUBwQiNRAZq80=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-JBxsNk5tnr9yQJ8Uz2aNkebcGJ7Xj4QZd5aBQ515G80=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -1478,6 +1478,29 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .vs-pick { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* The footer's ASCII wordmark shows faintly against the pale sky. */
 .site-foot { --ascii: 120, 148, 205; --ascii-hot: 42, 82, 181; }
+
+/* ----- Speed and fit (Dec 21, 2026: "it's very slow and clunky on other computers, and on wide monitors it doesn't fit").
+   The sky behind the page is capped in size, so wide and 4K screens don't paint a layer many screens tall.
+   html.lite (phones, tablets, modest computers, or a slow first second) keeps the look but drops everything
+   that repaints on each scroll frame: the drifting sky, painting drift, wind streaks, the ink swarm, glass blur. ----- */
+.ground img { left: 0; width: 100%; min-width: 0; height: clamp(240vh, 214vw, 330vh); object-fit: cover; object-position: 50% 0; transform: translate3d(0, calc(var(--gp, 0) * -1px), 0); }
+.ground { contain: strict; }
+body { overflow-x: clip; }
+html.lite .ground img { height: 100vh; transform: none; will-change: auto; }
+html.lite .band-art img { top: 0; height: 100%; transform: none; will-change: auto; }
+html.lite .fw { transform: none !important; will-change: auto; }
+html.lite .tilt { transform: none !important; will-change: auto; }
+html.lite .streaks, html.lite #swarm { display: none !important; }
+html.lite .site-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(247, 250, 254, 0.97) !important; }
+html.lite .hp-load, html.lite .vs-pick { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.lite .hz-l, html.lite .hz-r { will-change: auto; }
+/* Rooms far down the page skip layout and paint until they come near the screen */
+#faq, #collection, .site-foot { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+/* Wide monitors: the reading column grows with the screen instead of leaving a narrow strip in the middle */
+@media (min-width: 1800px) { :root { --max: 1440px; } }
+@media (min-width: 2400px) { :root { --max: 1640px; } html { font-size: 106.25%; } }
+/* Short laptop screens (browser zoom or scaled displays): the hero keeps its buttons and the lens on screen */
+@media (max-height: 700px) and (min-width: 900px) { .hero h1 { font-size: clamp(40px, 5vw, 72px); } }
 </style>
 </head>
 
@@ -1513,7 +1536,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
       <a href="#evidence">Evidence</a>
       <a href="#team">Team</a>
       <a href="#faq">FAQ</a>
-      <a href="signin.html" class="nav-in">Sign in</a>
+      <a href="signin.html" class="nav-in">Sign up</a>
     </nav>
     <a class="btn btn-led head-cta" href="#pilot">Request a pilot</a>
   </div>
@@ -1525,7 +1548,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 <section data-room="I" data-medium="Ink painting" class="hero" id="top" aria-labelledby="hero-h">
  <div class="hz-stage">
   <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
-  <div class="sky-color" aria-hidden="true"><img src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
+  <div class="sky-color" aria-hidden="true"><img data-src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
   <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
@@ -2083,6 +2106,16 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+// Lite: phones, tablets and modest computers get the same page without the effects that redraw on every scroll frame
+// (the drifting sky, painting drift, wind streaks, ink swarm, the lens portal). A slow first second turns it on too.
+const LITE = (() => { try { const n = navigator, c = n.connection || {}; return !!(reduce.matches || c.saveData || !fine.matches || (n.deviceMemory && n.deviceMemory <= 4) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || /[?&]lite\b/.test(location.search)); } catch (e) { return false; } })();
+if (LITE) document.documentElement.classList.add('lite');
+const calm = { get matches() { return reduce.matches || document.documentElement.classList.contains('lite'); } };
+if (!LITE && !/[?&]full\b/.test(location.search)) addEventListener('load', () => {
+  let n = 0, t0 = 0, slow = 0;
+  const f = t => { if (t0) { if (t - t0 > 34) slow++; } t0 = t; if (++n < 48) requestAnimationFrame(f); else if (slow > 12) document.documentElement.classList.add('lite'); };
+  setTimeout(() => requestAnimationFrame(f), 600);
+}, { once: true });
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const NS = 'http://www.w3.org/2000/svg';
 
@@ -2165,17 +2198,21 @@ const restScan = () => 0;
 function bloomAt() {}
 // The page climbs through the sky: the cloud studies behind everything move with the scroll, slower than the page.
 (() => {
-  const img = $('.ground img'); if (!img || reduce.matches) return;
-  let tick = false;
-  const move = () => { tick = false; const span = img.offsetHeight - innerHeight, doc = document.documentElement.scrollHeight - innerHeight; img.parentNode.style.setProperty('--gp', (clamp(scrollY / Math.max(1, doc), 0, 1) * Math.max(0, span)).toFixed(1)); };
+  const img = $('.ground img'); if (!img || calm.matches) return;
+  let tick = false, span = 0, doc = 1;
+  // Sizes are read once and again on resize, never on every scroll frame.
+  const measure = () => { span = Math.max(0, img.offsetHeight - innerHeight); doc = Math.max(1, document.documentElement.scrollHeight - innerHeight); };
+  const move = () => { tick = false; if (calm.matches) { img.parentNode.style.removeProperty('--gp'); return; } img.parentNode.style.setProperty('--gp', (clamp(scrollY / doc, 0, 1) * span).toFixed(1)); };
   window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
-  window.addEventListener('resize', move); move();
+  window.addEventListener('resize', () => { measure(); move(); });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); move(); }).observe(document.body);
+  measure(); move();
 })();
 // The painting bands drift a little slower than the page as it scrolls.
 (() => {
-  const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;
+  const bands = $$('.band-art'); if (!bands.length || calm.matches) return;
   let tick = false;
-  const move = () => { tick = false; const vh = innerHeight; bands.forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; b.style.setProperty('--bp', ((r.top + r.height / 2 - vh / 2) * -0.14).toFixed(1)); }); };
+  const move = () => { tick = false; if (calm.matches) return; const vh = innerHeight; bands.forEach(b => { const r = b.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return; b.style.setProperty('--bp', ((r.top + r.height / 2 - vh / 2) * -0.14).toFixed(1)); }); };
   window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
   move();
 })();
@@ -2257,7 +2294,7 @@ function bloomAt() {}
 
 // ---- speed lines: wind streaks cross the sky while the page moves fast, and fade as it settles ----
 (() => {
-  if (reduce.matches) return;
+  if (calm.matches) return;
   const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('class', 'streaks'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', '0 0 1000 1000'); svg.setAttribute('preserveAspectRatio', 'none');
   const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -2440,6 +2477,8 @@ setTimeout(() => {
   }).catch(() => card.classList.add('up'));
 }, 0);
 
+// The colour print loads only where a mouse can reveal it, after the page has loaded.
+addEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !calm.matches) setTimeout(() => { c.src = c.dataset.src; }, 400); }, { once: true });
 // ---- the painting under the pointer: its own ink shows through the cobalt print, and loose ink swarms around the pointer ----
 setTimeout(() => {
   const heroEl = $('.hz-stage') || $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
@@ -2447,7 +2486,7 @@ setTimeout(() => {
   // Where the pointer rests, the print develops into the painting itself.
   heroEl.addEventListener('pointermove', e => { const r = heroEl.getBoundingClientRect(); heroEl.style.setProperty('--mx', (e.clientX - r.left) + 'px'); heroEl.style.setProperty('--my', (e.clientY - r.top) + 'px'); heroEl.classList.add('lit'); }, { passive: true });
   heroEl.addEventListener('pointerleave', () => heroEl.classList.remove('lit'));
-  if (reduce.matches) return;
+  if (calm.matches) return;
   // Ink swarm: particles sit on the painting's own ink; the pointer lifts them into a swirl, and they settle back when it stops.
   const art = $('.hero .sky img'), g = cvs.getContext('2d');
   let P = [], W = 0, H = 0, mx = -9999, my = -9999, lastMove = 0, raf = 0;
@@ -2526,7 +2565,7 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
 // ---- the collection: the works are hung once when the wall comes into view, then drift at their own pace as you scroll ----
 (() => {
   const wall = $('.salon-wall'); if (!wall) return;
-  if (reduce.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }
+  if (calm.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { wall.classList.add('hung'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
   io.observe(wall);
   const works = $$('.fw'); let tick = false;
@@ -2540,7 +2579,7 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
 // the lens grows until it fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
 (() => {
   const hero = $('.hero'), stage = $('.hz-stage'), portal = $('#hz-portal'); if (!hero || !stage || !portal) return;
-  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches;
+  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !calm.matches;
   const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), map = $('#hz-map');
   const im = new Image(); im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} }; im.src = 'img/specimens/ISIC_5700648.webp';
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2835,7 +2874,7 @@ function onScroll() {
   if (pinned.matches) {
     const cp = sceneProgress(caseTrack);
     showStep(Math.min(STEPS.length - 1, Math.floor(cp * STEPS.length)));
-    if (!reduce.matches) {
+    if (!calm.matches) {
       scope.style.setProperty('--zoom', (1 + cp * 0.16).toFixed(3));
       scope.style.setProperty('--blur', (Math.max(0, 1 - cp * 8) * 5).toFixed(2) + 'px');
     }

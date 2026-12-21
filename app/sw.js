@@ -4,7 +4,7 @@
 //
 // Change VERSION when any app file changes, so devices pick up the new files. The model cache has its
 // own name and only changes when the model does.
-const VERSION = 'nevio-pilot-2026-12-21f';
+const VERSION = 'nevio-pilot-2026-12-21g';
 const MODEL_CACHE = 'nevio-pilot-model-v3';
 const SESSION_CACHE = 'nevio-pilot-session', SIGNED_IN = '/app/__signed-in', OFFLINE_DAYS = 30;
 const markSignedIn = async () => (await caches.open(SESSION_CACHE)).put(SIGNED_IN, new Response(String(Date.now())));
