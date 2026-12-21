@@ -104,13 +104,13 @@
         <div class="photo-pick" id="photo-pick">
           <label class="btn ghost file"><input type="file" id="c-camera" accept="image/*" capture="environment"><span>Take a photo</span></label>
           <label class="btn ghost file"><input type="file" id="c-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><span>Choose a photo</span></label>
-          <button class="btn ghost" type="button" id="c-scope" hidden>Use a connected dermatoscope</button>
+          <button class="btn ghost" type="button" id="c-scope" aria-expanded="false" aria-controls="scope-cam" hidden>Use a connected dermatoscope</button>
         </div>
         <div class="scope-cam" id="scope-cam" hidden>
           <label class="field"><span>Camera</span><select id="cam-pick" aria-describedby="cam-note"></select></label>
           <video id="cam-video" autoplay playsinline muted aria-label="Live view from the dermatoscope"></video>
           <div class="actions"><button class="btn" type="button" id="cam-shot">Capture</button><button class="btn ghost" type="button" id="cam-close">Close</button></div>
-          <p class="m" id="cam-note">Plug the dermatoscope in by USB and switch it on. Most show up as a camera: pick it above. Nothing is kept until you capture, and the photo stays on this device.</p>
+          <p class="m" id="cam-note" aria-live="polite">Plug the dermatoscope in by USB and switch it on. Most show up as a camera: pick it above. Nothing is kept until you capture, and the photo stays on this device.</p>
         </div>
         <p class="m">Through the dermatoscope, with the spot in the middle. The photo stays on this device and isn't saved with the case.</p>
         <figure class="preview" id="preview" hidden>

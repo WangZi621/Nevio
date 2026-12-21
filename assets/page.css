@@ -181,7 +181,7 @@ button, .btn { touch-action: manipulation; }
 :root, :root:root {
   --ground: #F7FAFE; --raised: #FFFFFF;
   --line: rgba(28, 42, 71, 0.12); --line-2: rgba(28, 42, 71, 0.22);
-  --text: #1C2A47; --text-2: #3A4866; --muted: #56647F;
+  --text: #1C2A47; --text-2: #3A4866; --muted: #424E68;
   --lime: #2A52B5; --lime-hi: #1E3E8E; --lime-ink: #FFFFFF; --accent-text: #2A52B5; --focus: #2A52B5; --btn-ring: transparent;
   --urgent: #B23B35; --review: #2B7887; --routine: #4D8660; --radius: 2px;
   color-scheme: light;

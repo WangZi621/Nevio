@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-KRJlOc5y2pL3IJDAruCisBD0CtxSEkg5me1XNgJqPNg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-g0SemfBIx7i8pla0aucxDU+oY3Up9YqZdKbHtail8MM=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -499,7 +499,7 @@ html.intro-done .intro { display: none; }
 @media (max-width: 640px) { .recog-in { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) {
   .recog-list { animation: none; flex-wrap: wrap; row-gap: 8px; }
-  .recog-list[aria-hidden="true"], .recog-btn { display: none; }
+  .recog-list[aria-hidden="true"], .recog-btn, .recog-toggle { display: none; }
   .recog-track { -webkit-mask-image: none; mask-image: none; }
 }
 @media (max-width: 899px) { .team-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -825,7 +825,7 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 /* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos color on touch */
 @view-transition { navigation: auto; }
 .js .rv { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--rd, 0ms); }
-.js .rv.in { opacity: 1; transform: none; }
+.js .rv.in, .js .rv:focus-within { opacity: 1; transform: none; }
 .people .face.live, .event img.live { filter: none; }
 a, button, summary, label, select { -webkit-tap-highlight-color: transparent; }
 button, summary, .btn { touch-action: manipulation; }
@@ -1202,7 +1202,7 @@ button, summary, .btn { touch-action: manipulation; }
     <h2 class="h2" id="inside-h">What the model sees, layer by layer</h2>
     <p class="lead">Follow the case photo through the image branch. Each square is one of the model's real feature maps: early layers keep edges and the ink marks, and deeper layers keep fewer, larger patterns. The attention module weighs the last layer's 1,792 maps.</p>
   </div>
-  <div class="layer-track" id="layer-track" tabindex="0" aria-label="Feature maps from each layer of the image branch, scroll sideways">
+  <div class="layer-track" id="layer-track" tabindex="0" role="region" aria-label="Feature maps from each layer of the image branch, scroll sideways">
     <ol class="layer-row" id="layer-row"></ol>
   </div>
   <div class="wrap layer-bar"><span class="layer-prog" aria-hidden="true"><i id="layer-prog"></i></span><span class="small">Drag or scroll sideways</span></div>
@@ -1371,6 +1371,7 @@ menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expan
 nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && head.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); } });
 document.addEventListener('click', e => { if (head.classList.contains('is-open') && !e.target.closest('#site-head')) setMenu(false); });
+head.addEventListener('focusout', e => { if (head.classList.contains('is-open') && e.relatedTarget && !head.contains(e.relatedTarget)) setMenu(false); });
 window.matchMedia('(min-width: 861px)').addEventListener?.('change', m => { if (m.matches) setMenu(false); });
 
 // ---- reticle ticks around the case lens ----
@@ -2118,7 +2119,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') toastEl.clas
 const DIGITS = '0123456789', LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 for (const el of $$('.sheet dd, .facts dt, .people b')) {
   const text = el.textContent;
-  el.setAttribute('aria-label', text);
   let busy = false;
   el.addEventListener('pointerenter', e => {
     if (e.pointerType !== 'mouse' || reduce.matches || busy) return;

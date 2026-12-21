@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-EFwgnT6IsDXTKeT+/SU7+EAfG5rpQMgpr4eXUW8n7YY=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-7a+6bn0rpJifnt40Skct/NE+lF5H4MNKgO13Au0zmeg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -498,7 +498,7 @@ html.intro-done .intro { display: none; }
 @media (max-width: 640px) { .recog-in { gap: 12px; } }
 @media (prefers-reduced-motion: reduce) {
   .recog-list { animation: none; flex-wrap: wrap; row-gap: 8px; }
-  .recog-list[aria-hidden="true"], .recog-btn { display: none; }
+  .recog-list[aria-hidden="true"], .recog-btn, .recog-toggle { display: none; }
   .recog-track { -webkit-mask-image: none; mask-image: none; }
 }
 @media (max-width: 899px) { .team-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -824,7 +824,7 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 /* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos color on touch */
 @view-transition { navigation: auto; }
 .js .rv { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--rd, 0ms); }
-.js .rv.in { opacity: 1; transform: none; }
+.js .rv.in, .js .rv:focus-within { opacity: 1; transform: none; }
 .people .face.live, .event img.live { filter: none; }
 a, button, summary, label, select { -webkit-tap-highlight-color: transparent; }
 button, summary, .btn { touch-action: manipulation; }
@@ -1433,13 +1433,13 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .hz-on .hero-head .hero-sub, .hz-on .hero-head .actions { opacity: calc(1 - var(--a, 0) * 2.4); }
 .hz-on .hero-speed { top: var(--cy, 64vh); }
 .hz-on .hz-portal { position: absolute; inset: 0; z-index: 3; clip-path: circle(var(--cr, 120px) at 50% var(--cy, 64%)); }
-.hz-on .hz-inside { position: absolute; inset: 0; display: grid; place-items: center; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
+.hz-on .hz-inside { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--hh, 72px) + 12px) 0 20px; box-sizing: border-box; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
 .hz-on .hz-inside::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--cy, 64%), rgba(14, 27, 61, 0.35), rgba(14, 27, 61, 0.92) 70%); }
 .hz-on .hz-disc { display: block; position: absolute; z-index: 1; left: 50%; top: var(--cy, 64%); width: min(64vmin, 620px); aspect-ratio: 1; transform: translate(-50%, -50%) scale(var(--ds, 1)); opacity: var(--do, 1); border-radius: 50%; overflow: hidden; background: #F4F8FE; }
 .hz-on .hz-disc canvas { width: 100%; height: 100%; display: block; filter: contrast(1.3) saturate(1.2); }
 .hz-on .hz-ring { display: block; position: absolute; z-index: 4; left: 50%; top: var(--cy, 64%); width: calc(var(--cr, 120px) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: calc(1 - var(--a, 0) * 1.6);
   box-shadow: 0 0 0 9px #FFFFFF, 0 0 0 10.5px var(--cobalt), 0 0 0 15px #FFFFFF, 0 0 0 16px var(--cobalt), 0 30px 60px -20px rgba(20, 40, 90, 0.5); }
-.hz-on .hero-stage { position: relative; z-index: 2; margin: 0; width: 100%; opacity: var(--wo, 0); transform: translateY(calc((1 - var(--wo, 0)) * 70px)) scale(var(--fit, 1)); transform-origin: 50% 50%; }
+.hz-on .hero-stage { position: relative; z-index: 2; margin: 0; width: 100%; opacity: var(--wo, 0); transform: translateY(calc((1 - var(--wo, 0)) * 70px)) scale(var(--fit, 1)); transform-origin: 50% 0; }
 .hz-on .app { opacity: 1 !important; transform: none !important; }
 .hz-on .hz-hint { display: block; position: absolute; z-index: 2; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-size: 13px; color: var(--ink); opacity: calc(1 - var(--a, 0) * 4); }
 .hz-on .hz-hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(var(--ink), transparent); }
@@ -1461,8 +1461,22 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .hp-bar { height: 10px; margin-top: 8px; background: rgba(42, 82, 181, 0.14); -webkit-mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; overflow: hidden; }
 .hp-bar i { display: block; height: 100%; background: var(--cobalt); transform: scaleX(0); transform-origin: left center; transition: transform 200ms linear; }
 .hp-load-n { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.hp-run { margin-left: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--cobalt-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hp-run { margin-left: 6px; padding: 6px 2px; min-height: 32px; border: 0; background: none; font: inherit; color: var(--cobalt-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .app.loading .app-body { filter: saturate(0.4); }
+
+/* ---- QA fixes, Dec 21, 2026 ---- */
+/* The body map's porcelain ring stays inside a phone screen, and the Front and Back labels clear it. */
+@media (max-width: 560px) {
+  .body-figs { padding: 4% 6% 8%; }
+  .body-figs::before { width: 100%; top: 50%; }
+  .body-figs::after { width: 90%; top: 50%; }
+}
+/* The window's photo and details switch keeps one line per label in the two-pane window. */
+@media (max-width: 1099px) { .hc-seg button { padding: 0 6px; font-size: 13px; white-space: nowrap; } }
+/* The evidence picker reads on paper, so its cobalt figures keep AA contrast over the sky. */
+.vs-pick { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* The footer's ASCII wordmark shows faintly against the pale sky. */
+.site-foot { --ascii: 120, 148, 205; --ascii-hot: 42, 82, 181; }
 </style>
 </head>
 
@@ -1545,12 +1559,13 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
         </div>
         <div class="app-result">
           <p class="app-h">Scores <span class="hp-count" id="hp-count" aria-hidden="true"></span></p>
-          <ul class="hc-scores" aria-live="polite">
+          <ul class="hc-scores" aria-hidden="true">
             <li data-k="0"><span>Melanoma</span><b><span class="hc-n">82</span>%</b><span class="track"><span class="fill" style="--v:0.82"></span><span class="cut" aria-hidden="true"></span></span></li>
             <li data-k="1"><span>Benign</span><b><span class="hc-n">17</span>%</b><span class="track"><span class="fill" style="--v:0.17"></span></span></li>
             <li data-k="2"><span>Other skin cancer</span><b><span class="hc-n">2</span>%</b><span class="track"><span class="fill" style="--v:0.02"></span></span></li>
           </ul>
-          <p class="hc-verdict" data-tone="urgent"><strong id="hp-word">Refer urgently</strong></p>
+          <p class="hc-verdict" data-tone="urgent" aria-hidden="true"><strong id="hp-word">Refer urgently</strong></p>
+          <p class="vh" id="hp-sr" aria-live="polite">Melanoma 82%, benign 17%, other skin cancer 2%: Refer urgently.</p>
         </div>
       </div>
       <figcaption id="hp-cap">Real layer outputs and scores of the research model in our live demo, on eight biopsy-confirmed samples, with the patient’s details left blank and then added. Pick a sample, then switch. <button type="button" class="hp-run" id="hp-run" hidden>Run it live on this device</button></figcaption>
@@ -1896,7 +1911,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
   
     <figure class="plate plate-head plate-art as-made"><img src="img/art/iznik-tiles.webp" width="900" height="893" loading="lazy" alt="Four Iznik wall tiles painted with blue, turquoise, and green flowers"><figcaption><span class="medium">Room IX · Iznik tile</span><b>Wall Tiles</b>, Iznik, Ottoman Turkey, 1600s. A whole wall built from a few repeated motifs, as early layers learn small ones. Cleveland Museum of Art.</figcaption></figure>
   </div>
-  <div class="layer-track" id="layer-track" tabindex="0" aria-label="Feature maps from each layer of the image branch, scroll sideways">
+  <div class="layer-track" id="layer-track" tabindex="0" role="region" aria-label="Feature maps from each layer of the image branch, scroll sideways">
     <ol class="layer-row" id="layer-row"></ol>
   </div>
   <div class="wrap layer-bar"><span class="layer-prog" aria-hidden="true"><i id="layer-prog"></i></span><span class="small">Drag or scroll sideways</span></div>
@@ -2083,6 +2098,7 @@ menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expan
 nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && head.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); } });
 document.addEventListener('click', e => { if (head.classList.contains('is-open') && !e.target.closest('#site-head')) setMenu(false); });
+head.addEventListener('focusout', e => { if (head.classList.contains('is-open') && e.relatedTarget && !head.contains(e.relatedTarget)) setMenu(false); });
 window.matchMedia('(min-width: 861px)').addEventListener?.('change', m => { if (m.matches) setMenu(false); });
 
 // ---- reticle ticks around the case lens ----
@@ -2326,10 +2342,13 @@ setTimeout(() => {
     setTimeout(() => { const t0 = performance.now(); const f = t => { s.p = Math.min(1, (t - t0) / dur); paint(s); if (s.p < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }, delay || 0);
   });
   let shown = [0.82, 0.17, 0.02], anim = 0;
+  let srT = 0;
   const scores = (p, w, motion) => {
     const tone = TONE[w] || 'review', from = shown.slice(); shown = p.slice();
     card.dataset.tone = tone; verdict.dataset.tone = tone;
     const changed = word.textContent !== w; word.textContent = w;
+    // Screen readers hear the settled result once, not the numbers counting.
+    clearTimeout(srT); srT = setTimeout(() => { const sr = $('#hp-sr'); if (sr) sr.textContent = `Melanoma ${Math.round(p[0] * 100)}%, benign ${Math.round(p[1] * 100)}%, other skin cancer ${Math.round(p[2] * 100)}%: ${w}.`; }, 1000);
     rows.forEach((li, i) => li.querySelector('.fill').style.setProperty('--v', p[i].toFixed(3)));
     cancelAnimationFrame(anim);
     if (!motion) { rows.forEach((li, i) => { li.querySelector('.hc-n').textContent = Math.round(p[i] * 100); }); return; }
@@ -2481,8 +2500,9 @@ setTimeout(() => {
       if (target.nodeValue !== last) return; // something else changed it; leave it
       const f = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - f, 3);
       last = target.nodeValue = final.replace(m[1], (num * e).toFixed(dec));
-      if (f < 1) requestAnimationFrame(tick); else target.nodeValue = final;
+      if (f < 1) requestAnimationFrame(tick); else { target.nodeValue = final; if (region) region.removeAttribute('aria-busy'); }
     };
+    const region = el.closest('[aria-live]'); if (region) region.setAttribute('aria-busy', 'true');
     let last = target.nodeValue = final.replace(m[1], (0).toFixed(dec));
     requestAnimationFrame(tick);
   };
@@ -2524,9 +2544,8 @@ setTimeout(() => {
   let on = false, raf = 0, fit = 1, r0 = 120;
   const setup = () => {
     const want = wideEnough(); if (want !== on) { on = want; hero.classList.toggle('hz-on', on); }
-    if (!on) { portal.inert = false; ['--cr', '--a', '--wo', '--do', '--ds'].forEach(k => hero.style.removeProperty(k)); return; }
-    win.style.transform = 'none'; const h = win.offsetHeight; win.style.transform = '';
-    fit = Math.min(1, (innerHeight - 96) / Math.max(1, h)); hero.style.setProperty('--fit', fit.toFixed(3));
+    if (!on) { ['--cr', '--a', '--wo', '--do', '--ds'].forEach(k => hero.style.removeProperty(k)); return; }
+    fitWin();
     // The lens sits under the headline and its buttons, never over them.
     // On short windows the lens shrinks to the room left below the buttons.
     const hb = $('.hz-on .hero-head').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
@@ -2535,6 +2554,14 @@ setTimeout(() => {
     hero.style.setProperty('--cy', Math.round(Math.max(lo, Math.min(innerHeight - r0 - 64, Math.max(innerHeight * 0.6, lo)))) + 'px');
     frame();
   };
+  // The window fits the room under the sticky header, measured again whenever its own height changes.
+  const fitWin = () => {
+    if (!on) return;
+    const hh = ($('#site-head') || { offsetHeight: 72 }).offsetHeight, h = (win.closest('.hero-stage') || win).offsetHeight;
+    fit = Math.min(1, (innerHeight - hh - 40) / Math.max(1, h));
+    hero.style.setProperty('--fit', fit.toFixed(3)); hero.style.setProperty('--hh', hh + 'px');
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(fitWin).observe(win.closest('.hero-stage') || win);
   const frame = () => {
     raf = 0; if (!on) return;
     const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight), p = cl(-r.top / span, 0, 1);
@@ -2544,7 +2571,6 @@ setTimeout(() => {
     hero.style.setProperty('--do', (1 - cl((p - 0.3) / 0.16, 0, 1)).toFixed(3));
     hero.style.setProperty('--ds', (1 + a * 1.1).toFixed(3));
     hero.style.setProperty('--wo', cl((p - 0.42) / 0.2, 0, 1).toFixed(3));
-    const open = a > 0.92; portal.inert = !open;
     if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
   };
   window.addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frame); }, { passive: true });
@@ -2552,7 +2578,8 @@ setTimeout(() => {
   reduce.addEventListener && reduce.addEventListener('change', setup);
   setup();
   // Keyboard users who tab into the window are taken through the lens to it.
-  win.addEventListener('focusin', () => { if (on && !window.__hzOpen) { const top = hero.getBoundingClientRect().top + scrollY; scrollTo(0, top + (hero.offsetHeight - innerHeight) * 0.7); } });
+  $('.hero-head').addEventListener('focusin', () => { if (on && hero.getBoundingClientRect().top < -4) scrollTo(0, hero.getBoundingClientRect().top + scrollY); });
+  win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.66) scrollTo(0, r.top + scrollY + span * 0.7); });
 })();
 // ---- intro, once a visit: a scan line sweeps across and acquires the mark, which flies to the header ----
 const intro = $('#intro'), brandMark = $('.site-head .brand svg'), brandWord = $('.site-head .brand span');
@@ -3046,7 +3073,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') toastEl.clas
 const DIGITS = '0123456789', LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 for (const el of $$('.sheet dd, .facts dt, .people b')) {
   const text = el.textContent;
-  el.setAttribute('aria-label', text);
   let busy = false;
   el.addEventListener('pointerenter', e => {
     if (e.pointerType !== 'mouse' || reduce.matches || busy) return;

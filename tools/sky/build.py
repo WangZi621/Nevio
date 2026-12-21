@@ -91,12 +91,13 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
         </div>
         <div class="app-result">
           <p class="app-h">Scores <span class="hp-count" id="hp-count" aria-hidden="true"></span></p>
-          <ul class="hc-scores" aria-live="polite">
+          <ul class="hc-scores" aria-hidden="true">
             <li data-k="0"><span>Melanoma</span><b><span class="hc-n">82</span>%</b><span class="track"><span class="fill" style="--v:0.82"></span><span class="cut" aria-hidden="true"></span></span></li>
             <li data-k="1"><span>Benign</span><b><span class="hc-n">17</span>%</b><span class="track"><span class="fill" style="--v:0.17"></span></span></li>
             <li data-k="2"><span>Other skin cancer</span><b><span class="hc-n">2</span>%</b><span class="track"><span class="fill" style="--v:0.02"></span></span></li>
           </ul>
-          <p class="hc-verdict" data-tone="urgent"><strong id="hp-word">Refer urgently</strong></p>
+          <p class="hc-verdict" data-tone="urgent" aria-hidden="true"><strong id="hp-word">Refer urgently</strong></p>
+          <p class="vh" id="hp-sr" aria-live="polite">Melanoma 82%, benign 17%, other skin cancer 2%: Refer urgently.</p>
         </div>
       </div>
       <figcaption id="hp-cap">Real layer outputs and scores of the research model in our live demo, on eight biopsy-confirmed samples, with the patient\u2019s details left blank and then added. Pick a sample, then switch. <button type="button" class="hp-run" id="hp-run" hidden>Run it live on this device</button></figcaption>

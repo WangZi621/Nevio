@@ -165,19 +165,21 @@ function wire() {
       if (cur) pick.value = cur;
     };
     // Never leave the camera on behind the user's back: stop it when they leave the case, hide the tab or close the app.
-    camOff = () => { stop(); panel.hidden = true; };
+    const scopeBtn = $('#c-scope');
+    camOff = () => { stop(); panel.hidden = true; scopeBtn.setAttribute('aria-expanded', 'false'); };
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') { camOff(); scopeBtn.focus(); } });
     addEventListener('hashchange', () => { if (!/^#\/?(new|practice)\b/.test(location.hash)) camOff(); });
     addEventListener('pagehide', camOff);
     document.addEventListener('visibilitychange', () => { if (document.hidden) camOff(); });
     $('#c-scope').hidden = false;
-    $('#c-scope').addEventListener('click', () => { panel.hidden = false; start(null); });
+    scopeBtn.addEventListener('click', () => { panel.hidden = false; scopeBtn.setAttribute('aria-expanded', 'true'); pick.focus(); start(null); });
     pick.addEventListener('change', () => start(pick.value));
-    $('#cam-close').addEventListener('click', () => { stop(); panel.hidden = true; });
+    $('#cam-close').addEventListener('click', () => { camOff(); scopeBtn.focus(); });
     shot.addEventListener('click', () => {
       if (!stream || !video.videoWidth) return;
       const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
       c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-      c.toBlob(b => { stop(); panel.hidden = true; if (b) usePhoto(b); }, 'image/jpeg', 0.95);
+      c.toBlob(b => { camOff(); scopeBtn.focus(); if (b) usePhoto(b); }, 'image/jpeg', 0.95);
     });
   }
   $('#c-file').addEventListener('change', e => usePhoto(e.target.files[0]));

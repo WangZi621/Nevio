@@ -591,13 +591,13 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .hz-on .hero-head .hero-sub, .hz-on .hero-head .actions { opacity: calc(1 - var(--a, 0) * 2.4); }
 .hz-on .hero-speed { top: var(--cy, 64vh); }
 .hz-on .hz-portal { position: absolute; inset: 0; z-index: 3; clip-path: circle(var(--cr, 120px) at 50% var(--cy, 64%)); }
-.hz-on .hz-inside { position: absolute; inset: 0; display: grid; place-items: center; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
+.hz-on .hz-inside { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--hh, 72px) + 12px) 0 20px; box-sizing: border-box; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
 .hz-on .hz-inside::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--cy, 64%), rgba(14, 27, 61, 0.35), rgba(14, 27, 61, 0.92) 70%); }
 .hz-on .hz-disc { display: block; position: absolute; z-index: 1; left: 50%; top: var(--cy, 64%); width: min(64vmin, 620px); aspect-ratio: 1; transform: translate(-50%, -50%) scale(var(--ds, 1)); opacity: var(--do, 1); border-radius: 50%; overflow: hidden; background: #F4F8FE; }
 .hz-on .hz-disc canvas { width: 100%; height: 100%; display: block; filter: contrast(1.3) saturate(1.2); }
 .hz-on .hz-ring { display: block; position: absolute; z-index: 4; left: 50%; top: var(--cy, 64%); width: calc(var(--cr, 120px) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: calc(1 - var(--a, 0) * 1.6);
   box-shadow: 0 0 0 9px #FFFFFF, 0 0 0 10.5px var(--cobalt), 0 0 0 15px #FFFFFF, 0 0 0 16px var(--cobalt), 0 30px 60px -20px rgba(20, 40, 90, 0.5); }
-.hz-on .hero-stage { position: relative; z-index: 2; margin: 0; width: 100%; opacity: var(--wo, 0); transform: translateY(calc((1 - var(--wo, 0)) * 70px)) scale(var(--fit, 1)); transform-origin: 50% 50%; }
+.hz-on .hero-stage { position: relative; z-index: 2; margin: 0; width: 100%; opacity: var(--wo, 0); transform: translateY(calc((1 - var(--wo, 0)) * 70px)) scale(var(--fit, 1)); transform-origin: 50% 0; }
 .hz-on .app { opacity: 1 !important; transform: none !important; }
 .hz-on .hz-hint { display: block; position: absolute; z-index: 2; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-size: 13px; color: var(--ink); opacity: calc(1 - var(--a, 0) * 4); }
 .hz-on .hz-hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(var(--ink), transparent); }
@@ -619,5 +619,19 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .hp-bar { height: 10px; margin-top: 8px; background: rgba(42, 82, 181, 0.14); -webkit-mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; mask: url(img/sky/brush.webp) 0 50% / 100% 100% no-repeat; overflow: hidden; }
 .hp-bar i { display: block; height: 100%; background: var(--cobalt); transform: scaleX(0); transform-origin: left center; transition: transform 200ms linear; }
 .hp-load-n { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.hp-run { margin-left: 6px; padding: 0; border: 0; background: none; font: inherit; color: var(--cobalt-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hp-run { margin-left: 6px; padding: 6px 2px; min-height: 32px; border: 0; background: none; font: inherit; color: var(--cobalt-deep); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .app.loading .app-body { filter: saturate(0.4); }
+
+/* ---- QA fixes, Dec 21, 2026 ---- */
+/* The body map's porcelain ring stays inside a phone screen, and the Front and Back labels clear it. */
+@media (max-width: 560px) {
+  .body-figs { padding: 4% 6% 8%; }
+  .body-figs::before { width: 100%; top: 50%; }
+  .body-figs::after { width: 90%; top: 50%; }
+}
+/* The window's photo and details switch keeps one line per label in the two-pane window. */
+@media (max-width: 1099px) { .hc-seg button { padding: 0 6px; font-size: 13px; white-space: nowrap; } }
+/* The evidence picker reads on paper, so its cobalt figures keep AA contrast over the sky. */
+.vs-pick { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* The footer's ASCII wordmark shows faintly against the pale sky. */
+.site-foot { --ascii: 120, 148, 205; --ascii-hot: 42, 82, 181; }

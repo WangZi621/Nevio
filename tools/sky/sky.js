@@ -183,10 +183,13 @@ setTimeout(() => {
     setTimeout(() => { const t0 = performance.now(); const f = t => { s.p = Math.min(1, (t - t0) / dur); paint(s); if (s.p < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }, delay || 0);
   });
   let shown = [0.82, 0.17, 0.02], anim = 0;
+  let srT = 0;
   const scores = (p, w, motion) => {
     const tone = TONE[w] || 'review', from = shown.slice(); shown = p.slice();
     card.dataset.tone = tone; verdict.dataset.tone = tone;
     const changed = word.textContent !== w; word.textContent = w;
+    // Screen readers hear the settled result once, not the numbers counting.
+    clearTimeout(srT); srT = setTimeout(() => { const sr = $('#hp-sr'); if (sr) sr.textContent = `Melanoma ${Math.round(p[0] * 100)}%, benign ${Math.round(p[1] * 100)}%, other skin cancer ${Math.round(p[2] * 100)}%: ${w}.`; }, 1000);
     rows.forEach((li, i) => li.querySelector('.fill').style.setProperty('--v', p[i].toFixed(3)));
     cancelAnimationFrame(anim);
     if (!motion) { rows.forEach((li, i) => { li.querySelector('.hc-n').textContent = Math.round(p[i] * 100); }); return; }
@@ -338,8 +341,9 @@ setTimeout(() => {
       if (target.nodeValue !== last) return; // something else changed it; leave it
       const f = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - f, 3);
       last = target.nodeValue = final.replace(m[1], (num * e).toFixed(dec));
-      if (f < 1) requestAnimationFrame(tick); else target.nodeValue = final;
+      if (f < 1) requestAnimationFrame(tick); else { target.nodeValue = final; if (region) region.removeAttribute('aria-busy'); }
     };
+    const region = el.closest('[aria-live]'); if (region) region.setAttribute('aria-busy', 'true');
     let last = target.nodeValue = final.replace(m[1], (0).toFixed(dec));
     requestAnimationFrame(tick);
   };
@@ -381,9 +385,8 @@ setTimeout(() => {
   let on = false, raf = 0, fit = 1, r0 = 120;
   const setup = () => {
     const want = wideEnough(); if (want !== on) { on = want; hero.classList.toggle('hz-on', on); }
-    if (!on) { portal.inert = false; ['--cr', '--a', '--wo', '--do', '--ds'].forEach(k => hero.style.removeProperty(k)); return; }
-    win.style.transform = 'none'; const h = win.offsetHeight; win.style.transform = '';
-    fit = Math.min(1, (innerHeight - 96) / Math.max(1, h)); hero.style.setProperty('--fit', fit.toFixed(3));
+    if (!on) { ['--cr', '--a', '--wo', '--do', '--ds'].forEach(k => hero.style.removeProperty(k)); return; }
+    fitWin();
     // The lens sits under the headline and its buttons, never over them.
     // On short windows the lens shrinks to the room left below the buttons.
     const hb = $('.hz-on .hero-head').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
@@ -392,6 +395,14 @@ setTimeout(() => {
     hero.style.setProperty('--cy', Math.round(Math.max(lo, Math.min(innerHeight - r0 - 64, Math.max(innerHeight * 0.6, lo)))) + 'px');
     frame();
   };
+  // The window fits the room under the sticky header, measured again whenever its own height changes.
+  const fitWin = () => {
+    if (!on) return;
+    const hh = ($('#site-head') || { offsetHeight: 72 }).offsetHeight, h = (win.closest('.hero-stage') || win).offsetHeight;
+    fit = Math.min(1, (innerHeight - hh - 40) / Math.max(1, h));
+    hero.style.setProperty('--fit', fit.toFixed(3)); hero.style.setProperty('--hh', hh + 'px');
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(fitWin).observe(win.closest('.hero-stage') || win);
   const frame = () => {
     raf = 0; if (!on) return;
     const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight), p = cl(-r.top / span, 0, 1);
@@ -401,7 +412,6 @@ setTimeout(() => {
     hero.style.setProperty('--do', (1 - cl((p - 0.3) / 0.16, 0, 1)).toFixed(3));
     hero.style.setProperty('--ds', (1 + a * 1.1).toFixed(3));
     hero.style.setProperty('--wo', cl((p - 0.42) / 0.2, 0, 1).toFixed(3));
-    const open = a > 0.92; portal.inert = !open;
     if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
   };
   window.addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frame); }, { passive: true });
@@ -409,5 +419,6 @@ setTimeout(() => {
   reduce.addEventListener && reduce.addEventListener('change', setup);
   setup();
   // Keyboard users who tab into the window are taken through the lens to it.
-  win.addEventListener('focusin', () => { if (on && !window.__hzOpen) { const top = hero.getBoundingClientRect().top + scrollY; scrollTo(0, top + (hero.offsetHeight - innerHeight) * 0.7); } });
+  $('.hero-head').addEventListener('focusin', () => { if (on && hero.getBoundingClientRect().top < -4) scrollTo(0, hero.getBoundingClientRect().top + scrollY); });
+  win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.66) scrollTo(0, r.top + scrollY + span * 0.7); });
 })();
