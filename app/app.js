@@ -331,6 +331,7 @@ function readDetails() {
 }
 
 async function usePhoto(file, practice = false) {
+  camOff();
   if (!file) return;
   const err = $('#e-1');
   err.hidden = true;
@@ -358,6 +359,7 @@ async function usePhoto(file, practice = false) {
 }
 
 function goStep(n, focus = true) {
+  if (n !== 1) camOff();
   W.step = n;
   for (const s of $$('.step')) s.hidden = Number(s.dataset.step) !== n;
   for (const li of $$('#steps li')) {

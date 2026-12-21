@@ -201,27 +201,27 @@ setTimeout(() => {
   let D = null, cur = '5700648', mode = 'details', run = 0, played = false;
   // Live: the real model, loaded once and run here. LIVE holds each sample's live outputs once computed.
   const LIVE = {}; let live = null, liveState = 'idle';
-  const load = $('#hp-load'), loadT = $('#hp-load-t'), loadS = $('#hp-load-s'), bar = $('#hp-bar'), loadN = $('#hp-load-n'), cap = $('#hp-cap'), runBtn = $('#hp-run');
+  const body = card.querySelector('.app-body'), load = $('#hp-load'), loadT = $('#hp-load-t'), loadS = $('#hp-load-s'), bar = $('#hp-bar'), loadN = $('#hp-load-n'), cap = $('#hp-cap'), runBtn = $('#hp-run');
   const mb = n => (n / 1048576).toFixed(1);
   const captionLive = r => { cap.firstChild.textContent = `Computed on this device just now: ${r.runs} runs of the research model in ${(r.ms / 1000).toFixed(1)} s, and nothing was uploaded. The same model as our live demo, on biopsy-confirmed sample photos from the ISIC Archive. Pick a sample, then switch. `; };
   const compute = async id => { if (!LIVE[id]) { count.textContent = 'running here'; LIVE[id] = await live.run(id); count.textContent = ''; } captionLive(LIVE[id]); return LIVE[id]; };
   const beginLive = async () => {
     if (liveState !== 'idle') return; liveState = 'loading'; runBtn.hidden = true;
-    load.hidden = false; card.classList.add('loading');
+    load.hidden = false; card.classList.add('loading'); body.inert = true;
     loadT.textContent = 'Loading the research model'; loadS.textContent = 'Downloading it once (about 21 MB). It runs here, on this device, and nothing is uploaded.';
     try {
-      live = await import('/assets/hero-live.js?v=20261221');
+      live = await import('/assets/hero-live.js?v=20261221b');
       await live.prepare({
         onProgress: (got, total) => { const f = Math.min(1, got / total); bar.style.transform = `scaleX(${f.toFixed(3)})`; loadN.textContent = `${mb(got)} of ${mb(total)} MB`; },
         onPreparing: () => { bar.style.transform = 'scaleX(1)'; loadT.textContent = 'Preparing it on this device'; loadS.textContent = `Starting the runtime (about ${live.RUNTIME_MB} MB, also once).`; loadN.textContent = ''; },
       });
       loadT.textContent = 'Running on this device'; loadS.textContent = 'Scoring the sample photo alone, then with the patient\u2019s details.'; loadN.textContent = '';
       await compute(cur);
-      liveState = 'ready'; load.hidden = true; card.classList.remove('loading');
+      liveState = 'ready'; load.hidden = true; card.classList.remove('loading'); body.inert = false;
       played = true; show(cur, 'photo', 'instant'); setTimeout(() => { if (mode === 'photo') show(cur, 'details', 'add'); }, 900);
     } catch (e) {
       liveState = 'failed'; loadT.textContent = 'The model could not load here'; loadS.textContent = `${e && e.message ? e.message + ' ' : ''}Showing the outputs recorded from the same model instead.`; loadN.textContent = '';
-      setTimeout(() => { load.hidden = true; card.classList.remove('loading'); show(cur, 'photo', 'instant'); setTimeout(() => show(cur, 'details', 'add'), 900); }, 2600);
+      setTimeout(() => { load.hidden = true; card.classList.remove('loading'); body.inert = false; show(cur, 'photo', 'instant'); setTimeout(() => show(cur, 'details', 'add'), 900); }, 2600);
     }
   };
   runBtn.addEventListener('click', () => beginLive());
@@ -252,6 +252,7 @@ setTimeout(() => {
       if (my !== run) return;
       count.textContent = ''; scores(p, w, true); return;
     }
+    count.textContent = '';
     await Promise.all(L.map(k => sweep(k, k === 'img' ? r.img : st[k], 420)));
     if (my === run) scores(p, w, true);
   };
@@ -326,6 +327,9 @@ setTimeout(() => {
   const go = () => build(); if (art.complete && art.naturalWidth) go(); else art.addEventListener('load', go, { once: true });
   let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
 }, 0);
+
+// ---- anything that rises in shows at once when it takes keyboard focus ----
+document.addEventListener('focusin', e => { const rv = e.target.closest && e.target.closest('.rv'); if (rv) rv.classList.add('in'); });
 
 // ---- numbers count up the first time they are seen ----
 (() => {

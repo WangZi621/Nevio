@@ -3,7 +3,7 @@
 // for it in the ISIC Archive, and returns the real outputs of the layers the window draws.
 // Same model, preprocessing and triage rule as the live demo (assets/demo.js) and the pilot app.
 // Sample photos only: this module can score nothing but the eight ISIC samples below.
-import { loadModel, toTensor, encodeMetadata, UNKNOWN, triage, unsureAlts, MODEL_MB, RUNTIME_MB } from './nevio-model.js?v=20261202b';
+import { loadModel, toTensor, encodeMetadata, UNKNOWN, triage, unsureAlts, MODEL_MB, RUNTIME_MB } from './nevio-model.js?v=20261221';
 
 export { MODEL_MB, RUNTIME_MB };
 
@@ -49,7 +49,7 @@ async function tensorFor(id) {
 async function once(tensor, meta) {
   const imageName = session.inputNames.find((n) => /image/i.test(n)) || session.inputNames[0];
   const metaName = session.inputNames.find((n) => n !== imageName);
-  const { ort } = await import('./nevio-model.js?v=20261202b');
+  const { ort } = await import('./nevio-model.js?v=20261221');
   const outName = session.outputNames[0];
   const out = await session.run({
     [imageName]: new ort.Tensor('float32', tensor, [1, 380, 380, 3]),

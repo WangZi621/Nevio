@@ -4,7 +4,7 @@
 // The model code (metadata encoding, resize, triage rule) is copied from the research app's
 // docs/js/model.js (github.com/WangZi621/SkinCancer-AI, MIT, commit 3d79ac6) so the scores match
 // the app and the outputs shown on the home page. Change both together.
-import { ort, MODEL_MB, RUNTIME_MB, INPUT, encodeMetadata, UNKNOWN, triage, unsureAlts, unsureNote, toTensor, feeds as feedsFor, predict as predictWith, loadModel as loadShared } from './nevio-model.js?v=20261202b';
+import { ort, MODEL_MB, RUNTIME_MB, INPUT, encodeMetadata, UNKNOWN, triage, unsureAlts, unsureNote, toTensor, feeds as feedsFor, predict as predictWith, loadModel as loadShared } from './nevio-model.js?v=20261221';
 
 // Intermediate layers the research model exposes as extra outputs (app: tools/add_explain_outputs.py).
 // Conv layers are NCHW: [1, channels, height, width].
@@ -380,6 +380,10 @@ function show(slot, probs, alts = null) {
 
 el.run.addEventListener('click', async () => {
   if (!current) return;
+  // A detail out of range is not quietly dropped: say so, and run nothing until it is fixed or cleared.
+  for (const [f, what] of [[el.age, 'Age must be a whole number from 1 to 110'], [el.size, 'Diameter must be from 0.5 to 100 mm']]) {
+    if (f.value !== '' && !f.checkValidity()) { el.status.textContent = `${what}, or leave it blank.`; f.focus(); return; }
+  }
   el.run.disabled = true;
   el.result.hidden = true;
   if (replay) replay();
