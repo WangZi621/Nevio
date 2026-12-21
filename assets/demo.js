@@ -4,7 +4,7 @@
 // The model code (metadata encoding, resize, triage rule) is copied from the research app's
 // docs/js/model.js (github.com/WangZi621/SkinCancer-AI, MIT, commit 3d79ac6) so the scores match
 // the app and the outputs shown on the home page. Change both together.
-import { ort, MODEL_MB, RUNTIME_MB, INPUT, encodeMetadata, UNKNOWN, triage, unsureAlts, unsureNote, toTensor, feeds as feedsFor, predict as predictWith, loadModel as loadShared } from './nevio-model.js?v=20261221';
+import { ort, MODEL_MB, RUNTIME_MB, INPUT, encodeMetadata, UNKNOWN, triage, unsureAlts, unsureNote, toTensor, feeds as feedsFor, predict as predictWith, loadModel as loadShared } from './nevio-model.js?v=20261221b';
 
 // Intermediate layers the research model exposes as extra outputs (app: tools/add_explain_outputs.py).
 // Conv layers are NCHW: [1, channels, height, width].
@@ -358,7 +358,8 @@ function playTrace(stages) {
 }
 el.skip.addEventListener('click', () => { if (replay) replay(); });
 
-const pct = (p) => `${Math.round(p * 100)}%`;
+// Rounded the way the home page's recorded scores are (three decimals first), so every page shows the same whole percent.
+const pct = (p) => `${Math.round(Math.round(p * 1000) / 10)}%`;
 function show(slot, probs, alts = null) {
   const [mel, ben, oth] = probs;
   const box = el.result.querySelector(`[data-slot="${slot}"]`);

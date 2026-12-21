@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-fX0y388O9HuGCK37Trm0v7rO7MfnYakosNCsSnn0JUg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-6y+IqpC6KyT8rzFyjbFdLkNNICgZZaHUBwQiNRAZq80=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -2065,7 +2065,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 // FORM_ENDPOINT: where pilot requests are sent, e.g. "https://formsubmit.co/ajax/<address or alias>"
 // or a Formspree URL like "https://formspree.io/f/xxxxxxx". Empty = show the copy fallback.
 // If the service's host changes, change connect-src in the Content-Security-Policy at the top too.
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/jasonxiao421@gmail.com";
+const FORM_ENDPOINT = "";
 // CONTACT_EMAIL: shown only if a request can't be sent, so people can email it instead.
 const CONTACT_EMAIL = "hello@nevio.systems";
 // SIGNUP_API: the Nevio signup API (api/ in this repo, a Cloudflare Worker with a D1 database), e.g.
@@ -2077,7 +2077,7 @@ const SIGNUP_API = "https://nevio-api.nevio-health.workers.dev/v1/signup";
 const TURNSTILE_SITEKEY = "0x4AAAAAAGXcqGUkJ4n0dPk_";
 // EMAIL_COPY: after the API stores a request, also email it to the team through FORM_ENDPOINT. Turn off
 // (or empty FORM_ENDPOINT) once the API sends the team's emails itself (RESEND_API_KEY in api/).
-const EMAIL_COPY = true;
+const EMAIL_COPY = false;
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -2368,7 +2368,7 @@ setTimeout(() => {
     load.hidden = false; card.classList.add('loading'); body.inert = true;
     loadT.textContent = 'Loading the research model'; loadS.textContent = 'Downloading it once (about 21 MB). It runs here, on this device, and nothing is uploaded.';
     try {
-      live = await import('/assets/hero-live.js?v=20261221b');
+      live = await import('/assets/hero-live.js?v=20261221c');
       await live.prepare({
         onProgress: (got, total) => { const f = Math.min(1, got / total); bar.style.transform = `scaleX(${f.toFixed(3)})`; loadN.textContent = `${mb(got)} of ${mb(total)} MB`; },
         onPreparing: () => { bar.style.transform = 'scaleX(1)'; loadT.textContent = 'Preparing it on this device'; loadS.textContent = `Starting the runtime (about ${live.RUNTIME_MB} MB, also once).`; loadN.textContent = ''; },

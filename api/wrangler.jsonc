@@ -22,19 +22,29 @@
     // Signups older than this are deleted every night. Keep in step with privacy.html.
     "RETENTION_DAYS": "730",
     // The privacy notice version people agree to. Change it when privacy.html changes.
-    "POLICY_VERSION": "2026-12-02",
+    "POLICY_VERSION": "2026-12-21",
     "RATE_LIMIT_PER_HOUR": "5",
     // The Turnstile action the page sends; tokens for any other action are refused.
     "TURNSTILE_ACTION": "pilot",
-    // Sender of the team's new-signup emails (needs nevio.systems verified in Resend).
+    // Sender of the team's new-signup emails (an address on nevio.systems; Email Routing sends it).
     "NOTIFY_FROM": "Nevio signups <signups@nevio.systems>",
+    // The Zero Trust team domain: Access's pilot-app sign-ins are checked against it (access.js). Not secret.
+    "ACCESS_TEAM_DOMAIN": "nevioteam.cloudflareaccess.com",
+    // Invite-code tries allowed an hour from one network address.
+    "JOIN_LIMIT_PER_HOUR": "10",
     "MODE": "public"
   },
   // Secrets, set with `npx wrangler secret put NAME` and never committed:
   //   IP_SALT            random string used to hash network addresses for rate limits (required)
   //   TURNSTILE_SECRET   Cloudflare Turnstile secret key (turns on bot checks)
   //   RESEND_API_KEY     Resend key for new-signup emails to the team (optional)
-  //   NOTIFY_EMAIL       where new-signup emails go (optional)
+  //   NOTIFY_EMAIL       where new-signup emails go: a verified Email Routing destination (optional)
+  //   EVAL_KEY           private RSA key (JWK, with kid) that signs the answers to Access's pilot-app
+  //                      sign-in checks; Access reads the public half from /v1/access/keys
+  // New-signup emails to the team through Cloudflare Email Routing: TEAM_MAIL may send only to the
+  // account's verified destination addresses, and NOTIFY_EMAIL (a secret, so no address sits in this repo)
+  // picks which. The sender is NOTIFY_FROM, an address on nevio.systems.
+  "send_email": [{ "name": "TEAM_MAIL" }],
   "triggers": { "crons": ["17 4 * * *"] },
 
   // The team's view of signups: the same code as a second Worker, `npx wrangler deploy --env admin`.

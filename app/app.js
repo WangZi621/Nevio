@@ -70,6 +70,7 @@ function fillSelect(sel, list, keepFirst = false) {
 const TITLES = { setup: 'Set up', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help' };
 let skipReset = false;
 let camOff = () => {}; // set when the dermatoscope camera panel exists
+const CAM_KEY = 'nevio-scope-camera'; // which camera on this device is the dermatoscope (a device id, nothing about patients)
 
 async function route() {
   const [name = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/');
@@ -110,6 +111,10 @@ function show(name) {
 
 // ---------------------------------------------------------------- setup
 function wire() {
+  // Joining from the sign-in page brings the site code along (?site=S01): fill it in, then tidy the address.
+  const fromJoin = String(new URLSearchParams(location.search).get('site') || '').toUpperCase();
+  if (SITE_RE.test(fromJoin) && !$('#s-site').value) $('#s-site').value = fromJoin;
+  if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   window.addEventListener('hashchange', route);
   window.addEventListener('beforeunload', e => { if (W && W.dirty && !W.saved) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -138,6 +143,19 @@ function wire() {
 
   // new case
   $('#c-camera').addEventListener('change', e => usePhoto(e.target.files[0]));
+  // Dermatoscopes with their own software save a photo file: drag it onto the photo step, or copy and paste it.
+  {
+    const step1 = $('.step[data-step="1"]');
+    const firstImage = list => [...(list || [])].find(f => f && /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|hei[cf])$/i.test((f && f.name) || ''));
+    step1.addEventListener('dragover', e => { e.preventDefault(); step1.classList.add('drop'); });
+    step1.addEventListener('dragleave', e => { if (!step1.contains(e.relatedTarget)) step1.classList.remove('drop'); });
+    step1.addEventListener('drop', e => { e.preventDefault(); step1.classList.remove('drop'); const f = firstImage(e.dataTransfer && e.dataTransfer.files); if (f) usePhoto(f); });
+    document.addEventListener('paste', e => {
+      if (step1.offsetParent === null || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+      const f = firstImage([...((e.clipboardData && e.clipboardData.items) || [])].filter(i => i.kind === 'file').map(i => i.getAsFile()));
+      if (f) { e.preventDefault(); usePhoto(f); }
+    });
+  }
   // A dermatoscope plugged in by USB usually shows up as a camera (a USB video device): live view, pick
   // the device, capture one frame at the camera's full resolution. Nothing is recorded or kept until
   // Capture, and the frame goes through the same checks as any other photo.
@@ -163,6 +181,15 @@ function wire() {
       const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
       pick.replaceChildren(...cams.map((d, i) => h('option', { value: d.deviceId, text: d.label || `Camera ${i + 1}` })));
       if (cur) pick.value = cur;
+      // First time round, move from the laptop's own camera to the dermatoscope: the camera picked last
+      // time on this device, or else the first one that isn't built in.
+      if (!id) {
+        let saved = ''; try { saved = localStorage.getItem(CAM_KEY) || ''; } catch (e) {}
+        const builtIn = /integrated|built-?in|facetime|front|back|rear|user|environment|webcam|hd camera|ir camera/i;
+        const want = cams.find(d => d.deviceId && d.deviceId === saved) || cams.find(d => d.label && !builtIn.test(d.label));
+        if (want && want.deviceId !== cur) return start(want.deviceId);
+      }
+      note.textContent = cams.length > 1 ? `${intro} ${cams.length} cameras found; if this isn't the dermatoscope, pick another above.` : intro;
     };
     // Never leave the camera on behind the user's back: stop it when they leave the case, hide the tab or close the app.
     const scopeBtn = $('#c-scope');
@@ -173,10 +200,16 @@ function wire() {
     document.addEventListener('visibilitychange', () => { if (document.hidden) camOff(); });
     $('#c-scope').hidden = false;
     scopeBtn.addEventListener('click', () => { panel.hidden = false; scopeBtn.setAttribute('aria-expanded', 'true'); pick.focus(); start(null); });
-    pick.addEventListener('change', () => start(pick.value));
+    pick.addEventListener('change', () => { try { localStorage.setItem(CAM_KEY, pick.value); } catch (e) {} start(pick.value); });
     $('#cam-close').addEventListener('click', () => { camOff(); scopeBtn.focus(); });
-    shot.addEventListener('click', () => {
+    shot.addEventListener('click', async () => {
       if (!stream || !video.videoWidth) return;
+      try { localStorage.setItem(CAM_KEY, pick.value); } catch (e) {}
+      // A still from the camera itself where it offers one (often sharper than a video frame), else the live frame.
+      const track = stream.getVideoTracks()[0];
+      if ('ImageCapture' in window) {
+        try { const b = await new ImageCapture(track).takePhoto(); if (b && b.size) { camOff(); scopeBtn.focus(); usePhoto(b); return; } } catch (e) { /* fall back to the frame */ }
+      }
       const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
       c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
       c.toBlob(b => { camOff(); scopeBtn.focus(); if (b) usePhoto(b); }, 'image/jpeg', 0.95);
@@ -339,7 +372,10 @@ async function usePhoto(file, practice = false) {
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    err.textContent = "This photo can't be read here. Use a JPEG or PNG photo.";
+    const heic = /hei[cf]/i.test(file.type || '') || /\.hei[cf]$/i.test(file.name || '');
+    err.textContent = heic
+      ? "This browser can't open HEIC photos. On the iPhone, set Settings, Camera, Formats to Most Compatible, or use Take a photo here instead."
+      : "This photo can't be read here. Use a JPEG or PNG photo.";
     err.hidden = false;
     return;
   }

@@ -3,7 +3,7 @@
 // for it in the ISIC Archive, and returns the real outputs of the layers the window draws.
 // Same model, preprocessing and triage rule as the live demo (assets/demo.js) and the pilot app.
 // Sample photos only: this module can score nothing but the eight ISIC samples below.
-import { loadModel, toTensor, encodeMetadata, UNKNOWN, triage, unsureAlts, MODEL_MB, RUNTIME_MB } from './nevio-model.js?v=20261221';
+import { loadModel, toTensor, encodeMetadata, UNKNOWN, triage, unsureAlts, MODEL_MB, RUNTIME_MB } from './nevio-model.js?v=20261221b';
 
 export { MODEL_MB, RUNTIME_MB };
 
@@ -79,6 +79,6 @@ export async function run(id) {
     for (const a of [photo.layers[k], details.layers[k]]) for (const v of a) if (Math.abs(v) > max) max = Math.abs(v);
     scaled[k] = [photo.layers[k].map((v) => Math.abs(v) / max), details.layers[k].map((v) => Math.abs(v) / max)];
   }
-  const pack = (i, r, alts) => ({ m1: scaled.m1[i], m2: scaled.m2[i], m3: scaled.m3[i], h1: scaled.h1[i], h2: scaled.h2[i], h3: scaled.h3[i], p: r.probs, w: triage(r.probs, alts).title });
+  const pack = (i, r, alts) => ({ m1: scaled.m1[i], m2: scaled.m2[i], m3: scaled.m3[i], h1: scaled.h1[i], h2: scaled.h2[i], h3: scaled.h3[i], p: r.probs.map(v => Math.round(v * 1000) / 1000), w: triage(r.probs, alts).title });
   return { img: scaled.img[0], photo: pack(0, photo, null), details: pack(1, details, altsDetails), ms, runs };
 }

@@ -210,7 +210,7 @@ setTimeout(() => {
     load.hidden = false; card.classList.add('loading'); body.inert = true;
     loadT.textContent = 'Loading the research model'; loadS.textContent = 'Downloading it once (about 21 MB). It runs here, on this device, and nothing is uploaded.';
     try {
-      live = await import('/assets/hero-live.js?v=20261221b');
+      live = await import('/assets/hero-live.js?v=20261221c');
       await live.prepare({
         onProgress: (got, total) => { const f = Math.min(1, got / total); bar.style.transform = `scaleX(${f.toFixed(3)})`; loadN.textContent = `${mb(got)} of ${mb(total)} MB`; },
         onPreparing: () => { bar.style.transform = 'scaleX(1)'; loadT.textContent = 'Preparing it on this device'; loadS.textContent = `Starting the runtime (about ${live.RUNTIME_MB} MB, also once).`; loadN.textContent = ''; },

@@ -10,6 +10,7 @@
 // Plain HTML forms and no script. Every value is escaped on the way out, every POST must come from this
 // same origin (a forged form on another site is refused), and every write is a parameterised query.
 import { BASE_HEADERS, cleanLine, cleanText, esc, json, toCsv, EMAIL_RE } from './util.js';
+import { makeInvite, hashInvite } from './access.js';
 
 export const STAGES = [
   ['new', 'New'], ['replied', 'Replied'], ['call', 'Call held'], ['interested', 'Letter of interest'],
@@ -40,11 +41,14 @@ export async function adminRoute(request, env, url, who) {
 
   if (m === 'POST') {
     const onRequest = parts.length === 3 && parts[0] === 'r' && ID_RE.test(parts[1]) && ['update', 'enroll', 'delete'].includes(parts[2]);
-    const onSite = parts.length === 3 && parts[0] === 's' && CODE_RE.test(parts[1]) && parts[2] === 'update';
-    if (!onRequest && !onSite) return json({ ok: false, error: 'method' }, 405);
+    const onSite = parts.length === 3 && parts[0] === 's' && CODE_RE.test(parts[1]) && ['update', 'invite'].includes(parts[2]);
+    const newSite = path === '/sites/new';
+    if (!onRequest && !onSite && !newSite) return json({ ok: false, error: 'method' }, 405);
     if (!sameOrigin(request, url)) return json({ ok: false, error: 'origin' }, 403);
     const form = await readForm(request);
     if (!form) return json({ ok: false, error: 'too_large' }, 413);
+    if (newSite) return addSite(env, form);
+    if (onSite && parts[2] === 'invite') return newInvite(env, parts[1], who);
     if (onSite) return updateSite(env, parts[1], form);
     if (parts[2] === 'update') return updateRequest(env, parts[1], form);
     if (parts[2] === 'enroll') return enroll(env, parts[1], form);
@@ -107,28 +111,80 @@ async function updateRequest(env, id, form) {
   return see(`/r/${id}`, 'saved');
 }
 
+// The next free site code (S01, S02, ...), inserting the row with it. Returns the code, or null if busy.
+async function insertSite(env, f) {
+  const t = now();
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const last = await env.DB.prepare("SELECT code FROM sites ORDER BY CAST(substr(code, 2) AS INTEGER) DESC LIMIT 1").first();
+    const code = `S${String((last ? Number(last.code.slice(1)) : 0) + 1 + attempt).padStart(2, '0')}`;
+    try {
+      await env.DB.prepare(
+        'INSERT INTO sites (code, created_at, signup_id, clinic, contact_name, contact_email, study_ref, status, app_users, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?2)'
+      ).bind(code, t, f.signup_id || '', f.clinic, f.contact_name, f.contact_email, f.study_ref || '', 'setup', parseUsers(f.contact_email).join('\n')).run();
+      return code;
+    } catch (err) {
+      if (/UNIQUE|constraint/i.test(String(err && err.message))) continue;
+      throw err;
+    }
+  }
+  return null;
+}
+
+// A site added straight from the sites page, for a clinic that never filled in the website's form.
+async function addSite(env, form) {
+  const clinic = cleanLine(form.get('clinic') ?? '').slice(0, 160);
+  const contactName = cleanLine(form.get('contact_name') ?? '').slice(0, 120);
+  const contactEmail = cleanLine(form.get('contact_email') ?? '').toLowerCase().slice(0, 160);
+  if (!clinic || (contactEmail && !EMAIL_RE.test(contactEmail))) return see('/sites', 'invalid');
+  const code = await insertSite(env, { clinic, contact_name: contactName || 'Not given', contact_email: contactEmail });
+  return code ? see(`/s/${code}`, 'added') : json({ ok: false, error: 'busy' }, 409);
+}
+
+// A new invite code for a site, shown once; only its hash is kept. It replaces any earlier code.
+async function newInvite(env, code, who) {
+  const s = await env.DB.prepare('SELECT * FROM sites WHERE code = ?1').bind(code).first();
+  if (!s) return notFound(who, `Site ${code}`);
+  if (s.status === 'closed') return see(`/s/${code}`, 'closed');
+  const invite = makeInvite();
+  await env.DB.prepare('UPDATE sites SET invite_hash = ?1, invite_at = ?2, updated_at = ?2 WHERE code = ?3').bind(await hashInvite(invite), now(), code).run();
+  const msg = inviteMessage(s, invite);
+  return html(layout(`Invite code for ${s.code}`, who, `<p class="crumb"><a href="/sites">Sites</a> / <a href="/s/${esc(s.code)}">${esc(s.code)}</a> / Invite</p>
+<p class="lead">Give this code to the clinicians at ${esc(s.clinic)}. It's shown only now: copy it before you leave this page. Making a new one stops this one working.</p>
+<p class="invite"><b class="code">${esc(invite)}</b></p>
+<h2>Message to send</h2>
+<p class="m">Text or email it to the clinic contact. Anyone with the code and a work email can join this site's app users; you can remove anyone under App users on the site page.</p>
+<textarea rows="12" readonly>${esc(msg.body)}</textarea>
+${s.contact_email ? `<p><a class="btn ghost" href="${esc(mailto(s.contact_email, msg.subject, msg.body))}">Draft it as an email</a></p>` : ''}
+<p><a href="/s/${esc(s.code)}">Back to ${esc(s.code)}</a></p>`));
+}
+
+export function inviteMessage(s, invite) {
+  return {
+    subject: `Your Nevio pilot invite (site ${s.code})`,
+    body: `Here's how each clinician at ${s.clinic} gets into the Nevio pilot app:
+
+1. Open https://nevio.systems/signin.html
+2. Under "First time here", enter your work email and this invite code: ${invite}
+3. Cloudflare emails you a 6-digit code. Enter it, and the app opens with site code ${s.code} filled in.
+4. Install it (Chrome or Edge: Install in the address bar; iPhone or iPad: Share, then Add to Home Screen).
+5. Start with the practice case. It uses a sample photo and saves nothing.
+
+After the first time, just sign in with your email at https://nevio.systems/signin.html.
+Nevio is an investigational research tool: real patients only once the study's IRB approval is in place.
+
+The Nevio team`,
+  };
+}
+
 async function enroll(env, id, form) {
   const row = await env.DB.prepare('SELECT id, name, organization, email, site_code FROM signups WHERE id = ?1').bind(id).first();
   if (!row) return json({ ok: false, error: 'not_found' }, 404);
   if (row.site_code) return see(`/s/${row.site_code}`);
   const studyRef = cleanLine(form.get('study_ref') ?? '').slice(0, 80);
-  const t = now();
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const last = await env.DB.prepare("SELECT code FROM sites ORDER BY CAST(substr(code, 2) AS INTEGER) DESC LIMIT 1").first();
-    const n = (last ? Number(last.code.slice(1)) : 0) + 1 + attempt;
-    const code = `S${String(n).padStart(2, '0')}`;
-    try {
-      await env.DB.prepare(
-        'INSERT INTO sites (code, created_at, signup_id, clinic, contact_name, contact_email, study_ref, status, app_users, updated_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?2)'
-      ).bind(code, t, row.id, row.organization, row.name, row.email, studyRef, 'setup', String(row.email).toLowerCase()).run();
-    } catch (err) {
-      if (/UNIQUE|constraint/i.test(String(err && err.message))) continue;
-      throw err;
-    }
-    await env.DB.prepare("UPDATE signups SET status = 'enrolled', site_code = ?1, updated_at = ?2 WHERE id = ?3").bind(code, t, row.id).run();
-    return see(`/s/${code}`, 'enrolled');
-  }
-  return json({ ok: false, error: 'busy' }, 409);
+  const code = await insertSite(env, { signup_id: row.id, clinic: row.organization, contact_name: row.name, contact_email: String(row.email).toLowerCase(), study_ref: studyRef });
+  if (!code) return json({ ok: false, error: 'busy' }, 409);
+  await env.DB.prepare("UPDATE signups SET status = 'enrolled', site_code = ?1, updated_at = ?2 WHERE id = ?3").bind(code, now(), row.id).run();
+  return see(`/s/${code}`, 'enrolled');
 }
 
 async function deleteRequest(env, id) {
@@ -139,8 +195,10 @@ async function deleteRequest(env, id) {
 async function updateSite(env, code, form) {
   const status = form.get('status');
   if (!SITE_STATUS[status]) return json({ ok: false, error: 'invalid' }, 400);
-  const site = await env.DB.prepare('SELECT status, closed_at FROM sites WHERE code = ?1').bind(code).first();
+  const site = await env.DB.prepare('SELECT status, closed_at, clinic FROM sites WHERE code = ?1').bind(code).first();
   if (!site) return json({ ok: false, error: 'not_found' }, 404);
+  const clinic = cleanLine(form.get('clinic') ?? '').slice(0, 160) || site.clinic;
+  await env.DB.prepare('UPDATE sites SET clinic = ?1 WHERE code = ?2').bind(clinic, code).run();
   const t = now();
   const closedAt = status === 'closed' ? (site.closed_at || t) : '';
   await env.DB.prepare('UPDATE sites SET status = ?1, study_ref = ?2, app_users = ?3, notes = ?4, updated_at = ?5, closed_at = ?6 WHERE code = ?7').bind(
@@ -213,7 +271,14 @@ async function sitesPage(env, who) {
   const { results: rows } = await env.DB.prepare('SELECT * FROM sites ORDER BY created_at DESC LIMIT 500').all();
   const body = rows.map(s => `<tr><td><a href="/s/${esc(s.code)}"><b>${esc(s.code)}</b></a></td><td>${esc(s.clinic)}</td><td>${esc(s.contact_name)}<br><span class="m">${esc(s.contact_email)}</span></td><td>${esc(s.study_ref) || '<span class="m">Not yet</span>'}</td><td><span class="st st-${esc(s.status)}">${esc(SITE_STATUS[s.status] || s.status)}</span></td><td>${esc(day(s.created_at))}</td></tr>`).join('');
   return html(layout('Pilot sites', who, `<p class="lead">Clinics enrolled from a request. Each site's page has its checklist and welcome email.</p>
-${rows.length ? `<table><thead><tr><th>Site</th><th>Clinic</th><th>Contact</th><th>IRB protocol</th><th>Status</th><th>Enrolled</th></tr></thead><tbody>${body}</tbody></table>` : '<p class="m">No sites yet. Enroll one from a request.</p>'}
+${rows.length ? `<table><thead><tr><th>Site</th><th>Clinic</th><th>Contact</th><th>IRB protocol</th><th>Status</th><th>Enrolled</th></tr></thead><tbody>${body}</tbody></table>` : '<p class="m">No sites yet. Enroll one from a request, or add one below.</p>'}
+<h2>Add a site</h2>
+<p class="m">For a clinic that didn't use the website's form. Then make an invite code on its page.</p>
+<form method="post" action="/sites/new" class="stack">
+<label>Clinic<input name="clinic" maxlength="160" required autocomplete="off"></label>
+<label>Contact name <span class="m">(optional)</span><input name="contact_name" maxlength="120" autocomplete="off"></label>
+<label>Contact work email <span class="m">(optional; can sign in to the app)</span><input name="contact_email" type="email" maxlength="160" autocomplete="off"></label>
+<button type="submit">Add the site</button></form>
 <p class="m"><a href="/sites.csv">Download sites as CSV</a></p>`));
 }
 
@@ -223,7 +288,7 @@ async function sitePage(env, code, url, who) {
   const options = SITE_STATUSES.map(([k, l]) => `<option value="${k}"${s.status === k ? ' selected' : ''}>${esc(l)}</option>`).join('');
   const users = parseUsers(s.app_users);
   const w = welcome(s);
-  const done = flash(url, { saved: 'Saved.', enrolled: `Enrolled as site ${s.code}. Work through the checklist below.` });
+  const done = flash(url, { saved: 'Saved.', enrolled: `Enrolled as site ${s.code}. Work through the checklist below.`, added: `Added as site ${s.code}. Make an invite code below.`, closed: 'This site is closed, so it gets no invite code.' });
   return html(layout(`Site ${s.code}: ${s.clinic}`, who, `${done}<p class="crumb"><a href="/sites">Sites</a> / ${esc(s.code)}</p>
 <dl class="facts">
 <dt>Site code</dt><dd><b class="code">${esc(s.code)}</b></dd><dt>Clinic</dt><dd>${esc(s.clinic)}</dd>
@@ -233,7 +298,9 @@ async function sitePage(env, code, url, who) {
 <h2>Checklist</h2>
 <ol class="check">
 <li><b>IRB approval.</b> The study needs IRB approval before any patient is seen. Add the protocol number below once it's approved. <a href="${KIT}irb-checklist.md">IRB checklist</a></li>
-<li><b>App access.</b> Add the emails under App users below, then add the same emails to the <i>Nevio pilot sites</i> policy in Cloudflare Zero Trust (<a href="${ACCESS_DASH}">dashboard</a>, Access, Policies). Only those emails can sign in to the app.</li>
+<li><b>App access.</b> Make an invite code and send it to the clinic: each clinician enters their work email and the code once at nevio.systems/signin.html and joins App users below. You can also type emails into App users yourself. Only App users of a site that isn't closed can sign in, and closing the site shuts them all out.
+<form method="post" action="/s/${esc(s.code)}/invite" class="inline"><button type="submit" class="ghost">${s.invite_hash ? 'Make a new invite code' : 'Make an invite code'}</button></form>
+<span class="m">${s.invite_hash ? `Current code made ${esc(stamp(s.invite_at))}. A new one stops it working.` : 'No invite code yet.'}</span></li>
 <li><b>Welcome email.</b> <a class="btn ghost" href="${esc(mailto(s.contact_email, w.subject, w.body))}">Draft the welcome email</a></li>
 <li><b>Setup visit and training.</b> Install the app on the clinic's devices, enter site code ${esc(s.code)}, run the practice case together. <a href="${KIT}training-guide.md">Training guide</a></li>
 <li><b>Monthly export.</b> Ask for the app's export file each month, then load it in the app's Results to see how Nevio is doing. Set the status to Active once the first patient is seen.</li>
@@ -241,6 +308,7 @@ async function sitePage(env, code, url, who) {
 </ol>
 <h2>Details</h2>
 <form method="post" action="/s/${esc(s.code)}/update" class="stack">
+<label>Clinic<input name="clinic" maxlength="160" autocomplete="off" value="${esc(s.clinic)}"></label>
 <label>Status<select name="status">${options}</select></label>
 <label>IRB protocol number<input name="study_ref" maxlength="80" autocomplete="off" value="${esc(s.study_ref)}"></label>
 <label>App users <span class="m">(work emails, one per line)</span><textarea name="app_users" rows="4">${esc(users.join('\n'))}</textarea></label>
@@ -370,7 +438,7 @@ input,select,textarea{font:inherit;color:#EAF0EE;background:#0A1013;border:1px s
 button,.btn{font:inherit;font-weight:500;justify-self:start;background:#D7F25A;color:#0A1412;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.ghost{background:transparent;color:#EAF0EE;border:1px solid rgba(234,240,238,.25)}button.danger{background:#FF6B5E}
 .replies{list-style:none;padding:0;display:grid;gap:10px}.check{display:grid;gap:10px;padding-left:20px}.play{list-style:none;padding:0;display:grid;gap:18px}
-.flash{border-left:3px solid #D7F25A;padding:8px 12px;background:#0A1013}.code{font-size:20px;letter-spacing:.02em}
+.flash{border-left:3px solid #D7F25A;padding:8px 12px;background:#0A1013}.code{font-size:20px;letter-spacing:.02em}.invite .code{font-size:34px;letter-spacing:.08em}form.inline{display:inline-block;margin:8px 12px 0 0}textarea[readonly]{width:100%;max-width:640px}
 </style></head><body>
 <header><b>Nevio team</b><nav><a href="/">Requests</a><a href="/sites">Sites</a><a href="/playbook">Playbook</a></nav><span class="who">Signed in as ${esc(who || 'team')}</span></header>
 <main><h1>${esc(title)}</h1>${body}</main></body></html>`;

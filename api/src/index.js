@@ -13,6 +13,7 @@
 
 import { BASE_HEADERS, EMAIL_RE, cleanLine, cleanText, json, toCsv as csvOf } from './util.js';
 import { adminRoute, SIGNUP_COLS } from './admin.js';
+import { join, evaluate, keys } from './access.js';
 
 export { cleanLine, cleanText, EMAIL_RE };
 export const toCsv = rows => csvOf(rows, SIGNUP_COLS);
@@ -39,6 +40,13 @@ async function route(request, env, ctx) {
   const url = new URL(request.url);
   if (url.pathname === '/v1/health') return request.method === 'GET' ? json({ ok: true }) : json({ ok: false, error: 'method' }, 405);
   if (env.MODE === 'admin') return admin(request, env, url);
+  // pilot app sign-in: joining with an invite code, and Access asking who may come in (access.js)
+  if (url.pathname === '/v1/join') {
+    if (request.method !== 'POST') return json({ ok: false, error: 'method' }, 405);
+    return join(request, env, request.headers.get('CF-Connecting-IP') || '', msg => hmacHex(env.IP_SALT || 'nevio-local-dev-salt', msg));
+  }
+  if (url.pathname === '/v1/access/eval') return request.method === 'POST' ? evaluate(request, env) : json({ ok: false, error: 'method' }, 405);
+  if (url.pathname === '/v1/access/keys') return request.method === 'GET' ? keys(env) : json({ ok: false, error: 'method' }, 405);
   if (url.pathname === '/v1/signup') {
     const cors = corsHeaders(request, env);
     if (request.method === 'OPTIONS') return new Response(null, { status: cors ? 204 : 403, headers: { ...BASE_HEADERS, ...(cors || {}) } });
@@ -133,7 +141,7 @@ async function signup(request, env, ctx, cors) {
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?9, ?10, ?11)`
   ).bind(id, createdAt, d.name, d.role, d.organization, d.email, d.location, d.message, d.consent_updates ? 1 : 0, String(env.POLICY_VERSION || ''), request.headers.get('Origin') || '').run();
 
-  if (env.RESEND_API_KEY && env.NOTIFY_EMAIL) ctx.waitUntil(notify(env, d, createdAt));
+  if (env.NOTIFY_EMAIL && (env.TEAM_MAIL || env.RESEND_API_KEY)) ctx.waitUntil(notify(env, d, createdAt));
   return json({ ok: true }, 201, cors);
 }
 
@@ -170,6 +178,19 @@ async function notify(env, d, createdAt) {
     `Email: ${d.email}`, `City and state: ${d.location}`, `Updates: ${d.consent_updates ? 'yes' : 'no'}`,
     `Received: ${createdAt}`, '', d.message || '(no message)',
   ].join('\n');
+  const subject = `Nevio pilot request: ${d.organization}`.slice(0, 200);
+  // Cloudflare Email Routing (the TEAM_MAIL binding) sends to the team's verified inbox; no key needed.
+  if (env.TEAM_MAIL) {
+    try {
+      const { EmailMessage } = await import('cloudflare:email');
+      const from = String(env.NOTIFY_FROM || 'Nevio signups <signups@nevio.systems>');
+      const fromAddr = (from.match(/<([^>]+)>/) || [, from])[1];
+      await env.TEAM_MAIL.send(new EmailMessage(fromAddr, env.NOTIFY_EMAIL, mimeMessage({ from, to: env.NOTIFY_EMAIL, replyTo: d.email, subject, text, domain: fromAddr.split('@')[1] || 'nevio.systems' })));
+    } catch (err) {
+      console.error('notify error', err && err.message);
+    }
+    return;
+  }
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -178,7 +199,7 @@ async function notify(env, d, createdAt) {
         from: env.NOTIFY_FROM || 'Nevio signups <onboarding@resend.dev>',
         to: [env.NOTIFY_EMAIL],
         reply_to: d.email,
-        subject: `Nevio pilot request: ${d.organization}`.slice(0, 200),
+        subject,
         text,
       }),
     });
@@ -237,6 +258,23 @@ export async function purge(env) {
   const closedCutoff = new Date(Date.now() - 730 * 86400000).toISOString();
   await env.DB.prepare("DELETE FROM sites WHERE status = 'closed' AND closed_at != '' AND closed_at < ?1").bind(closedCutoff).run();
   await env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?1').bind(Math.floor(Date.now() / 3600000) - 24).run();
+}
+
+// A plain-text email, base64 bodied so any characters survive. Every header value is a cleaned single
+// line (cleanLine strips line breaks), so nothing a visitor types can add a header.
+export function mimeMessage({ from, to, replyTo, subject, text, domain, now = new Date() }) {
+  const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+  const word = s => (/^[\x20-\x7E]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
+  const one = s => cleanLine(String(s || ''));
+  const lines = [
+    `From: ${one(from)}`, `To: ${one(to)}`,
+    ...(replyTo && /^[^\s<>,;"()]+@[^\s<>,;"()]+$/.test(replyTo) ? [`Reply-To: ${one(replyTo)}`] : []),
+    `Subject: ${word(one(subject))}`, `Date: ${now.toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@${one(domain)}>`, 'MIME-Version: 1.0',
+    'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
+    b64(String(text)).replace(/.{76}/g, '$&\r\n'), '',
+  ];
+  return lines.join('\r\n');
 }
 
 // ---- helpers ----

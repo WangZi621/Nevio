@@ -78,3 +78,16 @@ test('Access tokens: only a valid, signed, unexpired token for our app is accept
   assert.equal(await verifyAccessJwt('not-a-token', env, fetchImpl), null);
   assert.equal(calls, 1, 'signing keys are cached');
 });
+
+test('team email: one clean header block, body survives any characters', async () => {
+  const { mimeMessage } = await import('../src/index.js');
+  const m = mimeMessage({ from: 'Nevio signups <signups@nevio.systems>', to: 'team@example.org', replyTo: 'dana@acme.org', subject: 'Nevio pilot request: Clínica São José\r\nBcc: evil@x.org', text: 'Hola, ¿qué tal?', domain: 'nevio.systems', now: new Date('2026-12-21T00:00:00Z') });
+  const [head, body] = m.split('\r\n\r\n');
+  assert.ok(!/^Bcc:/m.test(head), 'no injected header');
+  assert.match(head, /^Subject: =\?UTF-8\?B\?/m);
+  assert.match(head, /^Reply-To: dana@acme\.org$/m);
+  assert.match(head, /^Message-ID: <[0-9a-f-]+@nevio\.systems>$/m);
+  assert.equal(Buffer.from(body.replace(/\s/g, ''), 'base64').toString(), 'Hola, ¿qué tal?');
+  const odd = mimeMessage({ from: 'a@b.org', to: 'c@d.org', replyTo: 'x@y.org, z@w.org', subject: 's', text: 't', domain: 'b.org' });
+  assert.ok(!/^Reply-To/m.test(odd), 'a strange reply-to is left out');
+});

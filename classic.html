@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-ak5X5xWN6yPqsOrglwbVs28E4UK0MTiOXDRQcdefYFo=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-oPy+D8B5XxJQEQ7VbEObl/8V15i0ZQUK4kl1PVrcYJA=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1338,7 +1338,7 @@ button, summary, .btn { touch-action: manipulation; }
 // FORM_ENDPOINT: where pilot requests are sent, e.g. "https://formsubmit.co/ajax/<address or alias>"
 // or a Formspree URL like "https://formspree.io/f/xxxxxxx". Empty = show the copy fallback.
 // If the service's host changes, change connect-src in the Content-Security-Policy at the top too.
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/jasonxiao421@gmail.com";
+const FORM_ENDPOINT = "";
 // CONTACT_EMAIL: shown only if a request can't be sent, so people can email it instead.
 const CONTACT_EMAIL = "hello@nevio.systems";
 // SIGNUP_API: the Nevio signup API (api/ in this repo, a Cloudflare Worker with a D1 database), e.g.
@@ -1350,7 +1350,7 @@ const SIGNUP_API = "https://nevio-api.nevio-health.workers.dev/v1/signup";
 const TURNSTILE_SITEKEY = "0x4AAAAAAGXcqGUkJ4n0dPk_";
 // EMAIL_COPY: after the API stores a request, also email it to the team through FORM_ENDPOINT. Turn off
 // (or empty FORM_ENDPOINT) once the API sends the team's emails itself (RESEND_API_KEY in api/).
-const EMAIL_COPY = true;
+const EMAIL_COPY = false;
 
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];

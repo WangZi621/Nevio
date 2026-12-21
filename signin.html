@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action https://nevio-api.nevio-health.workers.dev">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Clinic sign-in | Nevio</title>
@@ -49,14 +49,25 @@
 <main id="main">
   <p class="crumbs"><a href="/">Nevio</a> / Sign in</p>
   <h1>Clinic sign-in</h1>
-  <p class="lead">For clinics enrolled in a Nevio research pilot. Sign in with the work email we enrolled. We send a one-time code to it, so there is no password to keep or lose.</p>
+  <p class="lead">For clinics in a Nevio research pilot. You sign in with your work email and a one-time code we send to it, so there is no password to keep or lose.</p>
   <div class="actions">
-    <a class="btn" href="/app/">Continue to the pilot app</a>
-    <a class="btn btn-ghost" href="/#pilot">Request a free pilot</a>
+    <a class="btn" href="/app/">Sign in to the pilot app</a>
   </div>
 
+  <h2 id="join">First time here</h2>
+  <p>Your clinic has an invite code from the Nevio team. Enter your work email and the code once. Next you get a one-time code by email, and the app opens with your site filled in. After that, just use Sign in above.</p>
+  <p class="join-msg" id="join-bad">That invite code or email didn't work. Check the code (it looks like AB2CD-EF3GH) and try again, or ask your clinic's Nevio contact for the current one.</p>
+  <p class="join-msg" id="join-wait">Too many tries from this network. Wait an hour, or write to hello@nevio.systems.</p>
+  <p class="join-msg" id="join-full">This site already has the most clinicians it can hold. Write to hello@nevio.systems.</p>
+  <form class="join" method="post" action="https://nevio-api.nevio-health.workers.dev/v1/join">
+    <label>Work email<input name="email" type="email" required maxlength="160" autocomplete="email" inputmode="email" spellcheck="false"></label>
+    <label>Invite code<input name="invite" required maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AB2CD-EF3GH"></label>
+    <label class="trap" aria-hidden="true">Leave this empty<input name="nv_trap" tabindex="-1" autocomplete="off"></label>
+    <button class="btn" type="submit">Join and continue</button>
+  </form>
+
   <h2>New to Nevio</h2>
-  <p>Pilots are free for primary care practices and community health centers in southeastern Pennsylvania, starting in 2027. Request a pilot and we reply by email. Once your site is enrolled, we add your clinicians' work emails, and each of them can sign in here.</p>
+  <p>Pilots are free for primary care practices and community health centers in southeastern Pennsylvania. <a href="/#pilot">Request a pilot</a> and we reply by email with your clinic's invite code.</p>
 
   <h2>What you sign in to</h2>
   <ul>
@@ -67,7 +78,7 @@
   </ul>
 
   <h2>If you can't sign in</h2>
-  <p>Check that you are using the email your site enrolled, and look in spam for the code. Codes expire after a few minutes, so ask for a new one if it has. Still stuck? Write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a> (hello@nevio.systems) and we will sort it out.</p>
+  <p>Check that you are using the email you joined with, and look in spam for the code (it comes from Cloudflare). If no code arrives at all, that email hasn't joined yet: use First time here with your clinic's invite code. Codes expire after a few minutes, so ask for a new one if it has. Still stuck? Write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a> (hello@nevio.systems) and we will sort it out.</p>
   <p class="note">Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, and it is used only in research settings under clinician supervision.</p>
 </main>
 
