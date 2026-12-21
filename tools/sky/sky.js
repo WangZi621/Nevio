@@ -399,7 +399,9 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
 // the lens grows until it fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
 (() => {
   const hero = $('.hero'), stage = $('.hz-stage'), portal = $('#hz-portal'); if (!hero || !stage || !portal) return;
-  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches;
+  // On weak or touch devices light mode keeps the hero still (the window sits below the headline, as on phones);
+  // a big window that is light only for its size keeps the lens.
+  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && (!isLite() || document.documentElement.dataset.lite === 'size');
   const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), map = $('#hz-map');
   const im = new Image(); im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} }; im.src = 'img/specimens/ISIC_5700648.webp';
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -437,6 +439,7 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   };
   window.addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frame); }, { passive: true });
   window.addEventListener('resize', setup);
+  window.addEventListener('nevio-lite', setup);
   reduce.addEventListener && reduce.addEventListener('change', setup);
   setup();
   // Keyboard users who tab into the window are taken through the lens to it.

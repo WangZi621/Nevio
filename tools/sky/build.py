@@ -1,5 +1,6 @@
 import re, hashlib, base64
-ROOT = '/home/user/Nevio/'; SK = ROOT + 'tools/sky/'
+import os
+ROOT = os.environ.get('NEVIO_ROOT', '/home/user/Nevio/'); SK = ROOT + 'tools/sky/'
 # The source is classic.html (the dark site, kept as the backup); the output is the live home page, index.html.
 s = open(ROOT + 'classic.html').read()
 
@@ -264,6 +265,17 @@ s = s[:i] + """      // A star per cell: bigger and brighter where the letter is
 # ---------- the matchup: focus lines burst behind the big figure on every pick ----------
 rep('<p class="vs-big"><b><span id="vs-num">', '<p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">')
 rep("    stage.dataset.mode = v.mode;\n", "    stage.dataset.mode = v.mode;\n    window.dispatchEvent(new Event('nevio-vs'));\n")
+
+# ---------- speed and fit (Dec 21-22: "slow and clunky on other computers", wide monitors "don't fit") ----------
+# Light mode itself (html.lite and why, in data-lite) is decided at the top of classic.html's page script, and
+# sky.js checks isLite() wherever an effect repaints per frame. Here: the colour print loads only where a mouse
+# can reveal it, and fit.css (wider reading column on big screens, short laptops, off-screen rooms skipped).
+m = re.search(r'<img src="img/art/shen-clouds-color\.webp"([^>]*)>', s)
+rep(m.group(0), '<img data-src="img/art/shen-clouds-color.webp"' + m.group(1) + '>')
+rep("// ---- the painting under the pointer:", "// The colour print loads only where a mouse can reveal it, after the page has loaded.\naddEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.src = c.dataset.src; }, 400); }, { once: true });\n// ---- the painting under the pointer:")
+_i = s.rindex('</style>', 0, s.index('<body'))
+s = s[:_i] + open(SK + 'fit.css').read() + s[_i:]
+s = s.replace('<a href="signin.html" class="nav-in">Sign in</a>', '<a href="signin.html" class="nav-in">Sign up</a>')
 
 # ---------- CSP: hash the inline scripts again ----------
 scripts = re.findall(r'<script>(.*?)</script>', s, re.S)

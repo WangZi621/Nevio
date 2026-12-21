@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-c7nAuO5boo3I1JJrP+beVkfNFMd6DvAfVxNVAnc6Q4Y=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-+IgjpamZYMdFiO7WhcQbFav1LY0H4gzHWM4GpaLL62k=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -1494,6 +1494,27 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 
 /* The smallest phones (under 360 px): the header keeps the logo and the menu; the hero's own button asks for the pilot. */
 @media (max-width: 359px) { .head-cta { display: none; } }
+
+/* ----- Speed and fit (Dec 21, 2026: "it's very slow and clunky on other computers, and on wide monitors it doesn't fit").
+   The sky behind the page is capped in size (sky.css: 1.75 screens), so wide and 4K screens don't paint a layer many screens tall.
+   html.lite (phones, tablets, modest computers, or a slow first second) keeps the look but drops everything
+   that repaints on each scroll frame: the drifting sky, painting drift, wind streaks, the ink swarm, glass blur. ----- */
+.ground { contain: strict; }
+body { overflow-x: clip; }
+html.lite .band-art img { top: 0; height: 100%; transform: none; will-change: auto; }
+html.lite .fw { transform: none !important; will-change: auto; }
+html.lite .tilt { transform: none !important; will-change: auto; }
+html.lite .streaks, html.lite #swarm { display: none !important; }
+html.lite .site-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(247, 250, 254, 0.97) !important; }
+html.lite .hp-load, html.lite .vs-pick { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.lite .hz-l, html.lite .hz-r { will-change: auto; }
+/* Rooms far down the page skip layout and paint until they come near the screen */
+#faq, #collection, .site-foot { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+/* Wide monitors: the reading column grows with the screen instead of leaving a narrow strip in the middle */
+@media (min-width: 1800px) { :root { --max: 1440px; } }
+@media (min-width: 2400px) { :root { --max: 1640px; } html { font-size: 106.25%; } }
+/* Short laptop screens (browser zoom or scaled displays): the hero keeps its buttons and the lens on screen */
+@media (max-height: 700px) and (min-width: 900px) { .hero h1 { font-size: clamp(40px, 5vw, 72px); } }
 </style>
 </head>
 
@@ -1529,7 +1550,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
       <a href="#evidence">Evidence</a>
       <a href="#team">Team</a>
       <a href="#faq">FAQ</a>
-      <a href="signin.html" class="nav-in">Sign in</a>
+      <a href="signin.html" class="nav-in">Sign up</a>
     </nav>
     <a class="btn btn-led head-cta" href="#pilot">Request a pilot</a>
   </div>
@@ -1541,7 +1562,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 <section data-room="I" data-medium="Ink painting" class="hero" id="top" aria-labelledby="hero-h">
  <div class="hz-stage">
   <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
-  <div class="sky-color" aria-hidden="true"><img src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
+  <div class="sky-color" aria-hidden="true"><img data-src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
   <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
@@ -2101,7 +2122,7 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 // Light mode, for slow computers and very large screens: the heavy extras (the ink swarm, the painting under
 // the pointer, speed lines, drifting layers, the wheel glide, frosted glass) switch off; every section, number
-// and the live model stay. It starts on for few-core or low-memory devices, data saver and screens past about
+// and the live model stay. It starts on for few-core or low-memory devices, touch screens, reduced motion, data saver and screens past about
 // 9 million device pixels or 3.2 million CSS pixels, or once the first scroll runs slowly. ?lite=1 and ?lite=0 force it for testing.
 const root = document.documentElement;
 const isLite = () => root.classList.contains('lite');
@@ -2111,7 +2132,8 @@ const isLite = () => root.classList.contains('lite');
   const pixels = innerWidth * innerHeight * Math.min(3, window.devicePixelRatio || 1) ** 2;
   const goLite = () => { if (!isLite()) { root.classList.add('lite'); root.dataset.lite = 'slow'; window.dispatchEvent(new Event('nevio-lite')); } };
   // Big windows (2560 x 1440 and up, ultrawides) paint millions of pixels a frame, so they start light too.
-  const weak = cores <= 4 || mem <= 4 || saveData;
+  // Phones and tablets (no fine pointer) count as light too: they gain little from the effects and pay for them in battery.
+  const weak = cores <= 4 || mem <= 4 || saveData || !fine.matches || reduce.matches;
   if (q ? q[1] === '1' : (weak || pixels > 9e6 || innerWidth * innerHeight > 3.2e6)) { root.classList.add('lite'); root.dataset.lite = q ? 'forced' : weak ? 'device' : 'size'; }
   else if (!q) {
     // Watch the first second or so of scrolling: if frames take more than about 32 ms, go light.
@@ -2491,6 +2513,8 @@ setTimeout(() => {
   }).catch(() => card.classList.add('up'));
 }, 0);
 
+// The colour print loads only where a mouse can reveal it, after the page has loaded.
+addEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.src = c.dataset.src; }, 400); }, { once: true });
 // ---- the painting under the pointer: its own ink shows through the cobalt print, and loose ink swarms around the pointer ----
 setTimeout(() => {
   const heroEl = $('.hz-stage') || $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
@@ -2594,7 +2618,9 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
 // the lens grows until it fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
 (() => {
   const hero = $('.hero'), stage = $('.hz-stage'), portal = $('#hz-portal'); if (!hero || !stage || !portal) return;
-  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches;
+  // On weak or touch devices light mode keeps the hero still (the window sits below the headline, as on phones);
+  // a big window that is light only for its size keeps the lens.
+  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && (!isLite() || document.documentElement.dataset.lite === 'size');
   const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), map = $('#hz-map');
   const im = new Image(); im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} }; im.src = 'img/specimens/ISIC_5700648.webp';
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -2632,6 +2658,7 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   };
   window.addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frame); }, { passive: true });
   window.addEventListener('resize', setup);
+  window.addEventListener('nevio-lite', setup);
   reduce.addEventListener && reduce.addEventListener('change', setup);
   setup();
   // Keyboard users who tab into the window are taken through the lens to it.
@@ -2889,7 +2916,7 @@ function onScroll() {
   if (pinned.matches) {
     const cp = sceneProgress(caseTrack);
     showStep(Math.min(STEPS.length - 1, Math.floor(cp * STEPS.length)));
-    if (!reduce.matches) {
+    if (!reduce.matches && !isLite()) {
       scope.style.setProperty('--zoom', (1 + cp * 0.16).toFixed(3));
       scope.style.setProperty('--blur', (Math.max(0, 1 - cp * 8) * 5).toFixed(2) + 'px');
     }

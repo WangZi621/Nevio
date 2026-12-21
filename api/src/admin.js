@@ -164,7 +164,7 @@ export function inviteMessage(s, invite) {
     body: `Here's how each clinician at ${s.clinic} gets into the Nevio pilot app:
 
 1. Open https://nevio.systems/signin.html
-2. Under "First time here", enter your work email and this invite code: ${invite}
+2. Under "First time here", enter your work email and this invite code, then press Sign up and open the app: ${invite}
 3. Cloudflare emails you a 6-digit code. Enter it, and the app opens with site code ${s.code} filled in.
 4. Install it (Chrome or Edge: Install in the address bar; iPhone or iPad: Share, then Add to Home Screen).
 5. Start with the practice case. It uses a sample photo and saves nothing.
