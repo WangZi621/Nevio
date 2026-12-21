@@ -47,7 +47,15 @@ async function boot() {
   fillSelect($('#o-diag'), DIAGNOSES, true);
   fillSelect($('#o-biopsy'), BIOPSY, true);
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => {});
+    // updateViaCache 'none': the browser always asks the server for a newer sw.js, never its own HTTP cache.
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('/app/sw.js', { scope: '/app/', updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
+    // When a new version takes over, reload once so its files are in use, unless a case is being entered.
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded || (W && W.dirty && !W.saved)) return;
+      reloaded = true; location.reload();
+    });
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'cached') showReady(); });
   }
   try {

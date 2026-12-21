@@ -4,7 +4,7 @@
 //
 // Change VERSION when any app file changes, so devices pick up the new files. The model cache has its
 // own name and only changes when the model does.
-const VERSION = 'nevio-pilot-2026-12-22b';
+const VERSION = 'nevio-pilot-2026-12-22c';
 const MODEL_CACHE = 'nevio-pilot-model-v3';
 const SESSION_CACHE = 'nevio-pilot-session', SIGNED_IN = '/app/__signed-in', OFFLINE_DAYS = 30;
 const markSignedIn = async () => (await caches.open(SESSION_CACHE)).put(SIGNED_IN, new Response(String(Date.now())));
@@ -18,11 +18,16 @@ const MODEL = ['/assets/model/nevio-research-v3.onnx', '/assets/ort/ort.wasm.min
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    // Each file on its own: one that fails (a dropped connection, a sign-in that expired) is fetched again
+    // later, instead of failing the whole update and leaving the device on the old version.
     const shell = await caches.open(VERSION);
-    await shell.addAll(SHELL.map(u => new Request(u, { cache: 'reload', credentials: 'include' })));
-    await markSignedIn(); // the app's files came through Access, so this device is signed in now
+    let got = 0;
+    await Promise.all(SHELL.map(async u => {
+      try { const res = await fetch(new Request(u, { cache: 'reload', credentials: 'include' })); if (res.ok && res.type === 'basic' && !res.redirected) { await shell.put(u, res); got++; } } catch (e) { /* next time */ }
+    }));
+    if (got === SHELL.length) await markSignedIn(); // every file came through Access, so this device is signed in now
     const model = await caches.open(MODEL_CACHE);
-    for (const u of MODEL) if (!(await model.match(u))) await model.add(new Request(u, { cache: 'reload' }));
+    for (const u of MODEL) { try { if (!(await model.match(u))) await model.add(new Request(u, { cache: 'reload' })); } catch (e) { /* fetched again when the app asks for it */ } }
     await self.skipWaiting();
   })());
 });
@@ -68,12 +73,28 @@ self.addEventListener('fetch', event => {
     })());
     return;
   }
-  // everything else the app uses: cache first, then the network
+  // The model and its runtime (35 MB, named by version): cache first.
+  if (MODEL.includes(url.pathname)) {
+    event.respondWith((async () => {
+      const cached = await caches.match(req, { ignoreSearch: true });
+      if (cached) return cached;
+      const res = await fetch(req);
+      if (res.ok && res.type === 'basic') (await caches.open(MODEL_CACHE)).put(req, res.clone());
+      return res;
+    })());
+    return;
+  }
+  // The app's own small files: the network first, so a device never runs an old version while online;
+  // the cached copy when offline (or when the network takes more than 4 seconds).
   event.respondWith((async () => {
-    const cached = await caches.match(req, { ignoreSearch: true });
-    if (cached) return cached;
-    const res = await fetch(req);
-    if (res.ok && res.type === 'basic' && MODEL.includes(url.pathname)) (await caches.open(MODEL_CACHE)).put(req, res.clone());
-    return res;
+    try {
+      const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 4000))]);
+      if (res.ok && res.type === 'basic' && !res.redirected && SHELL.includes(url.pathname)) (await caches.open(VERSION)).put(url.pathname, res.clone());
+      return res;
+    } catch (e) {
+      const cached = await caches.match(req, { ignoreSearch: true });
+      if (cached) return cached;
+      return fetch(req);
+    }
   })());
 });
