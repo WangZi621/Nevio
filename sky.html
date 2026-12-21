@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-bw6FQPc2ajXgStNgc5x/Bffw0GZfE35x52LxnVmd8BA=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-unUSOiE8TMmZZiSWYQBO1LM9+u2fccAfpo4YHgIsZ0I=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'none'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1365,29 +1365,6 @@ html.js .app.up { opacity: 1; transform: none; }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] .fill { background: var(--urgent); }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] b { color: var(--urgent); }
 
-/* ----- The rooms: a typographic guide, rows that show their work at the pointer ----- */
-.rooms { position: relative; padding: var(--section) 0 calc(var(--section) * 0.7); }
-.rooms-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 24px 64px; align-items: end; margin-bottom: 48px; }
-.rooms-head .lead { margin: 0; }
-.rooms-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(28, 42, 71, 0.22); counter-reset: none; }
-.rooms-list a { position: relative; display: grid; grid-template-columns: 5.5rem minmax(0, 1.3fr) minmax(0, 1fr); align-items: baseline; gap: 16px; padding: 18px 4px 16px; border-bottom: 1px solid rgba(28, 42, 71, 0.22); color: var(--ink); text-decoration: none; isolation: isolate; }
-.rooms-list a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, 0.72); transform: scaleY(0); transform-origin: 50% 100%; transition: transform 500ms var(--ease); }
-.rn { font-size: 15px; color: var(--cobalt); font-variant-numeric: lining-nums; }
-.rt { font-size: clamp(26px, 3.4vw, 52px); line-height: 1; letter-spacing: -0.04em; transition: transform 500ms var(--ease), color 300ms var(--ease); }
-.rm { font-size: 14px; color: var(--ink-2); text-align: right; }
-.rm b { display: block; font-weight: 500; color: var(--ink); }
-@media (hover: hover) {
-  .rooms-list a:hover::before, .rooms-list a:focus-visible::before { transform: scaleY(1); }
-  .rooms-list a:hover .rt, .rooms-list a:focus-visible .rt { transform: translateX(14px); color: var(--cobalt-deep); }
-  .rooms-list:hover a:not(:hover) .rt { color: rgba(28, 42, 71, 0.55); }
-}
-.rooms-peek { position: fixed; z-index: 30; left: 0; top: 0; width: 300px; aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translate(var(--px, -999px), var(--py, -999px)) translate(-50%, -50%) scale(0.85) rotate(var(--rot, 0deg)); transition: opacity 300ms var(--ease), transform 500ms var(--ease); background: #FFFFFF; box-shadow: 0 0 0 1px rgba(28, 42, 71, 0.12), 0 30px 60px -24px rgba(20, 40, 90, 0.55); padding: 8px; }
-.rooms-peek img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.rooms-peek.on { opacity: 1; transform: translate(var(--px), var(--py)) translate(-50%, -50%) scale(1) rotate(var(--rot, 0deg)); }
-.rooms-peek.duo img { filter: url(#duo-day); }
-@media (max-width: 760px) { .rooms-head { grid-template-columns: minmax(0, 1fr); } .rooms-list a { grid-template-columns: 3rem minmax(0, 1fr); } .rm { grid-column: 2; text-align: left; } }
-@media (hover: none) { .rooms-peek { display: none; } }
-
 /* ----- The night room: layer by layer, in deep cobalt ink, with the Iznik tiles glowing ----- */
 .inside { background: linear-gradient(180deg, rgba(14, 27, 61, 0) 0, #0E1B3D 180px, #0E1B3D calc(100% - 180px), rgba(14, 27, 61, 0) 100%);
   --ink: #EEF3FC; --ink-2: #C9D5EC; --ink-3: #A9B9DC; --text: #EEF3FC; --text-2: #C9D5EC; --muted: #A9B9DC; --line: rgba(238, 243, 252, 0.14); --line-2: rgba(238, 243, 252, 0.26); color: var(--ink); }
@@ -1442,6 +1419,36 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
   .fw-k-obj .fw-frame { padding: 0; }
   .fw-label { position: static; opacity: 1; transform: none; margin-top: 10px; font-size: 12px; }
 }
+
+/* ----- Revision 10: the portal. Scroll through the lens into the demo (wide screens; .hz-on is set by the script) ----- */
+.hz-hint, .hz-ring, .hz-disc { display: none; }
+.hero.hz-on { height: 280vh; padding: 0; min-height: 0; }
+.hz-on .hz-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.hz-on .sky img, .hz-on .sky-color img { transform: scale(calc(1 + var(--a, 0) * 0.35)); transform-origin: 50% var(--cy, 64%); }
+.hz-on .hero-head { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--head) + clamp(24px, 6vh, 72px)); }
+.hz-on .hero h1, .hero.hz-on h1 { font-size: clamp(56px, 7.4vw, 128px); }
+.hz-on .hz-l, .hz-on .hz-r { display: inline-block; will-change: transform; }
+.hz-on .hz-l { transform: translateX(calc(var(--a, 0) * -55vw)); }
+.hz-on .hz-r { transform: translateX(calc(var(--a, 0) * 55vw)); }
+.hz-on .hero-head .hero-sub, .hz-on .hero-head .actions { opacity: calc(1 - var(--a, 0) * 2.4); }
+.hz-on .hero-speed { top: var(--cy, 64vh); }
+.hz-on .hz-portal { position: absolute; inset: 0; z-index: 3; clip-path: circle(var(--cr, 120px) at 50% var(--cy, 64%)); }
+.hz-on .hz-inside { position: absolute; inset: 0; display: grid; place-items: center; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
+.hz-on .hz-inside::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--cy, 64%), rgba(14, 27, 61, 0.35), rgba(14, 27, 61, 0.92) 70%); }
+.hz-on .hz-disc { display: block; position: absolute; z-index: 1; left: 50%; top: var(--cy, 64%); width: min(64vmin, 620px); aspect-ratio: 1; transform: translate(-50%, -50%) scale(var(--ds, 1)); opacity: var(--do, 1); border-radius: 50%; overflow: hidden; background: #F4F8FE; }
+.hz-on .hz-disc canvas { width: 100%; height: 100%; display: block; filter: contrast(1.3) saturate(1.2); }
+.hz-on .hz-ring { display: block; position: absolute; z-index: 4; left: 50%; top: var(--cy, 64%); width: calc(var(--cr, 120px) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: calc(1 - var(--a, 0) * 1.6);
+  box-shadow: 0 0 0 9px #FFFFFF, 0 0 0 10.5px var(--cobalt), 0 0 0 15px #FFFFFF, 0 0 0 16px var(--cobalt), 0 30px 60px -20px rgba(20, 40, 90, 0.5); }
+.hz-on .hero-stage { position: relative; z-index: 2; margin: 0; width: 100%; opacity: var(--wo, 0); transform: translateY(calc((1 - var(--wo, 0)) * 70px)) scale(var(--fit, 1)); transform-origin: 50% 50%; }
+.hz-on .app { opacity: 1 !important; transform: none !important; }
+.hz-on .hz-hint { display: block; position: absolute; z-index: 2; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-size: 13px; color: var(--ink); opacity: calc(1 - var(--a, 0) * 4); }
+.hz-on .hz-hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(var(--ink), transparent); }
+.hz-on .hero-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 26px; margin: 0; opacity: calc(1 - var(--a, 0) * 3); }
+.hz-on .hero-foot p:first-child { visibility: hidden; }
+.hz-on .hz-hint { left: max(var(--side), calc((100vw - var(--max)) / 2)); right: auto; text-align: left; }
+.hz-on .hz-hint::after { margin: 10px 0 0; }
+@media (max-width: 1100px) { .app-lens .app-scope { width: 150px; flex: none; } }
+@media (max-width: 720px) { .app-lens .app-scope { width: 112px; } }
 </style>
 </head>
 
@@ -1486,18 +1493,23 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 <main id="main">
 
 <section data-room="I" data-medium="Ink painting" class="hero" id="top" aria-labelledby="hero-h">
+ <div class="hz-stage">
   <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
   <div class="sky-color" aria-hidden="true"><img src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
   <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
-    <h1 id="hero-h">Which lesion can’t wait?</h1>
+    <h1 id="hero-h"><span class="hz-l">Which lesion</span> <span class="hz-r">can’t wait?</span></h1>
     <p class="hero-sub">Nevio scores a skin lesion photo with the patient’s details and suggests how soon to refer. The clinician decides.</p>
     <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
       </div>
   </div>
+  <div class="hz-ring" aria-hidden="true"></div>
+  <div class="hz-portal" id="hz-portal">
+   <div class="hz-inside">
+    <div class="hz-disc" aria-hidden="true"><canvas id="hz-map" width="640" height="640"></canvas></div>
   <div class="wrap hero-stage">
     <figure class="app" id="hero-card" data-mode="details" data-tone="urgent">
       <div class="app-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-title"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Nevio</span><span class="app-case" id="hp-case">Sample ISIC_5700648</span></div>
@@ -1529,7 +1541,11 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
       <figcaption>Real layer outputs and scores of the research model in our live demo, on eight biopsy-confirmed samples, with the patient’s details left blank and then added. Pick a sample, then switch.</figcaption>
     </figure>
   </div>
+   </div>
+  </div>
+  <p class="hz-hint" aria-hidden="true">Scroll to look closer</p>
   <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I · Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; under the pointer it shows its own ink. Cleveland Museum of Art.</p></div>
+ </div>
 </section>
 
 <section class="recog" aria-label="Awards, funding and presentations">
@@ -1541,14 +1557,6 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
       <ul class="recog-list" aria-hidden="true"><li class="k">Awards and funding from</li><li>Thermo Fisher Scientific</li><li>Johnson &amp; Johnson</li><li>Merck</li><li class="k">Presented at</li><li class="logo"><img src="img/logos/ieee-healthcom.webp" width="480" height="98" alt=""></li></ul>
     </div>
   </div>
-</section>
-
-<section class="rooms" id="rooms" aria-labelledby="rooms-h">
-  <div class="wrap">
-    <div class="rooms-head"><h2 class="h2" id="rooms-h">Thirteen rooms, one walk through the model</h2><p class="lead">Each part of this page hangs a different tradition of blue beside a different part of Nevio. Point at a room to see its work; pick one to go there.</p></div>
-    <ol class="rooms-list"><li><a href="#top" data-peek="img/art/shen-clouds.webp"><span class="rn">I</span><span class="rt">The question</span><span class="rm"><b>Ink painting</b> Shen Zhou, China, after 1490</span></a></li><li><a href="#specimens" data-peek="img/art/atkins-fern.webp"><span class="rn">II</span><span class="rt">Three categories</span><span class="rm"><b>Cyanotype</b> Anna Atkins, England, 1852 to 1854</span></a></li><li><a href="#case" data-peek="img/specimens/ISIC_5700648.webp"><span class="rn">III</span><span class="rt">One case, step by step</span><span class="rm"><b>Dermoscopy</b> ISIC Archive, MSK</span></a></li><li><a href="#sites" data-peek="img/sky/ursa-major.webp"><span class="rn">IV</span><span class="rt">Where on the body</span><span class="rm"><b>Star atlas</b> Urania's Mirror, London, 1824</span></a></li><li><a href="#patient-network" data-peek="img/art/hygieia.webp"><span class="rn">V</span><span class="rt">A second network</span><span class="rm"><b>Jasperware</b> Wedgwood, England, late 1700s</span></a></li><li><a href="#how" data-peek="img/art/hiroshige-rain.webp"><span class="rn">VI</span><span class="rt">A normal visit</span><span class="rm"><b>Woodblock print</b> Utagawa Hiroshige, Japan, 1830s</span></a></li><li><a href="#privacy" data-peek="img/sky/hooke.webp"><span class="rn">VII</span><span class="rt">Photos never leave</span><span class="rm"><b>Engraving</b> Robert Hooke, London, 1665</span></a></li><li><a href="#evidence" data-peek="img/art/tiepolo-cupids.webp"><span class="rn">VIII</span><span class="rt">The evidence</span><span class="rm"><b>Italian prints and drawings</b> Domenico Tiepolo, Venice, 1757</span></a></li><li><a href="#inside" data-peek="img/art/iznik-tiles.webp"><span class="rn">IX</span><span class="rt">Layer by layer, at night</span><span class="rm"><b>Iznik tile</b> Ottoman Turkey, 1600s</span></a></li><li><a href="#team" data-peek="img/art/marville-sky.webp"><span class="rn">X</span><span class="rt">Who is building it</span><span class="rm"><b>Photograph</b> Charles Marville, Paris, 1856</span></a></li><li><a href="#runs" data-peek="img/art/boudin-sky.webp"><span class="rn">XI</span><span class="rt">How a pilot runs</span><span class="rm"><b>Oil painting</b> Eugène Boudin, France, 1860</span></a></li><li><a href="#pilot" data-peek="img/sky/hevelius-sky.webp"><span class="rn">XII</span><span class="rt">Request a pilot</span><span class="rm"><b>Book engraving</b> Johannes Hevelius, Danzig, 1647</span></a></li><li><a href="#faq" data-peek="img/art/immortals-plate.webp"><span class="rn">XIII</span><span class="rt">Questions</span><span class="rm"><b>Porcelain</b> Jingdezhen kilns, China, 1720s</span></a></li></ol>
-  </div>
-  <div class="rooms-peek" id="rooms-peek" aria-hidden="true"><img alt=""></div>
 </section>
 
 <section data-room="II" data-medium="Cyanotype" class="specimens" id="specimens" aria-labelledby="spec-h">
@@ -2353,13 +2361,14 @@ setTimeout(() => {
       if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
       show(cur, 'photo', 'instant'); setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1500);
     };
-    if (document.documentElement.classList.contains('entered')) start(); else window.addEventListener('nevio-entered', start, { once: true });
+    const go = () => { if ($('.hero').classList.contains('hz-on')) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start(); };
+    if (document.documentElement.classList.contains('entered')) go(); else window.addEventListener('nevio-entered', go, { once: true });
   }).catch(() => card.classList.add('up'));
 }, 0);
 
 // ---- the painting under the pointer: its own ink shows through the cobalt print, and loose ink swarms around the pointer ----
 setTimeout(() => {
-  const heroEl = $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
+  const heroEl = $('.hz-stage') || $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
   if (!fine.matches) return;
   // Where the pointer rests, the print develops into the painting itself.
   heroEl.addEventListener('pointermove', e => { const r = heroEl.getBoundingClientRect(); heroEl.style.setProperty('--mx', (e.clientX - r.left) + 'px'); heroEl.style.setProperty('--my', (e.clientY - r.top) + 'px'); heroEl.classList.add('lit'); }, { passive: true });
@@ -2436,22 +2445,6 @@ setTimeout(() => {
   });
 })();
 
-// ---- the rooms guide: each row shows its work at the pointer, tilted a little as if hung by hand ----
-(() => {
-  const peek = $('#rooms-peek'); if (!peek || !fine.matches) return;
-  const img = peek.querySelector('img'); let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, on = false;
-  const loop = () => { cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; peek.style.setProperty('--px', cx.toFixed(1) + 'px'); peek.style.setProperty('--py', cy.toFixed(1) + 'px'); raf = (on || Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5) ? requestAnimationFrame(loop) : 0; };
-  $$('.rooms-list a').forEach((a, i) => {
-    a.addEventListener('pointerenter', e => {
-      const src = a.dataset.peek; img.src = src; peek.classList.toggle('duo', /specimens|img\/sky\//.test(src));
-      if (!on) { cx = tx = e.clientX + 170; cy = ty = e.clientY; }
-      on = true; peek.style.setProperty('--rot', (i % 2 ? 2.5 : -2.5) + 'deg'); peek.classList.add('on'); if (!raf) raf = requestAnimationFrame(loop);
-    });
-    a.addEventListener('pointermove', e => { tx = e.clientX + 170; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
-    a.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
-  });
-})();
-
 // ---- the collection: the works are hung once when the wall comes into view, then drift at their own pace as you scroll ----
 (() => {
   const wall = $('.salon-wall'); if (!wall) return;
@@ -2462,6 +2455,46 @@ setTimeout(() => {
   const move = () => { tick = false; const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2); works.forEach(w => w.style.setProperty('--sy', (c * parseFloat(w.dataset.s)).toFixed(1))); };
   window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
   move();
+})();
+
+
+// ---- the portal: scrolling the first screen goes through the lens. The headline parts, the painting comes closer,
+// the lens grows until it fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
+(() => {
+  const hero = $('.hero'), stage = $('.hz-stage'), portal = $('#hz-portal'); if (!hero || !stage || !portal) return;
+  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches;
+  const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), map = $('#hz-map');
+  const im = new Image(); im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} }; im.src = 'img/specimens/ISIC_5700648.webp';
+  const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  let on = false, raf = 0, fit = 1;
+  const setup = () => {
+    const want = wideEnough(); if (want !== on) { on = want; hero.classList.toggle('hz-on', on); }
+    if (!on) { portal.inert = false; ['--cr', '--a', '--wo', '--do', '--ds'].forEach(k => hero.style.removeProperty(k)); return; }
+    win.style.transform = 'none'; const h = win.offsetHeight; win.style.transform = '';
+    fit = Math.min(1, (innerHeight - 96) / Math.max(1, h)); hero.style.setProperty('--fit', fit.toFixed(3));
+    // The lens sits under the headline and its buttons, never over them.
+    const r0 = Math.min(innerWidth * 0.09, 132), hb = $('.hz-on .hero-head').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+    hero.style.setProperty('--cy', Math.round(Math.min(innerHeight - r0 - 64, Math.max(innerHeight * 0.6, hb + r0 + 40))) + 'px');
+    frame();
+  };
+  const frame = () => {
+    raf = 0; if (!on) return;
+    const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight), p = cl(-r.top / span, 0, 1);
+    const a = ease(cl(p / 0.55, 0, 1)), r0 = Math.min(innerWidth * 0.09, 132), R = Math.hypot(innerWidth, innerHeight) * 0.75;
+    hero.style.setProperty('--cr', (r0 + (R - r0) * a).toFixed(1) + 'px');
+    hero.style.setProperty('--a', a.toFixed(4));
+    hero.style.setProperty('--do', (1 - cl((p - 0.3) / 0.16, 0, 1)).toFixed(3));
+    hero.style.setProperty('--ds', (1 + a * 1.1).toFixed(3));
+    hero.style.setProperty('--wo', cl((p - 0.42) / 0.2, 0, 1).toFixed(3));
+    const open = a > 0.92; portal.inert = !open;
+    if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
+  };
+  window.addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frame); }, { passive: true });
+  window.addEventListener('resize', setup);
+  reduce.addEventListener && reduce.addEventListener('change', setup);
+  setup();
+  // Keyboard users who tab into the window are taken through the lens to it.
+  win.addEventListener('focusin', () => { if (on && !window.__hzOpen) { const top = hero.getBoundingClientRect().top + scrollY; scrollTo(0, top + (hero.offsetHeight - innerHeight) * 0.7); } });
 })();
 // ---- intro, once a visit: a scan line sweeps across and acquires the mark, which flies to the header ----
 const intro = $('#intro'), brandMark = $('.site-head .brand svg'), brandWord = $('.site-head .brand span');

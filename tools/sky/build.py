@@ -53,15 +53,20 @@ h1 = '<h1 id="hero-h">Look closer</h1>'
 sub = '<p class="hero-sub">Nevio scores a skin lesion photo with the patient\'s details and suggests how soon to refer. The clinician decides.</p>'
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
+ <div class="hz-stage">
   <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
   <div class="sky-color" aria-hidden="true"><img src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
   <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
-    <h1 id="hero-h">Which lesion can\u2019t wait?</h1>
+    <h1 id="hero-h"><span class="hz-l">Which lesion</span> <span class="hz-r">can\u2019t wait?</span></h1>
     <p class="hero-sub">Nevio scores a skin lesion photo with the patient\u2019s details and suggests how soon to refer. The clinician decides.</p>
     {acts}
   </div>
+  <div class="hz-ring" aria-hidden="true"></div>
+  <div class="hz-portal" id="hz-portal">
+   <div class="hz-inside">
+    <div class="hz-disc" aria-hidden="true"><canvas id="hz-map" width="640" height="640"></canvas></div>
   <div class="wrap hero-stage">
     <figure class="app" id="hero-card" data-mode="details" data-tone="urgent">
       <div class="app-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-title"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Nevio</span><span class="app-case" id="hp-case">Sample ISIC_5700648</span></div>
@@ -93,7 +98,11 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
       <figcaption>Real layer outputs and scores of the research model in our live demo, on eight biopsy-confirmed samples, with the patient\u2019s details left blank and then added. Pick a sample, then switch.</figcaption>
     </figure>
   </div>
+   </div>
+  </div>
+  <p class="hz-hint" aria-hidden="true">Scroll to look closer</p>
   <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; under the pointer it shows its own ink. Cleveland Museum of Art.</p></div>
+ </div>
 </section>'''
 s = s[:i] + HERO + s[j:]
 
@@ -163,32 +172,6 @@ rep('<main id="main">', '<p class="room-sign" id="room-sign" aria-hidden="true">
 # ---------- the case: its readout is a mounted card, from the steps to the verdict ----------
 i = s.index('<div class="inputs"'); s = s[:i] + '<div class="case-card">\n          ' + s[i:]
 i = s.index('<div class="verdict"'); j = s.index('</div>', i) + len('</div>'); s = s[:j] + '\n          </div>' + s[j:]
-
-# ---------- the rooms: a typographic guide to the walk, each row showing its work at the pointer ----------
-ROOMS = [('I', '#top', 'The question', 'Ink painting', 'Shen Zhou, China, after 1490', 'img/art/shen-clouds.webp'),
-         ('II', '#specimens', 'Three categories', 'Cyanotype', 'Anna Atkins, England, 1852 to 1854', 'img/art/atkins-fern.webp'),
-         ('III', '#case', 'One case, step by step', 'Dermoscopy', 'ISIC Archive, MSK', 'img/specimens/ISIC_5700648.webp'),
-         ('IV', '#sites', 'Where on the body', 'Star atlas', "Urania's Mirror, London, 1824", 'img/sky/ursa-major.webp'),
-         ('V', '#patient-network', 'A second network', 'Jasperware', 'Wedgwood, England, late 1700s', 'img/art/hygieia.webp'),
-         ('VI', '#how', 'A normal visit', 'Woodblock print', 'Utagawa Hiroshige, Japan, 1830s', 'img/art/hiroshige-rain.webp'),
-         ('VII', '#privacy', 'Photos never leave', 'Engraving', 'Robert Hooke, London, 1665', 'img/sky/hooke.webp'),
-         ('VIII', '#evidence', 'The evidence', 'Italian prints and drawings', 'Domenico Tiepolo, Venice, 1757', 'img/art/tiepolo-cupids.webp'),
-         ('IX', '#inside', 'Layer by layer, at night', 'Iznik tile', 'Ottoman Turkey, 1600s', 'img/art/iznik-tiles.webp'),
-         ('X', '#team', 'Who is building it', 'Photograph', 'Charles Marville, Paris, 1856', 'img/art/marville-sky.webp'),
-         ('XI', '#runs', 'How a pilot runs', 'Oil painting', 'Eug\u00e8ne Boudin, France, 1860', 'img/art/boudin-sky.webp'),
-         ('XII', '#pilot', 'Request a pilot', 'Book engraving', 'Johannes Hevelius, Danzig, 1647', 'img/sky/hevelius-sky.webp'),
-         ('XIII', '#faq', 'Questions', 'Porcelain', 'Jingdezhen kilns, China, 1720s', 'img/art/immortals-plate.webp')]
-ROWS = ''.join(f'<li><a href="{a}" data-peek="{img}"><span class="rn">{n}</span><span class="rt">{title}</span><span class="rm"><b>{med}</b> {who}</span></a></li>' for n, a, title, med, who, img in ROOMS)
-i = s.index('<section class="recog"'); j = s.index('</section>', i) + len('</section>')
-s = s[:j] + f'''
-
-<section class="rooms" id="rooms" aria-labelledby="rooms-h">
-  <div class="wrap">
-    <div class="rooms-head"><h2 class="h2" id="rooms-h">Thirteen rooms, one walk through the model</h2><p class="lead">Each part of this page hangs a different tradition of blue beside a different part of Nevio. Point at a room to see its work; pick one to go there.</p></div>
-    <ol class="rooms-list">{ROWS}</ol>
-  </div>
-  <div class="rooms-peek" id="rooms-peek" aria-hidden="true"><img alt=""></div>
-</section>''' + s[j:]
 
 # ---------- the collection: every work on the page, hung salon style on one cobalt wall before the footer ----------
 WORKS = [  # (room anchor, numeral, file, kind, cols, rows, title, maker)

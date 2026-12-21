@@ -1,4 +1,4 @@
-# Nevio design system v3: "Open sky" (revision 9, Dec 20, 2026)
+# Nevio design system v3: "Open sky" (revision 10, Dec 21, 2026)
 
 Jason, Dec 20, 2026: make Nevio look cultured and artistic (Nous Research's clouds and classical art as the reference), lighter ("things are too dark"), with no orange, and as a complete design system rather than a color change. This file is that system. It is built into `sky.html` by `python3 tools/sky/build.py`; `index.html` stays live until Jason says to switch.
 
@@ -75,13 +75,19 @@ Sources are the Cleveland Museum of Art and the Art Institute of Chicago open ac
 - **Hero lens:** a white-rimmed circle with a tick ring and focus lines. It rests where the layout puts it (`.lens-spot`), follows a mouse or pen over the right of the hero with a short glide, returns when the pointer leaves, and opens a little wider as the hero scrolls away. Through it, the ceiling painted beneath the sky. On touch and under reduced motion it stays at rest. The headline sits on the painting's calm left side at up to 108 px.
 - **Footer:** the page's sky deepens to a pale blue, with the wordmark set in white stars.
 
-## Revision 9: the demo in the hero, the painting under the pointer, a rooms guide and a night room
+## Revision 10: through the lens, and the collection
+
+Jason, Dec 21, 2026: the "Thirteen rooms" guide made no sense and is gone; the hero needed a Godly-grade first screen.
+
+- **The portal** (wide screens, 900 x 620 and up): the hero is pinned for 280vh. At rest it is Shen Zhou's painting, the headline, one sentence, two buttons, and a small porcelain-rimmed lens under them showing the model's cobalt map of the case. Scrolling parts the headline (its two halves slide out to either side), brings the painting closer, and grows the lens until it fills the screen; inside is the night room's deep cobalt with the Iznik tiles, and the patient network demo window rises into it and starts playing. The lens sits under the measured bottom of the buttons. Keyboard focus in the window scrolls through the lens to it; the window is inert until the lens is open. On phones, small windows and under reduced motion there is no pin: the window sits under the headline as in revision 9.
+- **The collection** (before the footer): every work on the page, fourteen in all, hung salon style on a cobalt wall in frames fitted to each picture (objects hang without mounts). Each swings into place the first time the wall is seen, drifts at its own pace on scroll, straightens and shows its label under the pointer, and links to its room. Two-column masonry on phones.
+
+## Revision 9: the demo in the hero, the painting under the pointer, and a night room
 
 Jason, Dec 20, 2026: more art, culture and animation in the hero; bring back the demo with the patient data added or not, the numbers and the layers switching; the pointer effect where color changes; a swarm; look at everything in Godly, Minimal Gallery and On Display; dark themes are fine.
 
 - **Hero window = the patient network demo, small:** eight biopsy-confirmed samples shown as the model's maps (never photos), a Photo only / With patient details switch, and the research model's real layer outputs (`assets/patient-network.json`: image network, the patient network's three layers, the three combining layers) sweeping in layer by layer with a counter, then the scores counting and the seal changing (scores and suggestions from `SPECIMENS`). Plays once on arrival for the case; pick any sample.
 - **The painting answers the pointer:** under the pointer, a soft circle shows the painting's own ink (`shen-clouds-color.webp`) through the cobalt print, as the specimens do. Loose ink lifts off the painting into a swirl around the pointer and settles back when it stops (canvas `#swarm`, particles seeded on the painting's dark pixels; nothing moves without the pointer; off on touch and under reduced motion).
-- **Thirteen rooms guide** (after the awards strip; from On Display's and Minimal Gallery's typographic hover lists): one large row per room, number, topic, medium and artist; pointing at a row floats its work beside the pointer on a white mount, tilted a little; the other rows fade; each row links to its section.
 - **The night room** (from the galleries' dark sections): "What the model sees, layer by layer" sits on deep cobalt ink `#0E1B3D` with the Iznik tiles glowing in it (`wall-iznik-night.webp`), the feature maps shown as light on dark, text in pale ink.
 
 ## Revision 8: the gallery hero

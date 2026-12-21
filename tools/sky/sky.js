@@ -241,13 +241,14 @@ setTimeout(() => {
       if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
       show(cur, 'photo', 'instant'); setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1500);
     };
-    if (document.documentElement.classList.contains('entered')) start(); else window.addEventListener('nevio-entered', start, { once: true });
+    const go = () => { if ($('.hero').classList.contains('hz-on')) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start(); };
+    if (document.documentElement.classList.contains('entered')) go(); else window.addEventListener('nevio-entered', go, { once: true });
   }).catch(() => card.classList.add('up'));
 }, 0);
 
 // ---- the painting under the pointer: its own ink shows through the cobalt print, and loose ink swarms around the pointer ----
 setTimeout(() => {
-  const heroEl = $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
+  const heroEl = $('.hz-stage') || $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
   if (!fine.matches) return;
   // Where the pointer rests, the print develops into the painting itself.
   heroEl.addEventListener('pointermove', e => { const r = heroEl.getBoundingClientRect(); heroEl.style.setProperty('--mx', (e.clientX - r.left) + 'px'); heroEl.style.setProperty('--my', (e.clientY - r.top) + 'px'); heroEl.classList.add('lit'); }, { passive: true });
@@ -324,22 +325,6 @@ setTimeout(() => {
   });
 })();
 
-// ---- the rooms guide: each row shows its work at the pointer, tilted a little as if hung by hand ----
-(() => {
-  const peek = $('#rooms-peek'); if (!peek || !fine.matches) return;
-  const img = peek.querySelector('img'); let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, on = false;
-  const loop = () => { cx += (tx - cx) * 0.18; cy += (ty - cy) * 0.18; peek.style.setProperty('--px', cx.toFixed(1) + 'px'); peek.style.setProperty('--py', cy.toFixed(1) + 'px'); raf = (on || Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5) ? requestAnimationFrame(loop) : 0; };
-  $$('.rooms-list a').forEach((a, i) => {
-    a.addEventListener('pointerenter', e => {
-      const src = a.dataset.peek; img.src = src; peek.classList.toggle('duo', /specimens|img\/sky\//.test(src));
-      if (!on) { cx = tx = e.clientX + 170; cy = ty = e.clientY; }
-      on = true; peek.style.setProperty('--rot', (i % 2 ? 2.5 : -2.5) + 'deg'); peek.classList.add('on'); if (!raf) raf = requestAnimationFrame(loop);
-    });
-    a.addEventListener('pointermove', e => { tx = e.clientX + 170; ty = e.clientY; if (!raf) raf = requestAnimationFrame(loop); });
-    a.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
-  });
-})();
-
 // ---- the collection: the works are hung once when the wall comes into view, then drift at their own pace as you scroll ----
 (() => {
   const wall = $('.salon-wall'); if (!wall) return;
@@ -350,4 +335,44 @@ setTimeout(() => {
   const move = () => { tick = false; const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2); works.forEach(w => w.style.setProperty('--sy', (c * parseFloat(w.dataset.s)).toFixed(1))); };
   window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
   move();
+})();
+
+
+// ---- the portal: scrolling the first screen goes through the lens. The headline parts, the painting comes closer,
+// the lens grows until it fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
+(() => {
+  const hero = $('.hero'), stage = $('.hz-stage'), portal = $('#hz-portal'); if (!hero || !stage || !portal) return;
+  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches;
+  const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), map = $('#hz-map');
+  const im = new Image(); im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} }; im.src = 'img/specimens/ISIC_5700648.webp';
+  const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  let on = false, raf = 0, fit = 1;
+  const setup = () => {
+    const want = wideEnough(); if (want !== on) { on = want; hero.classList.toggle('hz-on', on); }
+    if (!on) { portal.inert = false; ['--cr', '--a', '--wo', '--do', '--ds'].forEach(k => hero.style.removeProperty(k)); return; }
+    win.style.transform = 'none'; const h = win.offsetHeight; win.style.transform = '';
+    fit = Math.min(1, (innerHeight - 96) / Math.max(1, h)); hero.style.setProperty('--fit', fit.toFixed(3));
+    // The lens sits under the headline and its buttons, never over them.
+    const r0 = Math.min(innerWidth * 0.09, 132), hb = $('.hz-on .hero-head').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
+    hero.style.setProperty('--cy', Math.round(Math.min(innerHeight - r0 - 64, Math.max(innerHeight * 0.6, hb + r0 + 40))) + 'px');
+    frame();
+  };
+  const frame = () => {
+    raf = 0; if (!on) return;
+    const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight), p = cl(-r.top / span, 0, 1);
+    const a = ease(cl(p / 0.55, 0, 1)), r0 = Math.min(innerWidth * 0.09, 132), R = Math.hypot(innerWidth, innerHeight) * 0.75;
+    hero.style.setProperty('--cr', (r0 + (R - r0) * a).toFixed(1) + 'px');
+    hero.style.setProperty('--a', a.toFixed(4));
+    hero.style.setProperty('--do', (1 - cl((p - 0.3) / 0.16, 0, 1)).toFixed(3));
+    hero.style.setProperty('--ds', (1 + a * 1.1).toFixed(3));
+    hero.style.setProperty('--wo', cl((p - 0.42) / 0.2, 0, 1).toFixed(3));
+    const open = a > 0.92; portal.inert = !open;
+    if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
+  };
+  window.addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frame); }, { passive: true });
+  window.addEventListener('resize', setup);
+  reduce.addEventListener && reduce.addEventListener('change', setup);
+  setup();
+  // Keyboard users who tab into the window are taken through the lens to it.
+  win.addEventListener('focusin', () => { if (on && !window.__hzOpen) { const top = hero.getBoundingClientRect().top + scrollY; scrollTo(0, top + (hero.offsetHeight - innerHeight) * 0.7); } });
 })();
