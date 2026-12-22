@@ -10,10 +10,12 @@ html.lite .fw { transform: none !important; will-change: auto; }
 html.lite .tilt { transform: none !important; will-change: auto; }
 html.lite .streaks, html.lite #swarm { display: none !important; }
 html.lite .site-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(247, 250, 254, 0.97) !important; }
-html.lite .hp-load, html.lite .vs-pick { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.lite .hp-load { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.lite .hz-l, html.lite .hz-r { will-change: auto; }
 /* Rooms far down the page skip layout and paint until they come near the screen */
 #faq, #collection, .site-foot { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+/* The moving award strip stops drawing once it is off screen. */
+.recog { content-visibility: auto; contain-intrinsic-size: auto 99px; }
 /* Wide monitors: the reading column grows with the screen instead of leaving a narrow strip in the middle */
 @media (min-width: 1800px) { :root { --max: 1440px; } }
 @media (min-width: 2400px) { :root { --max: 1640px; } html { font-size: 106.25%; } }

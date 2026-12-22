@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-NY4Pdm17a2KNLKL0JyrAfBqdcj2D+YmDxXMWQb7Y1Z4=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-hbf16IagynZ8bK9R0gsq1T8Grluij1c3MQOH5eGQDWc=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -779,16 +779,27 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 }
 
 /* Evidence: Nevio against the published AIs and dermatologists, one comparison at a time */
-.vs { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: "pick stage" "limits stage"; gap: 32px clamp(32px, 4vw, 64px); align-items: start; margin-top: 64px; }
-.vs-pick { grid-area: pick; display: grid; border-top: 1px solid var(--line-2); }
-.vs-pick button { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; width: 100%; padding: 16px 14px 16px 18px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text-2); text-align: left; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
-.vs-pick button::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: var(--accent-text); transform: scaleY(0); transition: transform 300ms var(--ease); }
-.vs-pick button[aria-pressed="true"] { color: var(--text); background: rgba(127, 140, 137, 0.08); }
-.vs-pick button[aria-pressed="true"]::before { transform: none; }
-@media (hover: hover) { .vs-pick button:hover { color: var(--text); } }
-.vs-pick .n { font-weight: 500; font-size: 18px; letter-spacing: -0.01em; }
-.vs-pick small { grid-column: 1; font-size: 13px; color: var(--muted); }
-.vs-pick b { grid-column: 2; grid-row: 1 / span 2; font-weight: 500; font-size: 16px; color: var(--accent-text); white-space: nowrap; }
+.vs { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-areas: "board board" "stage limits"; gap: 32px clamp(24px, 3vw, 48px); align-items: start; margin-top: 56px; }
+.vs-board { grid-area: board; padding: clamp(14px, 2vw, 28px); border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
+.vs-table { width: 100%; border-collapse: collapse; text-align: left; }
+.vs-table thead th { padding: 0 16px 12px; font-weight: 500; font-size: 15px; color: var(--muted); border-bottom: 1px solid var(--line-2); }
+.vs-table .vs-them-col, .vs-table .vs-us-col { width: 16%; text-align: center; white-space: nowrap; }
+.vs-table .vs-test-col { width: 25%; }
+.vs-table thead th.vs-us-col { font-size: 20px; color: var(--ground); background: var(--accent-text); border-radius: 8px 8px 0 0; padding-top: 12px; }
+.vs-table tbody th, .vs-table tbody td { border-bottom: 1px solid var(--line); vertical-align: middle; font-weight: 400; }
+.vs-table tbody tr { cursor: pointer; transition: background-color 160ms ease; }
+.vs-table tbody tr:last-child td.vs-us-col { border-radius: 0 0 8px 8px; }
+@media (hover: hover) { .vs-table tbody tr:hover { background: rgba(127, 140, 137, 0.09); } }
+.vs-table tbody tr.is-on { background: rgba(127, 140, 137, 0.15); }
+.vs-table tbody th button { display: grid; gap: 3px; width: 100%; padding: 15px 16px; border: 0; border-left: 4px solid transparent; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.vs-table tr.is-on th button { border-left-color: var(--accent-text); }
+.vs-table th .n { font-weight: 500; font-size: 19px; letter-spacing: -0.012em; }
+.vs-table small { display: block; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.vs-table td.vs-them-col { font-size: clamp(22px, 2.2vw, 30px); letter-spacing: -0.02em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vs-table td.vs-us-col { font-weight: 500; font-size: clamp(30px, 3.4vw, 46px); letter-spacing: -0.035em; color: var(--ground); background: var(--accent-text); font-variant-numeric: tabular-nums; }
+.vs-table tbody td.vs-us-col { border-bottom-color: rgba(255, 255, 255, 0.28); }
+.vs-table td.vs-test-col { padding: 12px 16px; font-size: 16px; color: var(--text); }
+.vs-key { margin-top: 16px; font-size: 15px; color: var(--text-2); max-width: 70em; }
 .vs-stage { grid-area: stage; position: sticky; top: calc(var(--head) + 24px); display: grid; gap: 28px; padding: clamp(22px, 2.6vw, 36px); border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
 .vs-big { display: grid; gap: 10px; }
 .vs-big b { font-weight: 500; font-size: clamp(72px, 8vw, 124px); line-height: 0.88; letter-spacing: -0.05em; color: var(--accent-text); }
@@ -805,23 +816,36 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 .vs-grid.us .vs-array i { background: var(--accent-text); }
 .vs-array i.miss, .vs-grid.us .vs-array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-2); }
 .js .vs:not(.is-in) .vs-array i { opacity: 0; transform: scale(0.3); }
-.vs-gains { display: grid; gap: 16px; }
+.vs-gains { display: grid; gap: 14px; }
+.vs-gains .pn-row { align-items: end; font-size: 17px; line-height: 1.35; }
+.vs-gains .pn-row b { font-size: 24px; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
+.vs-gains .pn-row .track { grid-column: 1 / -1; height: 12px; }
+.vs-gains .pn-row-hi > span:first-child { font-weight: 500; }
+.vs-gains .pn-row-hi b { color: var(--accent-text); }
 .vs-gains .fill { left: calc(var(--a) * 100%); right: calc((1 - var(--b)) * 100%); transition-duration: 900ms; }
 .vs-gains .pn-row:nth-of-type(2) .fill { transition-delay: 120ms; } .vs-gains .pn-row:nth-of-type(3) .fill { transition-delay: 240ms; } .vs-gains .pn-row:nth-of-type(4) .fill { transition-delay: 360ms; }
-.vs-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.vs-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
 .vs-stage[data-mode="bars"] .vs-grids, .vs-stage:not([data-mode="bars"]) .vs-gains { display: none; }
 .vs-note { padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 15px; min-height: 5.6em; }
 .vs-limits { grid-area: limits; }
 @media (max-width: 1000px) {
-  .vs { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pick" "stage" "limits"; margin-top: 44px; }
-  .vs-pick { display: flex; gap: 8px; overflow-x: auto; border: 0; padding-bottom: 4px; scrollbar-width: none; }
-  .vs-pick::-webkit-scrollbar { display: none; }
-  .vs-pick button { flex: 0 0 auto; width: auto; grid-template-columns: auto; padding: 10px 14px; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); }
-  .vs-pick button::before { display: none; }
-  .vs-pick button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-text); }
-  .vs-pick small { display: none; }
-  .vs-pick b { grid-column: 1; grid-row: auto; font-size: 14px; }
+  .vs { grid-template-columns: minmax(0, 1fr); grid-template-areas: "board" "stage" "limits"; margin-top: 44px; }
   .vs-stage { position: static; }
+}
+/* On a phone each row is a block: what it is, then theirs beside Nevio, then what it was tested on */
+@media (max-width: 700px) {
+  .vs-board { padding: 8px; }
+  .vs-table, .vs-table tbody, .vs-table tbody th { display: block; }
+  .vs-table thead { display: none; }
+  .vs-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 0 10px 14px; border-bottom: 1px solid var(--line-2); }
+  .vs-table tbody th, .vs-table tbody td { border: 0; }
+  .vs-table tbody th, .vs-table td.vs-test-col { grid-column: 1 / -1; width: auto; }
+  .vs-table tbody th button { padding: 14px 0 10px 8px; }
+  .vs-table td.vs-them-col, .vs-table td.vs-us-col { width: auto; display: grid; align-content: end; justify-items: center; padding: 8px 4px 10px; border-radius: 8px; }
+  .vs-table td.vs-them-col { box-shadow: inset 0 0 0 1px var(--line-2); }
+  .vs-table tbody tr:last-child td.vs-us-col { border-radius: 8px; }
+  .vs-table td[data-h]::before { content: attr(data-h); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+  .vs-table td.vs-test-col { padding: 10px 8px 0; font-size: 15px; }
 }
 @media (max-width: 520px) { .vs-array { gap: 4px; } .vs-grids { gap: 16px; } .vs-grid figcaption { flex-direction: column; align-items: flex-start; } }
 
@@ -1163,17 +1187,25 @@ button, summary, .btn { touch-action: manipulation; }
   <div class="wrap">
     <div class="sec-head">
       <h2 class="h2" id="evidence-h">The patient neural network beat the ISIC 2024 winners' method on every outside test</h2>
-      <p class="lead">Today's skin AI, DermaSensor included, scores only the lesion. The top ISIC 2024 teams added patient data with a separate model stacked on the image score. Nevio builds a patient neural network into the model itself, and it won on all three outside datasets, even with their method tuned on each dataset's own patients. On the same datasets, Nevio also outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm. With a dermatoscope, it catches cancers about as often as dermatologists. Alongside Stanford's DDI study and the FDA-cleared DermaSensor, its numbers hold up too.</p>
+      <p class="lead">Today's skin AI scores only the lesion. Nevio builds a patient neural network into the model, and on the same datasets it scored higher than the ISIC 2024 winners' method, ADAE, Han et al. 2020, and ModelDerm. Its numbers are also higher than those from Stanford's DDI study and the FDA-cleared DermaSensor, measured on different photos.</p>
     </div>
     <div class="vs" id="vs">
-      <div class="vs-pick" role="group" aria-label="Pick a comparison">
-        <button type="button" data-vs="isic24" aria-pressed="true"><span class="n">ISIC 2024 winners</span><small>Their way of adding patient data</small><b>0.89 vs 0.81</b></button>
-        <button type="button" data-vs="adae" aria-pressed="false"><span class="n">ADAE</span><small>Won the ISIC 2020 challenge</small><b>0.92 vs 0.82</b></button>
-        <button type="button" data-vs="ddi" aria-pressed="false"><span class="n">Stanford's DDI study</span><small>Published AIs on photos they never saw</small><b>0.79 vs 0.67</b></button>
-        <button type="button" data-vs="dsensor" aria-pressed="false"><span class="n">DermaSensor</span><small>FDA-cleared device, benign spots cleared</small><b>35% vs 21%</b></button>
-        <button type="button" data-vs="han" aria-pressed="false"><span class="n">Han et al. 2020</span><small>Published AI, Korean dataset</small><b>0.92 vs 0.86</b></button>
-        <button type="button" data-vs="mderm" aria-pressed="false"><span class="n">ModelDerm</span><small>Published AI, camera photos</small><b>0.79 vs 0.68</b></button>
-        <button type="button" data-vs="derm" aria-pressed="false"><span class="n">Dermatologists</span><small>Cancers caught with a dermatoscope</small><b>82% vs 78%</b></button>
+      <div class="vs-board">
+        <table class="vs-table">
+          <caption class="vh">Nevio’s scores next to published AIs, a cleared device, and dermatologists. Higher is better in every row.</caption>
+          <thead><tr><th scope="col">Compared with</th><th scope="col" class="vs-them-col">Theirs</th><th scope="col" class="vs-us-col">Nevio</th><th scope="col" class="vs-test-col">Tested on</th></tr></thead>
+          <tbody>
+          <tr data-vs="isic24" class="is-on"><th scope="row"><button type="button" aria-pressed="true" aria-controls="vs-stage"><span class="n">ISIC 2024 winners’ method</span><small>Adding patient data, cancer AUC</small></button></th><td class="vs-them-col" data-h="Theirs">0.81</td><td class="vs-us-col" data-h="Nevio">0.89</td><td class="vs-test-col">Same dataset<small>PAD-UFES-20 phone photos</small></td></tr>
+          <tr data-vs="adae"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">ADAE, ISIC 2020 winner</span><small>Melanoma AUC</small></button></th><td class="vs-them-col" data-h="Theirs">0.82</td><td class="vs-us-col" data-h="Nevio">0.92</td><td class="vs-test-col">Same dataset<small>MIDAS dermatoscope photos</small></td></tr>
+          <tr data-vs="han"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">Han et al. 2020</span><small>Cancer AUC</small></button></th><td class="vs-them-col" data-h="Theirs">0.86</td><td class="vs-us-col" data-h="Nevio">0.92</td><td class="vs-test-col">Same dataset<small>Korean skin cancer photos</small></td></tr>
+          <tr data-vs="mderm"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">ModelDerm</span><small>Cancer AUC</small></button></th><td class="vs-them-col" data-h="Theirs">0.68</td><td class="vs-us-col" data-h="Nevio">0.79</td><td class="vs-test-col">Same dataset<small>MIDAS camera photos</small></td></tr>
+          <tr data-vs="ddi"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">Best AI in Stanford’s DDI study</span><small>Cancer AUC on photos it never trained on</small></button></th><td class="vs-them-col" data-h="Theirs">0.67</td><td class="vs-us-col" data-h="Nevio">0.79</td><td class="vs-test-col">Different photos<small>DDI, and MIDAS camera photos</small></td></tr>
+          <tr data-vs="dsensor"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">DermaSensor, FDA-cleared</span><small>Skin cancers referred</small></button></th><td class="vs-them-col" data-h="Theirs">95.5%</td><td class="vs-us-col" data-h="Nevio">97.6%</td><td class="vs-test-col">Different photos<small>Nevio used two photos of each lesion</small></td></tr>
+          <tr data-vs="dsensor"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">DermaSensor, FDA-cleared</span><small>Benign lesions cleared</small></button></th><td class="vs-them-col" data-h="Theirs">20.7%</td><td class="vs-us-col" data-h="Nevio">35.4%</td><td class="vs-test-col">Different photos<small>Higher means fewer needless referrals</small></td></tr>
+          <tr data-vs="derm"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">Dermatologists</span><small>Cancers caught with a dermatoscope</small></button></th><td class="vs-them-col" data-h="Theirs">78%</td><td class="vs-us-col" data-h="Nevio">82%</td><td class="vs-test-col">Different MIDAS subsets<small>So: about as often</small></td></tr>
+          </tbody>
+        </table>
+        <p class="vs-key">Higher is better in every row. Pick a row to see it drawn out. Rows on different photos sit side by side: they are not head-to-head trials.</p>
       </div>
       <div class="vs-stage" id="vs-stage" data-mode="pairs">
         <p class="vs-big"><b><span id="vs-num">42</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than the method the ISIC 2024 winners used to add patient data, on Brazil's PAD-UFES-20 phone photos</span></p>
@@ -2609,7 +2641,7 @@ $('#fb-copy').addEventListener('click', () => {
   }
   function pick(id) {
     const v = VS[id];
-    $$('#vs .vs-pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vs === id)));
+    $$('#vs .vs-table tbody tr').forEach(r => { const on = r.dataset.vs === id; r.classList.toggle('is-on', on); r.querySelector('button').setAttribute('aria-pressed', String(on)); });
     stage.dataset.mode = v.mode;
     tween($('#vs-num'), v.num, 700, 0);
     $('#vs-unit').textContent = v.unit; $('#vs-what').textContent = v.what; $('#vs-note').textContent = v.note;
@@ -2619,10 +2651,11 @@ $('#fb-copy').addEventListener('click', () => {
       fill(us, v.us); fill(th, v.th);
     }
   }
-  $$('#vs .vs-pick button').forEach(b => b.addEventListener('click', () => pick(b.dataset.vs)));
+  // The whole row picks; its button is what a keyboard and a screen reader use.
+  $$('#vs .vs-table tbody tr').forEach(r => r.addEventListener('click', () => pick(r.dataset.vs)));
   fill(us, 89); fill(th, 81);
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-pick [aria-pressed="true"]').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-table tr.is-on').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
     io.observe(stage);
   } else vs.classList.add('is-in');
 })();

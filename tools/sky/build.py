@@ -272,7 +272,23 @@ rep("    stage.dataset.mode = v.mode;\n", "    stage.dataset.mode = v.mode;\n   
 # can reveal it, and fit.css (wider reading column on big screens, short laptops, off-screen rooms skipped).
 m = re.search(r'<img src="img/art/shen-clouds-color\.webp"([^>]*)>', s)
 rep(m.group(0), '<img data-src="img/art/shen-clouds-color.webp"' + m.group(1) + '>')
-rep("// ---- the painting under the pointer:", "// The colour print loads only where a mouse can reveal it, after the page has loaded.\naddEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.src = c.dataset.src; }, 400); }, { once: true });\n// ---- the painting under the pointer:")
+rep("// ---- the painting under the pointer:", "// The colour print loads only where a mouse can reveal it, after the page has loaded.\naddEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.sizes = c.dataset.sizes; c.srcset = c.dataset.srcset; c.src = c.dataset.src; }, 400); }, { once: true });\n// ---- the painting under the pointer:")
+# ---------- big paintings: a 1600-wide copy for laptops and older screens ----------
+# The same picture at a third of the pixels to unpack and hold in memory. Larger and high-density screens
+# still get the full file. `sizes` follows how large each one is really drawn (cover crops included).
+BIG = {'shen-clouds': (2600, '(max-aspect-ratio: 5/4) 700vw, 100vw'), 'shen-clouds-color': (2600, '(max-aspect-ratio: 5/4) 700vw, 100vw'),
+       'boudin-sky': (2400, '100vw'), 'marville-sky': (2400, '100vw'), 'hiroshige-rain': (2400, '(max-width: 600px) 145vw, 100vw'),
+       'tiepolo-cupids': (2000, '100vw'), 'wall-tiepolo': (2000, '(max-width: 600px) 300vw, 100vw'),
+       'wall-hiroshige': (2000, '(max-width: 600px) 450vw, (max-width: 1400px) 112vw, 125vw')}
+def responsive(m):
+    before, attr, name, after = m.groups()
+    if name not in BIG:
+        return m.group(0)
+    w, sizes = BIG[name]
+    # The collection's small frames ask for the same file as the room's own copy, so it is fetched once.
+    pre = 'data-' if attr == 'data-src' else ''
+    return f'<img{before}{pre}sizes="{sizes}" {pre}srcset="img/art/{name}-1600.webp 1600w, img/art/{name}.webp {w}w" {attr}="img/art/{name}.webp"{after}>'
+s = re.sub(r'<img( [^>]*?)(data-src|src)="img/art/([a-z0-9-]+)\.webp"([^>]*)>', responsive, s)
 _i = s.rindex('</style>', 0, s.index('<body'))
 s = s[:_i] + open(SK + 'fit.css').read() + s[_i:]
 s = s.replace('<a href="signin.html" class="nav-in">Sign in</a>', '<a href="signin.html" class="nav-in">Sign up</a>')

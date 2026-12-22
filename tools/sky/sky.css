@@ -249,7 +249,8 @@ main { overflow-x: clip; }
 }
 .btn-led:disabled { background-image: none; text-shadow: none; }
 /* The header is frosted glass over the sky */
-.site-head { background: rgba(247, 250, 254, 0.72) !important; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+/* Near solid, never frosted: a blur under the header is redone on every scrolled frame, the costliest single effect on older computers. */
+.site-head, .site-head.is-solid, .site-head.is-open { background: rgba(247, 250, 254, 0.97) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* Hero text sits on the painting's mist */
 .hero h1 { text-shadow: 0 0 40px rgba(247, 250, 254, 0.9); }
 .hero-sub { color: var(--ink); }
@@ -632,7 +633,13 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 /* The window's photo and details switch keeps one line per label in the two-pane window. */
 @media (max-width: 1099px) { .hc-seg button { padding: 0 6px; font-size: 13px; white-space: nowrap; } }
 /* The evidence picker reads on paper, so its cobalt figures keep AA contrast over the sky. */
-.vs-pick { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* The comparison table: a sheet of paper on the wall, Nevio's column inked in solid cobalt */
+.vs-board { border-radius: var(--radius); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 48px -32px rgba(20, 40, 90, 0.45); }
+.vs-table thead th.vs-us-col, .vs-table td.vs-us-col { background: var(--cobalt); color: #FFFFFF; }
+.vs-table tbody tr.is-on, .vs-table tbody tr:hover { background: var(--mist); }
+.vs-table tr.is-on td.vs-us-col { background: #1E3E8E; }
+.vs-table tr.is-on th button { border-left-color: var(--cobalt); }
+.vs-board *, .vs-board { text-shadow: none !important; }
 /* The footer's ASCII wordmark shows faintly against the pale sky. */
 .site-foot { --ascii: 120, 148, 205; --ascii-hot: 42, 82, 181; }
 
@@ -642,7 +649,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .lite .sky-color, .lite #swarm, .lite .streaks { display: none !important; }
 .lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .lite .site-head { background: rgba(247, 250, 254, 0.97); }
-.lite .vs-pick, .lite .hp-load, .lite .toast { background-color: rgba(255, 255, 255, 0.96); }
+.lite .hp-load, .lite .toast { background-color: rgba(255, 255, 255, 0.96); }
 .lite .band-art img, .lite .fw { transform: none !important; will-change: auto; }
 .lite span.w { filter: none !important; }
 /* Promote a layer only while it moves, not for the life of the page. */

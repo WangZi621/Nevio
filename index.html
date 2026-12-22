@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-Hf0QjOZ7L67ZaonHtrT50ln3xPN350XV+CJGSgSGWDw=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-ulq7I7QjQUTj9B4sZW80j6RVXjUPINozfCC/VSf0npc=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -778,16 +778,27 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 }
 
 /* Evidence: Nevio against the published AIs and dermatologists, one comparison at a time */
-.vs { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); grid-template-areas: "pick stage" "limits stage"; gap: 32px clamp(32px, 4vw, 64px); align-items: start; margin-top: 64px; }
-.vs-pick { grid-area: pick; display: grid; border-top: 1px solid var(--line-2); }
-.vs-pick button { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; width: 100%; padding: 16px 14px 16px 18px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text-2); text-align: left; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
-.vs-pick button::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 2px; background: var(--accent-text); transform: scaleY(0); transition: transform 300ms var(--ease); }
-.vs-pick button[aria-pressed="true"] { color: var(--text); background: color-mix(in srgb, var(--accent-text) 8%, transparent); }
-.vs-pick button[aria-pressed="true"]::before { transform: none; }
-@media (hover: hover) { .vs-pick button:hover { color: var(--text); } }
-.vs-pick .n { font-weight: 500; font-size: 18px; letter-spacing: -0.01em; }
-.vs-pick small { grid-column: 1; font-size: 13px; color: var(--muted); }
-.vs-pick b { grid-column: 2; grid-row: 1 / span 2; font-weight: 500; font-size: 16px; color: var(--accent-text); white-space: nowrap; }
+.vs { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); grid-template-areas: "board board" "stage limits"; gap: 32px clamp(24px, 3vw, 48px); align-items: start; margin-top: 56px; }
+.vs-board { grid-area: board; padding: clamp(14px, 2vw, 28px); border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
+.vs-table { width: 100%; border-collapse: collapse; text-align: left; }
+.vs-table thead th { padding: 0 16px 12px; font-weight: 500; font-size: 15px; color: var(--muted); border-bottom: 1px solid var(--line-2); }
+.vs-table .vs-them-col, .vs-table .vs-us-col { width: 16%; text-align: center; white-space: nowrap; }
+.vs-table .vs-test-col { width: 25%; }
+.vs-table thead th.vs-us-col { font-size: 20px; color: var(--ground); background: var(--accent-text); border-radius: 8px 8px 0 0; padding-top: 12px; }
+.vs-table tbody th, .vs-table tbody td { border-bottom: 1px solid var(--line); vertical-align: middle; font-weight: 400; }
+.vs-table tbody tr { cursor: pointer; transition: background-color 160ms ease; }
+.vs-table tbody tr:last-child td.vs-us-col { border-radius: 0 0 8px 8px; }
+@media (hover: hover) { .vs-table tbody tr:hover { background: color-mix(in srgb, var(--accent-text) 9%, transparent); } }
+.vs-table tbody tr.is-on { background: color-mix(in srgb, var(--accent-text) 15%, transparent); }
+.vs-table tbody th button { display: grid; gap: 3px; width: 100%; padding: 15px 16px; border: 0; border-left: 4px solid transparent; background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer; }
+.vs-table tr.is-on th button { border-left-color: var(--accent-text); }
+.vs-table th .n { font-weight: 500; font-size: 19px; letter-spacing: -0.012em; }
+.vs-table small { display: block; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.vs-table td.vs-them-col { font-size: clamp(22px, 2.2vw, 30px); letter-spacing: -0.02em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vs-table td.vs-us-col { font-weight: 500; font-size: clamp(30px, 3.4vw, 46px); letter-spacing: -0.035em; color: var(--ground); background: var(--accent-text); font-variant-numeric: tabular-nums; }
+.vs-table tbody td.vs-us-col { border-bottom-color: rgba(255, 255, 255, 0.28); }
+.vs-table td.vs-test-col { padding: 12px 16px; font-size: 16px; color: var(--text); }
+.vs-key { margin-top: 16px; font-size: 15px; color: var(--text-2); max-width: 70em; }
 .vs-stage { grid-area: stage; position: sticky; top: calc(var(--head) + 24px); display: grid; gap: 28px; padding: clamp(22px, 2.6vw, 36px); border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-2); }
 .vs-big { display: grid; gap: 10px; }
 .vs-big b { font-weight: 500; font-size: clamp(72px, 8vw, 124px); line-height: 0.88; letter-spacing: -0.05em; color: var(--accent-text); }
@@ -804,23 +815,36 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 .vs-grid.us .vs-array i { background: var(--accent-text); }
 .vs-array i.miss, .vs-grid.us .vs-array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-2); }
 .js .vs:not(.is-in) .vs-array i { opacity: 0; transform: scale(0.3); }
-.vs-gains { display: grid; gap: 16px; }
+.vs-gains { display: grid; gap: 14px; }
+.vs-gains .pn-row { align-items: end; font-size: 17px; line-height: 1.35; }
+.vs-gains .pn-row b { font-size: 24px; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
+.vs-gains .pn-row .track { grid-column: 1 / -1; height: 12px; }
+.vs-gains .pn-row-hi > span:first-child { font-weight: 500; }
+.vs-gains .pn-row-hi b { color: var(--accent-text); }
 .vs-gains .fill { left: calc(var(--a) * 100%); right: calc((1 - var(--b)) * 100%); transition-duration: 900ms; }
 .vs-gains .pn-row:nth-of-type(2) .fill { transition-delay: 120ms; } .vs-gains .pn-row:nth-of-type(3) .fill { transition-delay: 240ms; } .vs-gains .pn-row:nth-of-type(4) .fill { transition-delay: 360ms; }
-.vs-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.vs-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
 .vs-stage[data-mode="bars"] .vs-grids, .vs-stage:not([data-mode="bars"]) .vs-gains { display: none; }
 .vs-note { padding-top: 18px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 15px; min-height: 5.6em; }
 .vs-limits { grid-area: limits; }
 @media (max-width: 1000px) {
-  .vs { grid-template-columns: minmax(0, 1fr); grid-template-areas: "pick" "stage" "limits"; margin-top: 44px; }
-  .vs-pick { display: flex; gap: 8px; overflow-x: auto; border: 0; padding-bottom: 4px; scrollbar-width: none; }
-  .vs-pick::-webkit-scrollbar { display: none; }
-  .vs-pick button { flex: 0 0 auto; width: auto; grid-template-columns: auto; padding: 10px 14px; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); }
-  .vs-pick button::before { display: none; }
-  .vs-pick button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-text); }
-  .vs-pick small { display: none; }
-  .vs-pick b { grid-column: 1; grid-row: auto; font-size: 14px; }
+  .vs { grid-template-columns: minmax(0, 1fr); grid-template-areas: "board" "stage" "limits"; margin-top: 44px; }
   .vs-stage { position: static; }
+}
+/* On a phone each row is a block: what it is, then theirs beside Nevio, then what it was tested on */
+@media (max-width: 700px) {
+  .vs-board { padding: 8px; }
+  .vs-table, .vs-table tbody, .vs-table tbody th { display: block; }
+  .vs-table thead { display: none; }
+  .vs-table tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; padding: 0 10px 14px; border-bottom: 1px solid var(--line-2); }
+  .vs-table tbody th, .vs-table tbody td { border: 0; }
+  .vs-table tbody th, .vs-table td.vs-test-col { grid-column: 1 / -1; width: auto; }
+  .vs-table tbody th button { padding: 14px 0 10px 8px; }
+  .vs-table td.vs-them-col, .vs-table td.vs-us-col { width: auto; display: grid; align-content: end; justify-items: center; padding: 8px 4px 10px; border-radius: 8px; }
+  .vs-table td.vs-them-col { box-shadow: inset 0 0 0 1px var(--line-2); }
+  .vs-table tbody tr:last-child td.vs-us-col { border-radius: 8px; }
+  .vs-table td[data-h]::before { content: attr(data-h); font-size: 13px; font-weight: 400; letter-spacing: 0; }
+  .vs-table td.vs-test-col { padding: 10px 8px 0; font-size: 15px; }
 }
 @media (max-width: 520px) { .vs-array { gap: 4px; } .vs-grids { gap: 16px; } .vs-grid figcaption { flex-direction: column; align-items: flex-start; } }
 
@@ -1094,7 +1118,8 @@ main { overflow-x: clip; }
 }
 .btn-led:disabled { background-image: none; text-shadow: none; }
 /* The header is frosted glass over the sky */
-.site-head { background: rgba(247, 250, 254, 0.72) !important; -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); }
+/* Near solid, never frosted: a blur under the header is redone on every scrolled frame, the costliest single effect on older computers. */
+.site-head, .site-head.is-solid, .site-head.is-open { background: rgba(247, 250, 254, 0.97) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* Hero text sits on the painting's mist */
 .hero h1 { text-shadow: 0 0 40px rgba(247, 250, 254, 0.9); }
 .hero-sub { color: var(--ink); }
@@ -1477,7 +1502,13 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 /* The window's photo and details switch keeps one line per label in the two-pane window. */
 @media (max-width: 1099px) { .hc-seg button { padding: 0 6px; font-size: 13px; white-space: nowrap; } }
 /* The evidence picker reads on paper, so its cobalt figures keep AA contrast over the sky. */
-.vs-pick { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* The comparison table: a sheet of paper on the wall, Nevio's column inked in solid cobalt */
+.vs-board { border-radius: var(--radius); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 48px -32px rgba(20, 40, 90, 0.45); }
+.vs-table thead th.vs-us-col, .vs-table td.vs-us-col { background: var(--cobalt); color: #FFFFFF; }
+.vs-table tbody tr.is-on, .vs-table tbody tr:hover { background: var(--mist); }
+.vs-table tr.is-on td.vs-us-col { background: #1E3E8E; }
+.vs-table tr.is-on th button { border-left-color: var(--cobalt); }
+.vs-board *, .vs-board { text-shadow: none !important; }
 /* The footer's ASCII wordmark shows faintly against the pale sky. */
 .site-foot { --ascii: 120, 148, 205; --ascii-hot: 42, 82, 181; }
 
@@ -1487,7 +1518,7 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .lite .sky-color, .lite #swarm, .lite .streaks { display: none !important; }
 .lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .lite .site-head { background: rgba(247, 250, 254, 0.97); }
-.lite .vs-pick, .lite .hp-load, .lite .toast { background-color: rgba(255, 255, 255, 0.96); }
+.lite .hp-load, .lite .toast { background-color: rgba(255, 255, 255, 0.96); }
 .lite .band-art img, .lite .fw { transform: none !important; will-change: auto; }
 .lite span.w { filter: none !important; }
 /* Promote a layer only while it moves, not for the life of the page. */
@@ -1508,10 +1539,12 @@ html.lite .fw { transform: none !important; will-change: auto; }
 html.lite .tilt { transform: none !important; will-change: auto; }
 html.lite .streaks, html.lite #swarm { display: none !important; }
 html.lite .site-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(247, 250, 254, 0.97) !important; }
-html.lite .hp-load, html.lite .vs-pick { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.lite .hp-load { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.lite .hz-l, html.lite .hz-r { will-change: auto; }
 /* Rooms far down the page skip layout and paint until they come near the screen */
 #faq, #collection, .site-foot { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+/* The moving award strip stops drawing once it is off screen. */
+.recog { content-visibility: auto; contain-intrinsic-size: auto 99px; }
 /* Wide monitors: the reading column grows with the screen instead of leaving a narrow strip in the middle */
 @media (min-width: 1800px) { :root { --max: 1440px; } }
 @media (min-width: 2400px) { :root { --max: 1640px; } html { font-size: 106.25%; } }
@@ -1563,8 +1596,8 @@ html.lite .hz-l, html.lite .hz-r { will-change: auto; }
 
 <section data-room="I" data-medium="Ink painting" class="hero" id="top" aria-labelledby="hero-h">
  <div class="hz-stage">
-  <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
-  <div class="sky-color" aria-hidden="true"><img data-src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
+  <div class="sky" aria-hidden="true"><img sizes="(max-aspect-ratio: 5/4) 700vw, 100vw" srcset="img/art/shen-clouds-1600.webp 1600w, img/art/shen-clouds.webp 2600w" src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
+  <div class="sky-color" aria-hidden="true"><img data-sizes="(max-aspect-ratio: 5/4) 700vw, 100vw" data-srcset="img/art/shen-clouds-color-1600.webp 1600w, img/art/shen-clouds-color.webp 2600w" data-src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
   <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
@@ -1848,10 +1881,10 @@ html.lite .hz-l, html.lite .hz-r { will-change: auto; }
   </div>
 </section>
 
-<figure class="band-art" aria-label="Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art." data-room="VI" data-medium="Woodblock print"><img src="img/art/hiroshige-rain.webp" width="2400" height="1171" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room VI · Woodblock print</span>Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art." data-room="VI" data-medium="Woodblock print"><img sizes="(max-width: 600px) 145vw, 100vw" srcset="img/art/hiroshige-rain-1600.webp 1600w, img/art/hiroshige-rain.webp 2400w" src="img/art/hiroshige-rain.webp" width="2400" height="1171" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room VI · Woodblock print</span>Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art.</figcaption></figure>
 
 <section data-room="VI" data-medium="Woodblock print" class="how" id="how" aria-labelledby="how-h">
-  <div class="wall wall-how" aria-hidden="true"><img src="img/art/wall-hiroshige.webp" width="2000" height="1004" alt="" loading="lazy" decoding="async"></div>
+  <div class="wall wall-how" aria-hidden="true"><img sizes="(max-width: 600px) 450vw, (max-width: 1400px) 112vw, 125vw" srcset="img/art/wall-hiroshige-1600.webp 1600w, img/art/wall-hiroshige.webp 2000w" src="img/art/wall-hiroshige.webp" width="2000" height="1004" alt="" loading="lazy" decoding="async"></div>
   <div class="how-track" data-scene="how">
     <div class="how-stage">
       <div class="wrap how-grid">
@@ -1897,26 +1930,34 @@ html.lite .hz-l, html.lite .hz-r { will-change: auto; }
   </div>
 </section>
 
-<figure class="band-art" aria-label="Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art." data-room="VIII" data-medium="Italian prints and drawings"><img src="img/art/tiepolo-cupids.webp" width="2000" height="1499" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room VIII · Italian prints and drawings</span>Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art." data-room="VIII" data-medium="Italian prints and drawings"><img sizes="100vw" srcset="img/art/tiepolo-cupids-1600.webp 1600w, img/art/tiepolo-cupids.webp 2000w" src="img/art/tiepolo-cupids.webp" width="2000" height="1499" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room VIII · Italian prints and drawings</span>Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art.</figcaption></figure>
 
 <section data-room="VIII" data-medium="Italian prints and drawings" class="evidence" id="evidence" aria-labelledby="evidence-h">
-  <div class="wall wall-evidence" aria-hidden="true"><img src="img/art/wall-tiepolo.webp" width="2000" height="1499" alt="" loading="lazy" decoding="async"></div>
+  <div class="wall wall-evidence" aria-hidden="true"><img sizes="(max-width: 600px) 300vw, 100vw" srcset="img/art/wall-tiepolo-1600.webp 1600w, img/art/wall-tiepolo.webp 2000w" src="img/art/wall-tiepolo.webp" width="2000" height="1499" alt="" loading="lazy" decoding="async"></div>
   <div class="wrap">
     <div class="sec-head">
       <h2 class="h2" id="evidence-h">The patient neural network beat the ISIC 2024 winners' method on every outside test</h2>
-      <p class="lead">Today's skin AI, DermaSensor included, scores only the lesion. The top ISIC 2024 teams added patient data with a separate model stacked on the image score. Nevio builds a patient neural network into the model itself, and it won on all three outside datasets, even with their method tuned on each dataset's own patients. On the same datasets, Nevio also outscored ADAE, the ISIC 2020 winner, Han et al. 2020, and ModelDerm. With a dermatoscope, it catches cancers about as often as dermatologists. Alongside Stanford's DDI study and the FDA-cleared DermaSensor, its numbers hold up too.</p>
+      <p class="lead">Today's skin AI scores only the lesion. Nevio builds a patient neural network into the model, and on the same datasets it scored higher than the ISIC 2024 winners' method, ADAE, Han et al. 2020, and ModelDerm. Its numbers are also higher than those from Stanford's DDI study and the FDA-cleared DermaSensor, measured on different photos.</p>
     
     <figure class="plate plate-head plate-art"><img src="img/art/urania.webp" width="900" height="1422" loading="lazy" alt="Engraving of Urania, the muse of astronomy, holding a sphere"><figcaption><span class="medium">Room VIII · Italian prints and drawings</span><b>Urania</b>, the muse of astronomy, holding the heavens up to measure them. Tarocchi engraving, before 1467. Cleveland Museum of Art.</figcaption></figure>
   </div>
     <div class="vs" id="vs">
-      <div class="vs-pick" role="group" aria-label="Pick a comparison">
-        <button type="button" data-vs="isic24" aria-pressed="true"><span class="n">ISIC 2024 winners</span><small>Their way of adding patient data</small><b>0.89 vs 0.81</b></button>
-        <button type="button" data-vs="adae" aria-pressed="false"><span class="n">ADAE</span><small>Won the ISIC 2020 challenge</small><b>0.92 vs 0.82</b></button>
-        <button type="button" data-vs="ddi" aria-pressed="false"><span class="n">Stanford's DDI study</span><small>Published AIs on photos they never saw</small><b>0.79 vs 0.67</b></button>
-        <button type="button" data-vs="dsensor" aria-pressed="false"><span class="n">DermaSensor</span><small>FDA-cleared device, benign spots cleared</small><b>35% vs 21%</b></button>
-        <button type="button" data-vs="han" aria-pressed="false"><span class="n">Han et al. 2020</span><small>Published AI, Korean dataset</small><b>0.92 vs 0.86</b></button>
-        <button type="button" data-vs="mderm" aria-pressed="false"><span class="n">ModelDerm</span><small>Published AI, camera photos</small><b>0.79 vs 0.68</b></button>
-        <button type="button" data-vs="derm" aria-pressed="false"><span class="n">Dermatologists</span><small>Cancers caught with a dermatoscope</small><b>82% vs 78%</b></button>
+      <div class="vs-board">
+        <table class="vs-table">
+          <caption class="vh">Nevio’s scores next to published AIs, a cleared device, and dermatologists. Higher is better in every row.</caption>
+          <thead><tr><th scope="col">Compared with</th><th scope="col" class="vs-them-col">Theirs</th><th scope="col" class="vs-us-col">Nevio</th><th scope="col" class="vs-test-col">Tested on</th></tr></thead>
+          <tbody>
+          <tr data-vs="isic24" class="is-on"><th scope="row"><button type="button" aria-pressed="true" aria-controls="vs-stage"><span class="n">ISIC 2024 winners’ method</span><small>Adding patient data, cancer AUC</small></button></th><td class="vs-them-col" data-h="Theirs">0.81</td><td class="vs-us-col" data-h="Nevio">0.89</td><td class="vs-test-col">Same dataset<small>PAD-UFES-20 phone photos</small></td></tr>
+          <tr data-vs="adae"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">ADAE, ISIC 2020 winner</span><small>Melanoma AUC</small></button></th><td class="vs-them-col" data-h="Theirs">0.82</td><td class="vs-us-col" data-h="Nevio">0.92</td><td class="vs-test-col">Same dataset<small>MIDAS dermatoscope photos</small></td></tr>
+          <tr data-vs="han"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">Han et al. 2020</span><small>Cancer AUC</small></button></th><td class="vs-them-col" data-h="Theirs">0.86</td><td class="vs-us-col" data-h="Nevio">0.92</td><td class="vs-test-col">Same dataset<small>Korean skin cancer photos</small></td></tr>
+          <tr data-vs="mderm"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">ModelDerm</span><small>Cancer AUC</small></button></th><td class="vs-them-col" data-h="Theirs">0.68</td><td class="vs-us-col" data-h="Nevio">0.79</td><td class="vs-test-col">Same dataset<small>MIDAS camera photos</small></td></tr>
+          <tr data-vs="ddi"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">Best AI in Stanford’s DDI study</span><small>Cancer AUC on photos it never trained on</small></button></th><td class="vs-them-col" data-h="Theirs">0.67</td><td class="vs-us-col" data-h="Nevio">0.79</td><td class="vs-test-col">Different photos<small>DDI, and MIDAS camera photos</small></td></tr>
+          <tr data-vs="dsensor"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">DermaSensor, FDA-cleared</span><small>Skin cancers referred</small></button></th><td class="vs-them-col" data-h="Theirs">95.5%</td><td class="vs-us-col" data-h="Nevio">97.6%</td><td class="vs-test-col">Different photos<small>Nevio used two photos of each lesion</small></td></tr>
+          <tr data-vs="dsensor"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">DermaSensor, FDA-cleared</span><small>Benign lesions cleared</small></button></th><td class="vs-them-col" data-h="Theirs">20.7%</td><td class="vs-us-col" data-h="Nevio">35.4%</td><td class="vs-test-col">Different photos<small>Higher means fewer needless referrals</small></td></tr>
+          <tr data-vs="derm"><th scope="row"><button type="button" aria-pressed="false" aria-controls="vs-stage"><span class="n">Dermatologists</span><small>Cancers caught with a dermatoscope</small></button></th><td class="vs-them-col" data-h="Theirs">78%</td><td class="vs-us-col" data-h="Nevio">82%</td><td class="vs-test-col">Different MIDAS subsets<small>So: about as often</small></td></tr>
+          </tbody>
+        </table>
+        <p class="vs-key">Higher is better in every row. Pick a row to see it drawn out. Rows on different photos sit side by side: they are not head-to-head trials.</p>
       </div>
       <div class="vs-stage" id="vs-stage" data-mode="pairs">
         <p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">42</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than the method the ISIC 2024 winners used to add patient data, on Brazil's PAD-UFES-20 phone photos</span></p>
@@ -1955,7 +1996,7 @@ html.lite .hz-l, html.lite .hz-r { will-change: auto; }
   <div class="wrap layer-bar"><span class="layer-prog" aria-hidden="true"><i id="layer-prog"></i></span><span class="small">Drag or scroll sideways</span></div>
 </section>
 
-<figure class="band-art" aria-label="Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art." data-room="X" data-medium="Photograph"><img src="img/art/marville-sky.webp" width="2400" height="1718" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room X · Photograph</span>Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art." data-room="X" data-medium="Photograph"><img sizes="100vw" srcset="img/art/marville-sky-1600.webp 1600w, img/art/marville-sky.webp 2400w" src="img/art/marville-sky.webp" width="2400" height="1718" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room X · Photograph</span>Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art.</figcaption></figure>
 
 <section data-room="X" data-medium="Photograph" class="team" id="team" aria-labelledby="team-h">
   <div class="wrap team-grid">
@@ -1987,7 +2028,7 @@ html.lite .hz-l, html.lite .hz-r { will-change: auto; }
   </div>
 </section>
 
-<figure class="band-art" aria-label="Seascape with Open Sky, Eugène Boudin, France, 1860. Oil on wood. Cleveland Museum of Art." data-room="XI" data-medium="Oil painting"><img src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room XI · Oil painting</span>Seascape with Open Sky, Eugène Boudin, France, 1860. Oil on wood. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Seascape with Open Sky, Eugène Boudin, France, 1860. Oil on wood. Cleveland Museum of Art." data-room="XI" data-medium="Oil painting"><img sizes="100vw" srcset="img/art/boudin-sky-1600.webp 1600w, img/art/boudin-sky.webp 2400w" src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room XI · Oil painting</span>Seascape with Open Sky, Eugène Boudin, France, 1860. Oil on wood. Cleveland Museum of Art.</figcaption></figure>
 
 <section data-room="XI" data-medium="Oil painting" class="runs" id="runs" aria-labelledby="runs-h">
   <div class="wrap">
@@ -2069,7 +2110,7 @@ html.lite .hz-l, html.lite .hz-r { will-change: auto; }
 <section class="salon" id="collection" aria-labelledby="salon-h">
   <div class="wrap">
     <div class="salon-head"><h2 class="h2" id="salon-h">The collection</h2><p class="lead">Fourteen works hang in this page’s rooms, from China, Japan, Ottoman Turkey, Italy, France, Poland, and England, beside the clinic’s own medium, a dermoscopic photograph. Pick one to visit its room.</p></div>
-    <div class="salon-wall"><a class="fw fw-k-img" href="#top" style="--fc:5;--fr:6;--i:0" data-s="-0.07"><span class="fw-frame"><img src="img/art/shen-clouds.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>The Thousand Acres of Clouds</b>Shen Zhou, China, after 1490<span class="fw-room">Room I</span></span></a><a class="fw fw-k-img" href="#how" style="--fc:4;--fr:3;--i:1" data-s="0.05"><span class="fw-frame"><img src="img/art/hiroshige-rain.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Night Rain at the Azuma Shrine</b>Utagawa Hiroshige, Japan, 1830s<span class="fw-room">Room VI</span></span></a><a class="fw fw-k-img" href="#specimens" style="--fc:2;--fr:5;--i:2" data-s="-0.03"><span class="fw-frame"><img src="img/art/atkins-fern.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Scolopendrium Vulgare</b>Anna Atkins, England, 1852 to 1854<span class="fw-room">Room II</span></span></a><a class="fw fw-k-img" href="#runs" style="--fc:4;--fr:5;--i:3" data-s="0.08"><span class="fw-frame"><img src="img/art/boudin-sky.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Seascape with Open Sky</b>Eugène Boudin, France, 1860<span class="fw-room">Room XI</span></span></a><a class="fw fw-k-obj" href="#faq" style="--fc:3;--fr:4;--i:4" data-s="-0.05"><span class="fw-frame"><img src="img/art/immortals-plate.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Plate with Isle of the Immortals</b>Jingdezhen kilns, China, 1723 to 1735<span class="fw-room">Room XIII</span></span></a><a class="fw fw-k-img" href="#inside" style="--fc:3;--fr:5;--i:5" data-s="0.03"><span class="fw-frame"><img src="img/art/iznik-tiles.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Wall Tiles</b>Iznik, Ottoman Turkey, 1600s<span class="fw-room">Room IX</span></span></a><a class="fw fw-k-img" href="#evidence" style="--fc:2;--fr:5;--i:6" data-s="-0.07"><span class="fw-frame"><img src="img/art/urania.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Urania</b>Tarocchi engraving, Italy, before 1467<span class="fw-room">Room VIII</span></span></a><a class="fw fw-k-img" href="#evidence" style="--fc:4;--fr:5;--i:7" data-s="0.05"><span class="fw-frame"><img src="img/art/tiepolo-cupids.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Cupid in the Clouds</b>Domenico Tiepolo, Venice, 1757 or after<span class="fw-room">Room VIII</span></span></a><a class="fw fw-k-obj" href="#patient-network" style="--fc:2;--fr:3;--i:8" data-s="-0.03"><span class="fw-frame"><img src="img/art/hygieia.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Medallion with Sacrifice to Hygieia</b>Wedgwood, England, late 1700s<span class="fw-room">Room V</span></span></a><a class="fw fw-k-mask" href="#sites" style="--fc:3;--fr:3;--i:9" data-s="0.08"><span class="fw-frame"><i class="fw-mask" style="--art:url(img/sky/ursa-major.webp)"></i></span><span class="fw-label"><b>Ursa Major</b>Urania's Mirror, London, 1824<span class="fw-room">Room IV</span></span></a><a class="fw fw-k-img" href="#team" style="--fc:3;--fr:3;--i:10" data-s="-0.05"><span class="fw-frame"><img src="img/art/marville-sky.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Sky Study, Paris</b>Charles Marville, France, 1856 to 1857<span class="fw-room">Room X</span></span></a><a class="fw fw-k-mask" href="#privacy" style="--fc:2;--fr:3;--i:11" data-s="0.03"><span class="fw-frame"><i class="fw-mask" style="--art:url(img/sky/hooke.webp)"></i></span><span class="fw-label"><b>Microscope</b>Robert Hooke, Micrographia, London, 1665<span class="fw-room">Room VII</span></span></a><a class="fw fw-k-mask" href="#pilot" style="--fc:4;--fr:3;--i:12" data-s="-0.07"><span class="fw-frame"><i class="fw-mask" style="--art:url(img/sky/hevelius-sky.webp)"></i></span><span class="fw-label"><b>Selenographia</b>Johannes Hevelius, Danzig, 1647<span class="fw-room">Room XII</span></span></a><a class="fw fw-k-duo" href="#case" style="--fc:2;--fr:3;--i:13" data-s="0.05"><span class="fw-frame"><img src="img/specimens/ISIC_5700648.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Melanoma in situ</b>Dermoscopic photograph, ISIC Archive, MSK<span class="fw-room">Room III</span></span></a></div>
+    <div class="salon-wall"><a class="fw fw-k-img" href="#top" style="--fc:5;--fr:6;--i:0" data-s="-0.07"><span class="fw-frame"><img sizes="(max-aspect-ratio: 5/4) 700vw, 100vw" srcset="img/art/shen-clouds-1600.webp 1600w, img/art/shen-clouds.webp 2600w" src="img/art/shen-clouds.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>The Thousand Acres of Clouds</b>Shen Zhou, China, after 1490<span class="fw-room">Room I</span></span></a><a class="fw fw-k-img" href="#how" style="--fc:4;--fr:3;--i:1" data-s="0.05"><span class="fw-frame"><img sizes="(max-width: 600px) 145vw, 100vw" srcset="img/art/hiroshige-rain-1600.webp 1600w, img/art/hiroshige-rain.webp 2400w" src="img/art/hiroshige-rain.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Night Rain at the Azuma Shrine</b>Utagawa Hiroshige, Japan, 1830s<span class="fw-room">Room VI</span></span></a><a class="fw fw-k-img" href="#specimens" style="--fc:2;--fr:5;--i:2" data-s="-0.03"><span class="fw-frame"><img src="img/art/atkins-fern.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Scolopendrium Vulgare</b>Anna Atkins, England, 1852 to 1854<span class="fw-room">Room II</span></span></a><a class="fw fw-k-img" href="#runs" style="--fc:4;--fr:5;--i:3" data-s="0.08"><span class="fw-frame"><img sizes="100vw" srcset="img/art/boudin-sky-1600.webp 1600w, img/art/boudin-sky.webp 2400w" src="img/art/boudin-sky.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Seascape with Open Sky</b>Eugène Boudin, France, 1860<span class="fw-room">Room XI</span></span></a><a class="fw fw-k-obj" href="#faq" style="--fc:3;--fr:4;--i:4" data-s="-0.05"><span class="fw-frame"><img src="img/art/immortals-plate.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Plate with Isle of the Immortals</b>Jingdezhen kilns, China, 1723 to 1735<span class="fw-room">Room XIII</span></span></a><a class="fw fw-k-img" href="#inside" style="--fc:3;--fr:5;--i:5" data-s="0.03"><span class="fw-frame"><img src="img/art/iznik-tiles.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Wall Tiles</b>Iznik, Ottoman Turkey, 1600s<span class="fw-room">Room IX</span></span></a><a class="fw fw-k-img" href="#evidence" style="--fc:2;--fr:5;--i:6" data-s="-0.07"><span class="fw-frame"><img src="img/art/urania.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Urania</b>Tarocchi engraving, Italy, before 1467<span class="fw-room">Room VIII</span></span></a><a class="fw fw-k-img" href="#evidence" style="--fc:4;--fr:5;--i:7" data-s="0.05"><span class="fw-frame"><img sizes="100vw" srcset="img/art/tiepolo-cupids-1600.webp 1600w, img/art/tiepolo-cupids.webp 2000w" src="img/art/tiepolo-cupids.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Cupid in the Clouds</b>Domenico Tiepolo, Venice, 1757 or after<span class="fw-room">Room VIII</span></span></a><a class="fw fw-k-obj" href="#patient-network" style="--fc:2;--fr:3;--i:8" data-s="-0.03"><span class="fw-frame"><img src="img/art/hygieia.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Medallion with Sacrifice to Hygieia</b>Wedgwood, England, late 1700s<span class="fw-room">Room V</span></span></a><a class="fw fw-k-mask" href="#sites" style="--fc:3;--fr:3;--i:9" data-s="0.08"><span class="fw-frame"><i class="fw-mask" style="--art:url(img/sky/ursa-major.webp)"></i></span><span class="fw-label"><b>Ursa Major</b>Urania's Mirror, London, 1824<span class="fw-room">Room IV</span></span></a><a class="fw fw-k-img" href="#team" style="--fc:3;--fr:3;--i:10" data-s="-0.05"><span class="fw-frame"><img sizes="100vw" srcset="img/art/marville-sky-1600.webp 1600w, img/art/marville-sky.webp 2400w" src="img/art/marville-sky.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Sky Study, Paris</b>Charles Marville, France, 1856 to 1857<span class="fw-room">Room X</span></span></a><a class="fw fw-k-mask" href="#privacy" style="--fc:2;--fr:3;--i:11" data-s="0.03"><span class="fw-frame"><i class="fw-mask" style="--art:url(img/sky/hooke.webp)"></i></span><span class="fw-label"><b>Microscope</b>Robert Hooke, Micrographia, London, 1665<span class="fw-room">Room VII</span></span></a><a class="fw fw-k-mask" href="#pilot" style="--fc:4;--fr:3;--i:12" data-s="-0.07"><span class="fw-frame"><i class="fw-mask" style="--art:url(img/sky/hevelius-sky.webp)"></i></span><span class="fw-label"><b>Selenographia</b>Johannes Hevelius, Danzig, 1647<span class="fw-room">Room XII</span></span></a><a class="fw fw-k-duo" href="#case" style="--fc:2;--fr:3;--i:13" data-s="0.05"><span class="fw-frame"><img src="img/specimens/ISIC_5700648.webp" alt="" loading="lazy" decoding="async"></span><span class="fw-label"><b>Melanoma in situ</b>Dermoscopic photograph, ISIC Archive, MSK<span class="fw-room">Room III</span></span></a></div>
   </div>
 </section>
 </main>
@@ -2516,7 +2557,7 @@ setTimeout(() => {
 }, 0);
 
 // The colour print loads only where a mouse can reveal it, after the page has loaded.
-addEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.src = c.dataset.src; }, 400); }, { once: true });
+addEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.sizes = c.dataset.sizes; c.srcset = c.dataset.srcset; c.src = c.dataset.src; }, 400); }, { once: true });
 // ---- the painting under the pointer: its own ink shows through the cobalt print, and loose ink swarms around the pointer ----
 setTimeout(() => {
   const heroEl = $('.hz-stage') || $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
@@ -3626,7 +3667,7 @@ $('#fb-copy').addEventListener('click', () => {
   }
   function pick(id) {
     const v = VS[id];
-    $$('#vs .vs-pick button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vs === id)));
+    $$('#vs .vs-table tbody tr').forEach(r => { const on = r.dataset.vs === id; r.classList.toggle('is-on', on); r.querySelector('button').setAttribute('aria-pressed', String(on)); });
     stage.dataset.mode = v.mode;
     window.dispatchEvent(new Event('nevio-vs'));
     tween($('#vs-num'), v.num, 700, 0);
@@ -3637,10 +3678,11 @@ $('#fb-copy').addEventListener('click', () => {
       fill(us, v.us); fill(th, v.th);
     }
   }
-  $$('#vs .vs-pick button').forEach(b => b.addEventListener('click', () => pick(b.dataset.vs)));
+  // The whole row picks; its button is what a keyboard and a screen reader use.
+  $$('#vs .vs-table tbody tr').forEach(r => r.addEventListener('click', () => pick(r.dataset.vs)));
   fill(us, 89); fill(th, 81);
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-pick [aria-pressed="true"]').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-table tr.is-on').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
     io.observe(stage);
   } else vs.classList.add('is-in');
 })();
