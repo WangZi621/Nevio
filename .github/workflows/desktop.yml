@@ -1,0 +1,59 @@
+# Builds the Windows app (desktop/) on a Windows machine, checks it, and publishes the installer to the
+# "desktop-latest" release, so the download link never changes:
+#   https://github.com/WangZi621/Nevio/releases/download/desktop-latest/Nevio-Setup.exe
+name: Desktop app
+
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', 'app/**', 'assets/nevio-model.js', 'assets/model/**', 'assets/ort/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-app
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # to publish the installer
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - name: Test the app
+        run: npm test
+      - name: Build the installer
+        run: npm run dist
+      - name: Install it and open it
+        shell: pwsh
+        run: |
+          Start-Process -FilePath dist\Nevio-Setup.exe -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Nevio.exe | Select-Object -First 1
+          if (-not $exe) { throw 'Nevio.exe was not installed' }
+          Get-Process Nevio -ErrorAction SilentlyContinue | Stop-Process -Force
+          node test\installed.js $exe.FullName
+          if ($LASTEXITCODE -ne 0) { throw 'the installed app did not open' }
+      - name: Publish the download
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --target "$GITHUB_SHA" \
+            --title "Nevio for Windows" \
+            --notes "The Nevio pilot app for clinics in the research study. It opens only after you sign in with the email you applied with. Investigational device. Limited by Federal (or United States) law to investigational use."
+          gh release upload desktop-latest dist/Nevio-Setup.exe --clobber
+          sha256sum dist/Nevio-Setup.exe

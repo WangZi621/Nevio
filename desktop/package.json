@@ -1,0 +1,43 @@
+{
+  "name": "nevio-desktop",
+  "productName": "Nevio",
+  "version": "1.0.0",
+  "description": "Nevio pilot app for clinics in the research study. Investigational device.",
+  "author": "Nevio <hello@nevio.systems>",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "web": "node scripts/copy-web.js",
+    "start": "npm run web && electron .",
+    "test": "npm run web && node --test test/smoke.test.js",
+    "dist": "npm run web && electron-builder --publish never"
+  },
+  "build": {
+    "appId": "systems.nevio.pilot",
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Nevio-Setup.${ext}",
+      "createDesktopShortcut": "always"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.63.0"
+  }
+}

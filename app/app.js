@@ -14,8 +14,12 @@ import * as store from './store.js';
 import { LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
 import { analyse, describe, truthOf, MIN_N } from './stats.js';
 
-const APP_VERSION = '2026-12-01';
+const APP_VERSION = '2026-12-22';
 const MODEL_NAME = 'nevio-research-v3';
+// The Windows app (desktop/) serves these same files from the installation itself, so there is nothing to
+// install or cache, and it says so instead.
+const DESKTOP = location.protocol === 'nevio:';
+const ask = message => (window.nevioDesktop ? window.nevioDesktop.confirm(message) : window.confirm(message));
 const MODEL_URL = '/assets/model/nevio-research-v3.onnx';
 const PRACTICE = { id: '5700648', patient: { age: 65, sex: 'female', site: 'head/neck', melanocytic: 'yes' } };
 
@@ -46,7 +50,8 @@ async function boot() {
   fillSelect($('#o-seen'), DERM_SEEN);
   fillSelect($('#o-diag'), DIAGNOSES, true);
   fillSelect($('#o-biopsy'), BIOPSY, true);
-  if ('serviceWorker' in navigator) {
+  document.documentElement.classList.toggle('desktop', DESKTOP);
+  if ('serviceWorker' in navigator && !DESKTOP) {
     // updateViaCache 'none': the browser always asks the server for a newer sw.js, never its own HTTP cache.
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register('/app/sw.js', { scope: '/app/', updateViaCache: 'none' }).then(r => r.update()).catch(() => {});
@@ -83,7 +88,7 @@ const CAM_KEY = 'nevio-scope-camera'; // which camera on this device is the derm
 async function route() {
   const [name = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/');
   if (current === 'new' && W && W.dirty && !W.saved && name !== 'new' && name !== 'practice') {
-    if (!confirm("Leave this case? It hasn't been saved.")) { skipReset = true; location.hash = W.practice ? '#/practice' : '#/new'; return; }
+    if (!ask("Leave this case? It hasn't been saved.")) { skipReset = true; location.hash = W.practice ? '#/practice' : '#/new'; return; }
   }
   // The practice case needs no setup: it only ever scores its own sample photo and saves nothing.
   if (!settings && name !== 'practice') return show('setup');
@@ -246,7 +251,7 @@ function wire() {
     const a = e.target.closest('a[href="#/new"], a[href="#/practice"]');
     if (!a || location.hash !== a.getAttribute('href')) return;
     e.preventDefault();
-    if (W && W.dirty && !W.saved && !confirm("Leave this case? It hasn't been saved.")) return;
+    if (W && W.dirty && !W.saved && !ask("Leave this case? It hasn't been saved.")) return;
     startCase(a.getAttribute('href') === '#/practice');
     show('new');
   });
@@ -314,6 +319,7 @@ function outcomeText(c) {
 async function showReady() {
   const line = $('#ready');
   if (!line) return;
+  if (DESKTOP) { line.textContent = 'Ready to work without internet. Cases are stored on this computer only.'; return; }
   let cached = false;
   try { cached = !!(window.caches && (await caches.match(MODEL_URL))); } catch { /* no cache access */ }
   line.textContent = cached
@@ -325,7 +331,7 @@ function showInstall() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const box = $('#install');
   // offered on the first screens only, so it never sits on top of a case
-  box.hidden = standalone || !['setup', 'cases'].includes(current);
+  box.hidden = DESKTOP || standalone || !['setup', 'cases'].includes(current);
   if (box.hidden) return;
   $('#install-btn').hidden = !installPrompt;
   const ua = navigator.userAgent;

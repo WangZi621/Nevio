@@ -213,3 +213,6 @@ progress::-moz-progress-bar { background: var(--lime); }
 /* Sky details: 2 px controls, hairlines instead of shadows, a pale sky wash behind the header */
 .btn, input, select, textarea { border-radius: 2px; }
 .btn:hover { background: #1E3E8E; }
+
+/* The Windows app: nothing about browsers or installing. */
+.desktop .web-only { display: none !important; }

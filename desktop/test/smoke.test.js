@@ -1,0 +1,161 @@
+// Runs the desktop app for real: the sign-in gate, the practice case on the bundled model, a camera
+// capture saved as a case, reopening with no internet, and signing out. A small local server stands in
+// for the Cloudflare Access gate (only an unpackaged app accepts another gate address).
+// Linux: xvfb-run -a npm test
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { after, before, test } = require('node:test');
+const { _electron } = require('playwright-core');
+
+const desktop = path.join(__dirname, '..');
+const dirs = [];
+const newProfile = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nevio-')); dirs.push(d); return d; };
+let server, port, signedIn = true;
+const running = new Set(); // closed hard at the end, so a failed step can't leave the run hanging
+const step = (...a) => { if (process.env.NEVIO_TRACE) process.stderr.write(`step ${a.join(' ')}\n`); };
+
+before(async () => {
+  server = http.createServer((req, res) => {
+    if (req.url.startsWith('/app/') && !signedIn) { res.writeHead(302, { Location: '/login' }); return res.end(); }
+    res.writeHead(200, { 'Content-Type': 'text/html' });
+    res.end(req.url === '/login' ? '<title>Sign in</title><p>sign in' : '<title>ok</title><p>ok');
+  });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  port = server.address().port;
+});
+after(() => { for (const app of running) app.process().kill('SIGKILL'); server.closeAllConnections(); server.close(); for (const d of dirs) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); });
+
+// `gate` false points the app at a port nobody is listening on: the same as having no internet.
+async function launch(profile, gate = true) {
+  const app = await _electron.launch({
+    executablePath: require('electron'),
+    args: [desktop, `--user-data-dir=${profile}`, '--use-fake-device-for-media-stream', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
+    env: { ...process.env, NEVIO_GATE_URL: `http://127.0.0.1:${gate ? port : 9}/app/` },
+  });
+  running.add(app);
+  app.on('close', () => running.delete(app));
+  const problems = [];
+  app.on('window', page => {
+    page.on('pageerror', e => problems.push(e.message));
+    page.on('console', m => { if (m.type() === 'error' && page.url().startsWith('nevio:')) problems.push(m.text()); });
+  });
+  return { app, problems };
+}
+const windowAt = async (app, prefix) => {
+  for (let i = 0; i < 100; i++) {
+    const found = app.windows().find(w => w.url().startsWith(prefix));
+    if (found) { await found.waitForLoadState('load'); return found; }
+    await new Promise(done => setTimeout(done, 100));
+  }
+  throw new Error(`no window at ${prefix}; open: ${app.windows().map(w => w.url())}`);
+};
+const text = (page, selector) => page.locator(selector).innerText();
+const next = async page => { step('next', await page.locator('#steps li.now').innerText()); await page.locator('#next').click(); };
+const pick = (page, name, value) => page.locator(`label.choice:has(input[name="${name}"][value="${value}"])`).click();
+
+test('signed in: practice case, a camera case, then offline and sign out', { timeout: 120000 }, async () => {
+  signedIn = true;
+  const profile = newProfile();
+  let { app, problems } = await launch(profile);
+  let page = await windowAt(app, 'nevio://pilot/app/');
+  await page.locator('#v-setup').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('#install').isVisible(), false, 'no install box in the desktop app');
+
+  // nothing can be reached over the network from the app's window
+  assert.equal(await page.evaluate(url => fetch(url).then(() => 'reached', () => 'blocked'), `http://127.0.0.1:${port}/app/`), 'blocked');
+  problems.length = 0; // the refused request above logs itself
+
+  step('open');
+  // the practice case, scored by the bundled model
+  await page.evaluate(() => { location.hash = '#/practice'; });
+  await page.locator('#c-img').waitFor({ state: 'visible' });
+  await next(page); // photo
+  await next(page); // details, filled in for the sample
+  await pick(page, 'first', 'urgent');
+  await next(page);
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 90000 });
+  assert.equal(await text(page, '#r-word'), 'Refer urgently');
+  assert.equal(await text(page, '.bar-row[data-k="0"] .v'), '82%');
+  assert.match(await text(page, '#r-photo-only'), /melanoma 6%, other skin cancer 75%, benign 18%/);
+
+  step('practice scored');
+  // set up, then a real case from the camera. Leaving the unfinished practice case asks first.
+  await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; }); // answer OK
+  await page.evaluate(() => { location.hash = '#/setup'; });
+  await page.locator('#s-site').fill('S01');
+  await page.locator('#s-irb').check();
+  await page.locator('#s-trained').check();
+  await page.locator('#setup-form button[type="submit"]').click();
+  await page.locator('#v-cases').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => /this computer only/.test(document.querySelector('#ready').textContent));
+  await page.evaluate(() => { location.hash = '#/new'; });
+  await page.locator('#c-consent').check();
+  step('camera');
+  await page.locator('#c-scope').click();
+  await page.waitForFunction(() => document.querySelector('#cam-video').videoWidth > 0);
+  await page.locator('#cam-shot').click();
+  await page.locator('#preview').waitFor({ state: 'visible' });
+  if (await page.locator('#q-override').isVisible()) await page.locator('#q-override').check();
+  await next(page);
+  await next(page);
+  await pick(page, 'first', 'review');
+  await next(page);
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 90000 });
+  await next(page);
+  await pick(page, 'final', 'review');
+  await next(page);
+  await page.locator('#saved').waitFor({ state: 'visible' });
+  assert.match(await text(page, '#saved-id'), /^S01-[A-Z0-9]{2}-0001$/);
+
+  // the monthly export lands in a file
+  const out = path.join(profile, 'export.csv');
+  await app.evaluate(({ session }, to) => { session.defaultSession.once('will-download', (event, item) => item.setSavePath(to)); }, out);
+  await page.evaluate(() => { location.hash = '#/data'; });
+  await page.locator('#d-export').click();
+  for (let i = 0; i < 50 && !(fs.existsSync(out) && fs.statSync(out).size); i++) await page.waitForTimeout(100);
+  assert.match(fs.readFileSync(out, 'utf8'), /S01-[A-Z0-9]{2}-0001/);
+  assert.deepEqual(problems, []);
+  step('saved, closing');
+  await app.close();
+
+  // no internet, signed in recently: opens, and the case is still there
+  ({ app, problems } = await launch(profile, false));
+  page = await windowAt(app, 'nevio://pilot/app/');
+  await page.evaluate(() => { location.hash = '#/cases'; });
+  await page.locator('#cases-body tr').first().waitFor();
+  assert.equal(await page.locator('#cases-body tr').count(), 1);
+
+  step('reopened offline');
+  // signing out leaves only the sign-in window
+  await app.evaluate(({ dialog, Menu }) => {
+    dialog.showMessageBoxSync = () => 1;
+    Menu.getApplicationMenu().items.flatMap(i => i.submenu.items).find(i => i.label === 'Sign out').click();
+  });
+  for (let i = 0; i < 50 && app.windows().some(w => w.url().startsWith('nevio:')); i++) await new Promise(done => setTimeout(done, 100));
+  assert.equal(app.windows().some(w => w.url().startsWith('nevio:')), false);
+  await app.close();
+});
+
+test('not signed in: the sign-in page first, the app only after it lets you in', { timeout: 60000 }, async () => {
+  signedIn = false;
+  const { app } = await launch(newProfile());
+  const login = await windowAt(app, `http://127.0.0.1:${port}/login`);
+  assert.equal(app.windows().some(w => w.url().startsWith('nevio:')), false);
+  signedIn = true;
+  await login.evaluate(url => { location.href = url; }, `http://127.0.0.1:${port}/app/`);
+  const page = await windowAt(app, 'nevio://pilot/app/');
+  await page.locator('#v-setup').waitFor({ state: 'visible' });
+  await app.close();
+});
+
+test('no internet and never signed in: asks to connect, and Try again works', { timeout: 60000 }, async () => {
+  const { app } = await launch(newProfile(), false);
+  const page = await windowAt(app, 'nevio://pilot/desktop/offline.html');
+  assert.equal(await text(page, 'h1'), 'Connect to sign in');
+  await page.locator('a.btn').click();
+  await windowAt(app, 'nevio://pilot/desktop/offline.html');
+  await app.close();
+});
