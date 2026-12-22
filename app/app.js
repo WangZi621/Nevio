@@ -1,6 +1,7 @@
 // Nevio pilot app: for clinicians at enrolled study sites. Runs entirely on this device.
 //
-//   Set up      site code, optional clinician code, the two study checks
+//   Set up      site code, optional clinician code, the study checks
+//   Home        start a case, check the dermatoscope, what is waiting for a result
 //   New case    consent and photo (quality checked), details, the clinician's own decision, Nevio's
 //               suggestion, the clinician's final decision, then a case ID for the patient's record
 //   Cases       every case on this device; open one to add the dermatologist's decision and biopsy
@@ -10,11 +11,14 @@
 // Text from the person using the app only ever reaches the page as text (textContent, .value).
 import { loadModel, toTensor, encodeMetadata, UNKNOWN, predict, triage, unsureAlts, unsureNote } from '/assets/nevio-model.js';
 import { checkPhoto, trimBlack } from './quality.js';
+import { cameraPanel, cameraSupported, cameras, likelyScope } from './camera.js';
+import { predictWithAttention, drawLook, detailSteps } from './insight.js';
+import { FRONT, BACK } from './body.js';
 import * as store from './store.js';
 import { LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
 import { analyse, describe, truthOf, MIN_N } from './stats.js';
 
-const APP_VERSION = '2026-12-22';
+const APP_VERSION = '2026-12-22b';
 const MODEL_NAME = 'nevio-research-v3';
 // The Windows app (desktop/) serves these same files from the installation itself, so there is nothing to
 // install or cache, and it says so instead.
@@ -80,10 +84,11 @@ function fillSelect(sel, list, keepFirst = false) {
 }
 
 // ---------------------------------------------------------------- routing
-const TITLES = { setup: 'Set up', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help' };
+const TITLES = { setup: 'Set up', home: 'Home', scope: 'Dermatoscope', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help' };
 let skipReset = false;
 let camOff = () => {}; // set when the dermatoscope camera panel exists
-const CAM_KEY = 'nevio-scope-camera'; // which camera on this device is the dermatoscope (a device id, nothing about patients)
+let checkCam = null;   // the camera on the "check the dermatoscope" screen
+let practiced = false; // the practice case was finished before this device was set up
 
 async function route() {
   const [name = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/');
@@ -102,7 +107,9 @@ async function route() {
     case 'data': renderData(); return show('data');
     case 'help': $('#versions').textContent = `App ${APP_VERSION}, model ${MODEL_NAME}, site ${settings.site}, device ${settings.device}.`; return show('help');
     case 'setup': return show('setup');
-    default: await renderCases(); return show('cases');
+    case 'scope': show('scope'); if (checkCam) checkCam.start(); return;
+    case 'cases': await renderCases(); return show('cases');
+    default: await renderHome(); return show('home');
   }
 }
 
@@ -112,7 +119,7 @@ function show(name) {
   const nav = $('#nav');
   nav.hidden = !settings;
   for (const a of $$('a', nav)) {
-    const on = a.dataset.nav === name || (name === 'case' && a.dataset.nav === 'cases');
+    const on = a.dataset.nav === name || (name === 'case' && a.dataset.nav === 'cases') || (name === 'scope' && a.dataset.nav === 'home');
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   const chip = $('#site-chip');
@@ -143,13 +150,14 @@ function wire() {
     const err = $('#setup-error');
     const fail = (msg, focus) => { err.textContent = msg; err.hidden = false; focus.focus(); };
     if (!SITE_RE.test(site)) return fail('Enter your site code, like S01. It was shown when you sent the pilot request.', $('#s-site'));
-    if (!$('#s-irb').checked || !$('#s-trained').checked) return fail('Both checks are needed before the first patient.', $('#s-irb').checked ? $('#s-trained') : $('#s-irb'));
+    const unchecked = ['#s-irb', '#s-trained', '#s-understand'].map(q => $(q)).find(box => !box.checked);
+    if (unchecked) return fail('All three checks are needed before the first patient.', unchecked);
     err.hidden = true;
     const old = settings || {};
-    settings = { site, clinician, device: old.device || deviceTag(), seq: old.site === site ? old.seq || 0 : 0, created: old.created || new Date().toISOString(), irb: true, trained: true };
+    settings = { site, clinician, device: old.device || deviceTag(), seq: old.site === site ? old.seq || 0 : 0, created: old.created || new Date().toISOString(), irb: true, trained: true, understood: true, practiced: old.practiced || practiced, scopeChecked: !!old.scopeChecked };
     await store.saveSettings(settings);
     store.persist();
-    location.hash = '#/cases';
+    location.hash = '#/home';
     route();
   });
 
@@ -174,70 +182,76 @@ function wire() {
       if (f) { e.preventDefault(); usePhoto(f); }
     });
   }
-  // A dermatoscope plugged in by USB usually shows up as a camera (a USB video device): live view, pick
-  // the device, capture one frame at the camera's full resolution. Nothing is recorded or kept until
-  // Capture, and the frame goes through the same checks as any other photo.
-  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-    const panel = $('#scope-cam'), video = $('#cam-video'), pick = $('#cam-pick'), note = $('#cam-note'), shot = $('#cam-shot');
-    const intro = note.textContent;
-    let stream = null;
-    const stop = () => { if (stream) stream.getTracks().forEach(tr => tr.stop()); stream = null; video.srcObject = null; };
-    const start = async id => {
-      stop(); note.textContent = intro; shot.disabled = true;
-      // The sensor's own full frame: most dermoscopy cameras are 4:3, and asking for a wide picture can cut
-      // the top and bottom off the round view.
-      const size = { width: { ideal: 4096 }, height: { ideal: 3072 }, aspectRatio: { ideal: 4 / 3 }, resizeMode: { ideal: 'none' } };
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, ...size } : size, audio: false });
-      } catch (e) {
-        if (id && e.name === 'OverconstrainedError') return start(null);
-        note.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this app in the browser settings, then try again.'
-          : e.name === 'NotFoundError' ? 'No camera was found. Check that the dermatoscope is plugged in and switched on, then try again.'
-          : `The camera did not start (${e.name}). Try unplugging the dermatoscope and plugging it in again.`;
-        return;
-      }
-      video.srcObject = stream; shot.disabled = false;
-      const cur = stream.getVideoTracks()[0].getSettings().deviceId;
-      const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-      pick.replaceChildren(...cams.map((d, i) => h('option', { value: d.deviceId, text: d.label || `Camera ${i + 1}` })));
-      if (cur) pick.value = cur;
-      // First time round, move from the laptop's own camera to the dermatoscope: the camera picked last
-      // time on this device, or else the first one that isn't built in.
-      if (!id) {
-        let saved = ''; try { saved = localStorage.getItem(CAM_KEY) || ''; } catch (e) {}
-        const builtIn = /integrated|built-?in|facetime|front|back|rear|user|environment|webcam|hd camera|ir camera/i;
-        const scope = /derm|dino|firefly|medicam|scope|usb/i;
-        const want = cams.find(d => d.deviceId && d.deviceId === saved)
-          || cams.find(d => d.label && scope.test(d.label) && !/integrated|built-?in|facetime/i.test(d.label))
-          || cams.find(d => d.label && !builtIn.test(d.label));
-        if (want && want.deviceId !== cur) return start(want.deviceId);
-      }
-      note.textContent = cams.length > 1 ? `${intro} ${cams.length} cameras found; if this isn't the dermatoscope, pick another above.` : intro;
-      shot.scrollIntoView({ block: 'nearest' }); // Capture is often below the fold on a laptop
-    };
-    // Never leave the camera on behind the user's back: stop it when they leave the case, hide the tab or close the app.
-    const scopeBtn = $('#c-scope');
-    camOff = () => { stop(); panel.hidden = true; scopeBtn.setAttribute('aria-expanded', 'false'); };
-    panel.addEventListener('keydown', e => { if (e.key === 'Escape') { camOff(); scopeBtn.focus(); } });
-    addEventListener('hashchange', () => { if (!/^#\/?(new|practice)\b/.test(location.hash)) camOff(); });
+  // A dermatoscope plugged in by USB usually shows up as a camera (a USB video device): live view with
+  // focus and light checks, pick the device, capture one frame at full resolution. See camera.js.
+  if (cameraSupported()) {
+    const panel = $('#scope-cam'), scopeBtn = $('#c-scope'), shot = $('#cam-shot');
+    const live = cameraPanel({
+      video: $('#cam-video'), pick: $('#cam-pick'), note: $('#cam-note'), meter: $('#cam-meter'),
+      onReady: ok => { shot.disabled = !ok; if (ok) shot.scrollIntoView({ block: 'nearest' }); }, // Capture is often below the fold on a laptop
+    });
+    checkCam = cameraPanel({
+      video: $('#check-video'), pick: $('#check-pick'), note: $('#check-note'), meter: $('#check-meter'),
+      onReady: async ok => {
+        if (!ok || !settings || settings.scopeChecked) return;
+        settings = { ...settings, scopeChecked: true };
+        await store.saveSettings(settings);
+      },
+    });
+    const closePanel = () => { live.stop(); panel.hidden = true; scopeBtn.setAttribute('aria-expanded', 'false'); };
+    // Never leave the camera on behind the user's back: stop it when they leave, hide the tab or close the app.
+    camOff = () => { closePanel(); checkCam.stop(); };
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape') { closePanel(); scopeBtn.focus(); } });
+    addEventListener('hashchange', () => {
+      if (!/^#\/?(new|practice)\b/.test(location.hash)) closePanel();
+      if (!/^#\/?scope\b/.test(location.hash)) checkCam.stop();
+    });
     addEventListener('pagehide', camOff);
     document.addEventListener('visibilitychange', () => { if (document.hidden) camOff(); });
-    $('#c-scope').hidden = false;
-    scopeBtn.addEventListener('click', () => { panel.hidden = false; scopeBtn.setAttribute('aria-expanded', 'true'); pick.focus(); start(null); });
-    pick.addEventListener('change', () => { try { localStorage.setItem(CAM_KEY, pick.value); } catch (e) {} start(pick.value); });
-    $('#cam-close').addEventListener('click', () => { camOff(); scopeBtn.focus(); });
+    scopeBtn.hidden = false;
+    scopeBtn.addEventListener('click', () => { panel.hidden = false; scopeBtn.setAttribute('aria-expanded', 'true'); $('#cam-pick').focus(); live.start(); });
+    $('#cam-close').addEventListener('click', () => { closePanel(); scopeBtn.focus(); });
+    $('#check-again').addEventListener('click', () => checkCam.start());
     shot.addEventListener('click', async () => {
-      if (!stream || !video.videoWidth) return;
-      try { localStorage.setItem(CAM_KEY, pick.value); } catch (e) {}
-      // A still from the camera itself where it offers one (often sharper than a video frame), else the live frame.
-      const track = stream.getVideoTracks()[0];
-      if ('ImageCapture' in window) {
-        try { const b = await new ImageCapture(track).takePhoto(); if (b && b.size) { camOff(); scopeBtn.focus(); usePhoto(b); return; } } catch (e) { /* fall back to the frame */ }
-      }
-      const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
-      c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
-      c.toBlob(b => { camOff(); scopeBtn.focus(); if (b) usePhoto(b); }, 'image/jpeg', 0.95);
+      const b = await live.capture();
+      if (!b) return;
+      closePanel(); scopeBtn.focus(); usePhoto(b);
     });
+    navigator.mediaDevices.addEventListener('devicechange', () => { if (current === 'home') cameraStatus(); });
+  } else {
+    $('#check-cam').replaceChildren(h('p', { text: "This browser can't show a camera. Save the photo with the dermatoscope's own software, then use Choose a photo." }));
+  }
+
+  // body map: the select is the control; the figures are a shortcut to it
+  $('#bm-front').innerHTML = FRONT; // constants generated from the site's own figures
+  $('#bm-back').innerHTML = BACK;
+  for (const z of $$('.figs .z, .figs .hair')) {
+    const site = z.dataset.site || 'head/neck';
+    z.addEventListener('click', () => { $('#c-site').value = $('#c-site').value === site ? '' : site; paintBody(); if (W) W.dirty = true; });
+    z.addEventListener('pointerenter', () => { $('#bm-name').textContent = label(SITES, site); });
+    z.addEventListener('pointerleave', paintBody);
+  }
+  $('#c-site').addEventListener('change', paintBody);
+
+  // look closer at the photo
+  const zoom = $('#zoom'), zoomImg = $('#c-img');
+  zoom.addEventListener('pointermove', e => {
+    const r = zoom.getBoundingClientRect();
+    zoomImg.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+    zoom.classList.add('on');
+  });
+  zoom.addEventListener('pointerleave', () => zoom.classList.remove('on'));
+  zoom.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') zoom.classList.remove('on'); });
+
+  // the result: with or without where the model looked
+  for (const b of $$('.seg button')) b.addEventListener('click', () => {
+    for (const x of $$('.seg button')) x.setAttribute('aria-pressed', String(x === b));
+    drawResultPhoto();
+  });
+
+  if (window.nevioDesktop && window.nevioDesktop.signOut) {
+    $('#signout').hidden = false;
+    $('#signout').addEventListener('click', () => window.nevioDesktop.signOut());
   }
   $('#c-file').addEventListener('change', e => usePhoto(e.target.files[0]));
   $('#q-override').addEventListener('change', e => { if (W) { W.override = e.target.checked; W.dirty = true; } });
@@ -245,7 +259,7 @@ function wire() {
   $('#case-form').addEventListener('input', () => { if (W) W.dirty = true; });
   $('#case-form').addEventListener('submit', e => { e.preventDefault(); next(); });
   $('#back').addEventListener('click', () => goStep(W.step - 1));
-  $('#saved-print').addEventListener('click', () => printNote(W.saved));
+  $('#saved-print').addEventListener('click', () => printNote(W.saved, $('#saved-photo').checked ? W.url : null));
   // "New case" while already on #/new (say, right after saving one) changes no address, so start it here
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href="#/new"], a[href="#/practice"]');
@@ -287,6 +301,51 @@ function deviceTag() {
   return letters[b[0] % letters.length] + letters[b[1] % letters.length];
 }
 
+// ---------------------------------------------------------------- home
+const daysAgo = iso => {
+  const n = Math.floor((Date.now() - Date.parse(iso)) / 86400000);
+  return n < 1 ? 'today' : n === 1 ? '1 day ago' : `${n} days ago`;
+};
+
+async function renderHome() {
+  const all = await store.allCases();
+  const waiting = all.filter(c => !truthOf(c)).sort((a, b) => String(a.created).localeCompare(String(b.created)));
+  $('#h-waiting').replaceChildren(...waiting.slice(0, 6).map(c => h('li', {},
+    h('a', { href: `#/case/${c.case_id}`, text: c.case_id }),
+    h('span', { class: `tag ${c.clinician_final}`, text: LEVEL_LABEL[c.clinician_final] || '' }),
+    h('span', { class: 'age', text: c.created ? daysAgo(c.created) : c.year || '' }),
+  )), ...(waiting.length > 6 ? [h('li', {}, h('a', { href: '#/cases', text: `${waiting.length - 6} more in Cases` }))] : []));
+  $('#h-waiting-empty').hidden = waiting.length > 0;
+  const steps = [
+    ['Set up this device', true],
+    ['Practice with a sample photo', !!settings.practiced],
+    ['Check the dermatoscope', !!settings.scopeChecked],
+    ['Record the first case', all.length > 0],
+    ['Add an outcome', all.some(c => !!truthOf(c))],
+    ['Export for the study', !!settings.lastExport],
+  ];
+  $('#h-checklist').replaceChildren(...steps.map(([text, done]) => h('li', { class: done ? 'done' : '' }, text, h('span', { class: 'sr', text: done ? ' (done)' : ' (to do)' }))));
+  const since = settings.lastExport ? daysAgo(settings.lastExport) : '';
+  const due = all.length > 0 && (!settings.lastExport || Date.now() - Date.parse(settings.lastExport) > 30 * 86400000);
+  $('#st-export').replaceChildren(since ? `Last sent ${since}` : 'Not exported yet', ...(due ? [' ', h('a', { href: '#/data', text: 'Export now' })] : []));
+  cameraStatus();
+  showReady();
+}
+
+async function cameraStatus() {
+  const line = $('#st-cam');
+  const link = text => h('a', { href: '#/scope', text });
+  let cams = [];
+  try { cams = await cameras(); } catch { /* not allowed to look */ }
+  if (!cameraSupported()) line.replaceChildren('Choose a saved photo on this device');
+  else if (!cams.length) line.replaceChildren('No camera found. ', link('Check'));
+  else if (cams.every(c => !c.label)) line.replaceChildren('A camera is connected. ', link('Check it'));
+  else {
+    const scope = likelyScope(cams);
+    line.replaceChildren(scope ? `${scope.label.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '')} ` : "Only this device's own camera. ", link('Check'));
+  }
+}
+
 // ---------------------------------------------------------------- cases
 let installPrompt = null;
 async function renderCases() {
@@ -307,7 +366,6 @@ async function renderCases() {
   )));
   $('#cases-table').hidden = !list.length;
   $('#cases-empty').hidden = all.length > 0;
-  showReady();
 }
 
 function outcomeText(c) {
@@ -331,7 +389,7 @@ function showInstall() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const box = $('#install');
   // offered on the first screens only, so it never sits on top of a case
-  box.hidden = DESKTOP || standalone || !['setup', 'cases'].includes(current);
+  box.hidden = DESKTOP || standalone || !['setup', 'home'].includes(current);
   if (box.hidden) return;
   $('#install-btn').hidden = !installPrompt;
   const ua = navigator.userAgent;
@@ -352,6 +410,10 @@ function startCase(practice) {
   $('#saved').hidden = true;
   $('#preview').hidden = true;
   $('#result').hidden = true;
+  $('#r-changes').hidden = true;
+  $('#saved-photo').checked = false;
+  for (const x of $$('.seg button')) x.setAttribute('aria-pressed', String(x.dataset.view === 'map'));
+  paintBody();
   $('#practice-note').hidden = !practice;
   $('#practice-setup').hidden = !!settings;
   $('#h-new').textContent = practice ? 'Practice case' : 'New case';
@@ -375,6 +437,13 @@ function writeDetails(p) {
   $('#c-mole').value = p.melanocytic && p.melanocytic !== 'unsure' ? p.melanocytic : '';
   $('#c-size').value = p.diameterMm ?? '';
   $('#c-skin').value = p.fitzpatrick ?? '';
+  paintBody();
+}
+function paintBody() {
+  const site = $('#c-site').value;
+  for (const z of $$('.figs .z')) z.classList.toggle('on', z.dataset.site === site);
+  for (const z of $$('.figs .hair')) z.classList.toggle('on', site === 'head/neck');
+  $('#bm-name').textContent = site ? label(SITES, site) : 'Tap the body to pick the site';
 }
 function readDetails() {
   const p = {};
@@ -499,8 +568,11 @@ async function next() {
   goStep(n + 1);
 }
 
+const frame = () => new Promise(done => setTimeout(done, 30));
+
 async function runNevio() {
   if (W.probs) { renderScores(); return; }
+  const w = W;
   const status = $('#run-status'), bar = $('#run-progress'), err = $('#e-4');
   err.hidden = true;
   $('#result').hidden = true;
@@ -508,26 +580,34 @@ async function runNevio() {
     if (!('WebAssembly' in window)) throw new Error('This browser cannot run Nevio (no WebAssembly). Use a recent Chrome, Edge, Safari or Firefox.');
     status.textContent = 'Getting Nevio ready on this device';
     const session = await loadModel({
-      onProgress(loaded, total) { bar.hidden = false; bar.value = Math.min(1, loaded / total); status.textContent = `Downloading Nevio, ${(loaded / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`; },
+      onProgress(loaded, total) { if (DESKTOP) return; bar.hidden = false; bar.value = Math.min(1, loaded / total); status.textContent = `Downloading Nevio, ${(loaded / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`; },
       onPreparing() { bar.removeAttribute('value'); status.textContent = 'Preparing Nevio on this device'; },
     });
     bar.hidden = true;
     status.textContent = 'Scoring on this device';
+    await frame();
     const p = readDetails();
     const given = encodeMetadata(p).some((v, i) => v !== encodeMetadata(UNKNOWN)[i]);
-    const step = W.step;
-    W.probs = await predict(session, W.tensor, encodeMetadata(given ? p : UNKNOWN));
-    W.photoOnly = given ? await predict(session, W.tensor, encodeMetadata(UNKNOWN)) : W.probs;
-    W.alts = await unsureAlts(session, W.tensor, given ? p : UNKNOWN);
-    W.details = p;
+    const step = w.step;
+    const { probs, map } = await predictWithAttention(session, w.tensor, encodeMetadata(given ? p : UNKNOWN));
+    const photoOnly = given ? await predict(session, w.tensor, encodeMetadata(UNKNOWN)) : probs;
+    const alts = await unsureAlts(session, w.tensor, given ? p : UNKNOWN);
+    Object.assign(w, { probs, map, photoOnly, alts, details: p, session, steps: null });
+    if (W !== w) return;
     status.textContent = '';
-    if (W.step === step) { renderScores(); $('#next').disabled = false; }
+    if (w.step === step) { renderScores(); $('#next').disabled = false; }
   } catch (e) {
     bar.hidden = true;
     status.textContent = '';
     err.textContent = `${e && e.message ? e.message : 'Nevio could not run.'} Go back and try again.`;
     err.hidden = false;
   }
+}
+
+function drawResultPhoto() {
+  if (!W || !W.bitmap) return;
+  const map = $('.seg button[aria-pressed="true"]').dataset.view === 'map';
+  drawLook($('#r-canvas'), W.bitmap, map ? W.map : null);
 }
 
 function renderScores() {
@@ -547,6 +627,39 @@ function renderScores() {
   $('#r-photo-only').textContent = (note ? note + ' ' : '') + (same ? 'No patient details were given, so this is from the photo alone.'
     : `From the photo alone: melanoma ${pct(po[0])}, other skin cancer ${pct(po[2])}, benign ${pct(po[1])} (${LEVEL_LABEL[triage(po).level]}).`);
   $('#result').hidden = false;
+  drawResultPhoto();
+  showSteps(W, t.level);
+}
+
+// The details added one at a time, each a real run of the model. Shown after the scores, so it never
+// holds up the case.
+async function showSteps(w, level) {
+  const box = $('#r-changes'), status = $('#r-steps-status'), list = $('#r-steps');
+  if (w.photoOnly === w.probs) { box.hidden = true; return; }
+  box.hidden = false;
+  list.replaceChildren();
+  status.hidden = false;
+  status.textContent = 'Working this out';
+  const probs = w.probs;
+  if (!w.steps) {
+    await frame();
+    try {
+      w.steps = await detailSteps(w.session, w.tensor, w.details, w.photoOnly, probs);
+    } catch {
+      w.steps = null;
+    }
+  }
+  if (W !== w || w.probs !== probs) return;
+  if (!w.steps || w.steps.length < 2) { box.hidden = true; return; }
+  status.hidden = true;
+  const short = { urgent: 'Urgent', review: 'Review', routine: 'Routine' };
+  list.replaceChildren(...w.steps.map((s, i) => {
+    const at = i === w.steps.length - 1 ? level : triage(s.probs).level;
+    const fill = h('i', { class: 'fill' });
+    fill.style.width = `${s.probs[0] * 100}%`;
+    return h('li', {}, h('span', { text: s.label }), h('div', { class: 'track' }, fill, h('b', { class: 'cut' })),
+      h('span', { class: 'v' }, `${pct(s.probs[0])} `, h('span', { class: `tag ${at}`, text: short[at] })));
+  }));
 }
 
 async function save() {
@@ -578,6 +691,10 @@ async function save() {
   }
   W.saved = rec;
   W.dirty = false;
+  if (W.practice) {
+    practiced = true;
+    if (settings && !settings.practiced) { settings = { ...settings, practiced: true }; await store.saveSettings(settings); }
+  }
   $('#case-form').hidden = true;
   $('#saved').hidden = false;
   $('#saved-title').textContent = W.practice ? 'Practice finished' : 'Case saved';
@@ -613,6 +730,7 @@ async function openCase(id) {
     ['Photo checks', c.photo_quality_ok ? 'Passed' : c.photo_quality_override ? 'Used despite a failed check' : 'Not recorded'],
   ];
   $('#case-facts').replaceChildren(...rows.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
+  renderTimeline(c);
   $('#o-seen').value = c.derm_seen || 'pending';
   $('#o-urgency').value = c.derm_urgency || '';
   $('#o-diag').value = c.derm_diagnosis || '';
@@ -627,18 +745,44 @@ async function saveOutcome(e) {
   const c = { ...openRecord, derm_seen: $('#o-seen').value, derm_urgency: $('#o-urgency').value, derm_diagnosis: $('#o-diag').value, biopsy: $('#o-biopsy').value, updated: new Date().toISOString() };
   await store.putCase(c);
   openRecord = c;
+  renderTimeline(c);
   $('#o-status').textContent = truthOf(c) ? 'Outcome saved. This case now counts in the results.' : 'Saved. Add the biopsy result or the diagnosis when you have it.';
 }
 
-function printNote(c) {
+function renderTimeline(c) {
+  const known = !!truthOf(c);
+  const biopsied = c.biopsy && !['not_done', 'pending'].includes(c.biopsy);
+  const item = (title, detail, pending = false) => h('li', { class: pending ? 'pending' : '' }, h('b', { text: title }), h('span', { text: detail }));
+  $('#case-timeline').replaceChildren(
+    item('Recorded', c.created ? new Date(c.created).toLocaleString() : c.year || ''),
+    item(`Before Nevio: ${LEVEL_LABEL[c.clinician_first] || ''}`, "The clinician's own decision"),
+    item(`Nevio: ${LEVEL_LABEL[c.nevio_suggestion] || ''}`, `Melanoma ${pct(c.nevio_melanoma)}`),
+    item(`Final: ${LEVEL_LABEL[c.clinician_final] || ''}`, c.clinician_final === c.clinician_first ? 'Unchanged after Nevio' : 'Changed after Nevio'),
+    c.derm_diagnosis || c.derm_urgency
+      ? item(`Dermatologist: ${c.derm_diagnosis ? label(DIAGNOSES, c.derm_diagnosis) : LEVEL_LABEL[c.derm_urgency]}`, c.derm_diagnosis && c.derm_urgency ? LEVEL_LABEL[c.derm_urgency] : 'Recorded')
+      : item('Dermatologist', 'Not recorded yet', true),
+    biopsied ? item(`Biopsy: ${label(BIOPSY, c.biopsy)}`, known ? 'Counts in the results' : 'Recorded') : item('Biopsy', c.biopsy === 'not_done' ? 'Not done' : 'Not recorded yet', true),
+  );
+}
+
+async function printNote(c, photo = null) {
   if (!c) return;
+  $('#note-urgency').textContent = LEVEL_LABEL[c.clinician_final] || '';
   const facts = [
     ...(c.case_id === 'PRACTICE' ? [['Practice', 'A sample photo. Not a referral.']] : []),
     ['Case ID', c.case_id], ['Date', c.created ? new Date(c.created).toLocaleDateString() : ''], ['Site', c.site],
-    ['Clinician', c.clinician || ''], ['Nevio suggested', LEVEL_LABEL[c.nevio_suggestion]], ["Clinician's decision", LEVEL_LABEL[c.clinician_final]],
+    ['Clinician', c.clinician || 'Not given'], ['Body site', label(SITES, c.body_site) || 'Not given'],
+    ['Age and sex', [Number.isFinite(c.age) ? `${c.age} years` : '', c.sex || ''].filter(Boolean).join(', ') || 'Not given'],
+    ['Nevio suggested', LEVEL_LABEL[c.nevio_suggestion]], ["Clinician's decision", LEVEL_LABEL[c.clinician_final]],
   ];
   $('#note-facts').replaceChildren(...facts.flatMap(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })]));
   $('#note-scores').textContent = `Nevio's scores: melanoma ${pct(c.nevio_melanoma)}, other skin cancer ${pct(c.nevio_other)}, benign ${pct(c.nevio_benign)}. An urgent referral is suggested at 27.8% melanoma or above.`;
+  const img = $('#note-photo');
+  img.hidden = !photo;
+  if (photo) {
+    img.src = photo;
+    try { await img.decode(); } catch { img.hidden = true; }
+  } else img.removeAttribute('src');
   document.body.classList.add('print-note');
   window.print();
 }
@@ -695,8 +839,8 @@ async function renderResults() {
       table(['', 'Sensitivity', 'Specificity'], who.map(([l, k]) => [l, describe(a.deciders[k].cancer.sens), describe(a.deciders[k].cancer.spec)])),
     ),
     sec('Did Nevio change decisions?',
-      h('p', { text: ch.withBoth ? `Clinicians changed ${ch.changed} of ${ch.withBoth} decisions after seeing Nevio's suggestion, ${ch.towardNevio} of them to match it.` : 'No decisions recorded yet.' }),
-      ch.changed ? h('p', { text: `Of the changes with an outcome, ${ch.better} became right for what the spot turned out to be and ${ch.worse} became wrong.${ch.unknown ? ` ${ch.unknown} are still waiting for an outcome.` : ''}` }) : null,
+      h('p', { text: ch.withBoth ? `Clinicians changed ${ch.changed} of ${ch.withBoth} decision${ch.withBoth === 1 ? '' : 's'} after seeing Nevio's suggestion, ${ch.towardNevio} of them to match it.` : 'No decisions recorded yet.' }),
+      ch.changed ? h('p', { text: `Of the changes with an outcome, ${ch.better} became right for what the spot turned out to be and ${ch.worse} became wrong.${ch.unknown ? ` ${ch.unknown} ${ch.unknown === 1 ? 'is' : 'are'} still waiting for an outcome.` : ''}` }) : null,
     ),
     sec('Agreement with dermatologists',
       h('p', { class: 'm', text: 'Weighted kappa against the dermatologist\'s view of how urgently each spot needed seeing: 1 is full agreement, 0 is what chance alone would give.' }),

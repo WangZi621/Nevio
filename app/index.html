@@ -21,26 +21,33 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="bar">
-  <a class="brand" href="#/cases" aria-label="Nevio pilot, cases">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><circle class="mk-ring" cx="24" cy="24" r="18.5" stroke-width="3"/><path class="mk-line" d="M10 28.5h28" stroke-width="3" stroke-linecap="round"/><circle class="mk-dot" cx="24" cy="19.5" r="4"/></svg>
-    <span>nevio <i>pilot</i></span>
+<div class="shell">
+<header class="side">
+  <a class="brand" href="#/home" aria-label="Nevio pilot, home">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="#2A52B5"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span>nevio<small>Research pilot</small></span>
   </a>
   <nav class="nav" id="nav" aria-label="App" hidden>
-    <a href="#/cases" data-nav="cases">Cases</a>
-    <a href="#/new" data-nav="new" class="nav-new">New case</a>
-    <a href="#/results" data-nav="results">Results</a>
-    <a href="#/data" data-nav="data">Data</a>
-    <a href="#/help" data-nav="help">Help</a>
+    <a href="#/home" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+    <a href="#/new" data-nav="new"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>New case</a>
+    <a href="#/cases" data-nav="cases"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>Cases</a>
+    <a href="#/results" data-nav="results"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 20v-7M12 20V6M17 20v-10"/></svg>Results</a>
+    <a href="#/data" data-nav="data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>Data</a>
+    <a href="#/help" data-nav="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6v.4M12 16.8h.01"/></svg>Help</a>
   </nav>
-  <span class="site-chip" id="site-chip" hidden></span>
+  <div class="side-foot">
+    <p class="site-chip" id="site-chip" hidden></p>
+    <p class="trial-tag">Trial version. Investigational, not for diagnosis.</p>
+    <button type="button" class="link" id="signout" hidden>Sign out</button>
+  </div>
 </header>
 
+<div class="content">
 <main id="main" tabindex="-1">
   <noscript><p class="panel">The Nevio pilot app needs JavaScript. Turn it on and reload.</p></noscript>
   <p class="panel loading" id="booting">Opening Nevio</p>
 
-  <div class="install" id="install" hidden>
+  <div class="install panel" id="install" hidden>
     <p><b>Install Nevio on this device.</b> It opens in its own window and works without internet.</p>
     <button type="button" class="btn ghost" id="install-btn" hidden>Install</button>
     <p class="m" id="install-hint"></p>
@@ -48,21 +55,72 @@
 
   <!-- ============ Setup ============ -->
   <section class="view" id="v-setup" hidden aria-labelledby="h-setup">
-    <h1 id="h-setup">Set up this device</h1>
-    <p class="lead">For clinics in the Nevio research pilot. Your site code was shown when you sent the pilot request, and is in the welcome email.</p>
-    <form id="setup-form" class="stack" novalidate>
-      <label class="field"><span>Site code</span><input id="s-site" name="site" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="S01" pattern="[Ss][0-9]{2,3}" inputmode="text"></label>
-      <label class="field"><span>Your initials or clinician code <em>(optional)</em></span><input id="s-clin" name="clinician" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="DL"></label>
-      <p class="m">New to Nevio? <a href="#/practice">Do the practice case first</a>. It uses a sample photo and saves nothing.</p>
-      <fieldset class="checks">
-        <legend>Before the first patient</legend>
-        <label class="check"><input type="checkbox" id="s-irb" required> <span>The study has IRB approval, and our clinic is listed as a site.</span></label>
-        <label class="check"><input type="checkbox" id="s-trained" required> <span>I've done the Nevio training, including the practice case.</span></label>
-      </fieldset>
-      <p class="error" id="setup-error" role="alert" hidden></p>
-      <button type="submit" class="btn">Set up</button>
-    </form>
-    <p class="caution">CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
+    <div class="split">
+      <div>
+        <h1 id="h-setup">Set up this device</h1>
+        <p class="lead">For clinics in the Nevio research pilot. Your site code was shown when you sent the pilot request, and is in the welcome email.</p>
+        <form id="setup-form" class="stack panel" novalidate>
+          <label class="field"><span>Site code</span><input id="s-site" name="site" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="S01" pattern="[Ss][0-9]{2,3}" inputmode="text"></label>
+          <label class="field"><span>Your initials or clinician code <em>(optional)</em></span><input id="s-clin" name="clinician" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="DL"></label>
+          <fieldset class="checks">
+            <legend>Before the first patient</legend>
+            <label class="check"><input type="checkbox" id="s-irb" required> <span>The study has IRB approval, and our clinic is listed as a site.</span></label>
+            <label class="check"><input type="checkbox" id="s-trained" required> <span>I've done the Nevio training, including the practice case.</span></label>
+            <label class="check"><input type="checkbox" id="s-understand" required> <span>I understand Nevio is a research trial: it doesn't diagnose, it can miss cancer, and I make every decision.</span></label>
+          </fieldset>
+          <p class="error" id="setup-error" role="alert" hidden></p>
+          <div class="actions"><button type="submit" class="btn">Set up</button><a class="btn ghost" href="#/practice">Try the practice case first</a></div>
+        </form>
+      </div>
+      <figure class="art"><img src="/img/art/boudin-sky-1600.webp" alt=""><figcaption>Eugène Boudin, Seascape with Open Sky, 1860. Cleveland Museum of Art</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- ============ Home ============ -->
+  <section class="view" id="v-home" hidden aria-labelledby="h-home">
+    <div class="hero panel">
+      <div class="hero-text">
+        <h1 id="h-home">Score a skin lesion</h1>
+        <p class="lead">Photograph it through your dermatoscope and add what you know about the patient. Nevio scores it on this device and suggests how soon to refer. You decide.</p>
+        <div class="actions">
+          <a class="btn lg" href="#/new"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>New case</a>
+          <a class="btn ghost lg" href="#/scope"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="5.5"/><circle cx="12" cy="8.5" r="2"/><path d="M10.2 13.7 9 21h6l-1.2-7.3"/></svg>Check the dermatoscope</a>
+        </div>
+        <p class="m"><a href="#/practice">Practice with a sample photo</a></p>
+      </div>
+      <figure class="art"><img src="/img/art/shen-clouds-1600.webp" alt=""><figcaption>Shen Zhou, The Thousand Acres of Clouds, after 1490. Cleveland Museum of Art</figcaption></figure>
+    </div>
+
+    <dl class="status-strip panel">
+      <div><dt>Dermatoscope</dt><dd id="st-cam">Looking for a camera</dd></div>
+      <div><dt>Offline</dt><dd id="ready" role="status"></dd></div>
+      <div><dt>Study export</dt><dd id="st-export">Not exported yet</dd></div>
+    </dl>
+
+    <div class="home-cols">
+      <section class="panel" aria-labelledby="h-wait">
+        <h2 id="h-wait">Waiting for results</h2>
+        <ul class="waiting" id="h-waiting"></ul>
+        <p class="m" id="h-waiting-empty">Nothing is waiting. When a referral's result comes back, open the case and add it.</p>
+      </section>
+      <section class="panel" aria-labelledby="h-pilot">
+        <h2 id="h-pilot">Your pilot</h2>
+        <ul class="checklist" id="h-checklist"></ul>
+      </section>
+    </div>
+  </section>
+
+  <!-- ============ Dermatoscope check ============ -->
+  <section class="view" id="v-scope" hidden aria-labelledby="h-scope">
+    <h1 id="h-scope">Check the dermatoscope</h1>
+    <p class="lead">Plug it in by USB and switch it on. Nothing is captured, saved, or scored here.</p>
+    <div class="panel scope-cam" id="check-cam">
+      <label class="field"><span>Camera</span><select id="check-pick"></select></label>
+      <video id="check-video" autoplay playsinline muted aria-label="Live view from the dermatoscope"></video>
+      <ul class="meter" id="check-meter" aria-label="Photo checks, live"></ul>
+      <p class="m" id="check-note" aria-live="polite">Fill the view with the round image and keep the lesion in the middle.</p>
+      <div class="actions"><button class="btn ghost" type="button" id="check-again">Start again</button><a class="btn" href="#/new">Start a case</a></div>
+    </div>
   </section>
 
   <!-- ============ Cases ============ -->
@@ -71,22 +129,19 @@
       <h1 id="h-cases">Cases</h1>
       <a class="btn" href="#/new">New case</a>
     </div>
-    <div class="ready" id="ready" role="status"></div>
     <div class="filters" role="group" aria-label="Show">
       <button type="button" class="chip" data-filter="all" aria-pressed="true">All <b id="n-all">0</b></button>
       <button type="button" class="chip" data-filter="open" aria-pressed="false">Needs an outcome <b id="n-open">0</b></button>
       <button type="button" class="chip" data-filter="done" aria-pressed="false">Outcome added <b id="n-done">0</b></button>
     </div>
-    <div class="table-wrap"><table class="cases" id="cases-table" role="table" hidden>
+    <div class="table-wrap panel" id="cases-wrap"><table class="cases" id="cases-table" role="table" hidden>
       <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Case ID</th><th scope="col" role="columnheader">Date</th><th scope="col" role="columnheader">Nevio</th><th scope="col" role="columnheader">Final decision</th><th scope="col" role="columnheader">Outcome</th></tr></thead>
       <tbody id="cases-body" role="rowgroup"></tbody>
     </table></div>
-    <div class="empty" id="cases-empty" hidden>
+    <div class="empty panel" id="cases-empty" hidden>
       <p>No cases on this device yet.</p>
-      <p class="m">Start with the practice case: it runs a sample photo through every step and saves nothing.</p>
-      <a class="btn ghost" href="#/practice">Practice with a sample photo</a>
+      <div class="actions"><a class="btn" href="#/new">New case</a><a class="btn ghost" href="#/practice">Practice with a sample photo</a></div>
     </div>
-    <p class="m"><a href="#/practice">Practice with a sample photo</a></p>
   </section>
 
   <!-- ============ New case ============ -->
@@ -97,28 +152,36 @@
       <li data-step="1">Photo</li><li data-step="2">Details</li><li data-step="3">Your decision</li><li data-step="4">Nevio</li><li data-step="5">Final decision</li>
     </ol>
 
-    <form id="case-form" novalidate>
+    <form id="case-form" class="panel case-panel" novalidate>
       <!-- 1. consent and photo -->
       <div class="step" data-step="1">
         <h2 tabindex="-1">Consent and photo</h2>
         <label class="check consent"><input type="checkbox" id="c-consent"> <span>This patient agreed to take part, as the study's consent process requires.</span></label>
-        <div class="photo-pick" id="photo-pick">
-          <label class="btn ghost file"><input type="file" id="c-camera" accept="image/*" capture="environment"><span>Take a photo</span></label>
-          <label class="btn ghost file"><input type="file" id="c-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/bmp,image/tiff"><span>Choose a photo</span></label>
-          <button class="btn ghost" type="button" id="c-scope" aria-expanded="false" aria-controls="scope-cam" hidden>Use a connected dermatoscope</button>
+        <div class="capture" id="photo-pick">
+          <button class="cap" type="button" id="c-scope" aria-expanded="false" aria-controls="scope-cam" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="5.5"/><circle cx="12" cy="8.5" r="2"/><path d="M10.2 13.7 9 21h6l-1.2-7.3"/></svg>
+            <b>Use the dermatoscope</b><span>Live view from a USB dermatoscope</span></button>
+          <label class="cap file"><input type="file" id="c-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/bmp,image/tiff">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H6V3z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg>
+            <b>Choose a photo</b><span>A photo your dermatoscope saved</span></label>
+          <label class="cap file cap-camera"><input type="file" id="c-camera" accept="image/*" capture="environment">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <b>Take a photo</b><span>With this phone or tablet, through the lens</span></label>
         </div>
         <div class="scope-cam" id="scope-cam" hidden>
           <label class="field"><span>Camera</span><select id="cam-pick" aria-describedby="cam-note"></select></label>
           <video id="cam-video" autoplay playsinline muted aria-label="Live view from the dermatoscope"></video>
+          <ul class="meter" id="cam-meter" aria-label="Photo checks, live"></ul>
           <div class="actions"><button class="btn" type="button" id="cam-shot">Capture</button><button class="btn ghost" type="button" id="cam-close">Close</button></div>
-          <p class="m" id="cam-note" aria-live="polite">Plug the dermatoscope in by USB and switch it on. Most show up as a camera: pick it above. Nothing is kept until you capture, and the photo stays on this device.</p>
+          <p class="m" id="cam-note" aria-live="polite">Plug the dermatoscope in by USB and switch it on. Nothing is kept until you capture, and the photo stays on this device.</p>
         </div>
-        <p class="m" id="photo-hint">Through the dermatoscope, with the spot in the middle. A dermatoscope on a phone: Take a photo. One plugged in by USB: Use a connected dermatoscope. One with its own software: save the photo, then Choose a photo, or drag it here. The photo stays on this device and isn't saved with the case.</p>
+        <p class="m" id="photo-hint">You can also drag a photo here, or copy and paste it. The photo stays on this device and isn't saved with the case.</p>
         <figure class="preview" id="preview" hidden>
-          <img id="c-img" alt="The photo for this case">
+          <div class="zoom" id="zoom"><img id="c-img" alt="The photo for this case"></div>
           <figcaption>
             <ul class="quality" id="quality" aria-label="Photo checks"></ul>
             <label class="check" id="q-override-row" hidden><input type="checkbox" id="q-override"> <span>Use this photo anyway</span></label>
+            <p class="m">Point at the photo to look closer.</p>
           </figcaption>
         </figure>
         <p class="error" id="e-1" role="alert" hidden></p>
@@ -128,13 +191,19 @@
       <div class="step" data-step="2" hidden>
         <h2 tabindex="-1">Patient details</h2>
         <p class="m">All optional, and each can change the answer. No names, dates of birth, or record numbers.</p>
-        <div class="grid">
-          <label class="field"><span>Age</span><input id="c-age" type="number" inputmode="numeric" min="1" max="110" step="1"></label>
-          <label class="field"><span>Sex</span><select id="c-sex"><option value="">Not given</option><option value="female">Female</option><option value="male">Male</option></select></label>
-          <label class="field"><span>Body site</span><select id="c-site"><option value="">Not given</option></select></label>
-          <label class="field"><span>Looks like a mole</span><select id="c-mole"><option value="">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
-          <label class="field"><span>Diameter in mm</span><input id="c-size" type="number" inputmode="decimal" min="0.5" max="100" step="0.1"></label>
-          <label class="field"><span>Skin type</span><select id="c-skin"><option value="">Not given</option><option value="1">Fitzpatrick I</option><option value="2">Fitzpatrick II</option><option value="3">Fitzpatrick III</option><option value="4">Fitzpatrick IV</option><option value="5">Fitzpatrick V</option><option value="6">Fitzpatrick VI</option></select></label>
+        <div class="details">
+          <div class="bodymap" aria-hidden="true">
+            <div class="figs"><figure id="bm-front"></figure><figure id="bm-back"></figure></div>
+            <p class="bm-name" id="bm-name">Tap the body to pick the site</p>
+          </div>
+          <div class="grid">
+            <label class="field"><span>Body site</span><select id="c-site"><option value="">Not given</option></select></label>
+            <label class="field"><span>Looks like a mole</span><select id="c-mole"><option value="">Unsure</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+            <label class="field"><span>Age</span><input id="c-age" type="number" inputmode="numeric" min="1" max="110" step="1"></label>
+            <label class="field"><span>Sex</span><select id="c-sex"><option value="">Not given</option><option value="female">Female</option><option value="male">Male</option></select></label>
+            <label class="field"><span>Diameter in mm</span><input id="c-size" type="number" inputmode="decimal" min="0.5" max="100" step="0.1"></label>
+            <label class="field"><span>Skin type</span><select id="c-skin"><option value="">Not given</option><option value="1">Fitzpatrick I</option><option value="2">Fitzpatrick II</option><option value="3">Fitzpatrick III</option><option value="4">Fitzpatrick IV</option><option value="5">Fitzpatrick V</option><option value="6">Fitzpatrick VI</option></select></label>
+          </div>
         </div>
         <p class="error" id="e-2" role="alert" hidden></p>
       </div>
@@ -158,14 +227,32 @@
         <p class="status" id="run-status" role="status"></p>
         <progress id="run-progress" max="1" hidden></progress>
         <div class="result" id="result" hidden>
-          <p class="suggestion" id="r-word"></p>
-          <div class="bars" id="r-bars">
-            <div class="bar-row" data-k="0"><span>Melanoma</span><div class="track"><i class="fill"></i><b class="cut" title="27.8% cutoff"></b></div><span class="v"></span></div>
-            <div class="bar-row" data-k="2"><span>Other skin cancer</span><div class="track"><i class="fill"></i></div><span class="v"></span></div>
-            <div class="bar-row" data-k="1"><span>Benign</span><div class="track"><i class="fill"></i></div><span class="v"></span></div>
+          <div class="result-top">
+            <figure class="look">
+              <canvas id="r-canvas" role="img" aria-label="The photo, with where the model looked"></canvas>
+              <div class="seg" role="group" aria-label="Photo view">
+                <button type="button" data-view="map" aria-pressed="true">Where Nevio looked</button>
+                <button type="button" data-view="photo" aria-pressed="false">Photo</button>
+              </div>
+              <figcaption class="m">Blue marks where the model's last layer put the most weight. It is not an outline of the lesion.</figcaption>
+            </figure>
+            <div class="verdict">
+              <p class="suggestion" id="r-word"></p>
+              <div class="bars" id="r-bars">
+                <div class="bar-row" data-k="0"><span>Melanoma</span><div class="track"><i class="fill"></i><b class="cut" title="27.8% cutoff"></b></div><span class="v"></span></div>
+                <div class="bar-row" data-k="2"><span>Other skin cancer</span><div class="track"><i class="fill"></i></div><span class="v"></span></div>
+                <div class="bar-row" data-k="1"><span>Benign</span><div class="track"><i class="fill"></i></div><span class="v"></span></div>
+              </div>
+              <p class="m">The line on the melanoma bar is the 27.8% cutoff: at or above it, Nevio suggests an urgent referral.</p>
+              <p class="m" id="r-photo-only"></p>
+            </div>
           </div>
-          <p class="m">The line on the melanoma bar is the 27.8% cutoff: at or above it, Nevio suggests an urgent referral. Nevio doesn't diagnose; the decision is yours.</p>
-          <p class="m" id="r-photo-only"></p>
+          <div class="changes" id="r-changes" hidden>
+            <h3>How each detail moved the melanoma score</h3>
+            <p class="m" id="r-steps-status"></p>
+            <ol id="r-steps"></ol>
+          </div>
+          <p class="disclaim"><b>Not a diagnosis.</b> Nevio can miss cancer. In testing on 9,080 archive photos, about 1 in 10 melanomas scored below the urgent cutoff, and it has not been tested in a clinic yet. If you're concerned, refer, whatever it says.</p>
         </div>
         <p class="error" id="e-4" role="alert" hidden></p>
       </div>
@@ -190,14 +277,15 @@
     </form>
 
     <!-- saved -->
-    <div class="saved" id="saved" hidden>
+    <div class="saved panel" id="saved" hidden>
       <h2 tabindex="-1" id="saved-title">Case saved</h2>
       <p>Write this case ID in the patient's record. You'll need it to add the dermatologist's decision and the biopsy result.</p>
       <p class="case-id" id="saved-id"></p>
+      <label class="check"><input type="checkbox" id="saved-photo"> <span>Include the photo on the referral note. Print now: Nevio doesn't keep photos.</span></label>
       <div class="actions">
-        <button type="button" class="btn ghost" id="saved-print">Print the referral note</button>
-        <a class="btn" href="#/new" id="saved-new">Next patient</a>
-        <a class="btn ghost" href="#/cases" id="saved-done">Done</a>
+        <button type="button" class="btn" id="saved-print">Print the referral note</button>
+        <a class="btn ghost" href="#/new" id="saved-new">Next patient</a>
+        <a class="btn ghost" href="#/home" id="saved-done">Done</a>
       </div>
     </div>
   </section>
@@ -206,19 +294,24 @@
   <section class="view" id="v-case" hidden aria-labelledby="h-case">
     <p class="crumb"><a href="#/cases">Cases</a></p>
     <h1 id="h-case" class="case-id-h"></h1>
-    <dl class="facts" id="case-facts"></dl>
-    <h2>Outcome</h2>
-    <p class="m">Add these when the dermatologist's decision and the biopsy result come back.</p>
-    <form id="outcome-form" class="stack" novalidate>
-      <label class="field"><span>Seen by a dermatologist</span><select id="o-seen"></select></label>
-      <label class="field"><span>How urgently the dermatologist thinks it needed seeing</span><select id="o-urgency"><option value="">Not known yet</option><option value="urgent">Urgently</option><option value="review">Soon, for review</option><option value="routine">Routine, or no referral needed</option></select></label>
-      <label class="field"><span>The dermatologist's diagnosis</span><select id="o-diag"><option value="">Not known yet</option></select></label>
-      <label class="field"><span>Biopsy</span><select id="o-biopsy"><option value="">Not known yet</option></select></label>
-      <p class="status" id="o-status" role="status"></p>
-      <button type="submit" class="btn">Save outcome</button>
-    </form>
-    <div class="actions">
-      <button type="button" class="btn ghost" id="case-print">Print the referral note</button>
+    <div class="case-cols">
+      <div class="panel">
+        <ol class="timeline" id="case-timeline" aria-label="What happened"></ol>
+        <dl class="facts" id="case-facts"></dl>
+        <div class="actions"><button type="button" class="btn ghost" id="case-print">Print the referral note</button></div>
+      </div>
+      <div class="panel">
+        <h2>Outcome</h2>
+        <p class="m">Add these when the dermatologist's decision and the biopsy result come back.</p>
+        <form id="outcome-form" class="stack" novalidate>
+          <label class="field"><span>Seen by a dermatologist</span><select id="o-seen"></select></label>
+          <label class="field"><span>How urgently the dermatologist thinks it needed seeing</span><select id="o-urgency"><option value="">Not known yet</option><option value="urgent">Urgently</option><option value="review">Soon, for review</option><option value="routine">Routine, or no referral needed</option></select></label>
+          <label class="field"><span>The dermatologist's diagnosis</span><select id="o-diag"><option value="">Not known yet</option></select></label>
+          <label class="field"><span>Biopsy</span><select id="o-biopsy"><option value="">Not known yet</option></select></label>
+          <p class="status" id="o-status" role="status"></p>
+          <button type="submit" class="btn">Save outcome</button>
+        </form>
+      </div>
     </div>
     <h2>Remove this case</h2>
     <p class="m">Only if the patient withdraws from the study or the case was recorded by mistake.</p>
@@ -248,68 +341,97 @@
   <!-- ============ Data ============ -->
   <section class="view" id="v-data" hidden aria-labelledby="h-data">
     <h1 id="h-data">Data</h1>
-    <h2>Monthly export for the study</h2>
-    <p>A spreadsheet file of this device's cases for the Nevio team. It holds no names, dates of birth, record numbers, or photos; the only date is the year, and ages of 90 or more are grouped. Send it as your study agreement says.</p>
-    <button type="button" class="btn" id="d-export">Export for the study</button>
-    <p class="m" id="d-export-note"></p>
-    <h2>Backup</h2>
-    <p>A full copy of this device's cases, with dates, to keep at the clinic in case this browser's data is cleared. Don't send it to us.</p>
-    <div class="actions">
-      <button type="button" class="btn ghost" id="d-backup">Back up this device</button>
-      <label class="btn ghost file"><input type="file" id="d-restore" accept=".json,application/json"><span>Restore a backup</span></label>
+    <div class="panel">
+      <h2>Monthly export for the study</h2>
+      <p>A spreadsheet file of this device's cases for the Nevio team. It holds no names, dates of birth, record numbers, or photos; the only date is the year, and ages of 90 or more are grouped. Send it as your study agreement says.</p>
+      <button type="button" class="btn" id="d-export">Export for the study</button>
+      <p class="m" id="d-export-note"></p>
     </div>
-    <p class="status" id="d-status" role="status"></p>
-    <h2>This device</h2>
-    <dl class="facts" id="d-facts"></dl>
-    <div class="actions">
-      <button type="button" class="btn ghost danger" id="d-erase">Erase this device</button>
-      <button type="button" class="btn danger" id="d-erase-yes" hidden>Yes, erase every case on this device</button>
+    <div class="panel">
+      <h2>Backup</h2>
+      <p>A full copy of this device's cases, with dates, to keep at the clinic in case this device's data is cleared. Don't send it to us.</p>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="d-backup">Back up this device</button>
+        <label class="btn ghost file"><input type="file" id="d-restore" accept=".json,application/json"><span>Restore a backup</span></label>
+      </div>
+      <p class="status" id="d-status" role="status"></p>
+    </div>
+    <div class="panel">
+      <h2>This device</h2>
+      <dl class="facts" id="d-facts"></dl>
+      <div class="actions">
+        <button type="button" class="btn ghost danger" id="d-erase">Erase this device</button>
+        <button type="button" class="btn danger" id="d-erase-yes" hidden>Yes, erase every case on this device</button>
+      </div>
     </div>
   </section>
 
   <!-- ============ Help ============ -->
   <section class="view" id="v-help" hidden aria-labelledby="h-help">
     <h1 id="h-help">How to use Nevio</h1>
-    <ol class="how">
-      <li><b>Consent and photo.</b> Confirm the patient agreed to take part, then photograph the spot through the dermatoscope. Nevio checks focus, exposure, and contrast; retake the photo if a check fails.</li>
-      <li><b>Details.</b> Age, sex, body site, and a few short answers. Leave out anything you don't know.</li>
-      <li><b>Your decision.</b> Choose what you'd do without Nevio, before you see its suggestion.</li>
-      <li><b>Nevio.</b> Three scores and one suggestion, computed on this device.</li>
-      <li><b>Final decision.</b> Choose what you'll actually do. It can match your first decision or not.</li>
-      <li><b>Case ID.</b> Write it in the patient's record. Print the referral note if your protocol uses it.</li>
-      <li><b>Outcome.</b> When the dermatologist's decision or the biopsy result comes back, open the case and add it.</li>
-      <li><b>Export.</b> Each month, export the file under Data and send it to the Nevio team.</li>
-    </ol>
-    <h2>Dermatoscopes</h2>
-    <p>Nevio works with a dermatoscope in any of these ways.</p>
-    <ul>
-      <li><b>On a phone or tablet</b> (a dermatoscope that clips onto the phone, such as many DermLite and Heine models, or a handheld one you hold the camera up to): open Nevio on that device, tap Take a photo, and photograph through the lens. Tap the screen to focus and hold still. On some iPhones the camera switches to a close-up lens near the skin and the view goes dark or off center: tap the Auto Macro button on the camera screen to turn that off.</li>
-      <li><b>Plugged in by USB</b> (a digital dermatoscope or a dermoscopy camera that shows up as a webcam, on a computer): choose Use a connected dermatoscope. Nevio picks the dermatoscope over the computer's own camera and remembers it on this device; pick another camera from the list if it chose wrong. Capture takes a full-resolution still. Phones and tablets may not see a USB camera; use the dermatoscope's own app there.</li>
-      <li><b>With its own app or software</b> (a wireless dermatoscope, or a system that saves to its own program): save or export the photo as a JPEG or PNG, then Choose a photo, drag the file onto the photo step, or copy it and paste it into Nevio.</li>
-    </ul>
-    <p>Fill the screen with the round view, with the spot in the middle. Nevio cuts off plain black bars around the picture. If a check fails (focus, exposure, contrast, resolution), retake the photo. If your dermatoscope works none of these ways, write to us with its make and model.</p>
-    <h2>Where the data goes</h2>
-    <p>Nowhere, unless your clinic sends the export. Photos are scored on this device and aren't kept. Cases are stored <span class="web-only">in this browser </span>on this device. The monthly export holds no names, dates of birth, record numbers, or photos.</p>
-    <h2>What Nevio is</h2>
-    <p>An investigational research tool for skin lesion triage. It is not cleared or approved by the U.S. Food and Drug Administration, it does not diagnose, and it is for use only in the approved study, by enrolled clinicians, who make every decision.</p>
-    <p class="caution">CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
-    <h2 class="web-only">Install</h2>
-    <p class="web-only">In Chrome or Edge, choose Install in the address bar. On an iPhone or iPad, tap Share, then Add to Home Screen. On a Mac in Safari, choose File, then Add to Dock. Once installed, it opens in its own window and works without internet.</p>
-    <h2>Questions</h2>
-    <p>Write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>. Training guide and study documents: <a href="https://github.com/WangZi621/Nevio/tree/main/pilot-kit" rel="noopener">the pilot kit</a>.</p>
-    <p class="m" id="versions"></p>
+    <div class="panel">
+      <ol class="how">
+        <li><b>Consent and photo.</b> Confirm the patient agreed to take part, then photograph the lesion through the dermatoscope. Nevio checks focus, exposure, and contrast; retake the photo if a check fails.</li>
+        <li><b>Details.</b> Age, sex, body site, and a few short answers. Leave out anything you don't know.</li>
+        <li><b>Your decision.</b> Choose what you'd do without Nevio, before you see its suggestion.</li>
+        <li><b>Nevio.</b> Three scores and one suggestion, computed on this device, with where the model looked and how each detail moved the melanoma score.</li>
+        <li><b>Final decision.</b> Choose what you'll actually do. It can match your first decision or not.</li>
+        <li><b>Case ID.</b> Write it in the patient's record. Print the referral note if your protocol uses it.</li>
+        <li><b>Outcome.</b> When the dermatologist's decision or the biopsy result comes back, open the case and add it.</li>
+        <li><b>Export.</b> Each month, export the file under Data and send it to the Nevio team.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h2>Dermatoscopes</h2>
+      <p>Nevio works with a dermatoscope in any of these ways.</p>
+      <ul>
+        <li><b>Plugged in by USB</b> (a digital dermatoscope or a dermoscopy camera that shows up as a webcam, on a computer): choose Use the dermatoscope. Nevio picks the dermatoscope over the computer's own camera and remembers it on this device; pick another camera from the list if it chose wrong. Capture takes a full-resolution still. Phones and tablets may not see a USB camera; use the dermatoscope's own app there.</li>
+        <li><b>On a phone or tablet</b> (a dermatoscope that clips onto the phone, such as many DermLite and Heine models, or a handheld one you hold the camera up to): tap Take a photo and photograph through the lens. Tap the screen to focus and hold still. On some iPhones the camera switches to a close-up lens near the skin and the view goes dark or off center: tap the Auto Macro button on the camera screen to turn that off.</li>
+        <li><b>With its own app or software</b> (a wireless dermatoscope, or a system that saves to its own program): save or export the photo as a JPEG or PNG, then Choose a photo, drag the file onto the photo step, or copy it and paste it into Nevio.</li>
+      </ul>
+      <p>Fill the screen with the round view, with the lesion in the middle. Nevio cuts off plain black bars around the picture. If a check fails (focus, exposure, contrast, resolution), retake the photo. If your dermatoscope works none of these ways, write to us with its make and model.</p>
+    </div>
+    <div class="panel">
+      <h2>What Nevio is, and its limits</h2>
+      <p>An investigational research tool for skin lesion triage, in a trial. It is not cleared or approved by the U.S. Food and Drug Administration, it does not diagnose, and it is for use only in the approved study, by enrolled clinicians, who make every decision.</p>
+      <p>It can miss cancer. Its testing so far used archive photos, not patients in a clinic. It was mostly trained on dermatoscope photos, and public image collections have few photos of darker skin. A routine suggestion never rules cancer out.</p>
+      <p class="caution">CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
+    </div>
+    <div class="panel">
+      <h2>Where the data goes</h2>
+      <p>Nowhere, unless your clinic sends the export. Photos are scored on this device and aren't kept. Cases are stored <span class="web-only">in this browser </span>on this device. The monthly export holds no names, dates of birth, record numbers, or photos.</p>
+    </div>
+    <div class="panel web-only">
+      <h2>Install</h2>
+      <p>In Chrome or Edge, choose Install in the address bar. On an iPhone or iPad, tap Share, then Add to Home Screen. On a Mac in Safari, choose File, then Add to Dock. Once installed, it opens in its own window and works without internet.</p>
+    </div>
+    <div class="panel">
+      <h2>Questions</h2>
+      <p>Write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>. Training guide and study documents: <a href="https://github.com/WangZi621/Nevio/tree/main/pilot-kit" rel="noopener">the pilot kit</a>.</p>
+      <p class="m">Paintings from the Cleveland Museum of Art open access collection (CC0). Body outlines from react-native-body-highlighter (MIT).</p>
+      <p class="m" id="versions"></p>
+    </div>
   </section>
 </main>
 
-<footer class="foot"><p>Nevio research pilot. Investigational device: for use only in the approved study.</p></footer>
+<footer class="foot">
+  <p><b>Research trial.</b> Nevio is investigational and not cleared or approved by the FDA. It does not diagnose; the clinician makes every decision.</p>
+  <p>CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
+</footer>
+</div>
+</div>
 
 <!-- The referral note, filled in before printing; only it prints. -->
 <article class="note-print" id="note" aria-hidden="true">
   <header><b>Nevio research pilot</b><span>Referral note</span></header>
-  <dl id="note-facts"></dl>
+  <p class="note-urgency" id="note-urgency"></p>
+  <div class="note-body">
+    <dl id="note-facts"></dl>
+    <img id="note-photo" alt="" hidden>
+  </div>
   <p class="note-scores" id="note-scores"></p>
-  <p>Nevio is an investigational research tool used under an IRB-approved study. It does not diagnose. The clinician made the decision above. Add the patient's details from the clinic's own records.</p>
-  <p class="caution">CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
+  <div class="note-lines"><p>Patient name</p><p>Date of birth</p><p>Referring clinician</p><p>Signature</p></div>
+  <p class="note-caution">Nevio is an investigational research tool used under an IRB-approved study. It does not diagnose. The clinician made the decision above. CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
 </article>
 </body>
 </html>

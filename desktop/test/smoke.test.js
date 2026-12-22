@@ -80,6 +80,11 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   assert.equal(await text(page, '#r-word'), 'Refer urgently');
   assert.equal(await text(page, '.bar-row[data-k="0"] .v'), '82%');
   assert.match(await text(page, '#r-photo-only'), /melanoma 6%, other skin cancer 75%, benign 18%/);
+  // where the model looked is drawn on the photo, and each detail is a real run of the model
+  assert.ok(await page.evaluate(() => document.querySelector('#r-canvas').width > 0));
+  await page.locator('#r-steps li').nth(3).waitFor({ timeout: 90000 });
+  const steps = (await page.locator('#r-steps li').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
+  assert.deepEqual(steps, ['Photo alone 6% Review', 'Looks like a mole: yes 74% Urgent', 'Age 65, female 72% Urgent', 'Head or neck 82% Urgent']);
 
   step('practice scored');
   // set up, then a real case from the camera. Leaving the unfinished practice case asks first.
@@ -89,7 +94,10 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await page.locator('#s-irb').check();
   await page.locator('#s-trained').check();
   await page.locator('#setup-form button[type="submit"]').click();
-  await page.locator('#v-cases').waitFor({ state: 'visible' });
+  assert.match(await text(page, '#setup-error'), /All three checks/);
+  await page.locator('#s-understand').check();
+  await page.locator('#setup-form button[type="submit"]').click();
+  await page.locator('#v-home').waitFor({ state: 'visible' });
   await page.waitForFunction(() => /this computer only/.test(document.querySelector('#ready').textContent));
   await page.evaluate(() => { location.hash = '#/new'; });
   await page.locator('#c-consent').check();
@@ -110,6 +118,32 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await page.locator('#saved').waitFor({ state: 'visible' });
   assert.match(await text(page, '#saved-id'), /^S01-[A-Z0-9]{2}-0001$/);
 
+  // the clinic's own photo file, the site picked on the body map
+  await page.locator('#saved-new').click();
+  await page.locator('#c-consent').check();
+  await page.locator('#c-file').setInputFiles(path.join(desktop, '..', 'img', 'demo', 'ISIC_1464567.jpg'));
+  await page.locator('#preview').waitFor({ state: 'visible' });
+  if (await page.locator('#q-override').isVisible()) await page.locator('#q-override').check();
+  await next(page);
+  await page.locator('#bm-front [data-site="anterior torso"]').click({ force: true });
+  assert.equal(await page.locator('#c-site').inputValue(), 'anterior torso');
+  await page.locator('#c-age').fill('60');
+  await next(page);
+  await pick(page, 'first', 'routine');
+  await next(page);
+  await page.locator('#result').waitFor({ state: 'visible', timeout: 90000 });
+  assert.match(await text(page, '#r-word'), /^Refer/); // a biopsy-confirmed basal cell carcinoma
+  await next(page);
+  await pick(page, 'final', 'review');
+  await next(page);
+  await page.locator('#saved').waitFor({ state: 'visible' });
+  assert.match(await text(page, '#saved-id'), /^S01-[A-Z0-9]{2}-0002$/);
+
+  // home lists both as waiting for a result
+  await page.evaluate(() => { location.hash = '#/home'; });
+  await page.locator('#h-waiting li').nth(1).waitFor();
+  assert.equal(await page.locator('#h-checklist li.done').count(), 2); // set up and first case (the practice case was left unfinished)
+
   // the monthly export lands in a file
   const out = path.join(profile, 'export.csv');
   await app.evaluate(({ session }, to) => { session.defaultSession.once('will-download', (event, item) => item.setSavePath(to)); }, out);
@@ -126,7 +160,7 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   page = await windowAt(app, 'nevio://pilot/app/');
   await page.evaluate(() => { location.hash = '#/cases'; });
   await page.locator('#cases-body tr').first().waitFor();
-  assert.equal(await page.locator('#cases-body tr').count(), 1);
+  assert.equal(await page.locator('#cases-body tr').count(), 2);
 
   step('reopened offline');
   // signing out leaves only the sign-in window

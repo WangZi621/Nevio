@@ -9,18 +9,18 @@ About 30 minutes, at the setup visit. Run the practice case together before the 
    - Chrome or Edge on a computer or Android: choose **Install** in the address bar or the browser menu.
    - iPhone or iPad: tap **Share**, then **Add to Home Screen**.
    - Safari on a Mac: **File**, then **Add to Dock**.
-3. Set up: enter the **site code** from the welcome email (S01, S02, and so on) and, if you like, your initials or a clinician code. Check the two study boxes.
-4. Stay online until the Cases page says **Ready to work without internet**. The model (about 35 MB with its runtime) downloads once.
-5. Choose **Practice with a sample photo** (before setup, the same case is **Do the practice case first**). It runs a biopsy-confirmed melanoma from the ISIC Archive through every step and saves nothing. With the recorded details it should say **Refer urgently**, melanoma 82%.
+3. Set up: enter the **site code** from the welcome email (S01, S02, and so on) and, if you like, your initials or a clinician code. Check the three study boxes.
+4. Stay online until the Home page says **Ready to work without internet**. The model (about 35 MB with its runtime) downloads once.
+5. Choose **Practice with a sample photo** (before setup, the same case is **Try the practice case first**). It runs a biopsy-confirmed melanoma from the ISIC Archive through every step and saves nothing. With the recorded details it should say **Refer urgently**, melanoma 82%.
 
 ## Each patient
 
 1. **Consent.** Only patients who agreed to take part, as the study's consent process says. Check the consent box.
-2. **Photo.** Choose **Take a photo** (a dermatoscope on a phone or tablet), **Use a connected dermatoscope** (one plugged in by USB), or **Choose a photo** (saved from the dermatoscope's own software). Through the dermatoscope, spot in the middle, polarized light on, lens flat on the skin, the round view filling the screen.
+2. **Photo.** Choose **Take a photo** (a dermatoscope on a phone or tablet), **Use the dermatoscope** (one plugged in by USB), or **Choose a photo** (saved from the dermatoscope's own software). Through the dermatoscope, spot in the middle, polarized light on, lens flat on the skin, the round view filling the screen.
    - The app checks focus, exposure, contrast, and resolution. If a check fails, retake it. Use **Use this photo anyway** only when a retake isn't possible; it's recorded.
 3. **Details.** Age, sex, body site, whether it looks like a mole, diameter, skin type. All optional. **Never type a name, date of birth, or record number anywhere in the app.**
 4. **Your decision, before Nevio.** What you'd do without Nevio. Be honest: the study compares this with your final decision.
-5. **Nevio's suggestion.** Three scores and one suggestion, computed on the device. The line on the melanoma bar is the 27.8% cutoff.
+5. **Nevio's suggestion.** Three scores and one suggestion, computed on the device. The line on the melanoma bar is the 27.8% cutoff. It also shows where the model looked on the photo (not an outline of the lesion) and how each detail moved the melanoma score.
 6. **Your final decision.** What you'll actually do. If you're concerned about a spot, refer it, whatever Nevio says.
 7. **Case ID.** Write it in the patient's record (for example, "Nevio study case S01-KV-0007"). Print the referral note if your site uses it.
 

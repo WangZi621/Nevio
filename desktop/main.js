@@ -81,7 +81,7 @@ const replaceOther = next => { const old = other; other = next; if (old && !old.
 
 function openApp() {
   if (main && !main.isDestroyed()) { main.focus(); return; }
-  main = new BrowserWindow({ width: 1180, height: 860, minWidth: 380, minHeight: 600, title: 'Nevio', backgroundColor: '#F7FAFE', webPreferences: { ...PREFS, preload: path.join(__dirname, 'preload.js') } });
+  main = new BrowserWindow({ width: 1180, height: 860, minWidth: 380, minHeight: 600, title: 'Nevio', backgroundColor: '#EEF4FC', autoHideMenuBar: true, webPreferences: { ...PREFS, preload: path.join(__dirname, 'preload.js') } });
   const contents = main.webContents;
   contents.setWindowOpenHandler(({ url }) => { external(url); return { action: 'deny' }; });
   contents.on('will-navigate', (event, url) => { if (!url.startsWith(`${ORIGIN}/app/`)) { event.preventDefault(); external(url); } });
@@ -142,6 +142,7 @@ else {
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(() => {
     protocol.handle('nevio', serve);
+    ipcMain.on('nevio-signout', () => signOut());
     ipcMain.on('nevio-confirm', (event, message) => {
       event.returnValue = dialog.showMessageBoxSync(BrowserWindow.fromWebContents(event.sender), { type: 'question', buttons: ['Cancel', 'OK'], defaultId: 0, cancelId: 0, message: String(message) }) === 1;
     });
