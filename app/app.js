@@ -114,6 +114,7 @@ function show(name) {
   chip.hidden = !settings;
   if (settings) chip.textContent = `Site ${settings.site}${settings.clinician ? `, ${settings.clinician}` : ''}`;
   document.title = `${TITLES[name] || 'Nevio'} | Nevio pilot`;
+  showInstall();
   window.scrollTo(0, 0);
   $('#main').focus({ preventScroll: true });
 }
@@ -121,7 +122,10 @@ function show(name) {
 // ---------------------------------------------------------------- setup
 function wire() {
   // Joining from the sign-in page brings the site code along (?site=S01): fill it in, then tidy the address.
-  const fromJoin = String(new URLSearchParams(location.search).get('site') || '').toUpperCase();
+  // the code from the sign-up link, or the one this browser was given when the request was sent
+  let kept = '';
+  try { kept = localStorage.getItem('nevio-site') || ''; } catch (e) { /* no storage */ }
+  const fromJoin = String(new URLSearchParams(location.search).get('site') || kept).toUpperCase();
   if (SITE_RE.test(fromJoin) && !$('#s-site').value) $('#s-site').value = fromJoin;
   if (location.search) history.replaceState(null, '', location.pathname + location.hash);
   window.addEventListener('hashchange', route);
@@ -133,7 +137,7 @@ function wire() {
     const clinician = $('#s-clin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     const err = $('#setup-error');
     const fail = (msg, focus) => { err.textContent = msg; err.hidden = false; focus.focus(); };
-    if (!SITE_RE.test(site)) return fail('Enter your site code, like S01. It is in the welcome email.', $('#s-site'));
+    if (!SITE_RE.test(site)) return fail('Enter your site code, like S01. It was shown when you sent the pilot request.', $('#s-site'));
     if (!$('#s-irb').checked || !$('#s-trained').checked) return fail('Both checks are needed before the first patient.', $('#s-irb').checked ? $('#s-trained') : $('#s-irb'));
     err.hidden = true;
     const old = settings || {};
@@ -299,7 +303,6 @@ async function renderCases() {
   $('#cases-table').hidden = !list.length;
   $('#cases-empty').hidden = all.length > 0;
   showReady();
-  showInstall();
 }
 
 function outcomeText(c) {
@@ -321,8 +324,9 @@ async function showReady() {
 function showInstall() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const box = $('#install');
-  box.hidden = standalone;
-  if (standalone) return;
+  // offered on the first screens only, so it never sits on top of a case
+  box.hidden = standalone || !['setup', 'cases'].includes(current);
+  if (box.hidden) return;
   $('#install-btn').hidden = !installPrompt;
   const ua = navigator.userAgent;
   const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

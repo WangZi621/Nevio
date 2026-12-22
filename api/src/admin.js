@@ -112,7 +112,7 @@ async function updateRequest(env, id, form) {
 }
 
 // The next free site code (S01, S02, ...), inserting the row with it. Returns the code, or null if busy.
-async function insertSite(env, f) {
+export async function insertSite(env, f) {
   const t = now();
   for (let attempt = 0; attempt < 5; attempt++) {
     const last = await env.DB.prepare("SELECT code FROM sites ORDER BY CAST(substr(code, 2) AS INTEGER) DESC LIMIT 1").first();
@@ -164,7 +164,7 @@ export function inviteMessage(s, invite) {
     body: `Here's how each clinician at ${s.clinic} gets into the Nevio pilot app:
 
 1. Open https://nevio.systems/signin.html
-2. Under "First time here", enter your work email and this invite code, then press Sign up and open the app: ${invite}
+2. Under "Have an invite code?", enter your work email and this invite code, then press Sign up and open the app: ${invite}
 3. Cloudflare emails you a 6-digit code. Enter it, and the app opens with site code ${s.code} filled in.
 4. Install it (Chrome or Edge: Install in the address bar; iPhone or iPad: Share, then Add to Home Screen).
 5. Start with the practice case. It uses a sample photo and saves nothing.
@@ -188,6 +188,16 @@ async function enroll(env, id, form) {
 }
 
 async function deleteRequest(env, id) {
+  // take their email off a site that never started, and drop the site if nobody else is on it
+  const r = await env.DB.prepare('SELECT email, site_code FROM signups WHERE id = ?1').bind(id).first();
+  const s = r && r.site_code ? await env.DB.prepare('SELECT code, status, study_ref, app_users, contact_email FROM sites WHERE code = ?1').bind(r.site_code).first() : null;
+  if (s && s.status === 'setup' && !s.study_ref) {
+    const email = String(r.email).toLowerCase();
+    const left = parseUsers(s.app_users).filter(u => u !== email);
+    if (!left.length) await env.DB.prepare('DELETE FROM sites WHERE code = ?1').bind(s.code).run();
+    else await env.DB.prepare("UPDATE sites SET app_users = ?1, contact_email = CASE WHEN lower(contact_email) = ?2 THEN ?3 ELSE contact_email END, updated_at = ?4 WHERE code = ?5")
+      .bind(left.join('\n'), email, left[0], now(), s.code).run();
+  }
   await env.DB.prepare('DELETE FROM signups WHERE id = ?1').bind(id).run();
   return see('/', 'deleted');
 }
@@ -238,7 +248,7 @@ async function requestPage(env, id, url, who) {
   const t = templates(r, first);
   const replies = t.map(x => `<li><a class="btn ghost" href="${esc(mailto(r.email, x.subject, x.body))}">${esc(x.label)}</a> <span class="m">${esc(x.note)}</span></li>`).join('');
   const enrollBox = r.site_code
-    ? `<p>Enrolled as pilot site <a href="/s/${esc(r.site_code)}"><b>${esc(r.site_code)}</b></a>.</p>`
+    ? `<p>Can sign in to the pilot app as pilot site <a href="/s/${esc(r.site_code)}"><b>${esc(r.site_code)}</b></a>. To take that back, remove the email or close the site on its page.</p>`
     : `<form method="post" action="/r/${esc(r.id)}/enroll" class="stack"><label>IRB protocol number <span class="m">(optional, add it later if the study isn't approved yet)</span><input name="study_ref" maxlength="80" autocomplete="off"></label><button type="submit">Enroll ${esc(r.organization)} as a pilot site</button></form>`;
   const done = flash(url, { saved: 'Saved.' });
   return html(layout(r.organization, who, `${done}<p class="crumb"><a href="/">Requests</a> / ${esc(r.organization)}</p>
@@ -256,7 +266,7 @@ async function requestPage(env, id, url, who) {
 <button type="submit">Save</button></form>
 <h2>Reply</h2><p class="m">Each opens a drafted email in your mail app. Read it, change what you like, then send it and set the stage above.</p>
 <ul class="replies">${replies}</ul>
-<h2>Enroll</h2><p class="m">After the letter of interest is signed. This gives the clinic a site code and a setup checklist.</p>${enrollBox}
+<h2>Pilot app and site</h2><p class="m">A clinician with a work email gets this on their own when they send the form. Otherwise, Enroll gives the clinic a site code and lets this email sign in.</p>${enrollBox}
 <h2>Delete</h2><p class="m">If they ask us to delete their details. <a href="/r/${esc(r.id)}/delete">Delete this request</a></p>`));
 }
 
@@ -405,11 +415,11 @@ function playbook() {
   const step = (n, title, text) => `<li><h3>${n}. ${esc(title)}</h3><p>${text}</p></li>`;
   return `<p class="lead">From a pilot request to knowing whether Nevio works. The stage names match the requests page.</p>
 <ol class="play">
-${step(1, 'Request arrives', 'It lands here as <b>New</b> (and in the team inbox). Reply within two business days with the <i>First reply</i> draft, then set the stage to <b>Replied</b>.')}
+${step(1, 'Request arrives', 'It lands here as <b>New</b> (and in the team inbox). A clinician who used a work email can already open the pilot app for practice; personal addresses and other roles wait for you to press <b>Enroll</b>. Reply within two business days with the <i>First reply</i> draft, then set the stage to <b>Replied</b>.')}
 ${step(2, 'Short call', 'Show Nevio on a real case (the demo page works), answer questions, and check the fit: primary care, southeastern Pennsylvania, one clinician who will lead it, and a way to log the dermatologist\'s decision and biopsy result. Set <b>Call held</b>.')}
 ${step(3, 'Letter of interest', `Send the <i>After the call</i> draft with the <a href="${KIT}letter-of-interest.md">letter of interest</a> attached. When it comes back signed, set <b>Letter of interest</b>.`)}
 ${step(4, 'IRB approval', `One protocol covers every site, led by a clinician investigator. Signed letters go in with the application. <a href="${KIT}study-protocol.md">Study protocol outline</a> and <a href="${KIT}irb-checklist.md">IRB checklist</a>.`)}
-${step(5, 'Enroll the site', 'On the request, choose Enroll. The site gets a code (S01, S02, and so on). Its page has the checklist: app access, the welcome email, the setup visit, and training.')}
+${step(5, 'Enroll the site', 'On the request, choose Enroll if it has no site yet. The site gets a code (S01, S02, and so on). Its page has the checklist: app access, the welcome email, the setup visit, and training. Patients only after the IRB approves.')}
 ${step(6, 'Run the pilot', `Clinicians record each consenting patient in the pilot app at <a href="${APP_URL}">${APP_URL}</a>: the photo, the details, their own decision, Nevio's suggestion, their final decision. Later they add the dermatologist's decision and the biopsy result. Nothing leaves the device until the clinic exports it.`)}
 ${step(7, 'See whether it works', 'Each month the site sends its export file (no names, dates of birth, or photos). Open the pilot app, choose Results, and load every site\'s file: it shows Nevio\'s sensitivity and specificity against biopsy, its agreement with dermatologists, and whether clinicians decided better with Nevio than without.')}
 ${step(8, 'Close', 'Final export, a summary for the clinic, and set the site to <b>Closed</b>. Closed sites are deleted two years later.')}

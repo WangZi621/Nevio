@@ -22,7 +22,7 @@
     // Signups older than this are deleted every night. Keep in step with privacy.html.
     "RETENTION_DAYS": "730",
     // The privacy notice version people agree to. Change it when privacy.html changes.
-    "POLICY_VERSION": "2026-12-21",
+    "POLICY_VERSION": "2026-12-22",
     "RATE_LIMIT_PER_HOUR": "5",
     // The Turnstile action the page sends; tokens for any other action are refused.
     "TURNSTILE_ACTION": "pilot",
@@ -30,6 +30,10 @@
     "NOTIFY_FROM": "Nevio signups <signups@nevio.systems>",
     // The Zero Trust team domain: Access's pilot-app sign-ins are checked against it (access.js). Not secret.
     "ACCESS_TEAM_DOMAIN": "nevioteam.cloudflareaccess.com",
+    // Clinic roles with a work email get the pilot app as soon as they send the form (access.js).
+    // "off" makes every request wait for the team. At most AUTO_ACCESS_PER_DAY new people a day.
+    "AUTO_ACCESS": "on",
+    "AUTO_ACCESS_PER_DAY": "10",
     // Invite-code tries allowed an hour from one network address.
     "JOIN_LIMIT_PER_HOUR": "10",
     "MODE": "public"

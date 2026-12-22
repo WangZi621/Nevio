@@ -13,7 +13,7 @@
 
 import { BASE_HEADERS, EMAIL_RE, cleanLine, cleanText, json, toCsv as csvOf } from './util.js';
 import { adminRoute, SIGNUP_COLS } from './admin.js';
-import { join, evaluate, keys } from './access.js';
+import { join, evaluate, keys, grantAccess } from './access.js';
 
 export { cleanLine, cleanText, EMAIL_RE };
 export const toCsv = rows => csvOf(rows, SIGNUP_COLS);
@@ -132,7 +132,11 @@ async function signup(request, env, ctx, cors) {
   const d = v.data;
   const since = new Date(Date.now() - 86400000).toISOString();
   const dup = await env.DB.prepare('SELECT id FROM signups WHERE email = ?1 AND created_at > ?2 LIMIT 1').bind(d.email, since).first();
-  if (dup) return json({ ok: true }, 201, cors);
+  if (dup) {
+    const again = await grantAccess(env, d, dup.id);
+    await linkSite(env, dup.id, again);
+    return json(answer(again), 201, cors);
+  }
 
   const id = crypto.randomUUID();
   const createdAt = new Date().toISOString();
@@ -141,8 +145,21 @@ async function signup(request, env, ctx, cors) {
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 1, ?9, ?10, ?11)`
   ).bind(id, createdAt, d.name, d.role, d.organization, d.email, d.location, d.message, d.consent_updates ? 1 : 0, String(env.POLICY_VERSION || ''), request.headers.get('Origin') || '').run();
 
-  if (env.NOTIFY_EMAIL && (env.TEAM_MAIL || env.RESEND_API_KEY)) ctx.waitUntil(notify(env, d, createdAt));
-  return json({ ok: true }, 201, cors);
+  // the request is stored either way: if giving access fails, the team does it by hand
+  let access = { why: 'team' };
+  try { access = await grantAccess(env, d, id); await linkSite(env, id, access); } catch (err) { console.error('access error', err && err.message); }
+
+  if (env.NOTIFY_EMAIL && (env.TEAM_MAIL || env.RESEND_API_KEY)) ctx.waitUntil(notify(env, d, createdAt, access));
+  return json(answer(access), 201, cors);
+}
+
+// what the page is told: whether the person can open the app now, and if not, the reason it can explain
+const answer = a => (a.site ? { ok: true, access: true, site: a.site } : { ok: true, access: false, why: a.why === 'personal_email' || a.why === 'role' ? a.why : 'team' });
+
+// the request keeps its stage (the team still replies); it only records which site the person joined
+async function linkSite(env, id, a) {
+  if (!a.site) return;
+  await env.DB.prepare("UPDATE signups SET site_code = ?1, updated_at = ?2 WHERE id = ?3 AND site_code = ''").bind(a.site, new Date().toISOString(), id).run();
 }
 
 async function verifyTurnstile(env, token, ip) {
@@ -171,9 +188,11 @@ async function verifyTurnstile(env, token, ip) {
   return true;
 }
 
-async function notify(env, d, createdAt) {
+async function notify(env, d, createdAt, access = {}) {
+  const note = access.site ? `Pilot app access: given automatically (site ${access.site}). To take it back, remove the email or close the site in the admin.`
+    : `Pilot app access: not given${access.why === 'personal_email' ? ' (personal email address)' : access.why === 'role' ? ' (not a clinic role)' : ''}. To give it, open the request in the admin and press Enroll.`;
   const text = [
-    'New Nevio pilot request', '',
+    'New Nevio pilot request', '', note, '',
     `Name: ${d.name}`, `Role: ${d.role}`, `Clinic or organization: ${d.organization}`,
     `Email: ${d.email}`, `City and state: ${d.location}`, `Updates: ${d.consent_updates ? 'yes' : 'no'}`,
     `Received: ${createdAt}`, '', d.message || '(no message)',
@@ -257,6 +276,8 @@ export async function purge(env) {
   // closed pilot sites, two years after they closed (the study-record period in 21 CFR 812.140)
   const closedCutoff = new Date(Date.now() - 730 * 86400000).toISOString();
   await env.DB.prepare("DELETE FROM sites WHERE status = 'closed' AND closed_at != '' AND closed_at < ?1").bind(closedCutoff).run();
+  // sites that never started (no ethics approval, never set active) go when their request would
+  await env.DB.prepare("DELETE FROM sites WHERE status = 'setup' AND study_ref = '' AND updated_at != '' AND updated_at < ?1").bind(cutoff).run();
   await env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?1').bind(Math.floor(Date.now() / 3600000) - 24).run();
 }
 

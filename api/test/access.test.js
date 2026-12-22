@@ -169,3 +169,84 @@ test('the sign-in check refuses anything Access did not sign', async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+// ---- access given with a pilot request ----
+async function applicant() {
+  const env = await setup();
+  const certFetch = globalThis.fetch;
+  // Cloudflare's human check passes; Access's certs answer as before
+  globalThis.fetch = async (url, init) => String(url).includes('siteverify')
+    ? new Response(JSON.stringify({ success: true, hostname: 'nevio.systems', action: 'pilot' }))
+    : certFetch(url, init);
+  const pub = { MODE: 'public', DB: env.DB, ALLOWED_ORIGINS: SITE, IP_SALT: 's', TURNSTILE_SECRET: 't', TURNSTILE_ACTION: 'pilot', AUTO_ACCESS: 'on', AUTO_ACCESS_PER_DAY: '4', RATE_LIMIT_PER_HOUR: '100', POLICY_VERSION: '2026-12-22' };
+  let n = 0;
+  const apply = async (over = {}, extra = {}) => {
+    const body = { name: 'Dana Test', role: 'Physician', organization: 'Test Family Medicine', email: 'dana@testclinic.org', location: 'Exton, PA', consent_contact: true, turnstile: 'x', ...over };
+    const res = await worker.fetch(new Request('https://api.example/v1/signup', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: SITE, 'CF-Connecting-IP': `10.0.0.${++n}` }, body: JSON.stringify(body) }), { ...pub, ...extra }, ctx);
+    return { status: res.status, ...(await res.json()) };
+  };
+  return { ...env, apply };
+}
+const sites = DB => DB.raw.prepare('SELECT code, clinic, app_users, status FROM sites ORDER BY code').all();
+
+test('a clinician with a work email gets the app at once; a colleague joins the same site', async () => {
+  const { DB, apply, ask } = await applicant();
+  assert.deepEqual(await apply(), { status: 201, ok: true, access: true, site: 'S01' });
+  assert.equal((await ask('dana@testclinic.org')).success, true);
+  const colleague = await apply({ name: 'Sam', role: 'Nurse', email: 'Sam@TestClinic.org', organization: 'test family medicine' });
+  assert.equal(colleague.site, 'S01');
+  assert.equal(sites(DB).length, 1);
+  // the same clinic name from another domain is its own site, not theirs
+  assert.equal((await apply({ email: 'kim@otherplace.org' })).site, 'S02');
+  // the request stays New for the team to answer, and remembers its site
+  const row = DB.raw.prepare("SELECT status, site_code FROM signups WHERE email = 'dana@testclinic.org'").get();
+  assert.deepEqual({ ...row }, { status: 'new', site_code: 'S01' });
+  // sending again the same day still says they're in, and stores nothing new
+  assert.equal((await apply()).site, 'S01');
+  assert.equal(DB.raw.prepare('SELECT COUNT(*) AS n FROM signups').get().n, 3);
+});
+
+test('personal addresses, other roles, a flood, or the switch off wait for the team', async () => {
+  const { DB, apply, ask } = await applicant();
+  assert.deepEqual(await apply({ email: 'someone@gmail.com' }), { status: 201, ok: true, access: false, why: 'personal_email' });
+  assert.deepEqual(await apply({ email: 'r@lab.edu', role: 'Researcher' }), { status: 201, ok: true, access: false, why: 'role' });
+  assert.equal((await apply({ email: 'off@clinic.org' }, { AUTO_ACCESS: 'off' })).access, false);
+  assert.equal((await apply({ email: 'nocheck@clinic.org' }, { TURNSTILE_SECRET: '' })).access, false, 'never without the human check');
+  assert.equal(sites(DB).length, 0);
+  assert.equal((await ask('someone@gmail.com')).success, false);
+  for (let i = 1; i <= 4; i++) assert.equal((await apply({ email: `a@clinic${i}.org`, organization: `Clinic ${i}` })).access, true);
+  assert.deepEqual(await apply({ email: 'a@clinic5.org', organization: 'Clinic 5' }), { status: 201, ok: true, access: false, why: 'team' });
+});
+
+test('someone the team removed or shut out does not get back in by applying again', async () => {
+  const { DB, apply, ask, admin } = await applicant();
+  await apply();
+  DB.raw.prepare("UPDATE sites SET app_users = ''").run();                                  // removed in the admin
+  DB.raw.prepare("UPDATE signups SET created_at = '2026-01-01T00:00:00.000Z'").run();       // a later day
+  assert.equal((await apply()).access, false);
+  assert.equal((await ask('dana@testclinic.org')).success, false);
+  DB.raw.prepare("UPDATE sites SET app_users = 'dana@testclinic.org', status = 'closed'").run();
+  assert.equal((await apply()).access, false, 'a closed site stays closed');
+  assert.equal((await ask('dana@testclinic.org')).success, false);
+});
+
+test('deleting a request takes its email off a site that never started', async () => {
+  const { DB, apply, admin } = await applicant();
+  await apply();
+  const id = DB.raw.prepare('SELECT id FROM signups').get().id;
+  await admin(`/r/${id}/delete`, {});
+  assert.equal(sites(DB).length, 0);
+});
+
+test('two invite codes can both work for one site', async () => {
+  const { DB, admin, joinAs } = await setup();
+  await admin('/sites/new', { clinic: 'Two Codes', contact_email: '' });
+  const { hashInvite } = await import('../src/access.js');
+  DB.raw.prepare('UPDATE sites SET invite_hash = ? WHERE code = ?').run(`${await hashInvite('ABCDE-FGH23')}\n${await hashInvite('JKMNP-QRS45')}`, 'S01');
+  for (const [i, code] of ['ABCDE-FGH23', 'jkmnp qrs45'].entries()) {
+    const res = await joinAs({ email: `p${i}@clinic.org`, invite: code }, `9.9.9.${i}`);
+    assert.equal(res.headers.get('Location'), `${SITE}/app/?site=S01`);
+  }
+  const bad = await joinAs({ email: 'x@clinic.org', invite: 'ZZZZZ-ZZZZZ' }, '9.9.9.9');
+  assert.match(bad.headers.get('Location'), /#join-bad$/);
+});

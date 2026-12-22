@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-4TEI6+9WFV46O1Ca2G9lycFPPOXpmghd9EKIdoY7dC4=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-NY4Pdm17a2KNLKL0JyrAfBqdcj2D+YmDxXMWQb7Y1Z4=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -560,6 +560,8 @@ html:not(.js) #f-submit { display: none; }
 .msg[hidden] { display: none; }
 .msg svg { flex: none; margin-top: 4px; color: var(--routine); }
 .msg-ok strong { color: var(--routine); font-weight: 500; }
+.s-ok-go { display: block; margin-top: 12px; }
+.s-ok-go .btn { display: inline-flex; }
 .msg-warn { flex-direction: column; }
 .msg-warn strong { color: var(--review); font-weight: 500; }
 .msg-warn.is-fail strong { color: var(--urgent); }
@@ -1278,7 +1280,7 @@ button, summary, .btn { touch-action: manipulation; }
         <div class="hp" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="nv_trap" tabindex="-1" autocomplete="off"></div>
         <div class="form-foot">
           <button class="btn btn-led" type="submit" id="f-submit"><span class="spinner" aria-hidden="true"></span><span id="f-submit-label">Send pilot request</span></button>
-          <p class="help">We reply by email to set up a short call.</p>
+          <p class="help">Clinicians who send this with a work email can open the pilot app right away. We also reply by email.</p>
           <noscript><p class="help">Sending this form needs JavaScript. Turn it on, or email the same details to hello@nevio.systems.</p></noscript>
         </div>
         <div class="msg msg-ok" id="s-ok" role="status" tabindex="-1" hidden>
@@ -2250,6 +2252,8 @@ async function waitForToken(ms) {
   return tsToken() || '';
 }
 // The signup API: 'ok', 'verify', 'refused' (it answered no) or 'down' (no answer).
+// On 'ok', granted says whether this person can open the pilot app now.
+let granted = {};
 async function sendApi(d, token) {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 15000);
@@ -2261,7 +2265,7 @@ async function sendApi(d, token) {
       credentials: 'omit',
       signal: ctl.signal,
     });
-    if (r.ok) return 'ok';
+    if (r.ok) { try { granted = await r.json(); } catch (err) { granted = {}; } return 'ok'; }
     let body = {};
     try { body = await r.json(); } catch (err) { body = {}; }
     if (r.status === 400 && body.error === 'verification') return 'verify';
@@ -2313,6 +2317,7 @@ form.addEventListener('submit', async e => {
   if ($('#f-web').value || performance.now() < 2000) { $('#s-ok-text').textContent = 'Request sent.'; reveal(okBox); return; } // bot traps
   const d = collect();
   busy = true; btn.disabled = true; btn.classList.add('is-busy'); btnLabel.textContent = 'Sending';
+  granted = {};
   const sent = await send(d);
   busy = false; btn.disabled = false; btn.classList.remove('is-busy'); btnLabel.textContent = 'Send pilot request';
   tsReset();
@@ -2322,7 +2327,17 @@ form.addEventListener('submit', async e => {
   if (sent === 'ok') {
     $('#s-ok-text').innerHTML = '';
     const strong = document.createElement('strong'); strong.textContent = 'Request sent. ';
-    $('#s-ok-text').append(strong, `We'll reply to ${d.email} to set up a short call, where we show Nevio on a real case and answer your questions.`);
+    const site = granted.access === true && /^S\d{2,3}$/.test(granted.site) ? granted.site : '';
+    if (site) {
+      strong.textContent = "You're in. ";
+      try { localStorage.setItem('nevio-site', site); } catch (err) { /* private window */ }
+      const open = document.createElement('a'); open.className = 'btn btn-led'; open.href = 'app/?site=' + site; open.textContent = 'Open the app';
+      const line = document.createElement('span'); line.className = 's-ok-go'; line.append(open);
+      $('#s-ok-text').append(strong, `Your site code is ${site}. Open the pilot app and sign in with ${d.email}: a one-time code arrives by email. We'll also reply to set up a short call.`, line);
+    } else {
+      $('#s-ok-text').append(strong, granted.why === 'personal_email' ? "We check personal email addresses by hand, so we'll email you before you can open the app. To get in now, send this again with your work email."
+        : `We'll reply to ${d.email} to set up a short call, where we show Nevio on a real case and answer your questions.`);
+    }
     form.reset();
     reveal(okBox);
   } else {

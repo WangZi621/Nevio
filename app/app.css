@@ -81,6 +81,7 @@ legend { color: var(--text-2); font-size: 15px; margin-bottom: 8px; padding: 0; 
 .ready { color: var(--muted); font-size: 14px; margin: 4px 0 14px; }
 .install { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 0 0 18px; }
 .install p { margin: 0; }
+#main:has(#v-setup:not([hidden])) .install { max-width: 520px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 10px; }
 .chip { font: inherit; font-size: 14px; color: var(--text-2); background: transparent; border: 1px solid var(--line-2); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 .chip b { font-weight: 500; color: var(--muted); margin-left: 4px; }

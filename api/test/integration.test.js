@@ -55,7 +55,7 @@ test('a valid request is stored once, cleaned, and injection is just text', { sk
   const d = good({ name: "Robert'); DROP TABLE signups;--", organization: 'Acme\u0007 Clinic', message: '<script>alert(1)</script>\r\nline two', consent_updates: true });
   const r = await post(d);
   assert.equal(r.status, 201);
-  assert.deepEqual(await r.json(), { ok: true });
+  assert.deepEqual(await r.json(), { ok: true, access: false, why: 'team' }, 'no human check here, so no automatic access');
   assert.equal((await post(d)).status, 201, 'a repeat within a day still says ok');
   const rows = sql(`SELECT name, organization, message, consent_contact, consent_updates, policy_version, source, status FROM signups WHERE email = '${d.email}'`);
   assert.equal(rows.length, 1, 'stored once');
@@ -64,7 +64,7 @@ test('a valid request is stored once, cleaned, and injection is just text', { sk
   assert.equal(rows[0].message, '<script>alert(1)</script>\nline two');
   assert.equal(rows[0].consent_contact, 1);
   assert.equal(rows[0].consent_updates, 1);
-  assert.equal(rows[0].policy_version, '2026-12-21');
+  assert.equal(rows[0].policy_version, '2026-12-22');
   assert.equal(rows[0].source, ORIGIN);
   assert.equal(rows[0].status, 'new');
   assert.ok(sql("SELECT count(*) AS n FROM sqlite_master WHERE name = 'signups'")[0].n === 1, 'table still there');
