@@ -9,7 +9,10 @@ About 30 minutes, at the setup visit. Run the practice case together before the 
    - Chrome or Edge on a computer or Android: choose **Install** in the address bar or the browser menu.
    - iPhone or iPad: tap **Share**, then **Add to Home Screen**.
    - Safari on a Mac: **File**, then **Add to Dock**.
-3. Set up: enter the **site code** from the welcome email (S01, S02, and so on) and, if you like, your initials or a clinician code. Check the three study boxes.
+3. Set up: enter the **site code** from the welcome email (S01, S02, and so on) and, if you like, your initials or a clinician code. Check the box saying this is a test.
+
+**Trying Nevio out before the study is approved:** use your own test photos, not patients', and don't use any result for anyone's care. Before the study starts, erase the test cases (**Data**, then **Erase this device**).
+
 4. Stay online until the Home page says **Ready to work without internet**. The model (about 35 MB with its runtime) downloads once.
 5. Choose **Practice with a sample photo** (before setup, the same case is **Try the practice case first**). It runs a biopsy-confirmed melanoma from the ISIC Archive through every step and saves nothing. With the recorded details it should say **Refer urgently**, melanoma 82%.
 

@@ -91,10 +91,8 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; }); // answer OK
   await page.evaluate(() => { location.hash = '#/setup'; });
   await page.locator('#s-site').fill('S01');
-  await page.locator('#s-irb').check();
-  await page.locator('#s-trained').check();
   await page.locator('#setup-form button[type="submit"]').click();
-  assert.match(await text(page, '#setup-error'), /All three checks/);
+  assert.match(await text(page, '#setup-error'), /Check the box/);
   await page.locator('#s-understand').check();
   await page.locator('#setup-form button[type="submit"]').click();
   await page.locator('#v-home').waitFor({ state: 'visible' });
@@ -142,7 +140,7 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   // home lists both as waiting for a result
   await page.evaluate(() => { location.hash = '#/home'; });
   await page.locator('#h-waiting li').nth(1).waitFor();
-  assert.equal(await page.locator('#h-checklist li.done').count(), 2); // set up and first case (the practice case was left unfinished)
+  assert.equal(await page.locator('#h-checklist li.done').count(), 2); // set up and own photo (the practice case was left unfinished)
 
   // the monthly export lands in a file
   const out = path.join(profile, 'export.csv');

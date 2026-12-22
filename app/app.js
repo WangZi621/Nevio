@@ -1,6 +1,7 @@
-// Nevio pilot app: for clinicians at enrolled study sites. Runs entirely on this device.
+// Nevio pilot app: for clinics trying Nevio (test version, not for patient care). Runs entirely on this device.
 //
-//   Set up      site code, optional clinician code, the study checks
+//   Set up      site code, optional clinician code, "this is a test" (put the study's checks back
+//               before any patient: see CLAUDE.md)
 //   Home        start a case, check the dermatoscope, what is waiting for a result
 //   New case    consent and photo (quality checked), details, the clinician's own decision, Nevio's
 //               suggestion, the clinician's final decision, then a case ID for the patient's record
@@ -18,7 +19,7 @@ import * as store from './store.js';
 import { LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
 import { analyse, describe, truthOf, MIN_N } from './stats.js';
 
-const APP_VERSION = '2026-12-22b';
+const APP_VERSION = '2026-12-22c';
 const MODEL_NAME = 'nevio-research-v3';
 // The Windows app (desktop/) serves these same files from the installation itself, so there is nothing to
 // install or cache, and it says so instead.
@@ -150,11 +151,10 @@ function wire() {
     const err = $('#setup-error');
     const fail = (msg, focus) => { err.textContent = msg; err.hidden = false; focus.focus(); };
     if (!SITE_RE.test(site)) return fail('Enter your site code, like S01. It was shown when you sent the pilot request.', $('#s-site'));
-    const unchecked = ['#s-irb', '#s-trained', '#s-understand'].map(q => $(q)).find(box => !box.checked);
-    if (unchecked) return fail('All three checks are needed before the first patient.', unchecked);
+    if (!$('#s-understand').checked) return fail('Check the box to continue.', $('#s-understand'));
     err.hidden = true;
     const old = settings || {};
-    settings = { site, clinician, device: old.device || deviceTag(), seq: old.site === site ? old.seq || 0 : 0, created: old.created || new Date().toISOString(), irb: true, trained: true, understood: true, practiced: old.practiced || practiced, scopeChecked: !!old.scopeChecked };
+    settings = { site, clinician, device: old.device || deviceTag(), seq: old.site === site ? old.seq || 0 : 0, created: old.created || new Date().toISOString(), understood: true, practiced: old.practiced || practiced, scopeChecked: !!old.scopeChecked };
     await store.saveSettings(settings);
     store.persist();
     location.hash = '#/home';
@@ -320,14 +320,11 @@ async function renderHome() {
     ['Set up this device', true],
     ['Practice with a sample photo', !!settings.practiced],
     ['Check the dermatoscope', !!settings.scopeChecked],
-    ['Record the first case', all.length > 0],
-    ['Add an outcome', all.some(c => !!truthOf(c))],
-    ['Export for the study', !!settings.lastExport],
+    ['Try your own photo', all.length > 0],
   ];
   $('#h-checklist').replaceChildren(...steps.map(([text, done]) => h('li', { class: done ? 'done' : '' }, text, h('span', { class: 'sr', text: done ? ' (done)' : ' (to do)' }))));
   const since = settings.lastExport ? daysAgo(settings.lastExport) : '';
-  const due = all.length > 0 && (!settings.lastExport || Date.now() - Date.parse(settings.lastExport) > 30 * 86400000);
-  $('#st-export').replaceChildren(since ? `Last sent ${since}` : 'Not exported yet', ...(due ? [' ', h('a', { href: '#/data', text: 'Export now' })] : []));
+  $('#st-export').replaceChildren(since ? `Last exported ${since}` : 'Nothing exported');
   cameraStatus();
   showReady();
 }
@@ -538,7 +535,7 @@ function stepError(n, msg) {
 async function next() {
   const n = W.step;
   if (n === 1) {
-    if (!$('#c-consent').checked) return stepError(1, "Confirm the patient's consent first.");
+    if (!$('#c-consent').checked) return stepError(1, 'Check the consent box first.');
     if (!W.bitmap) return stepError(1, 'Add a photo of the spot.');
     if (!W.quality.ok && !W.override) return stepError(1, 'Retake the photo, or check "Use this photo anyway".');
     stepError(1);
@@ -700,9 +697,9 @@ async function save() {
   $('#saved-title').textContent = W.practice ? 'Practice finished' : 'Case saved';
   $('#saved-id').textContent = W.practice ? 'PRACTICE' : rec.case_id;
   $('#saved p').textContent = W.practice
-    ? "Nothing was saved. In a real case, you'd write the case ID shown here in the patient's record, then add the outcome later."
-    : "Write this case ID in the patient's record. You'll need it to add the dermatologist's decision and the biopsy result.";
-  $('#saved-new').textContent = !W.practice ? 'Next patient' : settings ? 'Start a real case' : 'Set up this device';
+    ? 'Nothing was saved. With your own photo, you get a case ID here and can come back to it.'
+    : 'Keep this case ID if you want to add a result later.';
+  $('#saved-new').textContent = !W.practice ? 'Next case' : settings ? 'Try your own photo' : 'Set up this device';
   $('#saved-done').hidden = !settings;
   $('#saved h2').focus();
 }
@@ -882,7 +879,7 @@ async function exportStudy() {
   settings = { ...settings, lastExport: new Date().toISOString() };
   await store.saveSettings(settings);
   renderData();
-  $('#d-export-note').textContent = `Exported ${cases.length} case${cases.length === 1 ? '' : 's'}. Send the file as your study agreement says.`;
+  $('#d-export-note').textContent = `Exported ${cases.length} case${cases.length === 1 ? '' : 's'}. Send it to us only if you want to share your test results.`;
 }
 
 async function backup() {
