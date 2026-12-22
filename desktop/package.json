@@ -1,7 +1,7 @@
 {
   "name": "nevio-desktop",
   "productName": "Nevio",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Nevio pilot app for clinics in the research study. Investigational device.",
   "author": "Nevio <hello@nevio.systems>",
   "private": true,
@@ -33,11 +33,33 @@
       "perMachine": false,
       "artifactName": "Nevio-Setup.${ext}",
       "createDesktopShortcut": "always"
-    }
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Science",
+      "maintainer": "Nevio <hello@nevio.systems>",
+      "synopsis": "Nevio skin lesion triage, research test version",
+      "executableName": "nevio",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "artifactName": "Nevio-linux.${ext}",
+      "packageName": "nevio"
+    },
+    "publish": null
   },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0",
     "playwright-core": "^1.63.0"
-  }
+  },
+  "homepage": "https://nevio.systems",
+  "desktopName": "nevio.desktop"
 }

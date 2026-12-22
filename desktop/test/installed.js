@@ -1,5 +1,5 @@
-// Run on the build machine after installing Nevio-Setup.exe: opens the installed app and waits for the
-// real sign-in page (nobody is signed in there). Usage: node test/installed.js <path to Nevio.exe>
+// Run on the build machine after installing Nevio-Setup.exe or Nevio-linux.deb: opens the installed app and
+// waits for the real sign-in page (nobody is signed in there). Usage: node test/installed.js <path to it>
 const assert = require('node:assert/strict');
 const os = require('node:os');
 const fs = require('node:fs');
