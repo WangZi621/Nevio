@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-hbf16IagynZ8bK9R0gsq1T8Grluij1c3MQOH5eGQDWc=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-oZD7HhKZBfCn89JiT0VPfRG/2qWeOSio6SbzuxSXmzM=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1391,7 +1391,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 // Light mode, for slow computers and very large screens: the heavy extras (the ink swarm, the painting under
-// the pointer, speed lines, drifting layers, the wheel glide, frosted glass) switch off; every section, number
+// the pointer, drifting layers, frosted glass) switch off; every section, number
 // and the live model stay. It starts on for few-core or low-memory devices, touch screens, reduced motion, data saver and screens past about
 // 9 million device pixels or 3.2 million CSS pixels, or once the first scroll runs slowly. ?lite=1 and ?lite=0 force it for testing.
 const root = document.documentElement;
@@ -1400,7 +1400,14 @@ const isLite = () => root.classList.contains('lite');
   const q = /[?&]lite=([01])/.exec(location.search), cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   const pixels = innerWidth * innerHeight * Math.min(3, window.devicePixelRatio || 1) ** 2;
-  const goLite = () => { if (!isLite()) { root.classList.add('lite'); root.dataset.lite = 'slow'; window.dispatchEvent(new Event('nevio-lite')); } };
+  const goLite = () => {
+    // Wait until the page is still, so nothing changes under a visitor who is scrolling.
+    let t = 0;
+    const apply = () => { window.removeEventListener('scroll', later); if (!isLite()) { root.classList.add('lite'); root.dataset.lite = 'slow'; window.dispatchEvent(new Event('nevio-lite')); } };
+    const later = () => { clearTimeout(t); t = setTimeout(apply, 400); };
+    window.addEventListener('scroll', later, { passive: true });
+    later();
+  };
   // Big windows (2560 x 1440 and up, ultrawides) paint millions of pixels a frame, so they start light too.
   // Phones and tablets (no fine pointer) count as light too: they gain little from the effects and pay for them in battery.
   const weak = cores <= 4 || mem <= 4 || saveData || !fine.matches || reduce.matches;
@@ -2660,7 +2667,7 @@ $('#fb-copy').addEventListener('click', () => {
   } else vs.classList.add('is-in');
 })();
 
-// ---- small motion: the FAQ slides, a mouse wheel glides, sections rise into place, photos color on touch ----
+// ---- small motion: the FAQ slides, sections rise into place, photos color on touch (scrolling is the browser's own) ----
 (() => {
   const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
   // FAQ answers slide open and shut in every browser; without JavaScript, <details> still opens at once.
@@ -2682,51 +2689,6 @@ $('#fb-copy').addEventListener('click', () => {
       anim.onfinish = () => { if (!opening) { d.open = false; d.classList.remove('closing'); } d.style.overflow = ''; anim = null; };
       anim.oncancel = () => { d.style.overflow = ''; };
     });
-  }
-
-  // A mouse wheel glides instead of jumping. Trackpads and touch screens keep their own momentum,
-  // anything that scrolls on its own (a text box, a strip) scrolls natively, and reduced motion turns it off.
-  if (fine.matches && !isLite()) {
-    let target = scrollY, cur = scrollY, raf = 0, lastT = 0;
-    const recent = []; // the last few positions the glide set; scroll events can arrive a frame or two late
-    const inScroller = el => {
-      for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
-        const oy = getComputedStyle(n).overflowY;
-        if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return true;
-      }
-      return false;
-    };
-    // Time-based easing (about 110 ms per e-fold), so the glide takes the same time on fast and slow screens.
-    const step = t => {
-      const dt = lastT ? Math.min(64, t - lastT) : 16.7;
-      lastT = t;
-      cur += (target - cur) * (1 - Math.exp(-dt / 110));
-      if (Math.abs(target - cur) < 0.6) cur = target;
-      recent.push(cur); if (recent.length > 4) recent.shift();
-      window.scrollTo({ top: cur, behavior: 'instant' });
-      raf = cur === target ? 0 : requestAnimationFrame(step);
-      if (!raf) lastT = 0;
-    };
-    const onWheel = e => {
-      if (reduce.matches || e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      const notched = e.deltaMode !== 0 || (Math.abs(e.deltaY) >= 50 && Number.isInteger(e.deltaY));
-      if (!notched || inScroller(e.target) || head.classList.contains('is-open')) { if (raf) { cancelAnimationFrame(raf); raf = 0; } return; }
-      e.preventDefault();
-      if (!raf) target = cur = scrollY;
-      const px = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
-      target = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, target + px));
-      if (!raf) { lastT = 0; raf = requestAnimationFrame(step); }
-    };
-    window.addEventListener('wheel', onWheel, { passive: false });
-    // In light mode the wheel scrolls natively, off the main thread.
-    window.addEventListener('nevio-lite', () => { window.removeEventListener('wheel', onWheel, { passive: false }); if (raf) { cancelAnimationFrame(raf); raf = 0; } }, { once: true });
-    // Any other scrolling (keys, scrollbar, links) takes over at once: the page is somewhere the glide didn't put it.
-    window.addEventListener('scroll', () => {
-      if (raf && recent.some(v => Math.abs(scrollY - v) <= 2)) return;
-      if (raf) { cancelAnimationFrame(raf); raf = 0; lastT = 0; }
-      recent.length = 0;
-      target = cur = scrollY;
-    }, { passive: true });
   }
 
   if (!('IntersectionObserver' in window)) return;

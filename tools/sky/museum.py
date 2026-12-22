@@ -86,7 +86,7 @@ save(fit(duo(hr.crop((int(w * .03), int(h * .22), int(w * .97), int(h * .93))), 
 R6 = '/tmp/claude-0/museum/raw6/'
 # Shen Zhou, The Thousand Acres of Clouds (after 1490), printed in cobalt and white for the hero
 sz = Image.open(R6 + 'thousand-clouds.jpg'); w, h = sz.size
-save(fit(duo(sz.crop((int(w * .022), int(h * .03), int(w * .978), int(h * .97))), '#1B3A86', '#F7FAFE', 0.9, (0.6, 99.7)), 2600), 'shen-clouds.webp', 80)
+save(fit(duo(sz.crop((int(w * .022), int(h * .03), int(w * .978), int(h * .97))), '#1B3A86', '#F7FAFE', 0.9, (0.6, 99.7)), 2600), 'shen-clouds.webp', 62)
 # Button skies: a strip of watercolor cloud, deep for the cobalt button and pale for the ghost button
 cl = Image.open(SRC + 'cloudc-hq.jpg'); w, h = cl.size; strip = cl.crop((int(w * .08), int(h * .3), int(w * .92), int(h * .62)))
 save(fit(duo(strip, '#1A3780', '#4D78D4', 1.0, (1, 99)), 900), 'btn-sky.webp', 76)
@@ -106,7 +106,7 @@ save(wall(tw.crop((int(w * .058), int(h * .055), int(w * .935), int(h * .94))), 
 save(wall(Image.open(A + 'Hevelius_Selenographia_frontispiece.png'), 1600, 1.0), 'wall-hevelius.webp', 70)
 # The hero painting in its own colors, cooled a little, revealed under the pointer
 sc = Image.open(R6 + 'thousand-clouds.jpg'); w, h = sc.size
-save(fit(cool(sc.crop((int(w * .022), int(h * .03), int(w * .978), int(h * .97))).convert('RGB'), 0.55), 2600), 'shen-clouds-color.webp', 80)
+save(fit(cool(sc.crop((int(w * .022), int(h * .03), int(w * .978), int(h * .97))).convert('RGB'), 0.55), 2600), 'shen-clouds-color.webp', 62)
 # The night room: the Iznik tiles drawn in glowing cobalt on deep ink
 tn = Image.open(R5 + 'wall-tiles.jpg'); w, h = tn.size
-save(fit(duo(tn.crop((int(w * .058), int(h * .055), int(w * .935), int(h * .94))), '#0E1B3D', '#5D82D6', 1.2, (1, 99.5)), 1400), 'wall-iznik-night.webp', 70)
+save(fit(duo(tn.crop((int(w * .058), int(h * .055), int(w * .935), int(h * .94))), '#0E1B3D', '#5D82D6', 1.2, (1, 99.5)), 1400), 'wall-iznik-night.webp', 58)

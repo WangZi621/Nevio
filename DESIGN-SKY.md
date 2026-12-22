@@ -118,7 +118,7 @@ Jason, Dec 20, 2026: too much white; not snippets of art; every surface should b
 - **Paper cards:** white with grain, a hairline, a soft shadow onto the sky, and an inner mat line 9 px in (`outline-offset: -9px`), like a mounted print. From the galleries: product cards floating on full-bleed landscapes (Godly's Solidroad, Deck).
 - **Data in ink:** bars are dry-brush strokes (`img/sky/brush.webp` mask), filled dots are ink drops (`img/sky/blot.webp`), hollow dots stay thin rings. Big figures are set at weight 400 and gallery scale (up to 188 px), after On Display's oversized type.
 - **Buttons are sky:** the cobalt button is a strip of deep watercolor cloud, the ghost button pale cloud; the clouds drift across under the pointer. The header is frosted glass.
-- **Motion:** every wheel and trackpad scroll glides with momentum (150 ms ease; touch keeps its own); fast scrolling brings white speed lines that fade as it settles; art unrolls top to bottom the first time it is seen; headings rise word by word. All off under reduced motion, and nothing moves on its own.
+- **Motion:** scrolling is the browser's own (the momentum glide, the fast-scroll speed lines, and the drifting sky were removed on Dec 22, 2026 because they made the page lag); art unrolls top to bottom the first time it is seen; headings rise word by word. All off under reduced motion, and nothing moves on its own.
 
 ## The museum of blue (revision 5)
 

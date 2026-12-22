@@ -5,19 +5,6 @@ const gl = null;
 function wake() {}
 const restScan = () => 0;
 function bloomAt() {}
-// The page climbs through the sky: the cloud studies behind everything move with the scroll, slower than the page.
-(() => {
-  const img = $('.ground img'); if (!img || reduce.matches) return;
-  let tick = false, span = 0, doc = 1;
-  // Sizes are measured only when they change, never while scrolling.
-  const measure = () => { span = Math.max(0, img.offsetHeight - innerHeight); doc = Math.max(1, document.documentElement.scrollHeight - innerHeight); move(); };
-  const move = () => { tick = false; if (isLite()) return; img.parentNode.style.setProperty('--gp', (clamp(scrollY / doc, 0, 1) * span).toFixed(1)); };
-  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
-  window.addEventListener('resize', measure);
-  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
-  window.addEventListener('nevio-lite', () => img.parentNode.style.removeProperty('--gp'));
-  measure();
-})();
 // The painting bands drift a little slower than the page as it scrolls.
 (() => {
   const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;
@@ -106,37 +93,12 @@ function bloomAt() {}
   window.addEventListener('scroll', vis, { passive: true }); vis();
 })();
 
-// ---- speed lines: wind streaks cross the sky while the page moves fast, and fade as it settles ----
+// ---- the engravings far down the page load only when they come near (their masks are most of the weight) ----
 (() => {
-  if (reduce.matches || isLite()) return;
-  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('class', 'streaks'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', '0 0 1000 1000'); svg.setAttribute('preserveAspectRatio', 'none');
-  const rnd = (i, k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
-  const lines = [];
-  for (let i = 0; i < 46; i++) {
-    const l = document.createElementNS(NS, 'line'), x = rnd(i, 1) * 1000, y = rnd(i, 2) * 1000, len = 60 + rnd(i, 3) * 220;
-    l.setAttribute('x1', x.toFixed(1)); l.setAttribute('x2', x.toFixed(1)); l.setAttribute('y1', y.toFixed(1)); l.setAttribute('y2', (y + len).toFixed(1));
-    l.style.strokeWidth = (0.6 + rnd(i, 4) * 1.4).toFixed(2); l.style.opacity = (0.25 + rnd(i, 5) * 0.6).toFixed(2);
-    svg.appendChild(l); lines.push({ l, y, len, k: 0.5 + rnd(i, 6) });
-  }
-  document.body.appendChild(svg);
-  let lastY = scrollY, lastT = performance.now(), v = 0, raf = 0, shift = 0, shown = false;
-  svg.style.display = 'none';
-  const tick = t => {
-    raf = 0; const dt = Math.max(8, t - lastT); lastT = t;
-    const dy = scrollY - lastY; lastY = scrollY;
-    v += ((dy / dt) - v) * 0.25; // px per ms, smoothed
-    const a = isLite() ? 0 : Math.min(1, Math.max(0, (Math.abs(v) - 1.1) / 3));
-    shift = (shift - dy * 0.6) % 1000;
-    // Only touch the drawing while it shows: an invisible full-screen SVG still costs a repaint per frame.
-    const show = a > 0.001;
-    if (show !== shown) { svg.style.display = show ? '' : 'none'; shown = show; }
-    if (!show) { if (Math.abs(v) > 0.05) raf = requestAnimationFrame(tick); return; }
-    svg.style.opacity = a.toFixed(3);
-    for (const s of lines) { const y = ((s.y + shift * s.k) % 1000 + 1000) % 1000; s.l.setAttribute('y1', y.toFixed(1)); s.l.setAttribute('y2', (y + s.len * (0.6 + a)).toFixed(1)); }
-    if (a > 0.001 || Math.abs(v) > 0.05) raf = requestAnimationFrame(tick);
-  };
-  window.addEventListener('scroll', () => { if (!raf) { lastT = performance.now(); raf = requestAnimationFrame(tick); } }, { passive: true });
+  const art = $$('.plate-head > i, .fw-mask'); if (!art.length) return;
+  if (!('IntersectionObserver' in window)) { art.forEach(a => a.classList.add('art-in')); return; }
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('art-in'); near.unobserve(e.target); } }), { rootMargin: '1400px 0px' });
+  art.forEach(a => near.observe(a));
 })();
 
 // ---- art unrolls into view, headings rise word by word: each once, the first time it is seen ----
@@ -239,6 +201,18 @@ setTimeout(() => {
     }
   };
   runBtn.addEventListener('click', () => beginLive());
+  // The download and first run compete with scrolling, so they wait until the demo has been on screen, still, for a moment.
+  // Someone who scrolls straight past downloads nothing.
+  const beginWhenStill = () => {
+    let t = 0;
+    const tryNow = () => {
+      const r = card.getBoundingClientRect();
+      if (r.bottom < innerHeight * 0.35 || r.top > innerHeight * 0.65) return;
+      window.removeEventListener('scroll', arm); beginLive();
+    };
+    const arm = () => { clearTimeout(t); t = setTimeout(tryNow, 900); };
+    window.addEventListener('scroll', arm, { passive: true }); arm();
+  };
   const setHead = id => {
     $('#hp-name').textContent = NAMES[id][0]; $('#hp-bx').textContent = `Biopsy-confirmed ${NAMES[id][1]}, ISIC Archive`; $('#hp-case').textContent = `Sample ISIC_${id}`;
     const im = new Image(); im.onload = () => { try { paintEye(im, id, map, 'tint'); } catch (e) {} }; im.src = `img/specimens/ISIC_${id}.webp`;
@@ -286,7 +260,7 @@ setTimeout(() => {
     const start = () => {
       card.classList.add('up');
       // On a laptop or desktop the real model loads and runs at once; on a phone it waits for a tap (about 35 MB).
-      if (fine.matches && innerWidth >= 900 && !navigator.connection?.saveData && (!isLite() || document.documentElement.dataset.lite === 'size')) { show(cur, 'photo', 'instant'); beginLive(); return; }
+      if (fine.matches && innerWidth >= 900 && !navigator.connection?.saveData && (!isLite() || document.documentElement.dataset.lite === 'size')) { show(cur, 'photo', 'instant'); beginWhenStill(); return; }
       runBtn.hidden = false;
       if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
       show(cur, 'photo', 'instant'); setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1500);
@@ -395,51 +369,61 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
 })();
 
 
-// ---- the portal: scrolling the first screen goes through the lens. The headline parts, the painting comes closer,
-// the lens grows until it fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
+// ---- the portal: scrolling the first screen goes through the lens. The headline parts, the lens grows until it
+// fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
 (() => {
   const hero = $('.hero'), stage = $('.hz-stage'), portal = $('#hz-portal'); if (!hero || !stage || !portal) return;
-  // On weak or touch devices light mode keeps the hero still (the window sits below the headline, as on phones);
-  // a big window that is light only for its size keeps the lens.
-  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && (!isLite() || document.documentElement.dataset.lite === 'size');
   const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), map = $('#hz-map');
+  const box = $('.hz-inside .hero-stage'), ring = $('.hz-ring'), disc = $('.hz-disc'), hint = $('.hz-hint'), foot = $('.hero-foot');
+  const soft = [$('.hero-head .hero-sub'), $('.hero-head .actions')];
+  // Decided once, at load. On weak or touch devices light mode keeps the hero still (the window sits below the
+  // headline, as on phones); a big window that is light only for its size keeps the lens. A computer that turns
+  // out slow while scrolling loses the other effects, never the lens: removing it made the page jump.
+  const lightAtLoad = isLite() && document.documentElement.dataset.lite !== 'size';
+  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && !lightAtLoad;
   const im = new Image(); im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} }; im.src = 'img/specimens/ISIC_5700648.webp';
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
-  let on = false, raf = 0, fit = 1, r0 = 120;
+  let on = false, raf = 0, fit = 1, r0 = 120, cy = 0, last = -1;
+  const moved = [L, Rr, portal, box, ring, disc, hint, foot, ...soft].filter(Boolean);
   const setup = () => {
     const want = wideEnough(); if (want !== on) { on = want; hero.classList.toggle('hz-on', on); }
-    if (!on) { ['--cr', '--a', '--wo', '--do', '--ds'].forEach(k => hero.style.removeProperty(k)); return; }
+    if (!on) { moved.forEach(el => { el.style.transform = el.style.opacity = el.style.clipPath = el.style.width = ''; }); return; }
     fitWin();
     // The lens sits under the headline and its buttons, never over them.
     // On short windows the lens shrinks to the room left below the buttons.
     const hb = $('.hz-on .hero-head').getBoundingClientRect().bottom - stage.getBoundingClientRect().top;
     r0 = Math.max(48, Math.min(innerWidth * 0.09, 132, (innerHeight - hb - 64) / 2));
     const lo = hb + r0 + 28;
-    hero.style.setProperty('--cy', Math.round(Math.max(lo, Math.min(innerHeight - r0 - 64, Math.max(innerHeight * 0.6, lo)))) + 'px');
-    frame();
+    cy = Math.round(Math.max(lo, Math.min(innerHeight - r0 - 64, Math.max(innerHeight * 0.6, lo))));
+    hero.style.setProperty('--cy', cy + 'px'); hero.style.setProperty('--r0', r0 + 'px');
+    ring.style.width = r0 * 2 + 'px';
+    last = -1; frame();
   };
   // The window fits the room under the sticky header, measured again whenever its own height changes.
   const fitWin = () => {
     if (!on) return;
     const hh = ($('#site-head') || { offsetHeight: 72 }).offsetHeight, h = (win.closest('.hero-stage') || win).offsetHeight;
     fit = Math.min(1, (innerHeight - hh - 40) / Math.max(1, h));
-    hero.style.setProperty('--fit', fit.toFixed(3)); hero.style.setProperty('--hh', hh + 'px');
+    hero.style.setProperty('--hh', hh + 'px'); last = -1; if (!raf) raf = requestAnimationFrame(frame);
   };
   if ('ResizeObserver' in window) new ResizeObserver(fitWin).observe(win.closest('.hero-stage') || win);
   const frame = () => {
     raf = 0; if (!on) return;
     const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight), p = cl(-r.top / span, 0, 1);
-    const a = ease(cl(p / 0.55, 0, 1)), R = Math.hypot(innerWidth, innerHeight) * 0.75;
-    hero.style.setProperty('--cr', (r0 + (R - r0) * a).toFixed(1) + 'px');
-    hero.style.setProperty('--a', a.toFixed(4));
-    hero.style.setProperty('--do', (1 - cl((p - 0.3) / 0.16, 0, 1)).toFixed(3));
-    hero.style.setProperty('--ds', (1 + a * 1.1).toFixed(3));
-    hero.style.setProperty('--wo', cl((p - 0.42) / 0.2, 0, 1).toFixed(3));
+    if (p === last) return; last = p;
+    const a = ease(cl(p / 0.55, 0, 1)), R = Math.hypot(innerWidth, innerHeight) * 0.75, cr = r0 + (R - r0) * a, wo = cl((p - 0.42) / 0.2, 0, 1);
+    portal.style.clipPath = `circle(${cr.toFixed(1)}px at 50% ${cy}px)`;
+    ring.style.transform = `translate(-50%, -50%) scale(${(cr / r0).toFixed(4)})`; ring.style.opacity = Math.max(0, 1 - a * 1.6).toFixed(3);
+    L.style.transform = `translateX(${(-55 * a).toFixed(2)}vw)`; Rr.style.transform = `translateX(${(55 * a).toFixed(2)}vw)`;
+    soft.forEach(el => { if (el) el.style.opacity = Math.max(0, 1 - a * 2.4).toFixed(3); });
+    disc.style.transform = `translate(-50%, -50%) scale(${(1 + a * 1.1).toFixed(3)})`; disc.style.opacity = (1 - cl((p - 0.3) / 0.16, 0, 1)).toFixed(3);
+    if (box) { box.style.opacity = wo.toFixed(3); box.style.transform = `translateY(${((1 - wo) * 70).toFixed(1)}px) scale(${fit.toFixed(3)})`; }
+    if (hint) hint.style.opacity = Math.max(0, 1 - a * 4).toFixed(3);
+    if (foot) foot.style.opacity = Math.max(0, 1 - a * 3).toFixed(3);
     if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
   };
   window.addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frame); }, { passive: true });
   window.addEventListener('resize', setup);
-  window.addEventListener('nevio-lite', setup);
   reduce.addEventListener && reduce.addEventListener('change', setup);
   setup();
   // Keyboard users who tab into the window are taken through the lens to it.

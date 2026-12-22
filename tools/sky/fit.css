@@ -2,13 +2,13 @@
 /* ----- Speed and fit (Dec 21, 2026: "it's very slow and clunky on other computers, and on wide monitors it doesn't fit").
    The sky behind the page is capped in size (sky.css: 1.75 screens), so wide and 4K screens don't paint a layer many screens tall.
    html.lite (phones, tablets, modest computers, or a slow first second) keeps the look but drops everything
-   that repaints on each scroll frame: the drifting sky, painting drift, wind streaks, the ink swarm, glass blur. ----- */
+   that repaints on each scroll frame: painting drift, the ink swarm, glass blur. ----- */
 .ground { contain: strict; }
 body { overflow-x: clip; }
 html.lite .band-art img { top: 0; height: 100%; transform: none; will-change: auto; }
 html.lite .fw { transform: none !important; will-change: auto; }
 html.lite .tilt { transform: none !important; will-change: auto; }
-html.lite .streaks, html.lite #swarm { display: none !important; }
+html.lite #swarm { display: none !important; }
 html.lite .site-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(247, 250, 254, 0.97) !important; }
 html.lite .hp-load { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.lite .hz-l, html.lite .hz-r { will-change: auto; }
