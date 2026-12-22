@@ -47,6 +47,7 @@
     <form id="setup-form" class="stack" novalidate>
       <label class="field"><span>Site code</span><input id="s-site" name="site" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="S01" pattern="[Ss][0-9]{2,3}" inputmode="text"></label>
       <label class="field"><span>Your initials or clinician code <em>(optional)</em></span><input id="s-clin" name="clinician" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="DL"></label>
+      <p class="m">New to Nevio? <a href="#/practice">Do the practice case first</a>. It uses a sample photo and saves nothing.</p>
       <fieldset class="checks">
         <legend>Before the first patient</legend>
         <label class="check"><input type="checkbox" id="s-irb" required> <span>The study has IRB approval, and our clinic is listed as a site.</span></label>
@@ -75,9 +76,9 @@
       <button type="button" class="chip" data-filter="open" aria-pressed="false">Needs an outcome <b id="n-open">0</b></button>
       <button type="button" class="chip" data-filter="done" aria-pressed="false">Outcome added <b id="n-done">0</b></button>
     </div>
-    <div class="table-wrap"><table class="cases" id="cases-table" hidden>
-      <thead><tr><th scope="col">Case ID</th><th scope="col">Date</th><th scope="col">Nevio</th><th scope="col">Final decision</th><th scope="col">Outcome</th></tr></thead>
-      <tbody id="cases-body"></tbody>
+    <div class="table-wrap"><table class="cases" id="cases-table" role="table" hidden>
+      <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Case ID</th><th scope="col" role="columnheader">Date</th><th scope="col" role="columnheader">Nevio</th><th scope="col" role="columnheader">Final decision</th><th scope="col" role="columnheader">Outcome</th></tr></thead>
+      <tbody id="cases-body" role="rowgroup"></tbody>
     </table></div>
     <div class="empty" id="cases-empty" hidden>
       <p>No cases on this device yet.</p>
@@ -90,7 +91,7 @@
   <!-- ============ New case ============ -->
   <section class="view" id="v-new" hidden aria-labelledby="h-new">
     <h1 id="h-new">New case</h1>
-    <p class="practice-note" id="practice-note" hidden>Practice case. It uses a sample photo from the ISIC Archive and saves nothing.</p>
+    <p class="practice-note" id="practice-note" hidden>Practice case. It uses a sample photo from the ISIC Archive and saves nothing. <a href="#/setup" id="practice-setup" hidden>Back to setup</a></p>
     <ol class="steps" id="steps" aria-label="Steps">
       <li data-step="1">Photo</li><li data-step="2">Details</li><li data-step="3">Your decision</li><li data-step="4">Nevio</li><li data-step="5">Final decision</li>
     </ol>
@@ -102,7 +103,7 @@
         <label class="check consent"><input type="checkbox" id="c-consent"> <span>This patient agreed to take part, as the study's consent process requires.</span></label>
         <div class="photo-pick" id="photo-pick">
           <label class="btn ghost file"><input type="file" id="c-camera" accept="image/*" capture="environment"><span>Take a photo</span></label>
-          <label class="btn ghost file"><input type="file" id="c-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"><span>Choose a photo</span></label>
+          <label class="btn ghost file"><input type="file" id="c-file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/bmp,image/tiff"><span>Choose a photo</span></label>
           <button class="btn ghost" type="button" id="c-scope" aria-expanded="false" aria-controls="scope-cam" hidden>Use a connected dermatoscope</button>
         </div>
         <div class="scope-cam" id="scope-cam" hidden>
@@ -111,7 +112,7 @@
           <div class="actions"><button class="btn" type="button" id="cam-shot">Capture</button><button class="btn ghost" type="button" id="cam-close">Close</button></div>
           <p class="m" id="cam-note" aria-live="polite">Plug the dermatoscope in by USB and switch it on. Most show up as a camera: pick it above. Nothing is kept until you capture, and the photo stays on this device.</p>
         </div>
-        <p class="m">Through the dermatoscope, with the spot in the middle. A dermatoscope on a phone: Take a photo. One plugged in by USB: Use a connected dermatoscope. One with its own software: save the photo, then Choose a photo, or drag it here. The photo stays on this device and isn't saved with the case.</p>
+        <p class="m" id="photo-hint">Through the dermatoscope, with the spot in the middle. A dermatoscope on a phone: Take a photo. One plugged in by USB: Use a connected dermatoscope. One with its own software: save the photo, then Choose a photo, or drag it here. The photo stays on this device and isn't saved with the case.</p>
         <figure class="preview" id="preview" hidden>
           <img id="c-img" alt="The photo for this case">
           <figcaption>
@@ -195,7 +196,7 @@
       <div class="actions">
         <button type="button" class="btn ghost" id="saved-print">Print the referral note</button>
         <a class="btn" href="#/new" id="saved-new">Next patient</a>
-        <a class="btn ghost" href="#/cases">Done</a>
+        <a class="btn ghost" href="#/cases" id="saved-done">Done</a>
       </div>
     </div>
   </section>
@@ -279,13 +280,13 @@
       <li><b>Export.</b> Each month, export the file under Data and send it to the Nevio team.</li>
     </ol>
     <h2>Dermatoscopes</h2>
-    <p>Nevio takes the photo the same way your dermatoscope gives it.</p>
+    <p>Nevio works with a dermatoscope in any of these ways.</p>
     <ul>
-      <li><b>On a phone or tablet</b> (a dermatoscope that clips onto the phone, such as many DermLite and Heine models): open Nevio on that phone, tap Take a photo, and photograph through the lens. Fill the frame with the spot, hold still, and tap the screen to focus.</li>
-      <li><b>Plugged in by USB</b> (a digital dermatoscope or a dermoscopy camera on a computer): choose Use a connected dermatoscope. Nevio picks the dermatoscope over the computer's own camera and remembers it on this device; pick another camera from the list if it chose wrong. Capture takes a full-resolution still.</li>
-      <li><b>With its own app or software</b> (a wireless dermatoscope, or a system that saves to its own program): save or export the photo as a JPEG, then Choose a photo, drag the file onto the photo step, or copy it and paste it into Nevio.</li>
+      <li><b>On a phone or tablet</b> (a dermatoscope that clips onto the phone, such as many DermLite and Heine models, or a handheld one you hold the camera up to): open Nevio on that device, tap Take a photo, and photograph through the lens. Tap the screen to focus and hold still. On some iPhones the camera switches to a close-up lens near the skin and the view goes dark or off center: tap the Auto Macro button on the camera screen to turn that off.</li>
+      <li><b>Plugged in by USB</b> (a digital dermatoscope or a dermoscopy camera that shows up as a webcam, on a computer): choose Use a connected dermatoscope. Nevio picks the dermatoscope over the computer's own camera and remembers it on this device; pick another camera from the list if it chose wrong. Capture takes a full-resolution still. Phones and tablets may not see a USB camera; use the dermatoscope's own app there.</li>
+      <li><b>With its own app or software</b> (a wireless dermatoscope, or a system that saves to its own program): save or export the photo as a JPEG or PNG, then Choose a photo, drag the file onto the photo step, or copy it and paste it into Nevio.</li>
     </ul>
-    <p>If a check fails (focus, exposure, contrast, resolution), retake the photo. If your dermatoscope works none of these ways, write to us with its make and model.</p>
+    <p>Fill the screen with the round view, with the spot in the middle. Nevio cuts off plain black bars around the picture. If a check fails (focus, exposure, contrast, resolution), retake the photo. If your dermatoscope works none of these ways, write to us with its make and model.</p>
     <h2>Where the data goes</h2>
     <p>Nowhere, unless your clinic sends the export. Photos are scored on this device and aren't kept. Cases are stored in this browser on this device. The monthly export holds no names, dates of birth, record numbers, or photos.</p>
     <h2>What Nevio is</h2>

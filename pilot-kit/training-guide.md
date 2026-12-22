@@ -11,12 +11,12 @@ About 30 minutes, at the setup visit. Run the practice case together before the 
    - Safari on a Mac: **File**, then **Add to Dock**.
 3. Set up: enter the **site code** from the welcome email (S01, S02, and so on) and, if you like, your initials or a clinician code. Check the two study boxes.
 4. Stay online until the Cases page says **Ready to work without internet**. The model (about 35 MB with its runtime) downloads once.
-5. Choose **Practice with a sample photo**. It runs a biopsy-confirmed melanoma from the ISIC Archive through every step and saves nothing. With the recorded details it should say **Refer urgently**, melanoma 82%.
+5. Choose **Practice with a sample photo** (before setup, the same case is **Do the practice case first**). It runs a biopsy-confirmed melanoma from the ISIC Archive through every step and saves nothing. With the recorded details it should say **Refer urgently**, melanoma 82%.
 
 ## Each patient
 
 1. **Consent.** Only patients who agreed to take part, as the study's consent process says. Check the consent box.
-2. **Photo.** Choose **Take a photo** (phones) or **Choose a photo** (computers, or a photo already taken). Through the dermatoscope, spot in the middle, polarized light on, lens flat on the skin.
+2. **Photo.** Choose **Take a photo** (a dermatoscope on a phone or tablet), **Use a connected dermatoscope** (one plugged in by USB), or **Choose a photo** (saved from the dermatoscope's own software). Through the dermatoscope, spot in the middle, polarized light on, lens flat on the skin, the round view filling the screen.
    - The app checks focus, exposure, contrast, and resolution. If a check fails, retake it. Use **Use this photo anyway** only when a retake isn't possible; it's recorded.
 3. **Details.** Age, sex, body site, whether it looks like a mole, diameter, skin type. All optional. **Never type a name, date of birth, or record number anywhere in the app.**
 4. **Your decision, before Nevio.** What you'd do without Nevio. Be honest: the study compares this with your final decision.

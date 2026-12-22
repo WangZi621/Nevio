@@ -20,7 +20,7 @@ De-identification (HIPAA Safe Harbor): no names, dates of birth, record numbers,
 | `skin_type` | 1 to 6 | Fitzpatrick type. Optional. |
 | `photo_quality_ok` | `1`, `0` | Whether the photo passed every quality check. |
 | `photo_quality_override` | `1`, `0` | The photo failed a check and was used anyway. |
-| `sharpness`, `brightness`, `contrast` | numbers | The quality check's measures (Laplacian variance, mean and standard deviation of brightness, on a 256 px gray copy). |
+| `sharpness`, `brightness`, `contrast` | numbers | The quality check's measures (Laplacian variance, mean and standard deviation of brightness, on a 256 px gray copy), leaving out the black corners around a round dermatoscope view. The app cuts plain black bars off a photo before checking and scoring it. |
 | `nevio_melanoma`, `nevio_other`, `nevio_benign` | 0 to 1 | Nevio's three scores with the details given. They add up to 1. |
 | `nevio_suggestion` | `urgent`, `review`, `routine` | Refer urgently (melanoma 0.278 or more); refer for review (melanoma plus other skin cancer 0.30 or more, other skin cancer at least benign, or "looks like a mole" left unsure when either answer would refer); routine follow-up otherwise. |
 | `photo_only_melanoma`, `photo_only_other`, `photo_only_benign`, `photo_only_suggestion` | as above | The same from the photo alone, to see what the details changed. |

@@ -9,7 +9,7 @@
 //
 // Text from the person using the app only ever reaches the page as text (textContent, .value).
 import { loadModel, toTensor, encodeMetadata, UNKNOWN, predict, triage, unsureAlts, unsureNote } from '/assets/nevio-model.js';
-import { checkPhoto } from './quality.js';
+import { checkPhoto, trimBlack } from './quality.js';
 import * as store from './store.js';
 import { LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
 import { analyse, describe, truthOf, MIN_N } from './stats.js';
@@ -85,7 +85,8 @@ async function route() {
   if (current === 'new' && W && W.dirty && !W.saved && name !== 'new' && name !== 'practice') {
     if (!confirm("Leave this case? It hasn't been saved.")) { skipReset = true; location.hash = W.practice ? '#/practice' : '#/new'; return; }
   }
-  if (!settings) return show('setup');
+  // The practice case needs no setup: it only ever scores its own sample photo and saves nothing.
+  if (!settings && name !== 'practice') return show('setup');
   switch (name) {
     case 'new': case 'practice':
       if (!skipReset) startCase(name === 'practice');
@@ -154,7 +155,7 @@ function wire() {
   // Dermatoscopes with their own software save a photo file: drag it onto the photo step, or copy and paste it.
   {
     const step1 = $('.step[data-step="1"]');
-    const firstImage = list => [...(list || [])].find(f => f && /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|hei[cf])$/i.test((f && f.name) || ''));
+    const firstImage = list => [...(list || [])].find(f => f && /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|hei[cf]|bmp|tiff?)$/i.test((f && f.name) || ''));
     step1.addEventListener('dragover', e => { e.preventDefault(); step1.classList.add('drop'); });
     step1.addEventListener('dragleave', e => { if (!step1.contains(e.relatedTarget)) step1.classList.remove('drop'); });
     step1.addEventListener('drop', e => { e.preventDefault(); step1.classList.remove('drop'); const f = firstImage(e.dataTransfer && e.dataTransfer.files); if (f) usePhoto(f); });
@@ -174,7 +175,9 @@ function wire() {
     const stop = () => { if (stream) stream.getTracks().forEach(tr => tr.stop()); stream = null; video.srcObject = null; };
     const start = async id => {
       stop(); note.textContent = intro; shot.disabled = true;
-      const size = { width: { ideal: 3840 }, height: { ideal: 2160 } };
+      // The sensor's own full frame: most dermoscopy cameras are 4:3, and asking for a wide picture can cut
+      // the top and bottom off the round view.
+      const size = { width: { ideal: 4096 }, height: { ideal: 3072 }, aspectRatio: { ideal: 4 / 3 }, resizeMode: { ideal: 'none' } };
       try {
         stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, ...size } : size, audio: false });
       } catch (e) {
@@ -194,10 +197,14 @@ function wire() {
       if (!id) {
         let saved = ''; try { saved = localStorage.getItem(CAM_KEY) || ''; } catch (e) {}
         const builtIn = /integrated|built-?in|facetime|front|back|rear|user|environment|webcam|hd camera|ir camera/i;
-        const want = cams.find(d => d.deviceId && d.deviceId === saved) || cams.find(d => d.label && !builtIn.test(d.label));
+        const scope = /derm|dino|firefly|medicam|scope|usb/i;
+        const want = cams.find(d => d.deviceId && d.deviceId === saved)
+          || cams.find(d => d.label && scope.test(d.label) && !/integrated|built-?in|facetime/i.test(d.label))
+          || cams.find(d => d.label && !builtIn.test(d.label));
         if (want && want.deviceId !== cur) return start(want.deviceId);
       }
       note.textContent = cams.length > 1 ? `${intro} ${cams.length} cameras found; if this isn't the dermatoscope, pick another above.` : intro;
+      shot.scrollIntoView({ block: 'nearest' }); // Capture is often below the fold on a laptop
     };
     // Never leave the camera on behind the user's back: stop it when they leave the case, hide the tab or close the app.
     const scopeBtn = $('#c-scope');
@@ -282,12 +289,12 @@ async function renderCases() {
   $('#n-done').textContent = all.filter(done).length;
   const list = all.filter(c => filter === 'all' || (filter === 'open' ? !done(c) : done(c)));
   const body = $('#cases-body');
-  body.replaceChildren(...list.map(c => h('tr', {},
-    h('td', {}, h('a', { href: `#/case/${c.case_id}`, text: c.case_id })),
-    h('td', { text: c.created ? new Date(c.created).toLocaleDateString() : c.year || '' }),
-    h('td', {}, h('span', { class: `tag ${c.nevio_suggestion}`, text: LEVEL_LABEL[c.nevio_suggestion] || '' })),
-    h('td', {}, h('span', { class: `tag ${c.clinician_final}`, text: LEVEL_LABEL[c.clinician_final] || '' })),
-    h('td', done(c) ? { text: outcomeText(c) } : { class: 'pending', text: 'Needs an outcome' }),
+  body.replaceChildren(...list.map(c => h('tr', { role: 'row' },
+    h('td', { role: 'cell' }, h('a', { href: `#/case/${c.case_id}`, text: c.case_id })),
+    h('td', { role: 'cell', text: c.created ? new Date(c.created).toLocaleDateString() : c.year || '' }),
+    h('td', { role: 'cell', 'data-label': 'Nevio' }, h('span', { class: `tag ${c.nevio_suggestion}`, text: LEVEL_LABEL[c.nevio_suggestion] || '' })),
+    h('td', { role: 'cell', 'data-label': 'Final decision' }, h('span', { class: `tag ${c.clinician_final}`, text: LEVEL_LABEL[c.clinician_final] || '' })),
+    h('td', { role: 'cell', 'data-label': 'Outcome', ...(done(c) ? { text: outcomeText(c) } : { class: 'pending', text: 'Needs an outcome' }) }),
   )));
   $('#cases-table').hidden = !list.length;
   $('#cases-empty').hidden = all.length > 0;
@@ -336,11 +343,13 @@ function startCase(practice) {
   $('#preview').hidden = true;
   $('#result').hidden = true;
   $('#practice-note').hidden = !practice;
+  $('#practice-setup').hidden = !!settings;
   $('#h-new').textContent = practice ? 'Practice case' : 'New case';
   const consent = $('#c-consent');
   consent.disabled = practice;
   consent.checked = practice;
   $('#photo-pick').hidden = practice;
+  $('#photo-hint').hidden = practice;
   for (const e of $$('[id^="e-"]')) e.hidden = true;
   goStep(1, false);
   if (practice) {
@@ -371,31 +380,52 @@ function readDetails() {
   return p;
 }
 
+// A copy of the photo for the preview, small enough for any phone's canvas limit.
+function toJpeg(bitmap) {
+  const s = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bitmap.width * s);
+  c.height = Math.round(bitmap.height * s);
+  c.getContext('2d').drawImage(bitmap, 0, 0, c.width, c.height);
+  return new Promise(done => c.toBlob(done, 'image/jpeg', 0.92));
+}
+
 async function usePhoto(file, practice = false) {
   camOff();
-  if (!file) return;
+  // The practice case scores its own sample photo only (nothing dropped or pasted onto it), and the
+  // sample never lands in a real case.
+  if (!file || !W || W.practice !== practice) return;
+  const w = W;
   const err = $('#e-1');
   err.hidden = true;
-  let bitmap;
+  let bitmap, trimmed = false;
   try {
-    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const whole = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    bitmap = await trimBlack(whole);
+    trimmed = bitmap !== whole;
   } catch {
-    const heic = /hei[cf]/i.test(file.type || '') || /\.hei[cf]$/i.test(file.name || '');
-    err.textContent = heic
+    const name = file.name || '', type = file.type || '';
+    err.textContent = /hei[cf]/i.test(type) || /\.hei[cf]$/i.test(name)
       ? "This browser can't open HEIC photos. On the iPhone, set Settings, Camera, Formats to Most Compatible, or use Take a photo here instead."
-      : "This photo can't be read here. Use a JPEG or PNG photo.";
+      : /tiff/i.test(type) || /\.tiff?$/i.test(name)
+        ? "This browser can't open TIFF photos. In the dermatoscope's software, save or export the photo as a JPEG or PNG."
+        : "This photo can't be read here. Use a JPEG or PNG photo.";
     err.hidden = false;
     return;
   }
+  // what Nevio scores is what the preview shows
+  const shown = (trimmed && await toJpeg(bitmap)) || file;
+  if (W !== w) return; // another case was started while the photo was being read
   if (W.url) URL.revokeObjectURL(W.url);
-  W.url = URL.createObjectURL(file);
+  W.url = URL.createObjectURL(shown);
   W.bitmap = bitmap;
   W.tensor = toTensor(bitmap);
   W.quality = checkPhoto(bitmap);
   W.probs = null;
   W.dirty = !practice;
   $('#c-img').src = W.url;
-  $('#quality').replaceChildren(...W.quality.checks.map(c => h('li', { class: c.ok ? '' : 'bad' }, c.label, c.ok ? null : h('span', { text: c.note }))));
+  $('#quality').replaceChildren(...W.quality.checks.map(c => h('li', { class: c.ok ? '' : 'bad' }, c.label, c.ok ? null : h('span', { text: c.note }))),
+    ...(trimmed ? [h('li', {}, 'Black border cut off')] : []));
   $('#q-override-row').hidden = W.quality.ok;
   $('#q-override').checked = false;
   W.override = false;
@@ -528,7 +558,7 @@ async function save() {
   };
   let rec;
   if (W.practice) {
-    rec = { ...build(settings, 0), case_id: 'PRACTICE' };
+    rec = { ...build(settings || { site: '', device: '' }, 0), case_id: 'PRACTICE' };
   } else {
     try {
       rec = await store.addCase(build);
@@ -545,7 +575,8 @@ async function save() {
   $('#saved p').textContent = W.practice
     ? "Nothing was saved. In a real case, you'd write the case ID shown here in the patient's record, then add the outcome later."
     : "Write this case ID in the patient's record. You'll need it to add the dermatologist's decision and the biopsy result.";
-  $('#saved-new').textContent = W.practice ? 'Start a real case' : 'Next patient';
+  $('#saved-new').textContent = !W.practice ? 'Next patient' : settings ? 'Start a real case' : 'Set up this device';
+  $('#saved-done').hidden = !settings;
   $('#saved h2').focus();
 }
 
@@ -592,6 +623,7 @@ async function saveOutcome(e) {
 function printNote(c) {
   if (!c) return;
   const facts = [
+    ...(c.case_id === 'PRACTICE' ? [['Practice', 'A sample photo. Not a referral.']] : []),
     ['Case ID', c.case_id], ['Date', c.created ? new Date(c.created).toLocaleDateString() : ''], ['Site', c.site],
     ['Clinician', c.clinician || ''], ['Nevio suggested', LEVEL_LABEL[c.nevio_suggestion]], ["Clinician's decision", LEVEL_LABEL[c.clinician_final]],
   ];

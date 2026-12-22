@@ -172,7 +172,14 @@ progress::-moz-progress-bar { background: var(--lime); }
   .bar-row { grid-template-columns: 7.5em 1fr 3em; gap: 8px; font-size: 15px; }
   .facts { grid-template-columns: 1fr; gap: 2px; }
   .facts dd { margin-bottom: 8px; }
-  .cases th:nth-child(2), .cases td:nth-child(2) { display: none; }
+  /* each case is its own block: the ID and date, then Nevio, the final decision and the outcome, labelled */
+  .cases, .cases tbody { display: block; }
+  .cases thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cases tr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .cases td { display: block; border: 0; padding: 0; }
+  .cases td:nth-child(2) { justify-self: end; font-size: 14px; color: var(--muted); }
+  .cases td[data-label]::before { content: attr(data-label); display: block; font-size: 13px; color: var(--muted); }
+  .cases td:nth-child(5) { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .view, .saved { animation: none; }
@@ -195,7 +202,7 @@ progress::-moz-progress-bar { background: var(--lime); }
 
 /* A dermatoscope plugged in by USB: live view and capture */
 .scope-cam { margin: 12px 0 16px; padding: 16px; display: grid; gap: 12px; border: 1px solid var(--line); border-radius: 10px; }
-.scope-cam video { width: min(100%, 420px); aspect-ratio: 1; object-fit: cover; background: #000; border-radius: 10px; }
+.scope-cam video { width: min(100%, 420px); aspect-ratio: 4 / 3; object-fit: contain; background: #000; border-radius: 10px; }
 .scope-cam .actions { margin: 0; }
 
 .step.drop { outline: 2px dashed var(--line-2); outline-offset: 8px; border-radius: 10px; }
