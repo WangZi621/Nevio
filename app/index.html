@@ -111,7 +111,7 @@
 
   <!-- ============ Dermatoscope check ============ -->
   <section class="view" id="v-scope" hidden aria-labelledby="h-scope">
-    <h1 id="h-scope">Check the dermatoscope</h1>
+    <h1 id="h-scope">Your dermatoscope</h1>
     <p class="lead">Plug it in by USB and switch it on. Nothing is captured, saved, or scored here.</p>
     <div class="panel scope-cam" id="check-cam">
       <label class="field"><span>Camera</span><select id="check-pick"></select></label>
@@ -119,6 +119,11 @@
       <ul class="meter" id="check-meter" aria-label="Photo checks, live"></ul>
       <p class="m" id="check-note" aria-live="polite">Fill the view with the round image and keep the lesion in the middle.</p>
       <div class="actions"><button class="btn ghost" type="button" id="check-again">Start again</button><a class="btn" href="#/new">Start a case</a></div>
+    </div>
+    <div class="panel">
+      <h2>No dermatoscope?</h2>
+      <p>You can still try Nevio. Run the <a href="#/practice">practice case</a>, or use a photo from an ordinary camera to see how the app works. Nevio is built for dermatoscope photos and does worse on ordinary ones, so the result will say not to rely on it.</p>
+      <p>To use Nevio properly you need a polarized dermatoscope that clips onto a phone, or one that plugs in by USB. <a href="mailto:hello@nevio.systems">Write to us</a> and we'll help you choose one.</p>
     </div>
   </section>
 
@@ -179,6 +184,11 @@
           <div class="zoom" id="zoom"><img id="c-img" alt="The photo for this case"></div>
           <figcaption>
             <ul class="quality" id="quality" aria-label="Photo checks"></ul>
+            <fieldset class="scope-q" id="scope-q">
+              <legend>Taken through a dermatoscope?</legend>
+              <label class="check"><input type="radio" name="scope" value="dermatoscope"> <span>Yes</span></label>
+              <label class="check"><input type="radio" name="scope" value="camera"> <span>No, an ordinary camera</span></label>
+            </fieldset>
             <label class="check" id="q-override-row" hidden><input type="checkbox" id="q-override"> <span>Use this photo anyway</span></label>
             <p class="m">Point at the photo to look closer.</p>
           </figcaption>
@@ -228,6 +238,7 @@
         <progress id="run-progress" max="1" hidden></progress>
         <div class="result" id="result" hidden>
           <p class="error" id="r-quality" role="alert" hidden></p>
+          <p class="warn" id="r-scope" role="alert" hidden><b>Taken without a dermatoscope.</b> Nevio is built for dermatoscope photos, and in our tests it does worse on ordinary ones. Don't read much into these scores.</p>
           <div class="result-top">
             <div class="r-main">
             <div class="verdict">
@@ -404,6 +415,7 @@
         <li><b>With its own app or software</b> (a wireless dermatoscope, or a system that saves to its own program): save or export the photo as a JPEG or PNG, then Choose a photo, drag the file onto the photo step, or copy it and paste it into Nevio.</li>
       </ul>
       <p>Fill the screen with the round view, with the lesion in the middle. Nevio cuts off plain black bars around the picture. If a check fails (focus, exposure, contrast, resolution), retake the photo. If your dermatoscope works none of these ways, write to us with its make and model.</p>
+      <p><b>Without one,</b> choose No, an ordinary camera when Nevio asks about the photo. It still scores it, but it does worse on ordinary photos and says so beside the result. Those cases are counted apart.</p>
     </div>
     <div class="panel">
       <h2>What Nevio is, and its limits</h2>

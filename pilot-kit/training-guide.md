@@ -20,6 +20,7 @@ About 30 minutes, at the setup visit. Run the practice case together before the 
 
 1. **Consent.** Only patients who agreed to take part, as the study's consent process says. Check the consent box.
 2. **Photo.** Choose **Take a photo** (a dermatoscope on a phone or tablet), **Use the dermatoscope** (one plugged in by USB), or **Choose a photo** (saved from the dermatoscope's own software). Through the dermatoscope, spot in the middle, polarized light on, lens flat on the skin, the round view filling the screen.
+   - Say whether it was taken through a dermatoscope. Study photos should be: Nevio does worse on ordinary camera photos, warns about them beside the result, and counts them apart.
    - The app checks focus, exposure, contrast, and resolution. If a check fails, retake it. Use **Use this photo anyway** only when a retake isn't possible; it's recorded.
 3. **Details.** Age, sex, body site, whether it looks like a mole, diameter, skin type. All optional. **Never type a name, date of birth, or record number anywhere in the app.**
 4. **Your decision, before Nevio.** What you'd do without Nevio. Be honest: the study compares this with your final decision.

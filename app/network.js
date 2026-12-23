@@ -3,87 +3,10 @@
 // going in), and the small pictures are the photo's own feature maps. Only the strongest units fit, so each
 // row says how many the layer has. The model runs too fast to watch, so the drawing replays the finished run;
 // the result never waits for it.
-import { feeds } from '/assets/nevio-model.js';
+import { IMAGE_UNITS } from './engine-core.js';
 
-const B = 'model_1/efficientnetb4_fbn/efficientnetb4/';
-const STAGES = [
-  ['stem', B + 'stem_activation/mul_1_prequant'], ['b2', B + 'block2d_add/add_prequant'], ['b3', B + 'block3d_add/add_prequant'], ['b4', B + 'block4f_add/add_prequant'],
-  ['b5', B + 'block5f_add/add_prequant'], ['b6', B + 'block6h_add/add_prequant'], ['top', B + 'top_activation/mul_1_prequant'],
-];
-// Dense layers: the output to read, and the names of the weights that lead into them in the model file.
-export const DENSE = {
-  m1: ['model_1/dense_10/mul_1_prequant', 'const_fold_opt__2904'], m2: ['model_1/dense_11/mul_1_prequant', 'const_fold_opt__2949'], m3: ['model_1/dense_12/mul_1_prequant', 'const_fold_opt__2942'],
-  h1: ['model_1/dense_13/mul_1_prequant', 'const_fold_opt__2880'], h2: ['model_1/dense_14/mul_1_prequant', 'const_fold_opt__3097'], h3: ['model_1/dense_15/mul_1_prequant', 'const_fold_opt__2927'],
-  out: [null, 'const_fold_opt__2734'],
-};
-const JOINED = 'model_1/concatenate_1/concat_prequant';
-export const IMAGE_UNITS = 1792;
-export const OUTPUTS = [...STAGES.map(([, name]) => name), ...Object.values(DENSE).map(([name]) => name).filter(Boolean), JOINED];
-
-// ---------------------------------------------------------------- the numbers
-// Keeps what the drawing needs from a run's outputs (`r`, by name): the strongest map of each image stage,
-// and every number from the dense layers.
-export function readLayers(r, meta, probs) {
-  const maps = STAGES.map(([, name]) => {
-    const { data, dims: [, count, h, w] } = r[name], n = h * w;
-    let best = 0, top = -Infinity;
-    for (let c = 0; c < count; c++) { let s = 0; for (let i = c * n; i < (c + 1) * n; i++) s += data[i]; if (s > top) { top = s; best = c; } }
-    const map = data.slice(best * n, (best + 1) * n);
-    let lo = Infinity, hi = -Infinity;
-    for (const v of map) { if (v < lo) lo = v; if (v > hi) hi = v; }
-    return { w, h, count, channel: best, lo, hi, map };
-  });
-  const dense = { inputs: Float32Array.from(meta), joined: Float32Array.from(r[JOINED].data), out: Float32Array.from(probs) };
-  for (const [k, [name]] of Object.entries(DENSE)) if (name) dense[k] = Float32Array.from(r[name].data);
-  return { maps, dense };
-}
-
-export async function predictWithLayers(session, tensor, meta, more = []) {
-  const out = session.outputNames[0], t0 = performance.now();
-  const r = await session.run(feeds(session, tensor, meta), [out, ...new Set([...OUTPUTS, ...more])]);
-  const ms = performance.now() - t0, probs = Array.from(r[out].data);
-  return { r, probs, ms, net: readLayers(r, meta, probs) };
-}
-
-// ---------------------------------------------------------------- the connections
-// The weights straight from the model file (ONNX is protobuf: tag, then a varint or a length and bytes), so
-// they can't drift from the model that did the scoring.
-export function readWeights(buffer) {
-  const b = new Uint8Array(buffer), text = new TextDecoder();
-  const wanted = new Set(Object.values(DENSE).flatMap(([, w]) => [w, `${w}_q`, `${w}_scale`]));
-  const found = {};
-  const walk = (from, to, visit) => {
-    let at = from;
-    const varint = () => { let v = 0, m = 1, x; do { x = b[at++]; v += (x & 127) * m; m *= 128; } while (x & 128); return v; };
-    while (at < to) {
-      const tag = varint(), field = Math.floor(tag / 8), wire = tag % 8;
-      if (wire === 2) { const n = varint(); visit(field, at, at + n); at += n; }
-      else if (wire === 0) visit(field, varint());
-      else at += wire === 5 ? 4 : 8;
-    }
-  };
-  walk(0, b.length, (f, s, e) => { if (f === 7) walk(s, e, (g, s2, e2) => { // model.graph
-    if (g !== 5) return; // graph.initializer
-    const t = { dims: [] };
-    walk(s2, e2, (k, x, y) => {
-      if (k === 1) { if (y === undefined) t.dims.push(x); else walk1(x, y, v => t.dims.push(v)); }
-      else if (k === 8) t.name = text.decode(b.subarray(x, y));
-      else if (k === 9) t.raw = [x, y];
-    });
-    if (wanted.has(t.name) && t.raw) found[t.name] = t;
-  }); });
-  function walk1(from, to, push) { let at = from; while (at < to) { let v = 0, m = 1, x; do { x = b[at++]; v += (x & 127) * m; m *= 128; } while (x & 128); push(v); } }
-  const floats = t => new Float32Array(b.slice(...t.raw).buffer);
-  const weights = {};
-  for (const [k, [, name]] of Object.entries(DENSE)) {
-    const q = found[`${name}_q`], scale = found[`${name}_scale`], plain = found[name], [rows, cols] = (q || plain || { dims: [] }).dims;
-    if (q && scale) { const v = new Int8Array(b.slice(...q.raw).buffer), s = floats(scale); weights[k] = { rows, cols, at: (i, j) => v[i * cols + j] * s[j] }; }
-    else if (plain) { const v = floats(plain); weights[k] = { rows, cols, at: (i, j) => v[i * cols + j] }; }
-  }
-  return weights;
-}
-let weights = null;
-export const loadWeights = url => (weights ||= fetch(url).then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); }).then(readWeights).catch(e => { weights = null; throw e; }));
+// Looks a weight up in what engine-core.js read from the model file: int8 with one scale per column, or plain.
+export const connections = raw => Object.fromEntries(Object.entries(raw).map(([k, { rows, cols, q, scale, v }]) => [k, { rows, cols, at: q ? (i, j) => q[i * cols + j] * scale[j] : (i, j) => v[i * cols + j] }]));
 
 // ---------------------------------------------------------------- the drawing
 const INK = '#1C2A47', INK_2 = '#56647F', PULL = '#8C96AC', COBALT = [42, 82, 181], PAPER = [240, 245, 252];

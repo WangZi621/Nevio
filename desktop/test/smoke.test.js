@@ -106,6 +106,7 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowLeft');
   assert.match(await text(page, '#n-read'), /^Melanoma: 81\.7%\. Its biggest push up came from unit \d+ above \(\+0\.\d+\)\.$/);
 
+  assert.equal(page.workers().length, 1, 'scored in the background');
   step('practice scored');
   // set up, then a real case from the camera. Leaving the unfinished practice case asks first.
   await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; }); // answer OK
@@ -149,6 +150,7 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await page.locator('#c-file').setInputFiles(path.join(desktop, '..', 'img', 'demo', 'ISIC_1464567.jpg'));
   await page.locator('#preview').waitFor({ state: 'visible' });
   if (await page.locator('#q-override').isVisible()) await page.locator('#q-override').check();
+  await page.locator('input[name="scope"][value="camera"]').check();
   await next(page);
   await page.locator('#bm-front [data-site="anterior torso"]').click({ force: true });
   assert.equal(await page.locator('#c-site').inputValue(), 'anterior torso');

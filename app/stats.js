@@ -11,7 +11,8 @@
 //
 // Every proportion comes with a Wilson 95% interval, which behaves at small counts and at 0% or 100%.
 
-export const LEVELS = ['routine', 'review', 'urgent'];
+import { LEVELS, PHOTO_SOURCES } from './records.js';
+
 const SKIN_GROUPS = [['I and II', [1, 2]], ['III and IV', [3, 4]], ['V and VI', [5, 6]], ['Not given', [undefined]]];
 
 export function truthOf(c) {
@@ -105,6 +106,12 @@ export function analyse(cases) {
   const withDerm = cases.filter(c => LEVELS.includes(c.derm_urgency));
   const agreement = Object.fromEntries(DECIDERS.map(([k, f]) => [k, weightedKappa(withDerm.map(c => [c[f], c.derm_urgency]))]));
 
+  // Nevio is built for dermatoscope photos; the ones taken without are counted apart.
+  const byPhoto = PHOTO_SOURCES.map(([source, label]) => {
+    const list = known.filter(x => x.c.photo_source === source);
+    return { label, n: list.length, cases: cases.filter(c => c.photo_source === source).length, ...per('nevio_suggestion', list) };
+  });
+
   const bySkin = SKIN_GROUPS.map(([label, types]) => {
     const list = known.filter(x => types.includes(x.c.skin_type));
     return { label, n: list.length, cases: cases.filter(c => types.includes(c.skin_type)).length, ...per('nevio_suggestion', list) };
@@ -120,6 +127,7 @@ export function analyse(cases) {
     deciders,
     changes: { withBoth: both.length, changed: changed.length, better, worse, unknown, towardNevio },
     agreement,
+    byPhoto,
     bySkin,
   };
 }

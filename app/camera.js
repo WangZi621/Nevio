@@ -120,5 +120,8 @@ export function cameraPanel({ video, pick, note, meter, onReady = () => {} }) {
     return new Promise(done => c.toBlob(done, 'image/jpeg', 0.95));
   };
 
-  return { start: () => start(null), stop, capture };
+  // the device's own camera, going by its name, rather than a connected one
+  const isOwn = () => { const o = pick.selectedOptions[0]; return !!o && BUILT_IN.test(o.textContent); };
+
+  return { start: () => start(null), stop, capture, isOwn };
 }

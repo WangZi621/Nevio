@@ -162,7 +162,7 @@ test('chart note and FHIR file: the result, marked as a test, with no patient id
 test('a backup keeps only what the app writes, in the shape it writes it', () => {
   const good = { case_id: 'S01-KV-0007', site: 'S01', device: 'KV', clinician: 'DL', created: '2026-12-22T21:00:00.000Z', age: 65, sex: 'female', body_site: 'head/neck',
     nevio_suggestion: 'urgent', nevio_melanoma: 0.8, clinician_first: 'review', clinician_final: 'urgent', photo_quality_ok: true, model: 'nevio-research-v3', app: '2026-12-22c' };
-  assert.deepEqual(fromBackup(good), { ...good, updated: '', year: '', looks_like_mole: '', photo_only_suggestion: '', derm_seen: '', derm_urgency: '', derm_diagnosis: '', biopsy: '', photo_quality_override: false });
+  assert.deepEqual(fromBackup(good), { ...good, updated: '', year: '', looks_like_mole: '', photo_source: '', photo_only_suggestion: '', derm_seen: '', derm_urgency: '', derm_diagnosis: '', biopsy: '', photo_quality_override: false });
   const bad = fromBackup({ ...good, clinician: 'Jane Doe 215-555-0100', sex: 'Jane', age: '65', created: 'yesterday', model: 'John Smith', photo: 'data:image/png;base64,AAAA', clinician_final: { toString: 1 }, nevio_melanoma: 7 });
   assert.equal(bad.clinician, ''); assert.equal(bad.sex, ''); assert.equal(bad.created, ''); assert.equal(bad.model, ''); assert.equal(bad.clinician_final, '');
   assert.ok(!('age' in bad) && !('photo' in bad) && !('nevio_melanoma' in bad));
@@ -173,4 +173,17 @@ test('a backup keeps only what the app writes, in the shape it writes it', () =>
 
 test('no kappa when every decision was the same', () => {
   assert.equal(weightedKappa(Array(12).fill(['review', 'review'])).kappa, null);
+});
+
+test('photos taken without a dermatoscope are kept apart, and say so in the chart note', () => {
+  const cases = [mk({ case_id: 'S01-AB-0001', photo_source: 'dermatoscope', biopsy: 'melanoma', nevio_suggestion: 'urgent' }), mk({ case_id: 'S01-AB-0002', photo_source: 'camera', biopsy: 'melanoma', nevio_suggestion: 'routine' }), mk({ case_id: 'S01-AB-0003' })];
+  const [scope, camera] = analyse(cases).byPhoto;
+  assert.deepEqual([scope.cases, scope.n, scope.melanoma.sens.k], [1, 1, 1]);
+  assert.deepEqual([camera.cases, camera.n, camera.melanoma.sens.k], [1, 1, 0]);
+  assert.deepEqual(fromCsv(toCsv(cases)).cases.map(c => c.photo_source), ['dermatoscope', 'camera', '']);
+  assert.match(chartNote(cases[1]), /Photo: without a dermatoscope\. Nevio is built for dermatoscope photos/);
+  assert.doesNotMatch(chartNote(cases[2]), /Photo:/);
+  // an export made before the question existed still loads
+  const old = toCsv([cases[0]]).split('\r\n').map(l => l.split(',').filter((_, i) => i !== COLUMNS.indexOf('photo_source')).join(',')).join('\r\n');
+  assert.equal(fromCsv(old).cases[0].photo_source, '');
 });

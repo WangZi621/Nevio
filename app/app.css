@@ -88,6 +88,10 @@ legend { color: var(--text); font-weight: 500; font-size: 15px; margin-bottom: 8
 .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--cobalt); flex: none; }
 .consent { background: var(--mist); border: 1px solid var(--line); border-radius: 2px; padding: 14px 16px; margin: 8px 0 16px; }
 .error { color: var(--urgent); }
+.warn { margin: 0 0 18px; max-width: none; background: #FBF3F2; border: 1px solid var(--urgent); border-radius: 2px; padding: 12px 16px; }
+.warn b { font-weight: 500; }
+.scope-q { border: 0; margin: 18px 0; padding: 0; display: grid; gap: 8px; }
+.scope-q legend { padding: 0 0 8px; font-weight: 500; }
 .status { color: var(--text-2); min-height: 1.5em; }
 .status textarea { display: block; width: 100%; margin-top: 8px; font: inherit; font-size: 14px; color: var(--text); background: var(--mist); border: 1px solid var(--line-2); border-radius: 2px; padding: 10px; }
 .caution { font-size: 13px; color: var(--muted); }

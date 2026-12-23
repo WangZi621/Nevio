@@ -10,6 +10,7 @@
     "web": "node scripts/copy-web.js",
     "start": "npm run web && electron .",
     "test": "npm run web && node --test test/smoke.test.js",
+    "test:browser": "node test/browser/run.js",
     "dist": "npm run web && electron-builder --publish never"
   },
   "build": {

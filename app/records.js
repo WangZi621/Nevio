@@ -11,6 +11,7 @@ export const SITES = [
   ['posterior torso', 'Back'], ['upper extremity', 'Arm'], ['lower extremity', 'Leg'],
   ['palms/soles', 'Palm or sole'], ['oral/genital', 'Mouth or genitals'],
 ];
+export const PHOTO_SOURCES = [['dermatoscope', 'Through a dermatoscope'], ['camera', 'Without a dermatoscope']];
 export const DIAGNOSES = [['melanoma', 'Melanoma'], ['other', 'Other skin cancer'], ['benign', 'Benign'], ['unsure', 'Unsure']];
 export const BIOPSY = [
   ['not_done', 'Not done'], ['pending', 'Waiting for the result'], ['melanoma', 'Melanoma'],
@@ -22,7 +23,7 @@ export const DERM_SEEN = [['pending', 'Not yet'], ['yes', 'Yes'], ['no', 'No, an
 export const COLUMNS = [
   'case_id', 'site', 'device', 'clinician', 'year', 'model',
   'age', 'sex', 'body_site', 'looks_like_mole', 'diameter_mm', 'skin_type',
-  'photo_quality_ok', 'photo_quality_override', 'sharpness', 'brightness', 'contrast',
+  'photo_source', 'photo_quality_ok', 'photo_quality_override', 'sharpness', 'brightness', 'contrast',
   'nevio_melanoma', 'nevio_other', 'nevio_benign', 'nevio_suggestion',
   'photo_only_melanoma', 'photo_only_other', 'photo_only_benign', 'photo_only_suggestion',
   'clinician_first', 'clinician_final',
@@ -39,6 +40,7 @@ const ENUMS = {
   derm_urgency: ['', ...LEVELS],
   derm_diagnosis: ['', ...DIAGNOSES.map(([v]) => v)],
   biopsy: ['', ...BIOPSY.map(([v]) => v)],
+  photo_source: ['', ...PHOTO_SOURCES.map(([v]) => v)],
   photo_quality_ok: ['', '0', '1'], photo_quality_override: ['', '0', '1'],
 };
 const NUMBERS = ['diameter_mm', 'sharpness', 'brightness', 'contrast', 'nevio_melanoma', 'nevio_other', 'nevio_benign', 'photo_only_melanoma', 'photo_only_other', 'photo_only_benign'];
@@ -60,6 +62,7 @@ export function chartNote(c) {
     c.created ? `Date: ${new Date(c.created).toLocaleDateString('en-US')}` : null,
     `Lesion site: ${labelOf(SITES, c.body_site) || 'Not given'}`,
     `Age and sex: ${who || 'Not given'}`,
+    c.photo_source ? `Photo: ${labelOf(PHOTO_SOURCES, c.photo_source).toLowerCase()}${c.photo_source === 'camera' ? '. Nevio is built for dermatoscope photos, so these scores are less reliable' : ''}` : null,
     `Nevio suggested: ${LEVEL_LABEL[c.nevio_suggestion] || ''}`,
     `Scores: melanoma ${percent(c.nevio_melanoma)}%, other skin cancer ${percent(c.nevio_other)}%, benign ${percent(c.nevio_benign)}% (an urgent referral is suggested at 27.8% melanoma or above)`,
     `Clinician's decision: ${LEVEL_LABEL[c.clinician_final] || ''}`,
@@ -109,7 +112,7 @@ export function toRow(c) {
     age: Number.isFinite(c.age) ? (c.age >= 90 ? '90+' : String(c.age)) : '',
     sex: c.sex || '', body_site: c.body_site || '', looks_like_mole: c.looks_like_mole || '',
     diameter_mm: num(c.diameter_mm, 1), skin_type: Number.isFinite(c.skin_type) ? String(c.skin_type) : '',
-    photo_quality_ok: bool(c.photo_quality_ok), photo_quality_override: bool(c.photo_quality_override),
+    photo_source: c.photo_source || '', photo_quality_ok: bool(c.photo_quality_ok), photo_quality_override: bool(c.photo_quality_override),
     sharpness: num(c.sharpness, 1), brightness: num(c.brightness, 1), contrast: num(c.contrast, 1),
     nevio_melanoma: num(c.nevio_melanoma, 4), nevio_other: num(c.nevio_other, 4), nevio_benign: num(c.nevio_benign, 4),
     nevio_suggestion: c.nevio_suggestion || '',
@@ -186,6 +189,7 @@ export function fromRow(r) {
     nevio_suggestion: r.nevio_suggestion, photo_only_suggestion: r.photo_only_suggestion || '',
     clinician_first: r.clinician_first, clinician_final: r.clinician_final,
     derm_seen: r.derm_seen || '', derm_urgency: r.derm_urgency || '', derm_diagnosis: r.derm_diagnosis || '', biopsy: r.biopsy || '',
+    photo_source: r.photo_source || '',
     photo_quality_ok: r.photo_quality_ok === '1' ? true : r.photo_quality_ok === '0' ? false : undefined,
     photo_quality_override: r.photo_quality_override === '1',
   };
@@ -215,7 +219,7 @@ export function fromBackup(r) {
     created: date(r.created), updated: date(r.updated), year: text(r.year, /^\d{4}$/), model: text(r.model, /^[\w.-]{0,40}$/), app: text(r.app, /^[\w.-]{0,20}$/),
     sex: pick('sex'), body_site: pick('body_site'), looks_like_mole: pick('looks_like_mole'),
     age: whole(r.age, 0, 120), diameter_mm: within(r.diameter_mm, 0, 100), skin_type: whole(r.skin_type, 1, 6),
-    photo_quality_ok: typeof r.photo_quality_ok === 'boolean' ? r.photo_quality_ok : undefined, photo_quality_override: r.photo_quality_override === true,
+    photo_source: pick('photo_source'), photo_quality_ok: typeof r.photo_quality_ok === 'boolean' ? r.photo_quality_ok : undefined, photo_quality_override: r.photo_quality_override === true,
     nevio_suggestion: r.nevio_suggestion, photo_only_suggestion: pick('photo_only_suggestion'),
     clinician_first: pick('clinician_first'), clinician_final: pick('clinician_final'),
     derm_seen: pick('derm_seen'), derm_urgency: pick('derm_urgency'), derm_diagnosis: pick('derm_diagnosis'), biopsy: pick('biopsy'),

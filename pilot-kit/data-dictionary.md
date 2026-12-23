@@ -18,6 +18,7 @@ De-identification (HIPAA Safe Harbor): no names, dates of birth, record numbers,
 | `looks_like_mole` | `yes`, `no`, `unsure` | The clinician's impression. |
 | `diameter_mm` | 0.5 to 100 | Optional. |
 | `skin_type` | 1 to 6 | Fitzpatrick type. Optional. |
+| `photo_source` | `dermatoscope`, `camera` | Whether the photo was taken through a dermatoscope or with an ordinary camera. Asked for every photo since December 23, 2026; empty before that. |
 | `photo_quality_ok` | `1`, `0` | Whether the photo passed every quality check. |
 | `photo_quality_override` | `1`, `0` | The photo failed a check and was used anyway. |
 | `sharpness`, `brightness`, `contrast` | numbers | The quality check's measures (Laplacian variance, mean and standard deviation of brightness, on a 256 px gray copy), leaving out the black corners around a round dermatoscope view. The app cuts plain black bars off a photo before checking and scoring it. |

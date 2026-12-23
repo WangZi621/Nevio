@@ -1,13 +1,13 @@
-# Tests the pilot app's study maths and export format (app/stats.js, app/records.js) on every change.
-# No dependencies: Node's own test runner.
+# Tests the pilot app on every change: the study maths and export format with Node's own test runner, and the
+# app itself in a real browser (desktop/test/browser), scoring the eight sample photos with the real model.
 name: Pilot app
 
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/app.yml']
+    paths: ['app/**', 'assets/nevio-model.js', 'assets/model/**', 'assets/ort/**', 'desktop/test/browser/**', '.github/workflows/app.yml']
   pull_request:
-    paths: ['app/**', '.github/workflows/app.yml']
+    paths: ['app/**', 'assets/nevio-model.js', 'assets/model/**', 'assets/ort/**', 'desktop/test/browser/**', '.github/workflows/app.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,3 +25,20 @@ jobs:
         with:
           node-version: 22
       - run: node --test app/test/*.test.mjs
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:browser
