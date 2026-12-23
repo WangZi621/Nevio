@@ -169,6 +169,54 @@ test('pipeline: delete on request, and the nightly purge', async () => {
   }
 });
 
+test('equipment: add, lend, return, check, and never lend one twice', async () => {
+  const realFetch = globalThis.fetch;
+  try {
+    const { DB, get, post } = await setup();
+    const at = async (path, fields) => (await post(path, fields)).headers.get('location');
+    assert.equal(await at('/sites/new', { clinic: 'Acme <Family>', contact_email: 'dana@acme.org' }), '/s/S01?done=added');
+    assert.equal(await at('/sites/new', { clinic: 'Beta Clinic' }), '/s/S02?done=added');
+    assert.ok((await (await get('/equipment')).text()).includes('Nothing yet'));
+
+    assert.equal(await at('/equipment/new', { model: '', connects: 'usb' }), '/equipment?done=invalid');
+    assert.equal(await at('/equipment/new', { model: 'X', connects: 'telepathy' }), '/equipment?done=invalid');
+    assert.equal(await at('/equipment/new', { model: '<img src=x> Scope', connects: 'phone', serial: '=1+1' }), '/e/D01?done=added');
+    assert.equal(await at('/equipment/new', { model: 'USB scope', connects: 'usb' }), '/e/D02?done=added');
+    assert.ok(!(await (await get('/equipment')).text()).includes('<img src=x'), 'escaped');
+
+    // lending needs an open site and a checked device
+    assert.equal(await at('/e/D01/lend', { site_code: 'S09', checked: '1' }), '/e/D01?done=nosite');
+    assert.equal(await at('/e/D01/lend', { site_code: 'S01' }), '/e/D01?done=unchecked');
+    assert.equal(await at('/e/D01/lend', { site_code: 'S01', checked: '1' }), '/e/D01?done=lent');
+    assert.equal(await at('/e/D01/lend', { site_code: 'S02', checked: '1' }), '/e/D01?done=notready', 'not twice');
+    let html = await (await get('/e/D01')).text();
+    assert.ok(html.includes('With <a href="/s/S01">S01</a> Acme &lt;Family&gt;'));
+    assert.ok(html.includes('mailto:dana@acme.org?subject=Your%20Nevio%20dermatoscope%20(D01)'));
+    assert.ok((await (await get('/s/S01')).text()).includes('<a href="/e/D01">D01</a>'), 'on the site page too');
+    html = await (await get('/equipment')).text();
+    assert.match(html, /1 ready, 1 lent, 0 waiting for a check/);
+    assert.ok(!html.includes('<li><a href="/s/S01">') && html.includes('<li><a href="/s/S02">'), 'lists the sites without one');
+
+    // a lent one can't be set to ready by editing it; coming back, it waits for a check
+    assert.equal(await at('/e/D01/update', { model: 'Scope', connects: 'phone', status: 'ready' }), '/e/D01?done=saved');
+    assert.equal(DB.raw.prepare("SELECT status FROM equipment WHERE tag = 'D01'").get().status, 'lent');
+    assert.equal(await at('/e/D01/return', { outcome: 'returned' }), '/e/D01?done=returned');
+    assert.equal(await at('/e/D01/lend', { site_code: 'S02', checked: '1' }), '/e/D01?done=notready', 'not before a check');
+    assert.equal(await at('/e/D01/update', { model: 'Scope', connects: 'phone', status: 'lent' }), '/e/D01?done=invalid');
+    assert.equal(await at('/e/D01/update', { model: 'Scope', connects: 'phone', status: 'ready', serial: '=1+1' }), '/e/D01?done=saved');
+    assert.deepEqual(DB.raw.prepare("SELECT event FROM equipment_log WHERE tag = 'D01' ORDER BY id").all().map(x => x.event), ['added', 'lent', 'returned', 'ready']);
+
+    // the CSV, a forged post, an unknown tag
+    const csv = await (await get('/equipment.csv')).text();
+    assert.ok(csv.startsWith('tag,model,connects') && csv.includes(`"'=1+1"`));
+    assert.equal((await post('/e/D02/lend', { site_code: 'S01', checked: '1' }, 'https://evil.example')).status, 403);
+    assert.equal((await get('/e/D77')).status, 404);
+    assert.equal((await post('/e/D77/lend', { site_code: 'S01', checked: '1' })).status, 404);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
 test('drafted emails and app users', () => {
   assert.deepEqual(parseUsers('A@x.org; b@y.org,\n a@x.org bad @ z'), ['a@x.org', 'b@y.org']);
   const link = mailto('dana+pilot@acme.org', 'Hi & bye', 'Line one\nLine two?');

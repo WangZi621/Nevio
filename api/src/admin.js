@@ -5,12 +5,18 @@
 //   GET  /r/<id>               one request, replies, enroll  GET  /s/<code>         one site, welcome email
 //   POST /r/<id>/update        stage and notes               POST /s/<code>/update  status, study, users, notes
 //   POST /r/<id>/enroll        make it pilot site S01, S02…  GET  /playbook         every step, request to results
-//   GET  /r/<id>/delete        confirm, then POST to delete  GET  /signups.csv, /sites.csv
+//   GET  /r/<id>/delete        confirm, then POST to delete  GET  /signups.csv, /sites.csv, /equipment.csv
+//   GET  /equipment, /e/<tag>  the dermatoscopes we lend (equipment.js)
 //
 // Plain HTML forms and no script. Every value is escaped on the way out, every POST must come from this
 // same origin (a forged form on another site is refused), and every write is a parameterised query.
 import { BASE_HEADERS, cleanLine, cleanText, esc, json, toCsv, EMAIL_RE } from './util.js';
 import { makeInvite, hashInvite } from './access.js';
+import { KIT, HTML_HEADERS, day, flash, html, layout, mailto, notFound, now, see, stamp } from './page.js';
+import { atSite, equipmentPage, equipmentPost, equipmentCsv, itemPage, TAG_RE } from './equipment.js';
+
+export { mailto };
+const firstName = name => cleanLine(name).split(' ')[0] || 'there';
 
 export const STAGES = [
   ['new', 'New'], ['replied', 'Replied'], ['call', 'Call held'], ['interested', 'Letter of interest'],
@@ -25,14 +31,6 @@ const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const CODE_RE = /^S\d{2,3}$/;
 const MAX_FORM = 16 * 1024;
 const APP_URL = 'https://nevio.systems/app/';
-const KIT = 'https://github.com/WangZi621/Nevio/blob/main/pilot-kit/';
-const ACCESS_DASH = 'https://one.dash.cloudflare.com/';
-
-const HTML_HEADERS = {
-  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
-  'X-Robots-Tag': 'noindex',
-  'X-Frame-Options': 'DENY',
-};
 
 export async function adminRoute(request, env, url, who) {
   const path = url.pathname.replace(/^\/admin(?=\/|$)/, '') || '/';
@@ -43,10 +41,12 @@ export async function adminRoute(request, env, url, who) {
     const onRequest = parts.length === 3 && parts[0] === 'r' && ID_RE.test(parts[1]) && ['update', 'enroll', 'delete'].includes(parts[2]);
     const onSite = parts.length === 3 && parts[0] === 's' && CODE_RE.test(parts[1]) && ['update', 'invite'].includes(parts[2]);
     const newSite = path === '/sites/new';
-    if (!onRequest && !onSite && !newSite) return json({ ok: false, error: 'method' }, 405);
+    const kit = path === '/equipment/new' || (parts.length === 3 && parts[0] === 'e' && TAG_RE.test(parts[1]) && ['lend', 'return', 'update'].includes(parts[2]));
+    if (!onRequest && !onSite && !newSite && !kit) return json({ ok: false, error: 'method' }, 405);
     if (!sameOrigin(request, url)) return json({ ok: false, error: 'origin' }, 403);
     const form = await readForm(request);
     if (!form) return json({ ok: false, error: 'too_large' }, 413);
+    if (kit) return equipmentPost(env, parts, form);
     if (newSite) return addSite(env, form);
     if (onSite && parts[2] === 'invite') return newInvite(env, parts[1], who);
     if (onSite) return updateSite(env, parts[1], form);
@@ -60,6 +60,9 @@ export async function adminRoute(request, env, url, who) {
   if (path === '/signups.csv') return csvDownload(env, 'signups');
   if (path === '/sites.csv') return csvDownload(env, 'sites');
   if (path === '/sites') return sitesPage(env, who);
+  if (path === '/equipment') return equipmentPage(env, url, who);
+  if (path === '/equipment.csv') return equipmentCsv(env);
+  if (parts[0] === 'e' && TAG_RE.test(parts[1] || '') && parts.length === 2) return itemPage(env, parts[1], url, who);
   if (path === '/playbook') return html(layout('Playbook', who, playbook()));
   if (parts[0] === 'r' && ID_RE.test(parts[1] || '')) {
     if (parts.length === 2) return requestPage(env, parts[1], url, who);
@@ -83,14 +86,6 @@ async function readForm(request) {
   if (raw.length > MAX_FORM) return null;
   return new URLSearchParams(raw);
 }
-
-const now = () => new Date().toISOString();
-const see = (where, note) => new Response(null, { status: 303, headers: { ...BASE_HEADERS, Location: note ? `${where}${where.includes('?') ? '&' : '?'}done=${note}` : where } });
-const html = (body, status = 200) => new Response(body, { status, headers: { ...BASE_HEADERS, ...HTML_HEADERS, 'Content-Type': 'text/html; charset=utf-8' } });
-const notFound = (who, what) => html(layout('Not found', who, `<p>${esc(what)} isn't here. It may have been deleted.</p><p><a href="/">Back to requests</a></p>`), 404);
-const firstName = name => cleanLine(name).split(' ')[0] || 'there';
-const day = iso => (iso ? String(iso).slice(0, 10) : '');
-const stamp = iso => (iso ? String(iso).slice(0, 16).replace('T', ' ') : '');
 
 export function parseUsers(text) {
   const seen = new Set();
@@ -297,7 +292,7 @@ async function sitePage(env, code, url, who) {
   if (!s) return notFound(who, `Site ${code}`);
   const options = SITE_STATUSES.map(([k, l]) => `<option value="${k}"${s.status === k ? ' selected' : ''}>${esc(l)}</option>`).join('');
   const users = parseUsers(s.app_users);
-  const w = welcome(s);
+  const w = welcome(s), kit = await atSite(env, code);
   const done = flash(url, { saved: 'Saved.', enrolled: `Enrolled as site ${s.code}. Work through the checklist below.`, added: `Added as site ${s.code}. Make an invite code below.`, closed: 'This site is closed, so it gets no invite code.' });
   return html(layout(`Site ${s.code}: ${s.clinic}`, who, `${done}<p class="crumb"><a href="/sites">Sites</a> / ${esc(s.code)}</p>
 <dl class="facts">
@@ -312,9 +307,10 @@ async function sitePage(env, code, url, who) {
 <form method="post" action="/s/${esc(s.code)}/invite" class="inline"><button type="submit" class="ghost">${s.invite_hash ? 'Make a new invite code' : 'Make an invite code'}</button></form>
 <span class="m">${s.invite_hash ? `Current code made ${esc(stamp(s.invite_at))}. A new one stops it working.` : 'No invite code yet.'}</span></li>
 <li><b>Welcome email.</b> <a class="btn ghost" href="${esc(mailto(s.contact_email, w.subject, w.body))}">Draft the welcome email</a></li>
+<li><b>Dermatoscope.</b> ${kit.length ? `Lent to this clinic: ${kit.map(k => `<a href="/e/${esc(k.tag)}">${esc(k.tag)}</a> (${esc(k.model)})`).join(', ')}.` : 'None lent yet. If they don\'t have one, <a href="/equipment">lend one</a>.'} <a href="${KIT}equipment-guide.md">Equipment guide</a></li>
 <li><b>Setup visit and training.</b> Install the app on the clinic's devices, enter site code ${esc(s.code)}, run the practice case together. <a href="${KIT}training-guide.md">Training guide</a></li>
 <li><b>Monthly export.</b> Ask for the app's export file each month, then load it in the app's Results to see how Nevio is doing. Set the status to Active once the first patient is seen.</li>
-<li><b>Close.</b> Ask for a final export, send the clinic their summary, and set the status to Closed.</li>
+<li><b>Close.</b> Ask for a final export, get back any dermatoscope we lent, send the clinic their summary, and set the status to Closed.</li>
 </ol>
 <h2>Details</h2>
 <form method="post" action="/s/${esc(s.code)}/update" class="stack">
@@ -334,16 +330,7 @@ async function csvDownload(env, what) {
   });
 }
 
-function flash(url, notes) {
-  const k = url.searchParams.get('done');
-  return k && notes[k] ? `<p class="flash" role="status">${esc(notes[k])}</p>` : '';
-}
-
 // ---- the drafted emails ----
-export function mailto(to, subject, body) {
-  return `mailto:${encodeURIComponent(to).replace(/%40/g, '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}
-
 export function templates(r, first) {
   const org = r.organization;
   return [
@@ -419,37 +406,10 @@ ${step(1, 'Request arrives', 'It lands here as <b>New</b> (and in the team inbox
 ${step(2, 'Short call', 'Show Nevio on a real case (the demo page works), answer questions, and check the fit: primary care, southeastern Pennsylvania, one clinician who will lead it, and a way to log the dermatologist\'s decision and biopsy result. Set <b>Call held</b>.')}
 ${step(3, 'Letter of interest', `Send the <i>After the call</i> draft with the <a href="${KIT}letter-of-interest.md">letter of interest</a> attached. When it comes back signed, set <b>Letter of interest</b>.`)}
 ${step(4, 'IRB approval', `One protocol covers every site, led by a clinician investigator. Signed letters go in with the application. <a href="${KIT}study-protocol.md">Study protocol outline</a> and <a href="${KIT}irb-checklist.md">IRB checklist</a>.`)}
-${step(5, 'Enroll the site', 'On the request, choose Enroll if it has no site yet. The site gets a code (S01, S02, and so on). Its page has the checklist: app access, the welcome email, the setup visit, and training. Patients only after the IRB approves.')}
+${step(5, 'Enroll the site', 'On the request, choose Enroll if it has no site yet. The site gets a code (S01, S02, and so on). Its page has the checklist: app access, the welcome email, a dermatoscope if they need one, the setup visit, and training. Patients only after the IRB approves.')}
 ${step(6, 'Run the pilot', `Clinicians record each consenting patient in the pilot app at <a href="${APP_URL}">${APP_URL}</a>: the photo, the details, their own decision, Nevio's suggestion, their final decision. Later they add the dermatologist's decision and the biopsy result. Nothing leaves the device until the clinic exports it.`)}
 ${step(7, 'See whether it works', 'Each month the site sends its export file (no names, dates of birth, or photos). Open the pilot app, choose Results, and load every site\'s file: it shows Nevio\'s sensitivity and specificity against biopsy, its agreement with dermatologists, and whether clinicians decided better with Nevio than without.')}
-${step(8, 'Close', 'Final export, a summary for the clinic, and set the site to <b>Closed</b>. Closed sites are deleted two years later.')}
+${step(8, 'Close', 'Final export, any lent dermatoscope back, a summary for the clinic, and set the site to <b>Closed</b>. Closed sites are deleted two years later.')}
 </ol>
 <p class="m">Everything for the study, in one place: <a href="${KIT}README.md">the pilot kit</a>.</p>`;
-}
-
-function layout(title, who, body) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)} | Nevio team</title>
-<style>
-:root{color-scheme:dark}*{box-sizing:border-box}
-body{margin:0;background:#05080A;color:#EAF0EE;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:14px 28px;border-bottom:1px solid rgba(234,240,238,.12)}
-header b{font-weight:600;letter-spacing:-.01em;margin-right:12px}header nav{display:flex;gap:16px;flex-wrap:wrap}header .who{margin-left:auto;color:#7D8A88;font-size:13px}
-main{max-width:1100px;padding:28px}
-h1{font-weight:500;font-size:30px;letter-spacing:-.02em;margin:0 0 8px}h2{font-weight:500;font-size:19px;margin:32px 0 8px}h3{font-weight:500;font-size:16px;margin:0 0 4px}
-p{margin:0 0 12px;max-width:72ch}.lead{color:#A5B2B0}.m{color:#7D8A88}.crumb{color:#7D8A88;margin:0 0 6px}
-a{color:#D7F25A}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #D7F25A;outline-offset:2px}
-table{border-collapse:collapse;width:100%;margin:12px 0}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid rgba(234,240,238,.1)}th{color:#A5B2B0;font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.chip{border:1px solid rgba(234,240,238,.15);border-radius:6px;padding:5px 10px;color:#EAF0EE;text-decoration:none}.chip b{font-weight:500;color:#A5B2B0;margin-left:4px}.chip.on{border-color:#D7F25A}
-.st{display:inline-block;border-radius:6px;padding:1px 8px;font-size:13px;background:rgba(234,240,238,.08)}.st-new{background:#D7F25A;color:#0A1412}.st-enrolled,.st-active{background:rgba(76,201,160,.2)}.st-declined,.st-closed{color:#7D8A88}
-.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:16px 0}.facts dt{color:#7D8A88}.facts dd{margin:0}
-.msg{white-space:pre-wrap;background:#0A1013;border:1px solid rgba(234,240,238,.1);border-radius:8px;padding:12px 14px}
-.stack{display:grid;gap:12px;max-width:560px}label{display:grid;gap:4px;color:#A5B2B0}
-input,select,textarea{font:inherit;color:#EAF0EE;background:#0A1013;border:1px solid rgba(234,240,238,.2);border-radius:6px;padding:8px 10px}
-button,.btn{font:inherit;font-weight:500;justify-self:start;background:#D7F25A;color:#0A1412;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;text-decoration:none;display:inline-block}
-.btn.ghost{background:transparent;color:#EAF0EE;border:1px solid rgba(234,240,238,.25)}button.danger{background:#FF6B5E}
-.replies{list-style:none;padding:0;display:grid;gap:10px}.check{display:grid;gap:10px;padding-left:20px}.play{list-style:none;padding:0;display:grid;gap:18px}
-.flash{border-left:3px solid #D7F25A;padding:8px 12px;background:#0A1013}.code{font-size:20px;letter-spacing:.02em}.invite .code{font-size:34px;letter-spacing:.08em}form.inline{display:inline-block;margin:8px 12px 0 0}textarea[readonly]{width:100%;max-width:640px}
-</style></head><body>
-<header><b>Nevio team</b><nav><a href="/">Requests</a><a href="/sites">Sites</a><a href="/playbook">Playbook</a></nav><span class="who">Signed in as ${esc(who || 'team')}</span></header>
-<main><h1>${esc(title)}</h1>${body}</main></body></html>`;
 }

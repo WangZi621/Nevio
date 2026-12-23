@@ -90,7 +90,7 @@ strong { color: var(--text); font-weight: 500; }
 /* tables: the box scrolls sideways when a table is wider than a phone; the caption stays put below */
 .tbl { margin: 20px 0 18px; }
 .table { overflow-x: auto; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
-.tbl figcaption { margin-top: 10px; }
+.tbl figcaption { margin-top: 0; padding: 12px 18px 14px; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
 .table.wide table { min-width: 560px; }
 th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
@@ -217,3 +217,22 @@ h2, h3 { font-weight: 400; letter-spacing: -0.025em; }
 .join-msg { display: none; max-width: 560px; padding: 10px 14px; border-left: 3px solid var(--urgent); background: rgba(255, 255, 255, 0.86); color: var(--text); }
 .join-msg:target { display: block; }
 .actions + p { margin-top: 18px; }
+
+/* The equipment page: a labelled cross-section, and one engraving printed in cobalt */
+.scope-fig { padding: 22px 20px 16px; border-radius: 10px; background: #FFFFFF url(/img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line); }
+.scope-fig svg { display: block; width: 100%; height: auto; }
+.scope-fig figcaption, .plate-ink figcaption { margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.d-line > * { fill: none; stroke: #1C2A47; stroke-width: 1.6; stroke-linejoin: round; }
+.d-line .d-fill { fill: #1C2A47; }
+.d-line .d-glass { fill: rgba(92, 131, 200, 0.18); stroke: #2A52B5; }
+.d-line .d-skin { stroke: #8FA6D0; }
+.d-line .d-lesion { fill: rgba(42, 82, 181, 0.35); stroke: #2A52B5; }
+.d-light path { fill: none; stroke: #2A52B5; stroke-width: 1.3; stroke-dasharray: 3 4; }
+.d-light path:last-child { stroke-dasharray: none; }
+.d-led { fill: #2A52B5; }
+.d-tag path { fill: none; stroke: #8FA6D0; stroke-width: 1; }
+.d-tag text { font: 400 16px "Host Grotesk", system-ui, sans-serif; fill: #1C2A47; }
+@media (max-width: 560px) { .d-tag text { font-size: 18.5px; } }
+.plate-ink { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: end; margin: 44px 0 12px; }
+.plate-ink i { display: block; aspect-ratio: 0.9; background: #2A52B5; -webkit-mask: url(/img/sky/hooke.webp) center / contain no-repeat; mask: url(/img/sky/hooke.webp) center / contain no-repeat; }
+@media (max-width: 560px) { .plate-ink { grid-template-columns: 1fr; } .plate-ink i { width: 180px; } }

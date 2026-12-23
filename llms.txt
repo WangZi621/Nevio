@@ -49,6 +49,7 @@ Jason (CEO and CTO), Daisy (marketing and outreach), Kenny (COO), James (CFO).
 - [Try it live](https://nevio.systems/demo.html): the research model running in the browser on eight biopsy-confirmed ISIC photos, with optional patient details; sample photos only, no uploads
 - [How Nevio was built and tested](https://nevio.systems/research.html): the model, the data, the results with their limits, and real outputs on eight biopsy-confirmed images
 - [Free research pilot](https://nevio.systems/pilot.html): who can join, how a pilot runs, the pilot app (clinicians who apply with a work email can open it right away; patient use needs the study's ethics approval), what a clinic needs, and questions clinics ask
+- [Dermatoscopes and equipment](https://nevio.systems/hardware.html): why Nevio needs a dermatoscope, three ways to connect one, and the one we lend to pilot clinics
 - [About Nevio](https://nevio.systems/about.html): why it started, the team, and contacts
 - [Privacy notice](https://nevio.systems/privacy.html): what the pilot request form keeps and for how long
 

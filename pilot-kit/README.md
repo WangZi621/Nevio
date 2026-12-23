@@ -13,6 +13,7 @@ Nevio is an investigational device. It is not FDA-cleared, it does not diagnose,
 | [letter-of-interest.md](letter-of-interest.md) | Each clinic | A one-page letter to sign after the call; it goes in with the IRB application |
 | [participant-information.md](participant-information.md) | Patients | A plain-language information sheet, to adapt into the IRB's consent form |
 | [training-guide.md](training-guide.md) | Clinicians at each site | How to use the pilot app, from setup to the monthly export |
+| [equipment-guide.md](equipment-guide.md) | The team | Choosing, testing, and lending dermatoscopes |
 | [data-dictionary.md](data-dictionary.md) | The team and the statistician | Every column of the app's study export |
 
 ## From request to results
