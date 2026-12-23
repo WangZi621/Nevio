@@ -16,16 +16,18 @@ import { cameraPanel, cameraSupported, cameras, likelyScope } from './camera.js'
 import { predictWithAttention, drawLook, detailSteps } from './insight.js';
 import { FRONT, BACK } from './body.js';
 import * as store from './store.js';
-import { LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
+import { chartNote, fhirBundle, fromBackup, LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
 import { analyse, describe, truthOf, MIN_N } from './stats.js';
 
-const APP_VERSION = '2026-12-22c';
+const APP_VERSION = '2026-12-23';
 const MODEL_NAME = 'nevio-research-v3';
 // The Windows app (desktop/) serves these same files from the installation itself, so there is nothing to
 // install or cache, and it says so instead.
 const DESKTOP = location.protocol === 'nevio:';
 const ask = message => (window.nevioDesktop ? window.nevioDesktop.confirm(message) : window.confirm(message));
 const MODEL_URL = '/assets/model/nevio-research-v3.onnx';
+// the runtime's own files: all of them, or the model can't run offline (and a failed one can't be retried once started)
+const RUNTIME = ['/assets/ort/ort-wasm-simd-threaded.mjs', '/assets/ort/ort-wasm-simd-threaded.wasm'];
 const PRACTICE = { id: '5700648', patient: { age: 65, sex: 'female', site: 'head/neck', melanocytic: 'yes' } };
 
 const $ = (s, root = document) => root.querySelector(s);
@@ -63,7 +65,7 @@ async function boot() {
     // When a new version takes over, reload once so its files are in use, unless a case is being entered.
     let reloaded = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || reloaded || (W && W.dirty && !W.saved)) return;
+      if (!hadController || reloaded || (current === 'new' && W)) return; // never over a case or its saved screen
       reloaded = true; location.reload();
     });
     navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'cached') showReady(); });
@@ -71,7 +73,8 @@ async function boot() {
   try {
     settings = await store.getSettings();
   } catch {
-    $('#booting').textContent = "This browser won't let Nevio store cases (private browsing can do this). Open it in a normal window.";
+    $('#booting').textContent = DESKTOP ? "Nevio can't open its saved cases on this computer. Write to hello@nevio.systems before reinstalling: don't delete anything yet."
+      : "This browser won't let Nevio store cases (private browsing can do this). Open it in a normal window.";
     return;
   }
   $('#booting').hidden = true;
@@ -91,9 +94,12 @@ let camOff = () => {}; // set when the dermatoscope camera panel exists
 let checkCam = null;   // the camera on the "check the dermatoscope" screen
 let practiced = false; // the practice case was finished before this device was set up
 
+let turn = 0; // the latest screen change
 async function route() {
+  const mine = ++turn, stale = () => mine !== turn; // an earlier change still reading storage must not draw over it
   const [name = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/');
-  if (current === 'new' && W && W.dirty && !W.saved && name !== 'new' && name !== 'practice') {
+  const sameCase = W && name === (W.practice ? 'practice' : 'new');
+  if (current === 'new' && W && W.dirty && !W.saved && !sameCase) {
     if (!ask("Leave this case? It hasn't been saved.")) { skipReset = true; location.hash = W.practice ? '#/practice' : '#/new'; return; }
   }
   // The practice case needs no setup: it only ever scores its own sample photo and saves nothing.
@@ -103,14 +109,14 @@ async function route() {
       if (!skipReset) startCase(name === 'practice');
       skipReset = false;
       return show('new');
-    case 'case': return openCase(decodeURIComponent(arg));
-    case 'results': await renderResults(); return show('results');
+    case 'case': { let id = ''; try { id = decodeURIComponent(arg); } catch { /* a broken address */ } return openCase(id, stale); }
+    case 'results': await renderResults(); if (!stale()) show('results'); return;
     case 'data': renderData(); return show('data');
     case 'help': $('#versions').textContent = `App ${APP_VERSION}, model ${MODEL_NAME}, site ${settings.site}, device ${settings.device}.`; return show('help');
     case 'setup': return show('setup');
     case 'scope': show('scope'); if (checkCam) checkCam.start(); return;
-    case 'cases': await renderCases(); return show('cases');
-    default: await renderHome(); return show('home');
+    case 'cases': await renderCases(); if (!stale()) show('cases'); return;
+    default: await renderHome(); if (!stale()) show('home');
   }
 }
 
@@ -154,8 +160,9 @@ function wire() {
     if (!$('#s-understand').checked) return fail('Check the box to continue.', $('#s-understand'));
     err.hidden = true;
     const old = settings || {};
-    settings = { site, clinician, device: old.device || deviceTag(), seq: old.site === site ? old.seq || 0 : 0, created: old.created || new Date().toISOString(), understood: true, practiced: old.practiced || practiced, scopeChecked: !!old.scopeChecked };
-    await store.saveSettings(settings);
+    const next = { site, clinician, device: old.device || deviceTag(), seq: old.seq || 0, created: old.created || new Date().toISOString(), understood: true, practiced: old.practiced || practiced, scopeChecked: !!old.scopeChecked };
+    try { await store.saveSettings(next); } catch { return fail("This device couldn't save the setup. Free up some space, then try again.", $('#s-site')); }
+    settings = await store.getSettings();
     store.persist();
     location.hash = '#/home';
     route();
@@ -168,16 +175,25 @@ function wire() {
   });
 
   // new case
-  $('#c-camera').addEventListener('change', e => usePhoto(e.target.files[0]));
+  const chosen = e => { const f = e.target.files[0]; e.target.value = ''; usePhoto(f); }; // cleared, so the same file can be chosen again
+  $('#c-camera').addEventListener('change', chosen);
   // Dermatoscopes with their own software save a photo file: drag it onto the photo step, or copy and paste it.
   {
     const step1 = $('.step[data-step="1"]');
     const firstImage = list => [...(list || [])].find(f => f && /^image\//.test(f.type || '') || /\.(jpe?g|png|webp|hei[cf]|bmp|tiff?)$/i.test((f && f.name) || ''));
     step1.addEventListener('dragover', e => { e.preventDefault(); step1.classList.add('drop'); });
     step1.addEventListener('dragleave', e => { if (!step1.contains(e.relatedTarget)) step1.classList.remove('drop'); });
-    step1.addEventListener('drop', e => { e.preventDefault(); step1.classList.remove('drop'); const f = firstImage(e.dataTransfer && e.dataTransfer.files); if (f) usePhoto(f); });
+    step1.addEventListener('drop', e => {
+      e.preventDefault(); step1.classList.remove('drop');
+      const f = firstImage(e.dataTransfer && e.dataTransfer.files);
+      if (f) return usePhoto(f);
+      $('#e-1').textContent = "That isn't a photo Nevio can open. Use a JPEG or PNG."; $('#e-1').hidden = false;
+    });
+    // a photo dropped just outside the box must not open in the browser and lose the case
+    for (const type of ['dragover', 'drop']) document.addEventListener(type, e => { if (!step1.contains(e.target)) e.preventDefault(); });
     document.addEventListener('paste', e => {
-      if (step1.offsetParent === null || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+      const t = e.target, typing = t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !['checkbox', 'radio', 'file', 'button', 'submit'].includes(t.type)));
+      if (step1.offsetParent === null || typing) return;
       const f = firstImage([...((e.clipboardData && e.clipboardData.items) || [])].filter(i => i.kind === 'file').map(i => i.getAsFile()));
       if (f) { e.preventDefault(); usePhoto(f); }
     });
@@ -253,7 +269,7 @@ function wire() {
     $('#signout').hidden = false;
     $('#signout').addEventListener('click', () => window.nevioDesktop.signOut());
   }
-  $('#c-file').addEventListener('change', e => usePhoto(e.target.files[0]));
+  $('#c-file').addEventListener('change', chosen);
   $('#q-override').addEventListener('change', e => { if (W) { W.override = e.target.checked; W.dirty = true; } });
   $('#c-consent').addEventListener('change', () => { if (W) W.dirty = true; });
   $('#case-form').addEventListener('input', () => { if (W) W.dirty = true; });
@@ -273,6 +289,9 @@ function wire() {
   // one case
   $('#outcome-form').addEventListener('submit', saveOutcome);
   $('#case-print').addEventListener('click', () => printNote(openRecord));
+  $('#case-copy').addEventListener('click', () => copyNote(openRecord, $('#case-copy-status')));
+  $('#saved-copy').addEventListener('click', () => copyNote(W.saved, $('#saved-copy-status')));
+  $('#case-fhir').addEventListener('click', () => download(`nevio-${openRecord.case_id}-fhir.json`, 'application/fhir+json', JSON.stringify(fhirBundle(openRecord), null, 2)));
   $('#case-delete').addEventListener('click', () => { $('#case-delete-yes').hidden = false; $('#case-delete-yes').focus(); });
   $('#case-delete-yes').addEventListener('click', async () => { await store.deleteCase(openRecord.case_id); location.hash = '#/cases'; });
 
@@ -286,7 +305,7 @@ function wire() {
   $('#d-backup').addEventListener('click', backup);
   $('#d-restore').addEventListener('change', restoreBackup);
   $('#d-erase').addEventListener('click', () => { $('#d-erase-yes').hidden = false; $('#d-erase-yes').focus(); });
-  $('#d-erase-yes').addEventListener('click', async () => { await store.eraseAll(); settings = null; location.hash = '#/setup'; route(); });
+  $('#d-erase-yes').addEventListener('click', async () => { await store.eraseAll(); settings = null; extra = []; location.hash = '#/setup'; route(); });
 
   // install
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; showInstall(); });
@@ -376,7 +395,7 @@ async function showReady() {
   if (!line) return;
   if (DESKTOP) { line.textContent = 'Ready to work without internet. Cases are stored on this computer only.'; return; }
   let cached = false;
-  try { cached = !!(window.caches && (await caches.match(MODEL_URL))); } catch { /* no cache access */ }
+  try { cached = !!window.caches && (await Promise.all([MODEL_URL, ...RUNTIME].map(u => caches.match(u)))).every(Boolean); } catch { /* no cache access */ }
   line.textContent = cached
     ? 'Ready to work without internet. Cases are stored on this device only.'
     : 'Getting ready to work without internet: the model downloads once (about 35 MB). Stay online for the first case.';
@@ -401,7 +420,9 @@ function showInstall() {
 function startCase(practice) {
   camOff();
   if (W && W.url) URL.revokeObjectURL(W.url);
-  W = { practice, step: 1, dirty: false, saved: null, override: false };
+  W = { practice, step: 1, dirty: false, saved: null, override: false, photo: 0, loading: false, seen: false, saving: false };
+  $$('input[name="first"]').forEach(i => { i.disabled = false; });
+  $('#first-locked').hidden = true;
   $('#case-form').reset();
   $('#case-form').hidden = false;
   $('#saved').hidden = true;
@@ -409,6 +430,7 @@ function startCase(practice) {
   $('#result').hidden = true;
   $('#r-changes').hidden = true;
   $('#saved-photo').checked = false;
+  $('#saved-copy-status').textContent = '';
   for (const x of $$('.seg button')) x.setAttribute('aria-pressed', String(x.dataset.view === 'map'));
   paintBody();
   $('#practice-note').hidden = !practice;
@@ -422,7 +444,8 @@ function startCase(practice) {
   for (const e of $$('[id^="e-"]')) e.hidden = true;
   goStep(1, false);
   if (practice) {
-    fetch(`/img/demo/ISIC_${PRACTICE.id}.jpg`).then(r => r.blob()).then(b => usePhoto(b, true));
+    fetch(`/img/demo/ISIC_${PRACTICE.id}.jpg`).then(r => { if (!r.ok) throw new Error(); return r.blob(); }).then(b => usePhoto(b, true))
+      .catch(() => { $('#e-1').textContent = "The sample photo didn't load. Check the connection, then start the practice case again."; $('#e-1').hidden = false; });
     writeDetails(PRACTICE.patient);
   }
 }
@@ -444,12 +467,12 @@ function paintBody() {
 }
 function readDetails() {
   const p = {};
-  const age = Number.parseInt($('#c-age').value, 10);
-  if (Number.isFinite(age)) p.age = age;
+  const age = Number($('#c-age').value);
+  if ($('#c-age').value !== '' && Number.isInteger(age)) p.age = age;
   p.sex = $('#c-sex').value || 'unknown';
   if ($('#c-site').value) p.site = $('#c-site').value;
   p.melanocytic = $('#c-mole').value || 'unsure';
-  const size = Number.parseFloat($('#c-size').value);
+  const size = $('#c-size').value === '' ? NaN : Number($('#c-size').value);
   if (Number.isFinite(size)) p.diameterMm = size;
   const skin = Number.parseInt($('#c-skin').value, 10);
   if (skin >= 1 && skin <= 6) p.fitzpatrick = skin;
@@ -471,15 +494,23 @@ async function usePhoto(file, practice = false) {
   // The practice case scores its own sample photo only (nothing dropped or pasted onto it), and the
   // sample never lands in a real case.
   if (!file || !W || W.practice !== practice) return;
-  const w = W;
+  if (W.step !== 1) return;
+  const w = W, mine = ++w.photo;
+  const stale = () => W !== w || mine !== w.photo; // another case or another photo since
   const err = $('#e-1');
   err.hidden = true;
+  w.loading = true;
+  w.bitmap = w.tensor = w.probs = null;
+  $('#preview').hidden = true;
+  $('#q-override-row').hidden = true;
   let bitmap, trimmed = false;
   try {
     const whole = await createImageBitmap(file, { imageOrientation: 'from-image' });
     bitmap = await trimBlack(whole);
     trimmed = bitmap !== whole;
   } catch {
+    if (stale()) return;
+    w.loading = false;
     const name = file.name || '', type = file.type || '';
     err.textContent = /hei[cf]/i.test(type) || /\.hei[cf]$/i.test(name)
       ? "This browser can't open HEIC photos. On the iPhone, set Settings, Camera, Formats to Most Compatible, or use Take a photo here instead."
@@ -489,9 +520,10 @@ async function usePhoto(file, practice = false) {
     err.hidden = false;
     return;
   }
-  // what Nevio scores is what the preview shows
-  const shown = (trimmed && await toJpeg(bitmap)) || file;
-  if (W !== w) return; // another case was started while the photo was being read
+  // what Nevio scores is what the preview shows: one still frame, even from an animated file
+  const shown = (await toJpeg(bitmap)) || file;
+  if (stale()) return;
+  w.loading = false;
   if (W.url) URL.revokeObjectURL(W.url);
   W.url = URL.createObjectURL(shown);
   W.bitmap = bitmap;
@@ -535,6 +567,7 @@ function stepError(n, msg) {
 async function next() {
   const n = W.step;
   if (n === 1) {
+    if (W.loading) return stepError(1, 'Wait for the photo to finish loading.');
     if (!$('#c-consent').checked) return stepError(1, 'Check the consent box first.');
     if (!W.bitmap) return stepError(1, 'Add a photo of the spot.');
     if (!W.quality.ok && !W.override) return stepError(1, 'Retake the photo, or check "Use this photo anyway".');
@@ -542,14 +575,16 @@ async function next() {
   }
   if (n === 2) {
     const age = $('#c-age').value, size = $('#c-size').value;
+    if ($('#c-age').validity.badInput) return stepError(2, 'Age must be a whole number from 1 to 110, or left blank.');
+    if ($('#c-size').validity.badInput) return stepError(2, 'Diameter must be from 0.5 to 100 mm, or left blank.');
     if (age !== '' && !(Number(age) >= 1 && Number(age) <= 110 && Number.isInteger(Number(age)))) return stepError(2, 'Age must be a whole number from 1 to 110, or left blank.');
     if (size !== '' && !(Number(size) >= 0.5 && Number(size) <= 100)) return stepError(2, 'Diameter must be from 0.5 to 100 mm, or left blank.');
     stepError(2);
     const sig = JSON.stringify(readDetails());
-    if (sig !== W.sig) { W.sig = sig; W.probs = null; }
+    if (sig !== W.sig || (W.probs && sig !== JSON.stringify(W.details))) { W.sig = sig; W.probs = null; }
   }
   if (n === 3) {
-    const v = ($('input[name="first"]:checked') || {}).value;
+    const v = W.seen ? W.first : ($('input[name="first"]:checked') || {}).value;
     if (!v) return stepError(3, 'Choose what you would do without Nevio.');
     stepError(3);
     W.first = v;
@@ -576,6 +611,8 @@ async function runNevio() {
   try {
     if (!('WebAssembly' in window)) throw new Error('This browser cannot run Nevio (no WebAssembly). Use a recent Chrome, Edge, Safari or Firefox.');
     status.textContent = 'Getting Nevio ready on this device';
+    // Fetched before the runtime starts: if one fails now, Back then Next can simply try again.
+    await Promise.all(RUNTIME.map(async u => { const res = await fetch(u); if (!res.ok) throw new Error('Part of Nevio did not download.'); await res.arrayBuffer(); }));
     const session = await loadModel({
       onProgress(loaded, total) { if (DESKTOP) return; bar.hidden = false; bar.value = Math.min(1, loaded / total); status.textContent = `Downloading Nevio, ${(loaded / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB`; },
       onPreparing() { bar.removeAttribute('value'); status.textContent = 'Preparing Nevio on this device'; },
@@ -583,12 +620,14 @@ async function runNevio() {
     bar.hidden = true;
     status.textContent = 'Scoring on this device';
     await frame();
-    const p = readDetails();
+    if (W !== w || !w.tensor) return;
+    const p = readDetails(), photo = w.photo, tensor = w.tensor;
     const given = encodeMetadata(p).some((v, i) => v !== encodeMetadata(UNKNOWN)[i]);
     const step = w.step;
-    const { probs, map } = await predictWithAttention(session, w.tensor, encodeMetadata(given ? p : UNKNOWN));
-    const photoOnly = given ? await predict(session, w.tensor, encodeMetadata(UNKNOWN)) : probs;
-    const alts = await unsureAlts(session, w.tensor, given ? p : UNKNOWN);
+    const { probs, map } = await predictWithAttention(session, tensor, encodeMetadata(given ? p : UNKNOWN));
+    const photoOnly = given ? await predict(session, tensor, encodeMetadata(UNKNOWN)) : probs;
+    const alts = await unsureAlts(session, tensor, given ? p : UNKNOWN);
+    if (w.photo !== photo) return; // the photo was swapped while this ran
     Object.assign(w, { probs, map, photoOnly, alts, details: p, session, steps: null });
     if (W !== w) return;
     status.textContent = '';
@@ -623,6 +662,12 @@ function renderScores() {
   const note = unsureNote(t);
   $('#r-photo-only').textContent = (note ? note + ' ' : '') + (same ? 'No patient details were given, so this is from the photo alone.'
     : `From the photo alone: melanoma ${pct(po[0])}, other skin cancer ${pct(po[2])}, benign ${pct(po[1])} (${LEVEL_LABEL[triage(po).level]}).`);
+  W.seen = true;
+  $$('input[name="first"]').forEach(i => { i.disabled = true; });
+  $('#first-locked').hidden = false;
+  const failed = W.quality.checks.filter(c => !c.ok).map(c => c.label.toLowerCase());
+  $('#r-quality').hidden = !failed.length;
+  $('#r-quality').textContent = failed.length ? `This photo failed a check (${failed.join(', ')}), so these scores may be wrong. Retake it if you can.` : '';
   $('#result').hidden = false;
   drawResultPhoto();
   showSteps(W, t.level);
@@ -660,6 +705,8 @@ async function showSteps(w, level) {
 }
 
 async function save() {
+  if (W.saving || W.saved) return; // a double click saves one case
+  W.saving = true;
   const p = W.details, q = W.quality, t = triage(W.probs, W.alts), tp = triage(W.photoOnly);
   const build = (s, seq) => {
     const now = new Date().toISOString();
@@ -683,6 +730,7 @@ async function save() {
     try {
       rec = await store.addCase(build);
     } catch (e) {
+      W.saving = false;
       return stepError(5, `The case wasn't saved: ${e && e.message ? e.message : 'storage failed'}. Try again.`);
     }
   }
@@ -706,8 +754,9 @@ async function save() {
 
 // ---------------------------------------------------------------- one case
 let openRecord = null;
-async function openCase(id) {
+async function openCase(id, stale = () => false) {
   const c = CASE_ID_RE.test(id) ? await store.getCase(id) : null;
+  if (stale()) return;
   if (!c) { location.hash = '#/cases'; return; }
   openRecord = c;
   $('#h-case').textContent = c.case_id;
@@ -733,17 +782,36 @@ async function openCase(id) {
   $('#o-diag').value = c.derm_diagnosis || '';
   $('#o-biopsy').value = c.biopsy || '';
   $('#o-status').textContent = '';
+  $('#case-copy-status').textContent = '';
   $('#case-delete-yes').hidden = true;
   show('case');
 }
 
 async function saveOutcome(e) {
   e.preventDefault();
+  if (!(await store.getCase(openRecord.case_id))) { $('#o-status').textContent = 'This case was removed in another window.'; return; }
   const c = { ...openRecord, derm_seen: $('#o-seen').value, derm_urgency: $('#o-urgency').value, derm_diagnosis: $('#o-diag').value, biopsy: $('#o-biopsy').value, updated: new Date().toISOString() };
-  await store.putCase(c);
+  try { await store.putCase(c); } catch { $('#o-status').textContent = "The outcome wasn't saved. Free up some space, then try again."; return; }
   openRecord = c;
   renderTimeline(c);
   $('#o-status').textContent = truthOf(c) ? 'Outcome saved. This case now counts in the results.' : 'Saved. Add the biopsy result or the diagnosis when you have it.';
+}
+
+// The chart note on the clipboard, to paste into Epic or any record system. If the browser won't allow the
+// clipboard, the note is shown selected, to copy by hand.
+async function copyNote(c, status) {
+  if (!c) return;
+  const text = chartNote(c);
+  status.replaceChildren();
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = "Copied. It's marked as a test: don't file it to a real patient's chart.";
+  } catch {
+    const box = h('textarea', { readonly: true, rows: '9', 'aria-label': 'Chart note' });
+    box.value = text;
+    status.append("Couldn't copy here. Copy the selected note yourself:", box);
+    box.select();
+  }
 }
 
 function renderTimeline(c) {
@@ -805,7 +873,7 @@ async function loadFiles(e) {
 
 async function renderResults() {
   const mine = await store.allCases();
-  const cases = mergeCases(mine, ...extra.map(x => x.cases));
+  const cases = mergeCases(...extra.map(x => x.cases), mine); // this device's own records win over an older export of them
   const sites = new Set(cases.map(c => c.site));
   $('#src-line').textContent = extra.length
     ? `${cases.length} cases: this device's ${mine.length} and ${extra.length} export file${extra.length === 1 ? '' : 's'}, from ${sites.size} site${sites.size === 1 ? '' : 's'}.`
@@ -819,7 +887,7 @@ async function renderResults() {
   const big = (v, l) => h('div', {}, h('b', { text: v }), h('span', { text: l }));
   const table = (head, rows) => h('div', { class: 'table-wrap' }, h('table', {}, h('thead', {}, h('tr', {}, head.map(x => h('th', { scope: 'col', text: x })))), h('tbody', {}, rows.map(r => h('tr', {}, r.map((x, i) => h(i ? 'td' : 'th', i ? { text: x } : { scope: 'row', text: x })))))));
   const who = [['Nevio', 'nevio'], ['Clinicians, before Nevio', 'first'], ['Clinicians, final decision', 'final']];
-  const kappa = k => (!k.n ? 'No dermatologist decisions yet' : k.n < MIN_N ? `${k.n} case${k.n === 1 ? '' : 's'} (too few to estimate)` : `${k.kappa.toFixed(2)} (${k.n} cases; exact match ${Math.round(k.agree * 100)}%)`);
+  const kappa = k => (!k.n ? 'No dermatologist decisions yet' : k.kappa === null && k.n >= MIN_N ? `Not estimable: every decision was the same (${k.n} cases)` : k.n < MIN_N ? `${k.n} case${k.n === 1 ? '' : 's'} (too few to estimate)` : `${k.kappa.toFixed(2)} (${k.n} cases; exact match ${Math.round(k.agree * 100)}%)`);
   const ch = a.changes;
 
   out.replaceChildren(
@@ -897,12 +965,12 @@ async function restoreBackup(e) {
   try {
     const data = JSON.parse(await f.text());
     if (!data || data.format !== 'nevio-pilot-backup' || !Array.isArray(data.cases)) throw new Error("This isn't a Nevio pilot backup.");
-    const ok = data.cases.filter(c => c && CASE_ID_RE.test(c.case_id) && SITE_RE.test(c.site) && LEVEL_LABEL[c.nevio_suggestion]);
+    const ok = data.cases.map(fromBackup).filter(Boolean);
     // restoring onto a fresh device (say, after it was erased): carry on as the backed-up device
     const s = data.settings || {};
     const mine = (await store.allCases()).filter(c => c.device === settings.device);
     if (!mine.length && s.site === settings.site && /^[A-Z]{2}$/.test(s.device || '')) {
-      settings = { ...settings, device: s.device, seq: Math.max(0, Number(s.seq) || 0) };
+      settings = { ...settings, device: s.device, seq: Number.isInteger(s.seq) && s.seq >= 0 && s.seq < 100000 ? s.seq : 0 };
       await store.saveSettings(settings);
     }
     const added = await store.restore(ok, null);

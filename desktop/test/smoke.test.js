@@ -7,21 +7,27 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
 const { after, before, test } = require('node:test');
 const { _electron } = require('playwright-core');
 
 const desktop = path.join(__dirname, '..');
 const dirs = [];
 const newProfile = () => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'nevio-')); dirs.push(d); return d; };
-let server, port, signedIn = true;
+let server, port, signedIn = true, portal = false; // signedIn: everyone is let in; otherwise only with the cookie /enter sets
 const running = new Set(); // closed hard at the end, so a failed step can't leave the run hanging
 const step = (...a) => { if (process.env.NEVIO_TRACE) process.stderr.write(`step ${a.join(' ')}\n`); };
 
 before(async () => {
   server = http.createServer((req, res) => {
-    if (req.url.startsWith('/app/') && !signedIn) { res.writeHead(302, { Location: '/login' }); return res.end(); }
-    res.writeHead(200, { 'Content-Type': 'text/html' });
-    res.end(req.url === '/login' ? '<title>Sign in</title><p>sign in' : '<title>ok</title><p>ok');
+    if (portal) { res.writeHead(200, { 'Content-Type': 'text/html' }); return res.end('<title>Wi-Fi</title><p>Accept the terms'); }
+    if (req.url === '/enter') { res.writeHead(302, { Location: '/app/', 'Set-Cookie': 'in=1; Path=/; Max-Age=86400' }); return res.end(); }
+    const known = signedIn || /\bin=1\b/.test(req.headers.cookie || '');
+    if (req.url.startsWith('/app/') && !known) { res.writeHead(302, { Location: '/login' }); return res.end(); }
+    if (req.url === '/app/app.js') { res.writeHead(200, { 'Content-Type': 'text/javascript' }); return res.end(''); }
+    // cacheable and compressed, as the real site sends it: signing out must not be answered from that copy
+    res.writeHead(200, { 'Content-Type': 'text/html', 'Cache-Control': 'max-age=600', 'Content-Encoding': 'gzip' });
+    res.end(zlib.gzipSync(req.url === '/login' ? '<title>Sign in</title><p>sign in' : '<title>ok</title><script type="module" src="/app/app.js"></script><p>ok'));
   });
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   port = server.address().port;
@@ -51,6 +57,14 @@ const windowAt = async (app, prefix) => {
     await new Promise(done => setTimeout(done, 100));
   }
   throw new Error(`no window at ${prefix}; open: ${app.windows().map(w => w.url())}`);
+};
+const signOut = app => app.evaluate(({ dialog, Menu }) => {
+  dialog.showMessageBoxSync = () => 1;
+  Menu.getApplicationMenu().items.flatMap(i => i.submenu.items).find(i => i.label === 'Sign out').click();
+});
+const noApp = async app => {
+  await new Promise(done => setTimeout(done, 1200)); // long enough for a cached answer to have opened it
+  assert.equal(app.windows().some(w => w.url().startsWith('nevio://pilot/app/')), false, 'the app must stay closed');
 };
 const text = (page, selector) => page.locator(selector).innerText();
 const next = async page => { step('next', await page.locator('#steps li.now').innerText()); await page.locator('#next').click(); };
@@ -116,6 +130,13 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await page.locator('#saved').waitFor({ state: 'visible' });
   assert.match(await text(page, '#saved-id'), /^S01-[A-Z0-9]{2}-0001$/);
 
+  // the chart note reaches the clipboard from the app's window
+  await page.locator('#saved-copy').click();
+  await page.waitForFunction(() => /^Copied/.test(document.querySelector('#saved-copy-status').textContent));
+  const clip = await app.evaluate(({ clipboard }) => clipboard.readText());
+  assert.match(clip, /TEST ONLY/);
+  assert.match(clip, new RegExp(await text(page, '#saved-id')));
+
   // the clinic's own photo file, the site picked on the body map
   await page.locator('#saved-new').click();
   await page.locator('#c-consent').check();
@@ -161,13 +182,62 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   assert.equal(await page.locator('#cases-body tr').count(), 2);
 
   step('reopened offline');
-  // signing out leaves only the sign-in window
-  await app.evaluate(({ dialog, Menu }) => {
-    dialog.showMessageBoxSync = () => 1;
-    Menu.getApplicationMenu().items.flatMap(i => i.submenu.items).find(i => i.label === 'Sign out').click();
-  });
-  for (let i = 0; i < 50 && app.windows().some(w => w.url().startsWith('nevio:')); i++) await new Promise(done => setTimeout(done, 100));
-  assert.equal(app.windows().some(w => w.url().startsWith('nevio:')), false);
+  // signing out with no internet: the app closes, and a page says to connect instead of an empty window
+  await signOut(app);
+  await windowAt(app, 'nevio://pilot/desktop/offline.html');
+  await noApp(app);
+  await app.close();
+});
+
+test('signing out holds: online, after a restart, and offline', { timeout: 60000 }, async () => {
+  signedIn = false;
+  const profile = newProfile();
+  let { app } = await launch(profile);
+  const login = await windowAt(app, `http://127.0.0.1:${port}/login`);
+  await login.evaluate(url => { location.href = url; }, `http://127.0.0.1:${port}/enter`);
+  await windowAt(app, 'nevio://pilot/app/');
+  await signOut(app);
+  await windowAt(app, `http://127.0.0.1:${port}/login`);
+  await noApp(app);
+  await app.close();
+  ({ app } = await launch(profile)); // the page is still in the gate's cache lifetime
+  await windowAt(app, `http://127.0.0.1:${port}/login`);
+  await noApp(app);
+  await app.close();
+  ({ app } = await launch(profile, false));
+  await windowAt(app, 'nevio://pilot/desktop/offline.html');
+  await noApp(app);
+  await app.close();
+});
+
+test('someone removed at the gate cannot get back in by going offline', { timeout: 60000 }, async () => {
+  signedIn = true;
+  const profile = newProfile();
+  let { app } = await launch(profile);
+  await windowAt(app, 'nevio://pilot/app/');
+  await app.close();
+  signedIn = false;
+  ({ app } = await launch(profile));
+  await windowAt(app, `http://127.0.0.1:${port}/login`);
+  await app.close();
+  ({ app } = await launch(profile, false));
+  await windowAt(app, 'nevio://pilot/desktop/offline.html');
+  await noApp(app);
+  await app.close();
+});
+
+test('a Wi-Fi terms page or a sign-in time in the future does not open the app', { timeout: 60000 }, async () => {
+  portal = true;
+  let { app } = await launch(newProfile());
+  await windowAt(app, 'nevio://pilot/desktop/offline.html');
+  await noApp(app);
+  await app.close();
+  portal = false;
+  const profile = newProfile();
+  fs.writeFileSync(path.join(profile, 'signed-in.json'), '{"at":4102444800000}');
+  ({ app } = await launch(profile, false));
+  await windowAt(app, 'nevio://pilot/desktop/offline.html');
+  await noApp(app);
   await app.close();
 });
 

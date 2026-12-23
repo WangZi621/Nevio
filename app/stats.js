@@ -64,7 +64,7 @@ export function weightedKappa(pairs) {
       pe += (w * rows[i] * cols[j]) / (n * n);
     }
   }
-  return { kappa: pe === 1 ? 1 : (po - pe) / (1 - pe), n, agree: exact / n };
+  return { kappa: pe === 1 ? null : (po - pe) / (1 - pe), n, agree: exact / n }; // no spread, no kappa
 }
 
 // Was a triage decision right for what the spot turned out to be?

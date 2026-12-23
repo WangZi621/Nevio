@@ -47,6 +47,57 @@ export const SITE_RE = /^S\d{2,3}$/;
 
 export const caseId = (site, device, seq) => `${site}-${device}-${String(seq).padStart(4, '0')}`;
 
+// ---------------------------------------------------------------- for hospital records (Epic and others)
+const labelOf = (list, v) => (list.find(([k]) => k === v) || [, ''])[1];
+const percent = v => (Number.isFinite(v) ? Math.round(v * 100) : null);
+
+// Plain text to paste into a chart note. While clinics are only trying the app, it says TEST first.
+export function chartNote(c) {
+  const who = [Number.isFinite(c.age) ? `${c.age} years` : '', c.sex || ''].filter(Boolean).join(', ');
+  return [
+    'NEVIO SKIN LESION SCORE: TEST ONLY, NOT FOR PATIENT CARE',
+    `Case ID: ${c.case_id}`,
+    c.created ? `Date: ${new Date(c.created).toLocaleDateString('en-US')}` : null,
+    `Lesion site: ${labelOf(SITES, c.body_site) || 'Not given'}`,
+    `Age and sex: ${who || 'Not given'}`,
+    `Nevio suggested: ${LEVEL_LABEL[c.nevio_suggestion] || ''}`,
+    `Scores: melanoma ${percent(c.nevio_melanoma)}%, other skin cancer ${percent(c.nevio_other)}%, benign ${percent(c.nevio_benign)}% (an urgent referral is suggested at 27.8% melanoma or above)`,
+    `Clinician's decision: ${LEVEL_LABEL[c.clinician_final] || ''}`,
+    'Investigational research tool. Not cleared or approved by the FDA. Does not diagnose.',
+  ].filter(Boolean).join('\n');
+}
+
+// The same as FHIR R4, the format Epic and other hospital systems exchange, for their IT teams. No patient
+// identity: the app never has it. Marked as test data (HTEST) and preliminary.
+const HTEST = { security: [{ system: 'http://terminology.hl7.org/CodeSystem/v3-ActReason', code: 'HTEST', display: 'test health data' }] };
+const utf8Base64 = text => btoa(Array.from(new TextEncoder().encode(text), b => String.fromCharCode(b)).join(''));
+export function fhirBundle(c, newId = () => crypto.randomUUID()) {
+  const when = c.updated || c.created || undefined;
+  const site = labelOf(SITES, c.body_site);
+  const identifier = [{ system: 'https://nevio.systems/case-id', value: c.case_id }];
+  const entry = resource => ({ fullUrl: `urn:uuid:${resource.id}`, resource });
+  const scores = [['Melanoma', c.nevio_melanoma], ['Other skin cancer', c.nevio_other], ['Benign', c.nevio_benign]].map(([name, v]) => ({
+    resourceType: 'Observation', id: newId(), meta: HTEST, status: 'preliminary',
+    code: { text: `Nevio ${name.toLowerCase()} score (investigational)` },
+    ...(c.created ? { effectiveDateTime: c.created } : {}),
+    valueQuantity: { value: percent(v), unit: '%', system: 'http://unitsofmeasure.org', code: '%' },
+    ...(site ? { bodySite: { text: site } } : {}),
+  }));
+  const report = {
+    resourceType: 'DiagnosticReport', id: newId(), meta: HTEST, identifier, status: 'preliminary',
+    code: { text: 'Nevio skin lesion triage score (investigational, test)' },
+    ...(c.created ? { effectiveDateTime: c.created } : {}), ...(when ? { issued: when } : {}),
+    result: scores.map(o => ({ reference: `urn:uuid:${o.id}` })),
+    conclusion: `Nevio suggested: ${LEVEL_LABEL[c.nevio_suggestion] || ''}. Clinician's decision: ${LEVEL_LABEL[c.clinician_final] || ''}. Test only, not for patient care.`,
+  };
+  const note = {
+    resourceType: 'DocumentReference', id: newId(), meta: HTEST, identifier, status: 'current', docStatus: 'preliminary',
+    type: { text: 'Nevio skin lesion score (test)' }, ...(when ? { date: when } : {}),
+    content: [{ attachment: { contentType: 'text/plain; charset=utf-8', data: utf8Base64(chartNote(c)), title: `Nevio ${c.case_id}` } }],
+  };
+  return { resourceType: 'Bundle', id: newId(), meta: HTEST, type: 'collection', ...(when ? { timestamp: when } : {}), entry: [report, ...scores, note].map(entry) };
+}
+
 // One case as an export row (strings), de-identified.
 export function toRow(c) {
   const r = {};
@@ -146,6 +197,32 @@ export function fromRow(r) {
     const v = Number.parseFloat(r[k]);
     if (r[k] !== '' && r[k] !== undefined && Number.isFinite(v)) c[k] = v;
   }
+  return c;
+}
+
+// One case from a backup file, kept field by field in the shape the app writes, so an edited file can't
+// slip names, photos, or broken values into the records or the study export.
+export function fromBackup(r) {
+  if (!r || typeof r !== 'object' || typeof r.case_id !== 'string' || !CASE_ID_RE.test(r.case_id) || typeof r.site !== 'string' || !SITE_RE.test(r.site)) return null;
+  if (!LEVELS.includes(r.nevio_suggestion)) return null;
+  const pick = k => (typeof r[k] === 'string' && ENUMS[k].includes(r[k]) ? r[k] : '');
+  const text = (v, re) => (typeof v === 'string' && re.test(v) ? v : '');
+  const date = v => text(v, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
+  const within = (v, lo, hi) => (typeof v === 'number' && v >= lo && v <= hi ? v : undefined);
+  const whole = (v, lo, hi) => (Number.isInteger(v) ? within(v, lo, hi) : undefined);
+  const c = {
+    case_id: r.case_id, site: r.site, device: text(r.device, /^[A-Z]{2}$/) || r.case_id.split('-')[1], clinician: text(r.clinician, /^[A-Z0-9]{0,8}$/),
+    created: date(r.created), updated: date(r.updated), year: text(r.year, /^\d{4}$/), model: text(r.model, /^[\w.-]{0,40}$/), app: text(r.app, /^[\w.-]{0,20}$/),
+    sex: pick('sex'), body_site: pick('body_site'), looks_like_mole: pick('looks_like_mole'),
+    age: whole(r.age, 0, 120), diameter_mm: within(r.diameter_mm, 0, 100), skin_type: whole(r.skin_type, 1, 6),
+    photo_quality_ok: typeof r.photo_quality_ok === 'boolean' ? r.photo_quality_ok : undefined, photo_quality_override: r.photo_quality_override === true,
+    nevio_suggestion: r.nevio_suggestion, photo_only_suggestion: pick('photo_only_suggestion'),
+    clinician_first: pick('clinician_first'), clinician_final: pick('clinician_final'),
+    derm_seen: pick('derm_seen'), derm_urgency: pick('derm_urgency'), derm_diagnosis: pick('derm_diagnosis'), biopsy: pick('biopsy'),
+  };
+  for (const k of ['nevio_melanoma', 'nevio_other', 'nevio_benign', 'photo_only_melanoma', 'photo_only_other', 'photo_only_benign']) c[k] = within(r[k], 0, 1);
+  for (const k of ['sharpness', 'brightness', 'contrast']) c[k] = within(r[k], 0, 1e9);
+  for (const k of Object.keys(c)) if (c[k] === undefined) delete c[k];
   return c;
 }
 

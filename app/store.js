@@ -15,7 +15,12 @@ function db() {
         if (!d.objectStoreNames.contains('cases')) d.createObjectStore('cases', { keyPath: 'case_id' });
         if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
       };
-      req.onsuccess = () => resolve(req.result);
+      req.onsuccess = () => {
+        const d = req.result;
+        // Another window erased this device: let go of the database and start over, rather than block it.
+        d.onversionchange = () => { d.close(); opening = null; location.reload(); };
+        resolve(d);
+      };
       req.onerror = () => reject(req.error);
     });
   }
@@ -35,7 +40,11 @@ function tx(stores, mode, fn) {
 const p = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
 
 export const getSettings = () => tx('meta', 'readonly', m => p(m.get('settings'))).then(r => r || null);
-export const saveSettings = s => tx('meta', 'readwrite', m => p(m.put({ ...s, key: 'settings' })));
+// The case counter only ever goes up: a copy of the settings held in memory must not wind it back.
+export const saveSettings = s => tx('meta', 'readwrite', async m => {
+  const old = await p(m.get('settings'));
+  return p(m.put({ ...s, seq: Math.max(old?.seq || 0, s.seq || 0), key: 'settings' }));
+});
 export const allCases = () => tx('cases', 'readonly', c => p(c.getAll())).then(list => list.sort((a, b) => b.case_id.localeCompare(a.case_id)));
 export const getCase = id => tx('cases', 'readonly', c => p(c.get(id))).then(r => r || null);
 export const putCase = rec => tx('cases', 'readwrite', c => p(c.put(rec)));
@@ -46,7 +55,10 @@ export function addCase(build) {
   return tx(['meta', 'cases'], 'readwrite', async (m, c) => {
     const s = await p(m.get('settings'));
     if (!s) throw new Error('This device is not set up.');
-    const seq = (s.seq || 0) + 1;
+    // past the counter and past every case already here, so a saved case is never overwritten or refused
+    const prefix = `${s.site}-${s.device}-`;
+    const used = (await p(c.getAllKeys())).filter(k => String(k).startsWith(prefix)).map(k => Number(String(k).slice(prefix.length)) || 0);
+    const seq = Math.max(s.seq || 0, ...used) + 1;
     const rec = build(s, seq);
     await p(c.add(rec));
     await p(m.put({ ...s, seq }));

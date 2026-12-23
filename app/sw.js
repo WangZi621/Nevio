@@ -4,7 +4,7 @@
 //
 // Change VERSION when any app file changes, so devices pick up the new files. The model cache has its
 // own name and only changes when the model does.
-const VERSION = 'nevio-pilot-2026-12-22i';
+const VERSION = 'nevio-pilot-2026-12-23a';
 const MODEL_CACHE = 'nevio-pilot-model-v3';
 const SESSION_CACHE = 'nevio-pilot-session', SIGNED_IN = '/app/__signed-in', OFFLINE_DAYS = 30;
 const markSignedIn = async () => (await caches.open(SESSION_CACHE)).put(SIGNED_IN, new Response(String(Date.now())));
@@ -19,14 +19,18 @@ const MODEL = ['/assets/model/nevio-research-v3.onnx', '/assets/ort/ort.wasm.min
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    // Each file on its own: one that fails (a dropped connection, a sign-in that expired) is fetched again
-    // later, instead of failing the whole update and leaving the device on the old version.
+    // Each file on its own. On a first install a missed one is fetched later; an update that misses any file
+    // gives up, so the old, complete copy stays for offline use (online, files come from the network anyway).
     const shell = await caches.open(VERSION);
     let got = 0;
     await Promise.all(SHELL.map(async u => {
       try { const res = await fetch(new Request(u, { cache: 'reload', credentials: 'include' })); if (res.ok && res.type === 'basic' && !res.redirected) { await shell.put(u, res); got++; } } catch (e) { /* next time */ }
     }));
     if (got === SHELL.length) await markSignedIn(); // every file came through Access, so this device is signed in now
+    else if ((await caches.keys()).some(k => k !== VERSION && k !== MODEL_CACHE && k !== SESSION_CACHE && k.startsWith('nevio-pilot'))) {
+      await caches.delete(VERSION);
+      throw new Error('The update did not finish downloading.');
+    }
     const model = await caches.open(MODEL_CACHE);
     for (const u of MODEL) { try { if (!(await model.match(u))) await model.add(new Request(u, { cache: 'reload' })); } catch (e) { /* fetched again when the app asks for it */ } }
     await self.skipWaiting();
@@ -56,8 +60,10 @@ self.addEventListener('fetch', event => {
       try {
         const res = await Promise.race([fetch(req), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]);
         if (res.type === 'opaqueredirect' || res.redirected || res.status === 401 || res.status === 403) return res;
+        if (res.status >= 500) throw new Error('server'); // the site is having trouble: use the cached app
         if (res.ok && res.type === 'basic') {
-          await shell.put('/app/index.html', res.clone());
+          // only the app's own page: opening another file here must not replace it
+          if (/^\/app\/(index\.html)?$/.test(url.pathname) && (res.headers.get('content-type') || '').includes('text/html')) await shell.put('/app/index.html', res.clone());
           await markSignedIn();
         }
         return res;

@@ -217,6 +217,7 @@
           <label class="choice review"><input type="radio" name="first" value="review"> <span>Refer for review</span></label>
           <label class="choice routine"><input type="radio" name="first" value="routine"> <span>Routine follow-up</span></label>
         </fieldset>
+        <p class="m" id="first-locked" hidden>Locked, because you've seen Nevio's suggestion.</p>
         <p class="error" id="e-3" role="alert" hidden></p>
       </div>
 
@@ -226,6 +227,7 @@
         <p class="status" id="run-status" role="status"></p>
         <progress id="run-progress" max="1" hidden></progress>
         <div class="result" id="result" hidden>
+          <p class="error" id="r-quality" role="alert" hidden></p>
           <div class="result-top">
             <figure class="look">
               <canvas id="r-canvas" role="img" aria-label="The photo, with where the model looked"></canvas>
@@ -251,7 +253,7 @@
             <p class="m" id="r-steps-status"></p>
             <ol id="r-steps"></ol>
           </div>
-          <p class="disclaim"><b>Not a diagnosis.</b> Nevio can miss cancer. In testing on 9,080 archive photos, about 1 in 10 melanomas scored below the urgent cutoff, and it has not been tested in a clinic yet. Don't rely on it for anyone's care. If a spot worries you, have a clinician look at it.</p>
+          <p class="disclaim"><b>Not a diagnosis.</b> Nevio can miss cancer. In testing on 9,080 archive photos, about 1 in 10 melanomas scored below the urgent cutoff, and it has not been tested in a clinic yet. Don't rely on it for anyone's care. If a spot worries you, have a clinician look at it. Nevio scores any picture it's given, even one that isn't skin.</p>
         </div>
         <p class="error" id="e-4" role="alert" hidden></p>
       </div>
@@ -283,9 +285,11 @@
       <label class="check"><input type="checkbox" id="saved-photo"> <span>Include the photo on the printout. Print now: Nevio doesn't keep photos.</span></label>
       <div class="actions">
         <button type="button" class="btn" id="saved-print">Print a summary</button>
+        <button type="button" class="btn ghost" id="saved-copy">Copy for the chart</button>
         <a class="btn ghost" href="#/new" id="saved-new">Next case</a>
         <a class="btn ghost" href="#/home" id="saved-done">Done</a>
       </div>
+      <div class="status" id="saved-copy-status" role="status"></div>
     </div>
   </section>
 
@@ -297,7 +301,9 @@
       <div class="panel">
         <ol class="timeline" id="case-timeline" aria-label="What happened"></ol>
         <dl class="facts" id="case-facts"></dl>
-        <div class="actions"><button type="button" class="btn ghost" id="case-print">Print a summary</button></div>
+        <div class="actions"><button type="button" class="btn ghost" id="case-print">Print a summary</button><button type="button" class="btn ghost" id="case-copy">Copy for the chart</button></div>
+        <div class="status" id="case-copy-status" role="status"></div>
+        <p class="m"><button type="button" class="link" id="case-fhir">Download for hospital IT (FHIR)</button></p>
       </div>
       <div class="panel">
         <h2>Outcome</h2>
@@ -395,6 +401,12 @@
       <p>An investigational research tool for skin lesion triage, in testing. It is not cleared or approved by the U.S. Food and Drug Administration, and it does not diagnose. This version is for trying it out, not for anyone's care. Using it with patients comes later, in an approved study.</p>
       <p>It can miss cancer. Its testing so far used archive photos, not patients in a clinic. It was mostly trained on dermatoscope photos, and public image collections have few photos of darker skin. A routine suggestion never rules cancer out.</p>
       <p class="caution">CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
+    </div>
+    <div class="panel">
+      <h2>Epic and hospital records</h2>
+      <p><b>Chart note.</b> On a saved case, Copy for the chart puts a short note on the clipboard that pastes into Epic or any record system. Or print the summary, save it as a PDF, and attach it.</p>
+      <p><b>Hospital IT.</b> Download for hospital IT saves a case as FHIR R4, the standard Epic uses to exchange data. It holds no patient name or record number.</p>
+      <p>This test version doesn't connect to Epic by itself, and test results shouldn't go into a real patient's chart.</p>
     </div>
     <div class="panel">
       <h2>Where the data goes</h2>

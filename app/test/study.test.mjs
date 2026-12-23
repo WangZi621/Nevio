@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { wilson, binary, weightedKappa, appropriate, truthOf, analyse, describe } from '../stats.js';
-import { toCsv, fromCsv, parseCsv, toRow, mergeCases, caseId, COLUMNS } from '../records.js';
+import { toCsv, fromCsv, parseCsv, toRow, mergeCases, caseId, chartNote, fhirBundle, fromBackup, COLUMNS } from '../records.js';
 
 const close = (a, b, eps = 1e-4) => assert.ok(Math.abs(a - b) < eps, `${a} is not close to ${b}`);
 
@@ -139,4 +139,38 @@ test('merging exports: newest wins, sorted by case ID', () => {
   const m = mergeCases(a, b);
   assert.deepEqual(m.map(x => x.case_id), ['S01-AB-0001', 'S01-AB-0002', 'S02-CD-0001']);
   assert.equal(m[1].biopsy, 'melanoma');
+});
+
+test('chart note and FHIR file: the result, marked as a test, with no patient identity', () => {
+  const c = { case_id: 'S01-KV-0007', site: 'S01', created: '2026-12-22T21:00:00.000Z', updated: '2026-12-22T21:05:00.000Z', age: 65, sex: 'female', body_site: 'head/neck',
+    nevio_melanoma: 0.8167, nevio_other: 0.018, nevio_benign: 0.1653, nevio_suggestion: 'urgent', clinician_final: 'review' };
+  const note = chartNote(c);
+  assert.match(note, /^NEVIO SKIN LESION SCORE: TEST ONLY, NOT FOR PATIENT CARE\n/);
+  assert.match(note, /Nevio suggested: Refer urgently\nScores: melanoma 82%, other skin cancer 2%, benign 17%/);
+  assert.match(note, /Clinician's decision: Refer for review/);
+  let n = 0;
+  const b = fhirBundle(c, () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`);
+  const res = b.entry.map(e => e.resource);
+  assert.deepEqual(res.map(r => r.resourceType), ['DiagnosticReport', 'Observation', 'Observation', 'Observation', 'DocumentReference']);
+  assert.ok(res.every(r => r.meta.security[0].code === 'HTEST'), 'every resource is marked as test data');
+  assert.ok(res.every(r => !('subject' in r)), 'no patient reference: the app never has one');
+  assert.deepEqual(res[0].result.map(x => x.reference), b.entry.slice(1, 4).map(e => e.fullUrl));
+  assert.deepEqual(res.slice(1, 4).map(o => o.valueQuantity.value), [82, 2, 17]);
+  assert.equal(Buffer.from(res[4].content[0].attachment.data, 'base64').toString('utf8'), note);
+});
+
+test('a backup keeps only what the app writes, in the shape it writes it', () => {
+  const good = { case_id: 'S01-KV-0007', site: 'S01', device: 'KV', clinician: 'DL', created: '2026-12-22T21:00:00.000Z', age: 65, sex: 'female', body_site: 'head/neck',
+    nevio_suggestion: 'urgent', nevio_melanoma: 0.8, clinician_first: 'review', clinician_final: 'urgent', photo_quality_ok: true, model: 'nevio-research-v3', app: '2026-12-22c' };
+  assert.deepEqual(fromBackup(good), { ...good, updated: '', year: '', looks_like_mole: '', photo_only_suggestion: '', derm_seen: '', derm_urgency: '', derm_diagnosis: '', biopsy: '', photo_quality_override: false });
+  const bad = fromBackup({ ...good, clinician: 'Jane Doe 215-555-0100', sex: 'Jane', age: '65', created: 'yesterday', model: 'John Smith', photo: 'data:image/png;base64,AAAA', clinician_final: { toString: 1 }, nevio_melanoma: 7 });
+  assert.equal(bad.clinician, ''); assert.equal(bad.sex, ''); assert.equal(bad.created, ''); assert.equal(bad.model, ''); assert.equal(bad.clinician_final, '');
+  assert.ok(!('age' in bad) && !('photo' in bad) && !('nevio_melanoma' in bad));
+  assert.equal(fromBackup({ ...good, nevio_suggestion: 'constructor' }), null);
+  assert.equal(fromBackup({ ...good, case_id: 'S01-KV-9' }), null);
+  assert.equal(fromBackup(null), null);
+});
+
+test('no kappa when every decision was the same', () => {
+  assert.equal(weightedKappa(Array(12).fill(['review', 'review'])).kappa, null);
 });

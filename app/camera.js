@@ -31,15 +31,17 @@ export async function cameras() {
  */
 export function cameraPanel({ video, pick, note, meter, onReady = () => {} }) {
   const intro = note.textContent;
-  let stream = null, timer = 0;
+  let stream = null, timer = 0, run = 0;
 
-  const stop = () => {
+  const release = () => {
     clearInterval(timer);
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null;
     video.srcObject = null;
     if (meter) meter.replaceChildren();
   };
+  // Off, including any start still waiting on a permission prompt or a slow USB camera.
+  const stop = () => { run++; release(); };
 
   const measure = () => {
     if (!meter || !video.videoWidth) return;
@@ -59,24 +61,37 @@ export function cameraPanel({ video, pick, note, meter, onReady = () => {} }) {
 
   const start = async id => {
     stop();
+    const mine = run;
     note.textContent = intro;
     onReady(false);
     // The sensor's own full frame: most dermoscopy cameras are 4:3, and asking for a wide picture can cut
     // the top and bottom off the round view.
     const size = { width: { ideal: 4096 }, height: { ideal: 3072 }, aspectRatio: { ideal: 4 / 3 }, resizeMode: { ideal: 'none' } };
+    let got;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, ...size } : size, audio: false });
+      got = await navigator.mediaDevices.getUserMedia({ video: id ? { deviceId: { exact: id }, ...size } : size, audio: false });
     } catch (e) {
+      if (mine !== run) return;
       if (id && e.name === 'OverconstrainedError') return start(null);
       note.textContent = e.name === 'NotAllowedError' ? 'Camera access was blocked. Allow the camera for this app, then try again.'
         : e.name === 'NotFoundError' ? 'No camera was found. Check that the dermatoscope is plugged in and switched on, then try again.'
         : `The camera did not start (${e.name}). Try unplugging the dermatoscope and plugging it in again.`;
       return;
     }
+    if (mine !== run) { got.getTracks().forEach(t => t.stop()); return; } // closed or restarted while it was starting
+    stream = got;
     video.srcObject = stream;
+    // Unplugged or switched off: say so, and don't let Capture take a black frame.
+    stream.getVideoTracks()[0].addEventListener('ended', () => {
+      if (mine !== run) return;
+      release();
+      onReady(false);
+      note.textContent = 'The camera stopped. Check the cable and that the dermatoscope is on, then start it again.';
+    });
     onReady(true);
     const cur = stream.getVideoTracks()[0].getSettings().deviceId;
     const cams = await cameras();
+    if (mine !== run) return;
     pick.replaceChildren(...cams.map((d, i) => Object.assign(document.createElement('option'), { value: d.deviceId, textContent: d.label || `Camera ${i + 1}` })));
     if (cur) pick.value = cur;
     // First time round, move from the laptop's own camera to the dermatoscope.
