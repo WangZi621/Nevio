@@ -14,12 +14,13 @@ import { loadModel, toTensor, encodeMetadata, UNKNOWN, predict, triage, unsureAl
 import { checkPhoto, trimBlack } from './quality.js';
 import { cameraPanel, cameraSupported, cameras, likelyScope } from './camera.js';
 import { predictWithAttention, drawLook, detailSteps } from './insight.js';
+import { networkPanel, loadWeights } from './network.js';
 import { FRONT, BACK } from './body.js';
 import * as store from './store.js';
 import { chartNote, fhirBundle, fromBackup, LEVEL_LABEL, SITES, DIAGNOSES, BIOPSY, DERM_SEEN, CASE_ID_RE, SITE_RE, caseId, toCsv, fromCsv, mergeCases } from './records.js';
 import { analyse, describe, truthOf, MIN_N } from './stats.js';
 
-const APP_VERSION = '2026-12-23';
+const APP_VERSION = '2026-12-23b';
 const MODEL_NAME = 'nevio-research-v3';
 // The Windows app (desktop/) serves these same files from the installation itself, so there is nothing to
 // install or cache, and it says so instead.
@@ -259,6 +260,7 @@ function wire() {
   zoom.addEventListener('pointerleave', () => zoom.classList.remove('on'));
   zoom.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') zoom.classList.remove('on'); });
 
+  $('#n-replay').addEventListener('click', () => { if (network) network.replay(); });
   // the result: with or without where the model looked
   for (const b of $$('.seg button')) b.addEventListener('click', () => {
     for (const x of $$('.seg button')) x.setAttribute('aria-pressed', String(x === b));
@@ -624,11 +626,12 @@ async function runNevio() {
     const p = readDetails(), photo = w.photo, tensor = w.tensor;
     const given = encodeMetadata(p).some((v, i) => v !== encodeMetadata(UNKNOWN)[i]);
     const step = w.step;
-    const { probs, map } = await predictWithAttention(session, tensor, encodeMetadata(given ? p : UNKNOWN));
+    const { probs, map, net, ms } = await predictWithAttention(session, tensor, encodeMetadata(given ? p : UNKNOWN));
     const photoOnly = given ? await predict(session, tensor, encodeMetadata(UNKNOWN)) : probs;
     const alts = await unsureAlts(session, tensor, given ? p : UNKNOWN);
     if (w.photo !== photo) return; // the photo was swapped while this ran
-    Object.assign(w, { probs, map, photoOnly, alts, details: p, session, steps: null });
+    const blank = { sex: p.sex === 'unknown', age: p.age === undefined, site: !p.site, size: p.diameterMm === undefined, skin: !p.fitzpatrick, mole: p.melanocytic === 'unsure' };
+    Object.assign(w, { probs, map, photoOnly, alts, details: p, session, steps: null, inside: { net, ms, blank, photo: w.bitmap } });
     if (W !== w) return;
     status.textContent = '';
     if (w.step === step) { renderScores(); $('#next').disabled = false; }
@@ -644,6 +647,18 @@ function drawResultPhoto() {
   if (!W || !W.bitmap) return;
   const map = $('.seg button[aria-pressed="true"]').dataset.view === 'map';
   drawLook($('#r-canvas'), W.bitmap, map ? W.map : null);
+}
+
+// The neural net beside the scores: the finished run's own numbers. The result is already on screen, and the
+// connections (read from the model file, already on this device) join the drawing when they are ready.
+let network = null, connections = null;
+function showNetwork(w) {
+  network ||= networkPanel({ canvas: $('#n-canvas'), read: $('#n-read'), reduced: () => reduceMotion.matches });
+  const [m, b, o] = w.probs;
+  $('#n-canvas').setAttribute('aria-label', `The neural network for this photo: the photo and the patient details each pass through their own layers, then join, ending at melanoma ${pct(m)}, other skin cancer ${pct(o)}, benign ${pct(b)}. Use the arrow keys to move between units.`);
+  $('#n-time').textContent = `The model took ${(w.inside.ms / 1000).toFixed(1)} seconds. This is that run, slowed down.`;
+  if (connections) return network.show(w.inside, connections);
+  loadWeights(MODEL_URL).then(c => { connections = c; }).catch(() => { /* drawn without lines */ }).then(() => { if (W === w && w.step === 4) network.show(w.inside, connections); });
 }
 
 function renderScores() {
@@ -670,6 +685,7 @@ function renderScores() {
   $('#r-quality').textContent = failed.length ? `This photo failed a check (${failed.join(', ')}), so these scores may be wrong. Retake it if you can.` : '';
   $('#result').hidden = false;
   drawResultPhoto();
+  showNetwork(W);
   showSteps(W, t.level);
 }
 

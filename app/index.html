@@ -229,14 +229,7 @@
         <div class="result" id="result" hidden>
           <p class="error" id="r-quality" role="alert" hidden></p>
           <div class="result-top">
-            <figure class="look">
-              <canvas id="r-canvas" role="img" aria-label="The photo, with where the model looked"></canvas>
-              <div class="seg" role="group" aria-label="Photo view">
-                <button type="button" data-view="map" aria-pressed="true">Where Nevio looked</button>
-                <button type="button" data-view="photo" aria-pressed="false">Photo</button>
-              </div>
-              <figcaption class="m">Blue marks where the model's last layer put the most weight. It is not an outline of the lesion.</figcaption>
-            </figure>
+            <div class="r-main">
             <div class="verdict">
               <p class="suggestion" id="r-word"></p>
               <div class="bars" id="r-bars">
@@ -247,6 +240,22 @@
               <p class="m">The line on the melanoma bar is the 27.8% cutoff: at or above it, Nevio suggests an urgent referral.</p>
               <p class="m" id="r-photo-only"></p>
             </div>
+            <figure class="look">
+              <canvas id="r-canvas" role="img" aria-label="The photo, with where the model looked"></canvas>
+              <div class="seg" role="group" aria-label="Photo view">
+                <button type="button" data-view="map" aria-pressed="true">Where Nevio looked</button>
+                <button type="button" data-view="photo" aria-pressed="false">Photo</button>
+              </div>
+              <figcaption class="m">Blue marks where the model's last layer put the most weight. It is not an outline of the lesion.</figcaption>
+            </figure>
+            </div>
+            <figure class="net" id="r-net">
+              <h3>Inside the model, for this photo</h3>
+              <canvas id="n-canvas" tabindex="0" role="img" aria-describedby="n-read"></canvas>
+              <p class="n-read" id="n-read" role="status">Pick any circle to see its number and what pushed it.</p>
+              <figcaption class="m"><span id="n-time"></span> Each circle is a real unit and its number. Only the strongest are drawn; the count at the side is the whole layer. Blue lines push up, gray lines pull down. Dashed details were left blank.</figcaption>
+              <button type="button" class="link" id="n-replay">Play it again</button>
+            </figure>
           </div>
           <div class="changes" id="r-changes" hidden>
             <h3>How each detail moved the melanoma score</h3>
@@ -379,7 +388,7 @@
         <li><b>Photo.</b> Confirm whoever is in it agreed, then photograph the lesion through the dermatoscope. Nevio checks focus, exposure, and contrast; retake the photo if a check fails.</li>
         <li><b>Details.</b> Age, sex, body site, and a few short answers. Leave out anything you don't know.</li>
         <li><b>Your decision.</b> Choose what you'd do without Nevio, before you see its suggestion.</li>
-        <li><b>Nevio.</b> Three scores and one suggestion, computed on this device, with where the model looked and how each detail moved the melanoma score.</li>
+        <li><b>Nevio.</b> Three scores and one suggestion, computed on this device, with the numbers inside the model, where it looked, and how each detail moved the melanoma score.</li>
         <li><b>Final decision.</b> Choose what you'd do now. It can match your first choice or not.</li>
         <li><b>Case ID.</b> Each saved case gets one. Print a summary if you like.</li>
         <li><b>Outcome.</b> If you later learn what the lesion was, open the case and add it.</li>

@@ -4,13 +4,13 @@
 //
 // Change VERSION when any app file changes, so devices pick up the new files. The model cache has its
 // own name and only changes when the model does.
-const VERSION = 'nevio-pilot-2026-12-23a';
+const VERSION = 'nevio-pilot-2026-12-23b';
 const MODEL_CACHE = 'nevio-pilot-model-v3';
 const SESSION_CACHE = 'nevio-pilot-session', SIGNED_IN = '/app/__signed-in', OFFLINE_DAYS = 30;
 const markSignedIn = async () => (await caches.open(SESSION_CACHE)).put(SIGNED_IN, new Response(String(Date.now())));
 const SHELL = [
   '/app/', '/app/index.html', '/app/app.css', '/app/app.js', '/app/store.js', '/app/records.js', '/app/stats.js', '/app/quality.js',
-  '/app/camera.js', '/app/insight.js', '/app/body.js', '/img/art/sky-ground.webp', '/img/art/boudin-sky-1600.webp', '/img/art/shen-clouds-1600.webp',
+  '/app/camera.js', '/app/insight.js', '/app/network.js', '/app/body.js', '/img/art/sky-ground.webp', '/img/art/boudin-sky-1600.webp', '/img/art/shen-clouds-1600.webp',
   '/app/manifest.webmanifest', '/img/pwa-192.png', '/img/pwa-512.png', '/img/pwa-maskable-512.png',
   '/assets/nevio-model.js', '/assets/fonts/host-grotesk-latin.woff2', '/assets/fonts/host-grotesk-latin-ext.woff2',
   '/img/mark.svg', '/img/demo/ISIC_5700648.jpg',

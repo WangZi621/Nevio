@@ -100,6 +100,12 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   const steps = (await page.locator('#r-steps li').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim());
   assert.deepEqual(steps, ['Photo alone 6% Review', 'Looks like a mole: yes 74% Urgent', 'Age 65, female 72% Urgent', 'Head or neck 82% Urgent']);
 
+  // the neural net beside the result: walk down to the outputs with the keyboard; the numbers and pushes are the model's
+  await page.locator('#n-canvas').focus();
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 8; i++) await page.keyboard.press('ArrowLeft');
+  assert.match(await text(page, '#n-read'), /^Melanoma: 81\.7%\. Its biggest push up came from unit \d+ above \(\+0\.\d+\)\.$/);
+
   step('practice scored');
   // set up, then a real case from the camera. Leaving the unfinished practice case asks first.
   await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; }); // answer OK

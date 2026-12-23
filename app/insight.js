@@ -1,7 +1,8 @@
 // What the clinician sees beyond the three scores, both from real runs on this device:
 //   where the model looked: its last feature maps weighted by its attention module, over the photo
 //   how each detail moved the scores: the model run again with the details added one at a time
-import { feeds, predict, encodeMetadata, UNKNOWN } from '/assets/nevio-model.js';
+import { predict, encodeMetadata, UNKNOWN } from '/assets/nevio-model.js';
+import { predictWithLayers } from './network.js';
 import { SITES } from './records.js';
 
 const TOP = 'model_1/efficientnetb4_fbn/efficientnetb4/top_activation/mul_1_prequant';
@@ -9,10 +10,10 @@ const ATT = 'model_1/reshape_1/Reshape_prequant';
 // paper to cobalt, the site's attention ramp
 const RAMP = [[244, 248, 252], [210, 224, 244], [157, 185, 224], [92, 131, 200], [42, 82, 181], [30, 62, 142]];
 
+// The scores, where the model looked, and the numbers inside it, all from one run.
 export async function predictWithAttention(session, tensor, meta) {
-  const out = session.outputNames[0];
-  const r = await session.run(feeds(session, tensor, meta), [out, TOP, ATT]);
-  return { probs: Array.from(r[out].data), map: attentionMap(r[TOP], r[ATT].data) };
+  const { r, probs, ms, net } = await predictWithLayers(session, tensor, meta, [TOP, ATT]);
+  return { probs, map: attentionMap(r[TOP], r[ATT].data), net, ms };
 }
 
 function attentionMap({ data, dims }, weights) {
