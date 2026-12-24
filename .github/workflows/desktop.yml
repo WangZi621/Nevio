@@ -1,7 +1,9 @@
-# Builds the desktop app (desktop/) on a Windows machine and on an Ubuntu machine, installs and opens each,
+# Builds the desktop app (desktop/) for Windows, for Ubuntu and Debian, and for Fedora, installs and opens each,
 # and publishes them to the "desktop-latest" release, so the download links never change:
 #   https://github.com/WangZi621/Nevio/releases/download/desktop-latest/Nevio-Setup.exe
 #   https://github.com/WangZi621/Nevio/releases/download/desktop-latest/Nevio-linux.deb
+#   https://github.com/WangZi621/Nevio/releases/download/desktop-latest/Nevio-fedora.rpm
+# Run by hand on another branch, it builds and tests all three and publishes nothing.
 name: Desktop app
 
 on:
@@ -49,12 +51,13 @@ jobs:
           node test\installed.js $exe.FullName
           if ($LASTEXITCODE -ne 0) { throw 'the installed app did not open' }
       - name: Publish the download
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --target "$GITHUB_SHA" \
-            --title "Nevio for Windows, Ubuntu, and Debian" \
+            --title "Nevio for Windows, Ubuntu, Debian, and Fedora" \
             --notes "The Nevio pilot app for clinics in the research study. It opens only after you sign in with the email you applied with. Investigational device. Limited by Federal (or United States) law to investigational use." \
             || gh release view desktop-latest >/dev/null # the Linux job may have just made it
           gh release upload desktop-latest dist/Nevio-Setup.exe --clobber
@@ -80,20 +83,57 @@ jobs:
       - name: Test the app
         run: xvfb-run -a npm test
       - name: Build the package
-        run: npm run dist
+        run: npm run dist -- --linux deb
       - name: Install it and open it
         run: |
           sudo apt-get update
           sudo apt-get install -y ./dist/Nevio-linux.deb
           xvfb-run -a node test/installed.js /opt/Nevio/nevio
       - name: Publish the download
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --target "$GITHUB_SHA" \
-            --title "Nevio for Windows, Ubuntu, and Debian" \
+            --title "Nevio for Windows, Ubuntu, Debian, and Fedora" \
             --notes "The Nevio pilot app for clinics in the research study. It opens only after you sign in with the email you applied with. Investigational device. Limited by Federal (or United States) law to investigational use." \
             || gh release view desktop-latest >/dev/null # the Windows job may have just made it
-          gh release edit desktop-latest --title "Nevio for Windows, Ubuntu, and Debian"
+          gh release edit desktop-latest --title "Nevio for Windows, Ubuntu, Debian, and Fedora"
           gh release upload desktop-latest dist/Nevio-linux.deb --clobber
           sha256sum dist/Nevio-linux.deb
+
+  fedora:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # to publish the package
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - name: Build the package
+        run: |
+          which rpmbuild || (sudo apt-get update && sudo apt-get install -y rpm)
+          npm run dist -- --linux rpm
+      - name: Install it and open it on Fedora
+        run: |
+          # Ubuntu limits the app's sandbox in a way Fedora doesn't
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          docker run --rm --shm-size=1g --security-opt seccomp=unconfined --security-opt apparmor=unconfined \
+            -v "$GITHUB_WORKSPACE:/repo" -w /repo/desktop fedora:latest bash test/fedora.sh
+      - name: Publish the download
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release edit desktop-latest --title "Nevio for Windows, Ubuntu, Debian, and Fedora"
+          gh release upload desktop-latest dist/Nevio-fedora.rpm --clobber
+          sha256sum dist/Nevio-fedora.rpm
