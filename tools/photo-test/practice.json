@@ -1,0 +1,12 @@
+{
+ "ISIC_5700648": {
+  "age": 65,
+  "sex": "female",
+  "site": "head/neck"
+ },
+ "ISIC_8821098": {
+  "age": 60,
+  "sex": "female",
+  "site": "anterior torso"
+ }
+}

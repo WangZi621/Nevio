@@ -104,6 +104,7 @@
       <section class="panel" aria-labelledby="h-pilot">
         <h2 id="h-pilot">Try it out</h2>
         <ul class="checklist" id="h-checklist"></ul>
+        <p class="feedback" id="h-photo-test" hidden><a href="#/photo-test">Take the photo test</a>: judge photos before and after you see Nevio's answer.</p>
         <p class="m feedback">Tried it? <a href="mailto:hello@nevio.systems">Tell us what you think</a></p>
       </section>
     </div>
@@ -363,6 +364,105 @@
     </aside>
   </section>
 
+  <!-- ============ Photo test ============ -->
+  <section class="view" id="v-photo-test" hidden aria-labelledby="h-pt">
+    <h1 id="h-pt">Photo test</h1>
+    <p class="practice-note" id="pt-trial"><b>Trial run, for the Nevio team.</b> An ethics board hasn't approved this test yet, so clinicians shouldn't take it, and nothing from a trial run counts as a result.</p>
+
+    <!-- before it starts -->
+    <div id="pt-start" hidden>
+      <p class="lead">Would you refer this skin lesion? Answer for each photo, see what Nevio says, then choose again. It shows whether Nevio helps clinicians choose.</p>
+      <div class="panel" id="pt-resume" hidden>
+        <h2>Pick up where you stopped</h2>
+        <p id="pt-resume-line"></p>
+        <div class="actions"><button type="button" class="btn" id="pt-continue">Continue</button><button type="button" class="btn ghost danger" id="pt-discard">Discard it</button></div>
+      </div>
+      <form id="pt-about" class="panel" novalidate>
+        <h2>Before you start</h2>
+        <ul class="pt-points">
+          <li><b><span id="pt-n"></span> photos, about 20 minutes.</b> Your answers save as you go, so you can stop and come back on this device.</li>
+          <li><b>Two practice photos come first.</b> They show how it works and don't count.</li>
+          <li><b>Every answer is known from a biopsy.</b> There are more cancers here than a clinic would see.</li>
+          <li><b>Nevio can be wrong.</b> Give your own answer both times.</li>
+          <li><b>Work alone.</b> Don't look the photos up, or talk about them until everyone has finished.</li>
+          <li><b>No names.</b> We save your answers, the time each took, and the choices below. Nothing is sent: at the end you get a file to email us.</li>
+          <li id="pt-agree" hidden></li>
+        </ul>
+        <div class="grid pt-who">
+          <label class="field"><span>Your role</span><select id="pt-role" required></select></label>
+          <label class="field"><span>Field</span><select id="pt-field" required></select></label>
+          <label class="field"><span>Years in practice</span><select id="pt-years" required></select></label>
+          <label class="field"><span>How often you use a dermatoscope</span><select id="pt-scope" required></select></label>
+          <label class="field"><span>Taken this test before?</span><select id="pt-again" required><option value="">Choose</option><option value="no">No</option><option value="yes">Yes</option></select></label>
+        </div>
+        <p class="error" id="pt-error" role="alert" hidden></p>
+        <div class="actions"><button type="submit" class="btn" id="pt-begin">Start</button><a class="btn ghost" href="#/photo-test/results">See results</a></div>
+        <p class="status" id="pt-loading" role="status"></p>
+      </form>
+    </div>
+
+    <!-- one photo -->
+    <form id="pt-q" class="pt-q" novalidate hidden>
+      <div class="pt-top">
+        <h2 tabindex="-1" id="pt-count"></h2>
+        <span class="m" id="pt-kind">Trial run</span>
+        <button type="button" class="link" id="pt-stop">Save and stop</button>
+        <progress id="pt-bar" max="1" value="0" aria-hidden="true"></progress>
+      </div>
+      <div class="pt-cols">
+        <figure class="pt-photo">
+          <div class="zoom" id="pt-zoom"><img id="pt-img" alt="Dermatoscope photo of the skin lesion"></div>
+          <figcaption><b id="pt-facts"></b><span class="m">Point at the photo to look closer.</span></figcaption>
+        </figure>
+        <div class="panel pt-side">
+          <div id="pt-first">
+            <fieldset class="pt-set"><legend>Does it look like a mole?</legend><div class="pt-three" id="pt-mole"></div></fieldset>
+            <fieldset class="pt-set"><legend>What would you do?</legend><div class="scale" id="pt-scale-first"></div></fieldset>
+            <p class="error" id="pt-e1" role="alert" hidden></p>
+            <div class="actions"><button type="submit" class="btn" id="pt-show">Show Nevio's answer</button></div>
+          </div>
+          <div id="pt-second" hidden>
+            <h3 tabindex="-1" id="pt-says">Nevio says</h3>
+            <p class="suggestion" id="pt-word"></p>
+            <div class="bars" id="pt-bars">
+              <div class="bar-row" data-k="0"><span>Melanoma</span><div class="track"><i class="fill"></i><b class="cut" title="27.8% cutoff"></b></div><span class="v"></span></div>
+              <div class="bar-row" data-k="2"><span>Other skin cancer</span><div class="track"><i class="fill"></i></div><span class="v"></span></div>
+              <div class="bar-row" data-k="1"><span>Benign</span><div class="track"><i class="fill"></i></div><span class="v"></span></div>
+            </div>
+            <p class="m" id="pt-note"></p>
+            <fieldset class="pt-set"><legend>What would you do now?</legend><p class="m" id="pt-was"></p><div class="scale" id="pt-scale-final"></div></fieldset>
+            <p class="error" id="pt-e2" role="alert" hidden></p>
+            <p class="disclaim" id="pt-truth" role="status" hidden></p>
+            <div class="actions"><button type="submit" class="btn" id="pt-next">Next photo</button><button type="button" class="btn ghost" id="pt-keep">Keep my answer</button></div>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- finished -->
+    <div id="pt-done" class="panel" hidden>
+      <h2 tabindex="-1" id="pt-done-h">Finished. Thank you</h2>
+      <div class="table-wrap" id="pt-mine"></div>
+      <p class="m">What each photo turned out to be stays hidden until everyone has finished.</p>
+      <p>Save your answers, then email the file to hello@nevio.systems. It holds no name.</p>
+      <div class="actions"><button type="button" class="btn" id="pt-save">Save my answers</button><a class="btn ghost" href="#/photo-test/results">See results</a><a class="btn ghost" href="#/home">Done</a></div>
+      <p class="status" id="pt-saved" role="status"></p>
+    </div>
+
+    <!-- everyone's results -->
+    <div id="pt-results" hidden>
+      <p class="lead">Do clinicians choose better after seeing Nevio's answer? Each photo's biopsy is the truth.</p>
+      <div class="source">
+        <p id="pt-src" role="status"></p>
+        <label class="btn ghost file"><input type="file" id="pt-files" accept=".csv,text/csv" multiple><span>Add clinicians' files</span></label>
+        <button type="button" class="btn ghost" id="pt-clear" hidden>Use only this device</button>
+        <a class="btn ghost" href="#/photo-test">Back to the test</a>
+      </div>
+      <p class="error" id="pt-files-error" role="alert" hidden></p>
+      <div id="pt-body"></div>
+    </div>
+  </section>
+
   <!-- ============ Data ============ -->
   <section class="view" id="v-data" hidden aria-labelledby="h-data">
     <h1 id="h-data">Data</h1>
@@ -428,6 +528,11 @@
       <p><b>Chart note.</b> On a saved case, Copy for the chart puts a short note on the clipboard that pastes into Epic or any record system. Or print the summary, save it as a PDF, and attach it.</p>
       <p><b>Hospital IT.</b> Download for hospital IT saves a case as FHIR R4, the standard Epic uses to exchange data. It holds no patient name or record number.</p>
       <p>This test version doesn't connect to Epic by itself, and test results shouldn't go into a real patient's chart.</p>
+    </div>
+    <div class="panel">
+      <h2>Photo test</h2>
+      <p id="help-pt">For the Nevio team. It asks clinicians to judge photos before and after they see Nevio's answer, to learn whether Nevio helps. It isn't open to clinics until an ethics board approves it.</p>
+      <p><a href="#/photo-test">Open the photo test</a></p>
     </div>
     <div class="panel">
       <h2>Where the data goes</h2>

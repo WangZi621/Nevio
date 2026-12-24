@@ -1,7 +1,7 @@
 {
   "name": "nevio-desktop",
   "productName": "Nevio",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Nevio pilot app for clinics in the research study. Investigational device.",
   "author": "Nevio <hello@nevio.systems>",
   "private": true,

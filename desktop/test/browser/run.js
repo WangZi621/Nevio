@@ -1,6 +1,6 @@
 // Runs every browser test, three at a time: node test/browser/run.js (or with names: run.js camera data).
 const { spawn } = require('child_process'), path = require('path');
-const ALL = [['scores', '0'], ['scores', '1'], ['engine'], ['camera'], ['offline'], ['saving'], ['flow'], ['data']];
+const ALL = [['scores', '0'], ['scores', '1'], ['engine'], ['camera'], ['offline'], ['saving'], ['flow'], ['data'], ['phototest']];
 const only = process.argv.slice(2), queue = ALL.filter(([n]) => !only.length || only.includes(n));
 let failed = 0;
 const next = () => {

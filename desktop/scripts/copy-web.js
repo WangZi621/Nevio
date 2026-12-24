@@ -14,7 +14,7 @@ const list = name => {
 };
 
 fs.rmSync(out, { recursive: true, force: true });
-const files = [...new Set([...list('SHELL'), ...list('MODEL')].map(f => (f.endsWith('/') ? `${f}index.html` : f)))];
+const files = [...new Set([...list('SHELL'), ...list('MODEL'), ...list('PHOTOS')].map(f => (f.endsWith('/') ? `${f}index.html` : f)))];
 for (const file of files) {
   const to = path.join(out, file);
   fs.mkdirSync(path.dirname(to), { recursive: true });

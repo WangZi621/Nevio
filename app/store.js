@@ -50,6 +50,13 @@ export const getCase = id => tx('cases', 'readonly', c => p(c.get(id))).then(r =
 export const putCase = rec => tx('cases', 'readwrite', c => p(c.put(rec)));
 export const deleteCase = id => tx('cases', 'readwrite', c => p(c.delete(id)));
 
+// The photo test's answers sit beside the settings, one entry for each time it was taken, so the database keeps
+// its version and an older copy of the app can still open it.
+const TEST = 'photo-test:';
+export const putTest = run => tx('meta', 'readwrite', m => p(m.put({ ...run, key: TEST + run.id })));
+export const allTests = () => tx('meta', 'readonly', m => p(m.getAll(IDBKeyRange.bound(TEST, `${TEST}\uffff`)))).then(list => list.sort((a, b) => String(a.created).localeCompare(String(b.created))));
+export const deleteTest = id => tx('meta', 'readwrite', m => p(m.delete(TEST + id)));
+
 // Saves a new case under the next number for this device, in one transaction.
 export function addCase(build) {
   return tx(['meta', 'cases'], 'readwrite', async (m, c) => {

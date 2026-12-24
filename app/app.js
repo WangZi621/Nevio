@@ -8,10 +8,11 @@
 //   Cases       every case on this device; open one to add the dermatologist's decision and biopsy
 //   Results     is Nevio working: this device's cases, plus any sites' export files loaded here
 //   Data        the monthly de-identified export, a full backup for the clinic, restore, erase
+//   Photo test  do clinicians choose better after seeing Nevio's answer? (a trial run until an IRB approves it)
 //
 // This file starts the app and moves between screens; each screen has its own file (home, new-case, cases,
 // results, data). engine.js scores in the background, network.js and insight.js draw what it did.
-import { APP_VERSION, DESKTOP, MODEL_NAME } from './config.js';
+import { APP_VERSION, DESKTOP, MODEL_NAME, PHOTO_TEST } from './config.js';
 import { $, $$, screen } from './ui.js';
 import { settings, changeSettings, loadSettings } from './state.js';
 import { SITE_RE } from './records.js';
@@ -21,6 +22,7 @@ import { openCase, renderCases, wireCases } from './cases.js';
 import { renderResults, wireResults } from './results.js';
 import { renderData, wireData } from './data.js';
 import { startCheck } from './scope.js';
+import { renderPhotoTest, wirePhotoTest } from './photo-test.js';
 import * as store from './store.js';
 
 let view = ''; // the screen showing
@@ -55,7 +57,7 @@ async function boot() {
 }
 
 // ---------------------------------------------------------------- screens
-const TITLES = { setup: 'Set up', home: 'Home', scope: 'Dermatoscope', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help' };
+const TITLES = { setup: 'Set up', home: 'Home', scope: 'Dermatoscope', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help', 'photo-test': 'Photo test' };
 let skipReset = false;
 
 let turn = 0; // the latest screen change
@@ -75,6 +77,7 @@ async function route() {
     case 'data': renderData(); return show('data');
     case 'help': $('#versions').textContent = `App ${APP_VERSION}, model ${MODEL_NAME}, site ${settings.site}, device ${settings.device}.`; return show('help');
     case 'setup': return show('setup');
+    case 'photo-test': await renderPhotoTest(arg); if (!stale()) show('photo-test'); return;
     case 'scope': show('scope'); return startCheck();
     case 'cases': await renderCases(); if (!stale()) show('cases'); return;
     default: await renderHome(); if (!stale()) show('home');
@@ -87,7 +90,7 @@ function show(name) {
   const nav = $('#nav');
   nav.hidden = !settings;
   for (const a of $$('a', nav)) {
-    const on = a.dataset.nav === name || (name === 'case' && a.dataset.nav === 'cases') || (name === 'scope' && a.dataset.nav === 'home');
+    const on = a.dataset.nav === name || (name === 'case' && a.dataset.nav === 'cases') || (name === 'scope' && a.dataset.nav === 'home') || (name === 'photo-test' && a.dataset.nav === (PHOTO_TEST.open ? 'home' : 'help'));
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   const chip = $('#site-chip');
@@ -132,6 +135,7 @@ function wire() {
   wireCase({ onCameras: () => { if (view === 'home') cameraStatus(); } });
   wireCases();
   wireResults();
+  wirePhotoTest();
   wireData(() => { location.hash = '#/setup'; route(); });
   wireInstall(() => view);
   if (window.nevioDesktop && window.nevioDesktop.signOut) {

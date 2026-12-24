@@ -92,7 +92,7 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await next(page);
   await page.locator('#result').waitFor({ state: 'visible', timeout: 90000 });
   assert.equal(await text(page, '#r-word'), 'Refer urgently');
-  assert.equal(await text(page, '.bar-row[data-k="0"] .v'), '82%');
+  assert.equal(await text(page, '#r-bars .bar-row[data-k="0"] .v'), '82%');
   assert.match(await text(page, '#r-photo-only'), /melanoma 6%, other skin cancer 75%, benign 18%/);
   // where the model looked is drawn on the photo, and each detail is a real run of the model
   assert.ok(await page.evaluate(() => document.querySelector('#r-canvas').width > 0));
@@ -178,6 +178,13 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await page.locator('#d-export').click();
   for (let i = 0; i < 50 && !(fs.existsSync(out) && fs.statSync(out).size); i++) await page.waitForTimeout(100);
   assert.match(fs.readFileSync(out, 'utf8'), /S01-[A-Z0-9]{2}-0001/);
+
+  // the photo test's photos are packed into the app
+  await page.evaluate(() => { location.hash = '#/photo-test'; });
+  for (const [id, v] of [['role', 'physician'], ['field', 'family'], ['years', '5-14'], ['scope', 'never'], ['again', 'no']]) await page.locator(`#pt-${id}`).selectOption(v);
+  await page.locator('#pt-begin').click();
+  await page.locator('#pt-q').waitFor({ state: 'visible' });
+  await page.waitForFunction(() => document.querySelector('#pt-img').naturalWidth > 300);
   assert.deepEqual(problems, []);
   step('saved, closing');
   await app.close();

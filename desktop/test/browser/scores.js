@@ -7,7 +7,7 @@ const SPEC = JSON.parse(require('fs').readFileSync(L.ROOT + '/classic.html', 'ut
     await L.go(p, '#/home'); await p.locator('#v-home').waitFor(); await L.go(p, '#/new'); await p.locator('#v-new').waitFor(); await L.photo(p, id); if (await p.locator('#q-override').isVisible()) await p.check('#q-override');
     await p.click('#next'); const t = r.patient; await p.fill('#c-age', String(t.age)); await p.selectOption('#c-sex', t.sex); await p.selectOption('#c-site', t.site); await p.selectOption('#c-mole', t.melanocytic === 'unsure' ? '' : t.melanocytic); if (t.diameterMm) await p.fill('#c-size', String(t.diameterMm));
     await p.click('#next'); await L.choose(p, 'first', 'review'); await p.click('#next'); await p.locator('#result').waitFor({ timeout: 60000 });
-    const got = []; for (const k of [0, 1, 2]) got.push(+(await p.innerText(`.bar-row[data-k="${k}"] .v`)).replace('%', '')); const want = r.details.map(v => Math.round(v * 100)), word = await p.innerText('#r-word');
+    const got = []; for (const k of [0, 1, 2]) got.push(+(await p.innerText(`#r-bars .bar-row[data-k="${k}"] .v`)).replace('%', '')); const want = r.details.map(v => Math.round(v * 100)), word = await p.innerText('#r-word');
     L.check(`ISIC_${id} ${got.join('/')} ${word}`, got.join() === want.join() && word === r.dt, want);
   }
   await b.close(); srv.close(); L.done();
