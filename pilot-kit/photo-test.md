@@ -78,5 +78,7 @@ One row per photo. No name, no contact details, and no date but the year.
 - [ ] A principal investigator, and an IRB approval or a written exemption.
 - [ ] The number of clinicians and the analysis, written down in advance.
 - [ ] The IRB's own wording for the start page, if it wants any.
+- [ ] The model in the app is the one the study is meant to test, with a photo set rebuilt for it.
+- [ ] The answer key isn't on public view. While this project is public on GitHub, anyone can read the biopsies in `app/photo-set.js`.
 - [ ] The privacy notice says what the test saves about the clinician and how long the team keeps the files.
 - [ ] In `app/config.js`, set `PHOTO_TEST` to open with the approval's reference. Home then offers the test to every clinic, and files are marked `study`.
