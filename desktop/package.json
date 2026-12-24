@@ -62,7 +62,10 @@
     },
     "rpm": {
       "artifactName": "Nevio-fedora.${ext}",
-      "packageName": "nevio"
+      "packageName": "nevio",
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none"
+      ]
     },
     "publish": null
   },
