@@ -1,5 +1,5 @@
 // Names and addresses the app's files share.
-export const APP_VERSION = '2026-12-24a';
+export const APP_VERSION = '2026-12-24b';
 export const MODEL_NAME = 'nevio-research-v3';
 export const MODEL_URL = '/assets/model/nevio-research-v3.onnx';
 // the runtime's own files: all of them, or the model can't run offline
