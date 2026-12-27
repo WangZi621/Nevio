@@ -15,11 +15,11 @@ Nevio's newest model, v11, was scored on held-out patients (split by patient) in
 - v11 is not yet packaged for the browser. The demo and research app run v3, described below.
 
 v3, the model in the demo and app:
-v3's results come from one held-out split of 9,080 biopsy-confirmed ISIC images (36,320 used for training). It is not a clinical study.
+v3 was trained on 36,320 biopsy-confirmed ISIC images. Corrected in December 2026: the original random split of 9,080 test images shared lesions with training (58% of its dermatoscope images), so the first figures below are for the 1,473 test images whose patient and lesion appear nowhere in training. It is not a clinical study.
 
-- Melanoma AUC 0.940.
-- Three-class AUC 93.2% (an AUC, not accuracy). Three-class accuracy 78.6%.
-- Melanoma sensitivity 90.0% and specificity 81.5% at a 27.8% cutoff.
+- Melanoma AUC 0.900 on new patients (0.940 on the full test set).
+- Melanoma sensitivity 80.3% and specificity 80.8% at a 27.8% cutoff on new patients (90.0% and 81.5% on the full test set).
+- Three-class AUC 88.2% on new patients (93.2% on the full test set). This is an AUC, not accuracy. Three-class accuracy 72.8% (78.6%).
 - Model: an EfficientNet-B4 image branch plus a 17-feature patient branch, about 21 MB, running in the browser with ONNX Runtime Web, offline after the first load.
 - Classes: melanoma; other skin cancer (basal and squamous cell carcinoma); benign.
 
@@ -27,7 +27,7 @@ Limits: the 27.8% cutoff was set on the same test images, so a fully separate te
 
 ## The patient network
 
-Nevio's main idea is a dedicated network for the patient's details, built in beside the image network. In v3, the model in the demo and app, it turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers, then into 64 that join the image network's 1,792 before three combining layers produce the scores. Trained again from scratch without the patient network, under the same settings and data split, v3 reached a three-class AUC of 84.8% on the same 9,080 held-out images; with it, 93.2%. Most of the 8.4-point gain showed up on lesions that looked ambiguous in the photo. v11's patient-data branch results are listed under Results above.
+Nevio's main idea is a dedicated network for the patient's details, built in beside the image network. In v3, the model in the demo and app, it turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers, then into 64 that join the image network's 1,792 before three combining layers produce the scores. Trained again from scratch without the patient network, under the same settings and data split, v3 reached a three-class AUC of 84.8% on the same 9,080 held-out images; with it, 93.2%. That 8.4-point gain needs care: in the ISIC Archive, "looks like a mole" follows the final diagnosis almost exactly and appears to carry most of it, and the full test set shares lesions with training. v11's patient-data branch results are listed under Results above.
 
 ## A real case
 

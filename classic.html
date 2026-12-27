@@ -911,7 +911,7 @@ button, summary, .btn { touch-action: manipulation; }
   <div class="wrap hero-top">
     <h1 id="hero-h">Know which skin lesions need a dermatologist first</h1>
     <div class="hero-row">
-      <p class="hero-sub">Most skin AI reads only the photo. Nevio has a second neural network built in just for the patient's details, such as age, skin type and body site, the context a clinician weighs too. In our IEEE HealthCom paper, that patient neural network alone raised the model's three-class AUC from 84.8% to 93.2%, and it beat the way the ISIC 2024 winners added patient data on all three outside datasets. The whole model runs in the browser on your clinic's phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
+      <p class="hero-sub">Most skin AI reads only the photo. Nevio has a second neural network built in just for the patient's details, such as age, skin type and body site, the context a clinician weighs too. It beat the way the ISIC 2024 winners added patient data on all three outside datasets. The whole model runs in the browser on your clinic's phone, so no photo or patient detail is ever uploaded. Your clinicians make the final call.</p>
       <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
@@ -1110,7 +1110,7 @@ button, summary, .btn { touch-action: manipulation; }
       <p class="pn-say" id="pn-say" aria-live="polite">With the details left blank, the model suggests Refer for review for this melanoma in situ. With the patient's details (65, female, head or neck, looks like a mole), it scores 82% melanoma and suggests Refer urgently.</p>
       <p class="small pn-note">Real layer outputs from the model in our live demo, for each sample photo, first with the details left blank, then with the details recorded in the ISIC Archive. Each strip is one layer and each line in it is one unit, brighter where the unit responds more. The photo's 1,792 numbers don't change when details are added; only the patient's 64 do.</p>
       <div class="pnet-foot">
-        <p class="pn-gain"><b>+8.4</b><span>points of three-class AUC from the patient neural network alone, in our IEEE HealthCom 2026 paper: 84.8% without it, 93.2% with it, on 9,080 held-out images</span></p>
+        <p class="pn-gain"><b>3 of 3</b><span>outside test sets where Nevio's patient neural network scored higher than the method the ISIC 2024 winners used to add patient data</span></p>
         <div class="pn-bars" id="pn-bars">
           <p class="pn-bars-h">Cancer AUC on three outside test sets: Nevio's patient neural network vs the method the ISIC 2024 winners used to add patient data</p>
           <p class="pn-row pn-row-hi"><span>PAD-UFES-20, Brazil, phone photos</span><b>0.89 vs 0.81</b><span class="track" aria-hidden="true"><span class="fill" style="--v:0.77"></span></span></p>
@@ -1125,7 +1125,6 @@ button, summary, .btn { touch-action: manipulation; }
         <h3>Why it works</h3>
         <ul>
           <li>A 4 mm brown lesion means one thing at 25 and another at 70, one thing on the back and another on the sole of the foot. An AI that sees only the photo can't tell the difference.</li>
-          <li>Most of the gain comes on lesions that look ambiguous in the photo.</li>
           <li>The network is trained with details randomly left out, so it still works when a clinician skips a question.</li>
         </ul>
       </div>
@@ -1221,7 +1220,7 @@ button, summary, .btn { touch-action: manipulation; }
         <ul>
           <li>Nevio was scored on held-out patients it never trained on; the published results come from the whole datasets. These are side-by-side results, not head-to-head trials, and retrospective, not a clinical study.</li>
           <li>On ordinary camera photos, without a dermatoscope, Nevio still trails dermatologists, and at the same cutoff it clears far fewer benign spots on US camera photos. That's why pilot clinics get a clip-on dermatoscope.</li>
-          <li>The live demo runs an earlier model (melanoma AUC 0.940 on 9,080 held-out ISIC images). The newest model replaces it once it's packaged for the browser.</li>
+          <li>The live demo runs an earlier model (melanoma AUC 0.90 on ISIC photos of patients it never trained on). <a href="/research.html#results">See all its results</a>. The newest model replaces it once it's packaged for the browser.</li>
           <li>Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</li>
         </ul>
         <p class="more"><a href="research.html">Read the full research summary</a></p>

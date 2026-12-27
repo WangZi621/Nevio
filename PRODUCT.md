@@ -55,10 +55,10 @@ v11, the newest model (Jason's training chat, Dec 2, 2026), scored on the held-o
 - v11 is not packaged for the browser yet. The demo and app run v3, so v3's numbers below stay wherever they describe what the demo or app does, labelled as v3.
 
 v3, the model in the demo and app:
-v3's results come from one held-out split of 9,080 biopsy-confirmed ISIC images (36,320 for training). It is not a clinical study.
+v3's results, corrected in December 2026: lead with the 1,473 held-out ISIC images whose patient and lesion appear nowhere in training. The full test set (9,080 images; 36,320 for training) shares lesions with training. It is not a clinical study.
 
-- Melanoma AUC 0.940. Three-class AUC 93.2% (an AUC, never "accuracy"). Three-class accuracy 78.6%.
-- Melanoma sensitivity 90.0% and specificity 81.5% at a 27.8% cutoff; shown as natural frequencies: 180 of 200 melanomas flagged, 163 of 200 other spots left unflagged.
+- New patients: melanoma AUC 0.900, three-class AUC 88.2% (an AUC, never "accuracy"), three-class accuracy 72.8%. Full test set: 0.940, 93.2%, 78.6%.
+- At a 27.8% cutoff on new patients: melanoma sensitivity 80.3%, specificity 80.8% (full test set 90.0% and 81.5%).
 - One real case, ISIC_5700648 (biopsy-confirmed melanoma in situ, MSK, CC BY), scored step by step by the real model: photo only 6/18/75 Refer for review; plus looks like a mole 74/24/2 Refer urgently; plus age 65, female 72/27/2 Refer urgently; plus head or neck 82/17/2 Refer urgently.
 - Assets: img/app-*.webp (real research app screenshots), img/specimens/*.webp (eight biopsy-confirmed ISIC samples, CC BY credits in the footer), img/mis-5700648.jpg (the case photo).
 - Recognition: first place in Computer Science, 2026 Delaware Valley Science Fair; paper accepted to IEEE HealthCom 2026.
