@@ -26,9 +26,9 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/page.css">
-<link rel="stylesheet" href="/assets/demo.css?v=20261222">
+<link rel="stylesheet" href="/assets/demo.css?v=20261228">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems"},{"@type":"WebPage","@id":"https://nevio.systems/demo.html#webpage","url":"https://nevio.systems/demo.html","name":"Try Nevio live: the research model on biopsy-confirmed photos","description":"Run Nevio's research model in your browser on eight biopsy-confirmed ISIC photos, with their recorded patient details. See the three scores and the triage suggestion. Nothing is uploaded.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"inLanguage":"en","dateModified":"2026-12-02"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Try it live","item":"https://nevio.systems/demo.html"}]}]}</script>
-<script type="module" src="/assets/demo.js?v=20261222"></script>
+<script type="module" src="/assets/demo.js?v=20261228"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -80,6 +80,7 @@
         <label class="d-field"><span>Diameter in mm</span><input id="d-size" type="number" inputmode="decimal" min="0.5" max="100" step="0.1" placeholder="Not measured"></label>
         <label class="d-field"><span>Skin type</span><select id="d-skin"><option value="">Not given</option><option value="1">Fitzpatrick I</option><option value="2">Fitzpatrick II</option><option value="3">Fitzpatrick III</option><option value="4">Fitzpatrick IV</option><option value="5">Fitzpatrick V</option><option value="6">Fitzpatrick VI</option></select></label>
       </div>
+      <p class="d-note" id="d-skin-note" role="status" hidden>Types V and VI don't change the score. This model learned from very few photos of darker skin, so the answer is left out.</p>
       <div class="d-row">
         <button class="btn btn-ghost" type="button" id="d-fill">Reset to the recorded details</button>
         <button class="btn btn-ghost" type="button" id="d-clear">Clear</button>

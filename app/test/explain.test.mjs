@@ -1,7 +1,8 @@
 // Tests for the plain "why" beside the result, and the feedback form's email.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { moves, skinMoved, whereLooked, whyLevel, whyRows } from '../explain.js';
+import { encodeMetadata, SKIN_SCORED } from '../../assets/nevio-model.js';
+import { isDark, moves, whereLooked, whyLevel, whyRows } from '../explain.js';
 
 const grid = hot => { const values = new Float32Array(144); for (const [x, y, v = 1] of hot) values[y * 12 + x] = v; return { values, width: 12, height: 12 }; };
 const step = (label, mel, oth = 0.1) => ({ label, probs: [mel, 1 - mel - oth, oth] });
@@ -39,8 +40,13 @@ test('the details: what raised and lowered the score most, and nothing said that
   assert.doesNotMatch(JSON.stringify(whyRows({ ...w, steps })), /border|asymmetr|color|network|irregular/i);
 });
 
-test('skin type V or VI: what that one answer did', () => {
-  assert.match(skinMoved([step('Photo alone', 0.06), step('8 mm across', 0.02), step('Skin type V', 0.32)]), /from 2% to 32%/);
-  assert.equal(skinMoved([step('Photo alone', 0.02), step('Skin type V', 0.03)]), '');
-  assert.equal(skinMoved(null), '');
+test('skin types V and VI never reach the model; I to IV do', () => {
+  const p = { age: 65, sex: 'female', site: 'head/neck', melanocytic: 'yes' }, blank = [...encodeMetadata(p)];
+  for (const skin of [5, 6]) { assert.deepEqual([...encodeMetadata({ ...p, fitzpatrick: skin })], blank); assert.ok(isDark(skin)); }
+  for (const skin of [1, 2, 4]) { assert.notDeepEqual([...encodeMetadata({ ...p, fitzpatrick: skin })], blank); assert.ok(!isDark(skin)); }
+  assert.equal(SKIN_SCORED, 4);
+  assert.ok(!isDark(undefined) && !isDark(0));
+  const w = { probs: [0.02, 0.92, 0.06], photoOnly: [0.06, 0.81, 0.13], map: grid([[5, 5]]), details: { fitzpatrick: 6 } };
+  assert.match(Object.fromEntries(whyRows({ ...w, given: true }))['The details'], /The skin type was left out\.$/);
+  assert.match(Object.fromEntries(whyRows({ ...w, given: false }))['The details'], /^Only the skin type was given, and it was left out/);
 });

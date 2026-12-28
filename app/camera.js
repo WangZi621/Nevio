@@ -6,7 +6,7 @@ export const CAM_KEY = 'nevio-scope-camera'; // which camera on this device is t
 export const cameraSupported = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
 const BUILT_IN = /integrated|built-?in|facetime|front|back|rear|user|environment|webcam|hd camera|ir camera/i;
-const SCOPE = /derm|dino|firefly|medicam|scope|usb/i;
+const SCOPE = /derm|dino|firefly|medicam|scope|usb/i, NAMED_SCOPE = /derm|dino|firefly|medicam|scope/i;
 
 const saved = () => { try { return localStorage.getItem(CAM_KEY) || ''; } catch { return ''; } };
 export const remember = id => { try { if (id) localStorage.setItem(CAM_KEY, id); } catch { /* no storage */ } };
@@ -121,7 +121,9 @@ export function cameraPanel({ video, pick, note, meter, onReady = () => {} }) {
   };
 
   // the device's own camera, going by its name, rather than a connected one
-  const isOwn = () => { const o = pick.selectedOptions[0]; return !!o && BUILT_IN.test(o.textContent); };
+  // A name that says dermatoscope wins ("DermLite Webcam"). "USB" alone doesn't: many laptops' own cameras are
+  // called "USB2.0 HD UVC WebCam", and taking one for a dermatoscope would hide the warning. The app asks instead.
+  const isOwn = () => { const o = pick.selectedOptions[0]; return !!o && !NAMED_SCOPE.test(o.textContent) && BUILT_IN.test(o.textContent); };
 
   return { start: () => start(null), stop, capture, isOwn };
 }

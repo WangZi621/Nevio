@@ -249,7 +249,7 @@ async function requestPage(env, id, url, who) {
   return html(layout(r.organization, who, `${done}<p class="crumb"><a href="/">Requests</a> / ${esc(r.organization)}</p>
 <dl class="facts">
 <dt>Name</dt><dd>${esc(r.name)}</dd><dt>Role</dt><dd>${esc(r.role)}</dd>
-<dt>Email</dt><dd><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></dd><dt>City and state</dt><dd>${esc(r.location)}</dd>
+<dt>Email</dt><dd><a href="mailto:${esc(encodeURIComponent(r.email).replace(/%40/g, '@'))}">${esc(r.email)}</a></dd><dt>City and state</dt><dd>${esc(r.location)}</dd>
 <dt>Received</dt><dd>${esc(stamp(r.created_at))} UTC</dd><dt>Updates</dt><dd>${r.consent_updates ? 'Yes, wants occasional updates' : 'No, pilot emails only'}</dd>
 <dt>Privacy notice</dt><dd>Version ${esc(r.policy_version)}</dd>
 </dl>
@@ -297,7 +297,7 @@ async function sitePage(env, code, url, who) {
   return html(layout(`Site ${s.code}: ${s.clinic}`, who, `${done}<p class="crumb"><a href="/sites">Sites</a> / ${esc(s.code)}</p>
 <dl class="facts">
 <dt>Site code</dt><dd><b class="code">${esc(s.code)}</b></dd><dt>Clinic</dt><dd>${esc(s.clinic)}</dd>
-<dt>Contact</dt><dd>${esc(s.contact_name)}, <a href="mailto:${esc(s.contact_email)}">${esc(s.contact_email)}</a></dd>
+<dt>Contact</dt><dd>${esc(s.contact_name)}, <a href="mailto:${esc(encodeURIComponent(s.contact_email).replace(/%40/g, '@'))}">${esc(s.contact_email)}</a></dd>
 <dt>Enrolled</dt><dd>${esc(day(s.created_at))}</dd>${s.signup_id ? `<dt>Request</dt><dd><a href="/r/${esc(s.signup_id)}">Original request</a></dd>` : ''}
 </dl>
 <h2>Checklist</h2>

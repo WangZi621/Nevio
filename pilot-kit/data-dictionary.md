@@ -17,7 +17,7 @@ De-identification (HIPAA Safe Harbor): no names, dates of birth, record numbers,
 | `body_site` | `head/neck`, `anterior torso` (chest or abdomen), `lateral torso`, `posterior torso` (back), `upper extremity` (arm), `lower extremity` (leg), `palms/soles`, `oral/genital` | Optional. |
 | `looks_like_mole` | `yes`, `no`, `unsure` | The clinician's impression. |
 | `diameter_mm` | 0.5 to 100 | Optional. |
-| `skin_type` | 1 to 6 | Fitzpatrick type. Optional. |
+| `skin_type` | 1 to 6 | Fitzpatrick type. Optional. Since December 28, 2026, types 5 and 6 are recorded but not given to the model, which scores them as if skin type were blank: 7 of its 36,320 training photos were marked type V or VI. |
 | `family_history`, `sun_exposure`, `cream` | `yes`, `no` | The clinician's notes: a family history of melanoma, lots of sun exposure, cream on the spot. Empty means not asked. The model never learned from these and they don't affect its scores. Asked since December 28, 2026. |
 | `photo_source` | `dermatoscope`, `camera` | Whether the photo was taken through a dermatoscope or with an ordinary camera. Asked for every photo since December 23, 2026; empty before that. |
 | `photo_quality_ok` | `1`, `0` | Whether the photo passed every quality check. |

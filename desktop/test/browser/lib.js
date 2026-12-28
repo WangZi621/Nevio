@@ -25,8 +25,10 @@ const setup = async (p, url) => { await p.goto(url); await p.fill('#s-site', 'S0
 const go = (p, hash) => p.evaluate(h => { location.hash = h; }, hash);
 const photo = async (p, id = '5700648') => { await p.check('#c-consent'); await p.setInputFiles('#c-file', `${IMG}ISIC_${id}.jpg`); await p.locator('#preview').waitFor(); if (await p.locator('#scope-q').isVisible()) await p.check('input[name="scope"][value="dermatoscope"]'); };
 const choose = (p, name, v) => p.click(`label.choice:has(input[name="${name}"][value="${v}"])`);
-const toResult = async (p, first = 'review') => { await p.click('#next'); await p.click('#next'); await choose(p, 'first', first); await p.click('#next'); await p.locator('#result').waitFor({ timeout: 60000 }); };
-const record = async p => { await go(p, '#/home'); await p.locator('#v-home').waitFor(); await go(p, '#/new'); await p.locator('#v-new').waitFor(); await photo(p); await toResult(p); await p.click('#next'); await choose(p, 'final', 'urgent'); await p.click('#next'); await p.locator('#saved').waitFor(); return p.innerText('#saved-id'); };
+// The app ignores a second press within 400 ms of a step opening, so a double tap can't skip one.
+const next = async p => { await p.waitForTimeout(420); await p.click('#next'); };
+const toResult = async (p, first = 'review') => { await next(p); await next(p); await choose(p, 'first', first); await next(p); await p.locator('#result').waitFor({ timeout: 60000 }); };
+const record = async p => { await go(p, '#/home'); await p.locator('#v-home').waitFor(); await go(p, '#/new'); await p.locator('#v-new').waitFor(); await photo(p); await toResult(p); await next(p); await choose(p, 'final', 'urgent'); await next(p); await p.locator('#saved').waitFor(); return p.innerText('#saved-id'); };
 const count = p => p.evaluate(() => new Promise(d => { const r = indexedDB.open('nevio-pilot'); r.onsuccess = () => { const c = r.result.transaction('cases').objectStore('cases').getAllKeys(); c.onsuccess = () => { r.result.close(); d(c.result); }; }; }));
 const done = () => { console.log(`${results.filter(Boolean).length} of ${results.length} ok`); process.exit(results.every(Boolean) ? 0 : 1); };
-module.exports = { ROOT, chromium, serve, check, setup, go, photo, choose, toResult, record, count, done, IMG };
+module.exports = { ROOT, chromium, serve, check, setup, go, photo, choose, next, toResult, record, count, done, IMG };

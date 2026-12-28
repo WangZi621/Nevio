@@ -230,6 +230,16 @@ test('someone the team removed or shut out does not get back in by applying agai
   assert.equal((await ask('dana@testclinic.org')).success, false);
 });
 
+test('removed the same day, or applying again in other letter case, still stays out', async () => {
+  const { DB, apply } = await applicant();
+  await apply();
+  DB.raw.prepare("UPDATE sites SET app_users = ''").run();                       // removed in the admin, same day
+  assert.equal((await apply()).access, false, 'the same-day request counts too');
+  assert.equal((await apply({ email: 'Dana@TestClinic.org' })).access, false, 'letter case is no way back in');
+  DB.raw.prepare("UPDATE signups SET status = 'declined', site_code = ''").run();  // declined instead
+  assert.equal((await apply()).access, false);
+});
+
 test('deleting a request takes its email off a site that never started', async () => {
   const { DB, apply, admin } = await applicant();
   await apply();

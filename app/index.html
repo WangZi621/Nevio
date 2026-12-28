@@ -58,9 +58,9 @@
     <div class="split">
       <div>
         <h1 id="h-setup">Set up this device</h1>
-        <p class="lead">For clinics trying Nevio. Your site code was shown when you sent the pilot request, and is in the welcome email.</p>
+        <p class="lead">For clinics trying Nevio. Your site code (like S07) was shown when you sent the pilot request. Lost it? Write to hello@nevio.systems and we'll send it.</p>
         <form id="setup-form" class="stack panel" novalidate>
-          <label class="field"><span>Site code</span><input id="s-site" name="site" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="S01" pattern="[Ss][0-9]{2,3}" inputmode="text"></label>
+          <label class="field"><span>Site code</span><input id="s-site" name="site" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" placeholder="S07" pattern="[Ss][0-9]{2,3}" inputmode="text"></label>
           <label class="field"><span>Your initials or clinician code <em>(optional)</em></span><input id="s-clin" name="clinician" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" placeholder="DL"></label>
           <fieldset class="checks">
             <legend>Before you start</legend>
@@ -235,6 +235,7 @@
             <label class="field"><span>Skin type</span><select id="c-skin"><option value="">Not given</option><option value="1">Fitzpatrick I</option><option value="2">Fitzpatrick II</option><option value="3">Fitzpatrick III</option><option value="4">Fitzpatrick IV</option><option value="5">Fitzpatrick V</option><option value="6">Fitzpatrick VI</option></select></label>
           </div>
         </div>
+        <p class="noted" id="c-skin-note" role="status" hidden>Types V and VI stay with the case as a note. They don't change the score, because Nevio has very little data on darker skin.</p>
         <fieldset class="notes-q">
           <legend>Notes for you</legend>
           <p class="m">Optional. Nevio never learned from these, so they don't change its score. They stay with the case and go in the chart note.</p>
@@ -265,7 +266,7 @@
         <div class="result" id="result" hidden>
           <p class="error" id="r-quality" role="alert" hidden></p>
           <p class="warn" id="r-scope" role="alert" hidden><b>Taken without a dermatoscope.</b> Nevio is built for dermatoscope photos, and in our tests it does worse on ordinary ones. Don't read much into these scores.</p>
-          <p class="warn" id="r-skin" role="alert" hidden><b>Very little data on skin like this.</b> <span id="r-skin-why"></span> <span id="r-skin-moved"></span> Rely on your own judgment more than these scores.</p>
+          <p class="warn" id="r-skin" role="alert" hidden><b>Very little data on skin like this.</b> <span id="r-skin-why"></span> So the skin type is left out of these scores. Trust your own judgment more than them.</p>
           <div class="result-top">
             <div class="verdict">
               <p class="suggestion" id="r-word"></p>
@@ -597,7 +598,7 @@
       <h2>What Nevio is, and its limits</h2>
       <p>An investigational research tool for skin lesion triage, in testing. It is not cleared or approved by the U.S. Food and Drug Administration, and it does not diagnose. This version is for trying it out, not for anyone's care. Using it with patients comes later, in an approved study.</p>
       <p>It can miss cancer. Its testing so far used archive photos, not patients in a clinic. It was mostly trained on dermatoscope photos. A routine suggestion never rules cancer out.</p>
-      <p><b>Darker skin.</b> <span id="help-skin"></span> So Nevio warns beside the result for types V and VI, and those scores deserve less trust.</p>
+      <p><b>Darker skin.</b> <span id="help-skin"></span> So Nevio keeps types V and VI as a note, leaves them out of the score, and warns beside the result.</p>
       <p class="caution">CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
     </div>
     <div class="panel">

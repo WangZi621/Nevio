@@ -125,7 +125,7 @@ function wire() {
     const clinician = $('#s-clin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
     const err = $('#setup-error');
     const fail = (msg, focus) => { err.textContent = msg; err.hidden = false; focus.focus(); };
-    if (!SITE_RE.test(site)) return fail('Enter your site code, like S01. It was shown when you sent the pilot request.', $('#s-site'));
+    if (!SITE_RE.test(site)) return fail('Enter your site code, like S07. It was shown when you sent the pilot request. Lost it? Write to hello@nevio.systems.', $('#s-site'));
     if (!$('#s-understand').checked) return fail('Check the box to continue.', $('#s-understand'));
     err.hidden = true;
     const old = settings || {};

@@ -23,14 +23,20 @@ const L = require('./lib.js');
   L.check('unplugged: says so, no capture', /stopped/.test(await p.innerText('#cam-note')) && await p.locator('#cam-shot').isDisabled(), await p.innerText('#cam-note')); await p.click('#cam-close');
   // photos: the last one chosen wins, and Next waits
   await p.evaluate(() => { const c = window.createImageBitmap.bind(window); window.createImageBitmap = async (f, o) => { if (f && f.name && /9154271/.test(f.name)) await new Promise(r => setTimeout(r, 1500)); return c(f, o); }; });
-  await p.check('#c-consent'); await p.setInputFiles('#c-file', L.IMG + 'ISIC_9154271.jpg'); await p.click('#next'); L.check('Next waits for the photo', /Wait for the photo/.test(await p.innerText('#e-1')), await p.innerText('#e-1'));
+  await p.check('#c-consent'); await p.setInputFiles('#c-file', L.IMG + 'ISIC_9154271.jpg'); await L.next(p); L.check('Next waits for the photo', /Wait for the photo/.test(await p.innerText('#e-1')), await p.innerText('#e-1'));
   await p.setInputFiles('#c-file', L.IMG + 'ISIC_3099700.jpg'); await p.locator('#preview').waitFor(); const src = await p.getAttribute('#c-img', 'src'); await p.waitForTimeout(1900);
   L.check('a slower earlier photo never replaces it', src === await p.getAttribute('#c-img', 'src'));
-  await p.setInputFiles('#c-file', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a photo') }); await p.waitForTimeout(300); await p.click('#next');
+  await p.setInputFiles('#c-file', { name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not a photo') }); await p.waitForTimeout(300); await L.next(p);
   L.check('a file that fails leaves no old photo behind', await p.locator('#preview').isHidden() && /Add a photo/.test(await p.innerText('#e-1')), await p.innerText('#e-1'));
   // paste straight after ticking consent
   await p.uncheck('#c-consent'); await p.check('#c-consent'); await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 600; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 600, 600); const f = new File([await new Promise(r => c.toBlob(r, 'image/png'))], 'p.png', { type: 'image/png' }); const d = new DataTransfer(); d.items.add(f); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); });
   await p.locator('#preview').waitFor({ timeout: 5000 }).catch(() => {}); L.check('paste works right after consent', await p.locator('#preview').isVisible());
   await p.check('#q-override'); await p.check('input[name="scope"][value="dermatoscope"]'); await L.toResult(p); L.check('failed photo check repeated beside the result', /failed a check/.test(await p.innerText('#r-quality')), await p.innerText('#r-quality'));
+  // going by its name: a dermatoscope answers the question; a camera that could be the laptop's own is asked about
+  await p.addInitScript(() => { const list = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices); navigator.mediaDevices.enumerateDevices = async () => (await list()).map(d => (d.kind === 'videoinput' ? { deviceId: d.deviceId, groupId: d.groupId, kind: d.kind, label: localStorage.getItem('test-name') || d.label } : d)); });
+  for (const [name, want] of [['DermLite Webcam', 'dermatoscope'], ['USB2.0 HD UVC WebCam (13d3:5a01)', ''], ['Integrated Camera', '']]) {
+    await p.evaluate(n => localStorage.setItem('test-name', n), name); await p.goto(srv.url + '#/home'); await p.reload(); await p.locator('#v-home').waitFor(); await L.go(p, '#/new'); await p.click('#c-scope'); await p.waitForFunction(() => document.querySelector('#cam-video').videoWidth > 0); await p.locator('#cam-shot:enabled').click(); await p.locator('#preview').waitFor();
+    const got = await p.evaluate(() => (document.querySelector('input[name="scope"]:checked') || {}).value || ''); L.check(`"${name}": ${want ? 'taken as a dermatoscope' : 'asked about'}`, got === want, got);
+  }
   await b.close(); srv.close(); L.done();
 })().catch(e => { console.log('FAIL script:', e.message.split('\n')[0]); process.exit(1); });

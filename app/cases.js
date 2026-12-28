@@ -1,7 +1,7 @@
 // The cases on this device, and one case: its timeline, and what the lesion turned out to be.
 import { $, $$, h, facts, pct, label, download, screen } from './ui.js';
 import { copyNote, printNote, printPatientPage } from './note.js';
-import { DAY_RE, dayText, fhirBundle, historyText, NEXT_STEPS, nextText, recheckOf, BIOPSY, CASE_ID_RE, DERM_SEEN, DIAGNOSES, LEVEL_LABEL, PHOTO_SOURCES, SITES } from './records.js';
+import { DAY_RE, dayText, fhirBundle, historyText, NEXT_STEPS, nextText, recheckOf, skinLeftOut, BIOPSY, CASE_ID_RE, DERM_SEEN, DIAGNOSES, LEVEL_LABEL, PHOTO_SOURCES, SITES } from './records.js';
 import { truthOf } from './stats.js';
 import * as store from './store.js';
 
@@ -60,7 +60,7 @@ export async function openCase(id, stale = () => false) {
   const details = [
     Number.isFinite(c.age) ? `${c.age} years` : null, c.sex || null, label(SITES, c.body_site) || null,
     c.looks_like_mole && c.looks_like_mole !== 'unsure' ? `looks like a mole: ${c.looks_like_mole}` : null,
-    Number.isFinite(c.diameter_mm) ? `${c.diameter_mm} mm` : null, c.skin_type ? `Fitzpatrick ${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][c.skin_type]}` : null,
+    Number.isFinite(c.diameter_mm) ? `${c.diameter_mm} mm` : null, c.skin_type && !skinLeftOut(c) ? `Fitzpatrick ${['', 'I', 'II', 'III', 'IV', 'V', 'VI'][c.skin_type]}` : null,
   ].filter(Boolean).join(', ') || 'None given';
   const rows = [
     ['Recorded', c.created ? new Date(c.created).toLocaleString() : c.year],

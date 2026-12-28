@@ -21,6 +21,10 @@ export const AGE_SD = 16.797384722992433;
 export const AGE_FILL = 60;
 export const SIZE_FILL_MM = 6.1;
 
+// Skin types above this are kept as a note and scored as if left blank (Jason, December 28, 2026). Of the model's
+// 36,320 training photos, 7 were marked type V or VI and none of those was a melanoma, so that answer swung the
+// scores with nothing behind it: type VI took a real melanoma from 82% to 43% and a harmless spot from 2% to 95%.
+export const SKIN_SCORED = 4;
 export function encodeMetadata(p = {}) {
   const age = Number.isFinite(p.age) ? p.age : AGE_FILL;
   const v = new Float32Array(17);
@@ -33,7 +37,7 @@ export function encodeMetadata(p = {}) {
   const s = SITES.indexOf(p.site);
   if (s >= 0) v[6 + s] = 1;
   v[14] = (Number.isFinite(p.diameterMm) && p.diameterMm > 0 ? p.diameterMm : SIZE_FILL_MM) / 50;
-  v[15] = (p.fitzpatrick >= 1 && p.fitzpatrick <= 6 ? p.fitzpatrick : 3) / 6;
+  v[15] = (p.fitzpatrick >= 1 && p.fitzpatrick <= SKIN_SCORED ? p.fitzpatrick : 3) / 6;
   v[16] = p.melanocytic === 'yes' ? 1 : p.melanocytic === 'no' ? 0 : 0.5;
   return v;
 }

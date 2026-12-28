@@ -2,7 +2,7 @@
 // against the cutoffs, where the model looked, the photo alone against the photo with details, and how far each
 // detail moved a score. The model was trained on photos and their biopsy results, never on named features, so
 // nothing here may say it saw (or didn't see) a border, a color, or a network.
-import { CANCER_REVIEW_CUTOFF, MELANOMA_CUTOFF, triage, unsureNote } from '../assets/nevio-model.js';
+import { CANCER_REVIEW_CUTOFF, MELANOMA_CUTOFF, SKIN_SCORED, triage, unsureNote } from '../assets/nevio-model.js';
 import { LEVEL_LABEL } from './records.js';
 
 const pct = v => `${Math.round(v * 100)}%`;
@@ -64,7 +64,7 @@ const quoted = m => `\u201c${m.label}\u201d`;
 const biggest = (list, sign) => list.filter(m => m.by * sign >= 1).sort((a, b) => (b.by - a.by) * sign)[0];
 
 /** Rows of [title, text]. `steps` arrives a moment after the scores; until then the last row says less. */
-export function whyRows({ probs, photoOnly, given, alts = null, map, steps = null }) {
+export function whyRows({ probs, photoOnly, given, alts = null, map, steps = null, details = {} }) {
   const level = triage(probs, alts).level, alone = triage(photoOnly).level;
   const [k, name] = leading(probs, level);
   const rows = [
@@ -72,7 +72,8 @@ export function whyRows({ probs, photoOnly, given, alts = null, map, steps = nul
     ['Where it looked', lookText(map)],
     ['The photo alone', `Melanoma ${pct(photoOnly[0])}, other skin cancer ${pct(photoOnly[2])}, benign ${pct(photoOnly[1])}: ${LEVEL_LABEL[alone]}.`],
   ];
-  if (!given) rows.push(['The details', 'None were given, so this is from the photo alone.']);
+  const skin = isDark(details.fitzpatrick);
+  if (!given) rows.push(['The details', skin ? 'Only the skin type was given, and it was left out, so this is from the photo alone.' : 'None were given, so this is from the photo alone.']);
   else {
     const from = pct(photoOnly[k]), to = pct(probs[k]), d = Math.round(probs[k] * 100) - Math.round(photoOnly[k] * 100);
     let text = Math.abs(d) < 1 ? `They left the ${name} score at ${to}.` : `They ${d > 0 ? 'raised' : 'lowered'} the ${name} score from ${from} to ${to}.`;
@@ -81,6 +82,7 @@ export function whyRows({ probs, photoOnly, given, alts = null, map, steps = nul
       if (up) text += ` What raised it most: ${quoted(up)}, up ${up.by} point${up.by === 1 ? '' : 's'}.`;
       if (down) text += ` What lowered it most: ${quoted(down)}, down ${-down.by} point${down.by === -1 ? '' : 's'}.`;
     }
+    if (skin) text += ' The skin type was left out.';
     rows.push(['The details', text]);
   }
   return rows;
@@ -89,11 +91,5 @@ export function whyRows({ probs, photoOnly, given, alts = null, map, steps = nul
 // Skin types V and VI in the training photos, counted in December 2026 from the ISIC Archive's public records with
 // the training split tools/photo-test rebuilds: 36,320 photos, 2,457 with a skin type recorded.
 export const DARK_SKIN = 'Of the 36,320 photos Nevio learned from, 2,457 had a skin type recorded. Only 7 of those were type V or VI, and none of the 7 was a melanoma.';
-// What that answer alone did to this case: the skin type is always the last detail added, so the run before it is
-// the same case with the skin type left blank.
-export function skinMoved(steps) {
-  if (!steps || steps.length < 2) return '';
-  const [before, now] = steps.slice(-2).map(s => Math.round(s.probs[0] * 100));
-  return Math.abs(now - before) < 3 ? '' : `Here, that one answer moved the melanoma score from ${before}% to ${now}%, and there is almost nothing behind that change.`;
-}
-export const isDark = skin => skin === 5 || skin === 6;
+// Those two types are left out of the scoring and kept as a note (SKIN_SCORED in nevio-model.js).
+export const isDark = skin => skin > SKIN_SCORED;

@@ -11,7 +11,7 @@ import { FRONT, BACK } from './body.js';
 import { camOff, wireScope } from './scope.js';
 import { copyNote, printNote, printPatientPage } from './note.js';
 import { chartPicture, drawLook } from './insight.js';
-import { DARK_SKIN, isDark, skinMoved, whyRows } from './explain.js';
+import { DARK_SKIN, isDark, whyRows } from './explain.js';
 import { connections as readConnections, networkPanel } from './network.js';
 import * as engine from './engine.js';
 import * as store from './store.js';
@@ -68,6 +68,7 @@ export function wireCase({ onCameras }) {
     z.addEventListener('pointerleave', paintBody);
   }
   $('#c-site').addEventListener('change', paintBody);
+  $('#c-skin').addEventListener('change', skinHint);
 
   // look closer at the photo
   const zoom = $('#zoom'), zoomImg = $('#c-img');
@@ -126,6 +127,7 @@ export function startCase(practice) {
   $('#scope-q').hidden = practice;
   $('#guide').open = !practice && !(settings && settings.guideClosed);
   showNextStep();
+  skinHint();
   $('#r-changes').hidden = true;
   $('#saved-photo').checked = false;
   $('#saved-copy-status').textContent = '';
@@ -153,6 +155,7 @@ export function startCase(practice) {
 function goStep(n, focus = true) {
   if (n !== 1) camOff();
   W.step = n;
+  W.at = performance.now(); // a second tap on Next right after this one is ignored
   for (const s of $$('.step')) s.hidden = Number(s.dataset.step) !== n;
   for (const li of $$('#steps li')) {
     const k = Number(li.dataset.step);
@@ -176,6 +179,8 @@ function stepError(n, msg) {
 }
 
 async function next() {
+  // A double tap would otherwise run two steps at once and skip Details or the result.
+  if (W.at && performance.now() - W.at < 400) return;
   const n = W.step;
   if (n === 1) {
     if (W.loading) return stepError(1, 'Wait for the photo to finish loading.');
@@ -240,6 +245,8 @@ async function usePhoto(file, { practice = false, scope = false } = {}) {
   // sample never lands in a real case.
   if (!file || !W || W.practice !== practice) return;
   if (W.step !== 1) return;
+  // The decision before Nevio belongs to the photo it was made on.
+  if (W.seen) { const e = $('#e-1'); e.textContent = "You've seen Nevio's result for this photo. Start a new case for a different photo."; e.hidden = false; return; }
   const w = W, mine = ++w.photo;
   const stale = () => W !== w || mine !== w.photo; // another case or another photo since
   const err = $('#e-1');
@@ -295,9 +302,11 @@ function writeDetails(p) {
   $('#c-mole').value = p.melanocytic && p.melanocytic !== 'unsure' ? p.melanocytic : '';
   $('#c-size').value = p.diameterMm ?? '';
   $('#c-skin').value = p.fitzpatrick ?? '';
+  skinHint();
   paintBody();
 }
 
+function skinHint() { $('#c-skin-note').hidden = !isDark(Number($('#c-skin').value)); }
 function paintBody() {
   const site = $('#c-site').value;
   for (const z of $$('.figs .z')) z.classList.toggle('on', z.dataset.site === site);
@@ -373,18 +382,21 @@ async function runNevio() {
     status.textContent = phase === 'ready' ? 'Scoring on this device' : phase === 'prepare' ? 'Preparing Nevio on this device'
       : phase === 'download' && !DESKTOP ? `Downloading Nevio, ${(loaded / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB` : 'Getting Nevio ready on this device';
   });
+  let pending = null;
   try {
     await frame(); // so the line above is on screen first, if this browser has to score on the page
-    const photo = w.photo, r = await begin(w), p = r.details;
+    const photo = w.photo;
+    pending = begin(w);
+    const r = await pending, p = r.details;
     if (w.photo !== photo || r.key !== runKey(w)) return; // the photo or details changed while this ran
-    const blank = { sex: p.sex === 'unknown', age: p.age === undefined, site: !p.site, size: p.diameterMm === undefined, skin: !p.fitzpatrick, mole: p.melanocytic === 'unsure' };
-    Object.assign(w, { probs: r.probs, map: r.map, photoOnly: r.photoOnly, given: r.given, alts: r.alts, details: p, steps: null, inside: { net: r.net, ms: r.ms, blank, photo: w.bitmap } });
+    const blank = { sex: p.sex === 'unknown', age: p.age === undefined, site: !p.site, size: p.diameterMm === undefined, skin: !p.fitzpatrick || isDark(p.fitzpatrick), mole: p.melanocytic === 'unsure' };
+    Object.assign(w, { probs: r.probs, map: r.map, photoOnly: r.photoOnly, given: Object.values(blank).some(b => !b), alts: r.alts, details: p, steps: null, inside: { net: r.net, ms: r.ms, blank, photo: w.bitmap } });
     if (W !== w) return;
     bar.hidden = true;
     status.textContent = '';
     if (w.step === 4) { renderScores(); $('#next').disabled = false; }
   } catch (e) {
-    w.run = null; // Back, then Next, starts over
+    if (w.run && w.run.result === pending) w.run = null; // Back, then Next, starts over; an older run's failure leaves a newer run alone
     if (W !== w || w.step !== 4) return;
     bar.hidden = true;
     status.textContent = '';
@@ -426,7 +438,6 @@ function renderScores() {
   $('#r-benign').hidden = t.level !== 'routine';
   $('#r-skin').hidden = !isDark(W.details.fitzpatrick);
   $('#r-skin-why').textContent = DARK_SKIN;
-  $('#r-skin-moved').textContent = '';
   showWhy(W);
   showNotes(readHistory());
   W.seen = true;
@@ -434,7 +445,7 @@ function renderScores() {
   $('#first-locked').hidden = false;
   const failed = W.quality.checks.filter(c => !c.ok).map(c => c.label.toLowerCase());
   $('#r-quality').hidden = !failed.length;
-  $('#r-quality').textContent = failed.length ? `This photo failed a check (${failed.join(', ')}), so these scores may be wrong. Retake it if you can.` : '';
+  $('#r-quality').textContent = failed.length ? `This photo failed a check (${failed.join(', ')}), so these scores may be wrong. If you can, retake it in a new case.` : '';
   $('#r-scope').hidden = W.source !== 'camera';
   $('#result').hidden = false;
   drawResultPhoto();
@@ -450,7 +461,7 @@ function showNotes(noted) {
   const risk = [yes.includes('family_history') && 'a family history of melanoma', yes.includes('sun_exposure') && 'lots of sun exposure'].filter(Boolean);
   const lines = [];
   if (risk.length) lines.push(`You noted ${risk.join(' and ')}. ${risk.length > 1 ? 'Both raise' : 'It raises'} the risk of melanoma, and Nevio's scores don't count ${risk.length > 1 ? 'them' : 'it'}.`);
-  if (yes.includes('cream')) lines.push('You noted cream on the spot. It can change how the spot looks in the photo. If you can, wipe it off and take another.');
+  if (yes.includes('cream')) lines.push('You noted cream on the spot. It can change how the spot looks in the photo. If you can, wipe it off and photograph it again in a new case.');
   box.hidden = !lines.length;
   box.replaceChildren(...lines.flatMap((l, i) => (i ? [h('br'), l] : [l])));
 }
@@ -474,7 +485,6 @@ async function showSteps(w, level) {
   if (!w.steps || w.steps.length < 2) { box.hidden = true; return; }
   status.hidden = true;
   showWhy(w); // now it can say which detail moved it most
-  if (isDark(w.details.fitzpatrick)) $('#r-skin-moved').textContent = skinMoved(w.steps);
   const short = { urgent: 'Urgent', review: 'Review', routine: 'Routine' };
   list.replaceChildren(...w.steps.map((s, i) => {
     const at = i === w.steps.length - 1 ? level : triage(s.probs).level;

@@ -67,7 +67,7 @@ const noApp = async app => {
   assert.equal(app.windows().some(w => w.url().startsWith('nevio://pilot/app/')), false, 'the app must stay closed');
 };
 const text = (page, selector) => page.locator(selector).innerText();
-const next = async page => { step('next', await page.locator('#steps li.now').innerText()); await page.locator('#next').click(); };
+const next = async page => { step('next', await page.locator('#steps li.now').innerText()); await page.waitForTimeout(420); await page.locator('#next').click(); }; // the app ignores a double tap
 const pick = (page, name, value) => page.locator(`label.choice:has(input[name="${name}"][value="${value}"])`).click();
 
 test('signed in: practice case, a camera case, then offline and sign out', { timeout: 120000 }, async () => {

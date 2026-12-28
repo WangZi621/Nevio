@@ -7,7 +7,7 @@ const fs = require('fs'), L = require('./lib.js');
   const errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('dialog', d => d.accept());
   await p.addInitScript(() => { window.print = () => { window.__printed = document.body.className; }; });
   await L.setup(p, srv.url);
-  const scores = () => p.locator('#r-bars .v').allInnerTexts().then(t => t.join('/')), next = () => p.click('#next');
+  const scores = () => p.locator('#r-bars .v').allInnerTexts().then(t => t.join('/')), next = () => L.next(p);
   const open = async () => { await L.go(p, '#/home'); await p.locator('#v-home').waitFor(); await L.go(p, '#/new'); await p.locator('#v-new').waitFor(); };
 
   // a harmless spot: routine, with a warning, and notes that change nothing
@@ -22,14 +22,15 @@ const fs = require('fs'), L = require('./lib.js');
   L.check('and are shown as not counted', /don't count them/.test(await p.innerText('#r-notes')) && /cream/.test(await p.innerText('#r-notes')), await p.innerText('#r-notes'));
 
   // the same spot with skin type V
-  await p.click('#back'); await p.click('#back'); await p.selectOption('#c-skin', '5'); await next(); await next(); await p.locator('#result').waitFor({ timeout: 60000 }); await p.waitForFunction(() => document.querySelector('#r-skin-moved').textContent);
-  L.check('type V: says how little data there is, and what the answer did', /Only 7 of those/.test(await p.innerText('#r-skin')) && /from 2% to 32%/.test(await p.innerText('#r-skin')), await p.innerText('#r-skin'));
-  L.check('the why names what moved it', /up 30 points/.test(await p.innerText('#r-why')), await p.innerText('#r-why'));
+  await p.click('#back'); await p.click('#back'); await p.selectOption('#c-skin', '5'); L.check('choosing V says it is a note', await p.locator('#c-skin-note').isVisible()); await next(); await next(); await p.locator('#result').waitFor({ timeout: 60000 }); await p.waitForFunction(() => document.querySelectorAll('#r-steps li').length > 2);
+  L.check('type V: says how little data there is, and that it was left out', /Only 7 of those/.test(await p.innerText('#r-skin')) && /left out of these scores/.test(await p.innerText('#r-skin')), await p.innerText('#r-skin'));
+  L.check('and the scores stay the same', await scores() === plain, [plain, await scores()]);
+  L.check('the why says so, and no step claims it', /The skin type was left out/.test(await p.innerText('#r-why')) && !/Skin type/.test(await p.innerText('#r-steps')), await p.innerText('#r-why'));
 
   // next step
   await next(); await L.choose(p, 'final', 'routine'); const pickNext = v => p.click(`label.choice:has(input[name="next"][value="${v}"])`);
   await pickNext('biopsy'); L.check('no date for a biopsy', !(await p.locator('#c-recheck-row').isVisible())); await p.click('#c-next-clear'); L.check('it can be cleared', !(await p.locator('input[name="next"]:checked').count()));
-  await pickNext('watch'); L.check('watching a spot Nevio would refer warns', /Watching it instead can delay/.test(await p.innerText('#c-watch-warn')));
+  await pickNext('watch'); L.check('watching a routine spot needs no warning', !(await p.locator('#c-watch-warn').isVisible())); await L.choose(p, 'final', 'review'); L.check('watching a spot you chose to refer does', /Watching it instead can delay/.test(await p.innerText('#c-watch-warn'))); await L.choose(p, 'final', 'routine');
   await next(); L.check('watching needs a date', /Set the date/.test(await p.innerText('#e-5'))); await p.fill('#c-recheck', '2020-01-01'); await next(); L.check('a past date is refused', /after today/.test(await p.innerText('#e-5')));
   await p.click('.recheck .chip[data-months="3"]'); await next(); await p.locator('#saved').waitFor(); const id = await p.innerText('#saved-id');
   L.check('the recheck date is repeated', /^Recheck by .*20\d\d\. /.test(await p.innerText('#saved-next')), await p.innerText('#saved-next'));
@@ -43,7 +44,7 @@ const fs = require('fs'), L = require('./lib.js');
 
   // the case, home, and changing the plan
   await L.go(p, '#/case/' + id); await p.locator('#v-case').waitFor(); const facts = await p.innerText('#case-facts');
-  L.check('the case keeps the next step and the notes', /Watch it, recheck by/.test(facts) && /Family history of melanoma: yes; .*Not used in the score/s.test(facts), facts);
+  L.check('the case keeps the next step and the notes', /Watch it, recheck by/.test(facts) && /Skin type: V; Family history of melanoma: yes; .*Not used in the score/s.test(facts) && !/Fitzpatrick/.test(facts), facts);
   await L.go(p, '#/home'); await p.locator('#v-home').waitFor(); L.check('home shows the recheck', /Recheck by/.test(await p.innerText('#h-waiting')), await p.innerText('#h-waiting'));
   await p.evaluate(id => new Promise(d => { const r = indexedDB.open('nevio-pilot'); r.onsuccess = () => { const t = r.result.transaction('cases', 'readwrite'), s = t.objectStore('cases'), g = s.get(id); g.onsuccess = () => s.put({ ...g.result, recheck: '2026-01-02' }); t.oncomplete = () => { r.result.close(); d(); }; }; }), id);
   await L.go(p, '#/data'); await L.go(p, '#/home'); await p.locator('.waiting .due').waitFor(); L.check('and says when it is overdue', /Recheck was due January 2, 2026/.test(await p.innerText('#h-waiting')), await p.innerText('#h-waiting'));

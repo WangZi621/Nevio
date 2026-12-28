@@ -64,8 +64,10 @@ export const dayText = (day, locale) => { if (!DAY_RE.test(day || '')) return ''
 export const localDay = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
 export const recheckOf = c => (c.next_step === 'watch' && DAY_RE.test(c.recheck || '') ? c.recheck : '');
 export const nextText = (c, locale) => [labelOf(NEXT_STEPS, c.next_step), recheckOf(c) ? `recheck by ${dayText(c.recheck, locale)}` : ''].filter(Boolean).join(', ');
-/** "Family history of melanoma: yes; Cream on the spot: no", or an empty string when nothing was asked. */
-export const historyText = c => HISTORY.filter(([k]) => c[k]).map(([k, l]) => `${l}: ${c[k]}`).join('; ');
+// Since this version, skin types V and VI are a note and not part of the score (SKIN_SCORED in nevio-model.js).
+export const skinLeftOut = c => c.skin_type >= 5 && String(c.app || '') >= '2026-12-28';
+/** "Skin type: V; Family history of melanoma: yes", or an empty string when there is nothing to note. */
+export const historyText = c => (skinLeftOut(c) ? [`Skin type: ${c.skin_type === 5 ? 'V' : 'VI'}`] : []).concat(HISTORY.filter(([k]) => c[k]).map(([k, l]) => `${l}: ${c[k]}`)).join('; ');
 // A low result must never read as an all-clear, wherever it is copied, printed, or saved.
 export const NOT_CLEAR = 'This result does not rule out cancer. Nevio can miss one.';
 const percent = v => (Number.isFinite(v) ? Math.round(v * 100) : null);

@@ -199,7 +199,10 @@ test('next step, recheck date, and notes: kept, copied to the chart, and exporte
   assert.match(fhirBundle(c, () => 'id').entry[0].resource.conclusion, /Routine follow-up\. This result does not rule out cancer/);
   assert.doesNotMatch(chartNote({ ...c, nevio_suggestion: 'urgent', skin_type: 2 }), /rule out|darker skin/);
 
+  assert.match(chartNote({ ...c, app: '2026-12-28a' }), /not used in the score: Skin type: V; Family history/, 'since that version the type is a note');
+
   const csv = toCsv([c]);
+  assert.equal(parseCsv(csv)[1][COLUMNS.indexOf('skin_type')], '5', 'and it is still exported');
   assert.ok(!csv.includes('2027-03-28') && !csv.includes('recheck'), 'the recheck date stays on the device');
   const back = fromCsv(csv).cases[0];
   assert.deepEqual([back.next_step, back.family_history, back.sun_exposure, back.cream], ['watch', 'yes', '', 'no']);

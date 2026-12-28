@@ -22,8 +22,8 @@ const L = require('./lib.js');
       const srv = await L.serve(); srv.rules.fail.add('/assets/ort/ort-wasm-simd-threaded.wasm'); const ctx = await b.newContext(), p = await ctx.newPage(); await L.setup(p, srv.url);
       await p.waitForFunction(() => caches.match('/assets/model/nevio-research-v3.onnx'), null, { timeout: 40000 }); await L.go(p, '#/help'); await L.go(p, '#/home'); await p.waitForTimeout(500);
       L.check('not called ready while a part is missing', /Getting ready/.test(await p.innerText('#ready')), await p.innerText('#ready'));
-      await L.go(p, '#/new'); await L.photo(p); await p.click('#next'); await p.click('#next'); await L.choose(p, 'first', 'review'); await p.click('#next'); await p.locator('#e-4').waitFor({ timeout: 20000 });
-      srv.rules.fail.clear(); await p.click('#back'); await p.click('#next'); await p.locator('#result').waitFor({ timeout: 30000 }).catch(() => {}); L.check('a failed download can be tried again', await p.locator('#result').isVisible()); await ctx.close(); srv.close();
+      await L.go(p, '#/new'); await L.photo(p); await L.next(p); await L.next(p); await L.choose(p, 'first', 'review'); await L.next(p); await p.locator('#e-4').waitFor({ timeout: 20000 });
+      srv.rules.fail.clear(); await p.click('#back'); await L.next(p); await p.locator('#result').waitFor({ timeout: 30000 }).catch(() => {}); L.check('a failed download can be tried again', await p.locator('#result').isVisible()); await ctx.close(); srv.close();
     })(),
   ]);
   await b.close(); L.done();

@@ -1,7 +1,7 @@
 // The model at work: loading it, scoring, and reading the numbers inside it. No page here, so the same code
 // runs in the background worker (engine-worker.js) or, on a browser without one, on the page itself.
 // engine.js is what the rest of the app talks to.
-import { loadModel, predict, feeds, encodeMetadata, UNKNOWN, unsureAlts } from '/assets/nevio-model.js';
+import { loadModel, predict, feeds, encodeMetadata, SKIN_SCORED, UNKNOWN, unsureAlts } from '/assets/nevio-model.js';
 import { MODEL_URL, RUNTIME } from './config.js';
 import { SITES } from './records.js';
 
@@ -117,7 +117,7 @@ function attentionMap({ data, dims }, weights) {
 
 // ---------------------------------------------------------------- how each detail moved the scores
 const siteWords = v => (SITES.find(([k]) => k === v) || [, v])[1];
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI'];
+const ROMAN = ['', 'I', 'II', 'III', 'IV'];
 
 // The photo alone, then each detail the clinician gave. The last step is everything, already computed.
 async function detailSteps(tensor, details, photoOnly, all, stop) {
@@ -127,7 +127,7 @@ async function detailSteps(tensor, details, photoOnly, all, stop) {
   if (who) added.push([who[0].toUpperCase() + who.slice(1), { age: details.age, sex: details.sex }]);
   if (details.site) added.push([siteWords(details.site), { site: details.site }]);
   if (Number.isFinite(details.diameterMm)) added.push([`${details.diameterMm} mm across`, { diameterMm: details.diameterMm }]);
-  if (details.fitzpatrick) added.push([`Skin type ${ROMAN[details.fitzpatrick]}`, { fitzpatrick: details.fitzpatrick }]);
+  if (details.fitzpatrick <= SKIN_SCORED) added.push([`Skin type ${ROMAN[details.fitzpatrick]}`, { fitzpatrick: details.fitzpatrick }]);
   const steps = [{ label: 'Photo alone', probs: photoOnly }];
   let so = { ...UNKNOWN };
   for (let i = 0; i < added.length; i++) {
