@@ -1,7 +1,9 @@
 import re, hashlib, base64
-import os
+import os, sys
 ROOT = os.environ.get('NEVIO_ROOT', '/home/user/Nevio/'); SK = ROOT + 'tools/sky/'
-# The source is classic.html (the dark site, kept as the backup); the output is the live home page, index.html.
+sys.path.insert(0, ROOT + 'tools/site')
+from pages import top, bottom, read as shared  # the header, footer, and buttons every page has
+# The source is classic.html (content, base styles, and the page script); the output is the live home page, index.html.
 s = open(ROOT + 'classic.html').read()
 
 
@@ -45,11 +47,11 @@ DUO = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true" 
 </svg>
 '''
 rep('<canvas id="scan" aria-hidden="true"></canvas>', DUO + '<div class="ground" aria-hidden="true"><img src="img/art/sky-ground.webp" width="1200" height="2844" alt="" decoding="async"></div>\n')
-s = re.sub(r'\s*<button class="nav-theme"[^>]*>.*?</button>', '', s, count=1, flags=re.S)
-s = re.sub(r'\s*<button class="theme-btn"[^>]*>.*?</button>', '', s, count=1, flags=re.S)
 
-# ---------- header: a sign-in for enrolled clinics ----------
-rep('      <a href="#faq">FAQ</a>\n', '      <a href="#faq">FAQ</a>\n      <a href="signin.html" class="nav-in">Sign in</a>\n')
+# ---------- the header and footer every page has ----------
+rep('<!-- header: tools/site/header.html -->', top())
+m = re.search(r'<!-- footer: tools/site/footer.html -->\n<!-- credits -->(.*?)<!-- /credits -->', s, re.S)
+CREDITS = m.group(1)
 
 # ---------- hero ----------
 i = s.index('<section class="hero" id="top"'); j = s.index('</section>', i) + len('</section>')
@@ -58,20 +60,12 @@ h1 = '<h1 id="hero-h">Look closer</h1>'
 sub = '<p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient\'s details, then suggests how soon to refer. The clinician decides.</p>'
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
- <div class="hz-stage">
   <div class="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio: 3/4)" srcset="img/art/shen-clouds-tall.webp"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></picture></div>
-  <div class="sky-color" aria-hidden="true"><img src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
-  <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
-  <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
-    <h1 id="hero-h"><span class="hz-l">Which lesion</span> <span class="hz-r">can\u2019t wait?</span></h1>
+    <h1 id="hero-h">Which lesion can\u2019t wait?</h1>
     <p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient\u2019s details, then suggests how soon to refer. The clinician decides.</p>
     {acts}
   </div>
-  <div class="hz-ring" aria-hidden="true"></div>
-  <div class="hz-portal" id="hz-portal">
-   <div class="hz-inside">
-    <div class="hz-disc" aria-hidden="true"><canvas id="hz-map" width="640" height="640"></canvas></div>
   <div class="wrap hero-stage">
     <figure class="app" id="hero-card" data-mode="details" data-tone="urgent">
       <div class="app-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-title"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Nevio</span><span class="app-case" id="hp-case">Sample ISIC_5700648</span></div>
@@ -112,17 +106,11 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
       </div>
     </figure>
   </div>
-   </div>
-  </div>
-  <p class="hz-hint" aria-hidden="true">Scroll to look closer</p>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; under the pointer it shows its own ink. Cleveland Museum of Art.</p></div>
- </div>
-</section>'''
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt. Cleveland Museum of Art.</p></div>
+</section>
+<nav class="on-page" aria-label="On this page"><div class="wrap"><span>On this page</span><a href="#case">The case</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a href="#team">Team</a><a href="#faq">FAQ</a></div></nav>'''
 s = s[:i] + HERO + s[j:]
 
-MARK_OLD = '<circle cx="24" cy="24" r="18.5" fill="none" style="stroke:var(--text)" stroke-width="3"/><path d="M10 28.5h28" style="stroke:var(--accent-text)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4" style="fill:var(--text)"/>'
-MARK_NEW = '<circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
-rep(MARK_OLD, MARK_NEW, 3)
 rep('<link rel="icon" href="img/mark.svg" type="image/svg+xml">', '<link rel="icon" href="img/sky/mark.svg" type="image/svg+xml">')
 
 # ---------- privacy: Hooke's microscope inside the room ----------
@@ -180,9 +168,6 @@ for sec, room, medium in (('hero', 'I', 'Ink painting'), ('specimens', 'II', 'Cy
                           ('pnet', 'V', 'Jasperware'), ('how', 'VI', 'Woodblock print'), ('privacy', 'VII', 'Engraving'), ('evidence', 'VIII', 'Italian prints and drawings'),
                           ('inside', 'IX', 'Iznik tile'), ('team', 'X', 'Photograph'), ('runs', 'XI', 'Oil painting'), ('pilot', 'XII', 'Book engraving')):
     rep(f'<section class="{sec}"', f'<section data-room="{room}" data-medium="{medium}" class="{sec}"')
-# The room sign: which room of the museum of blue the visitor is standing in
-rep('<main id="main">', '<p class="room-sign" id="room-sign" aria-hidden="true"><b>I</b><span>Ink painting</span></p>\n<main id="main">')
-
 # ---------- the case: its readout is a mounted card, from the steps to the verdict ----------
 i = s.index('<div class="inputs"'); s = s[:i] + '<div class="case-card">\n          ' + s[i:]
 i = s.index('<div class="verdict"'); j = s.index('</div>', i) + len('</div>'); s = s[:j] + '\n          </div>' + s[j:]
@@ -213,11 +198,10 @@ def small(src, attrs='alt="" loading="lazy" decoding="async"', sizes='(max-width
     from PIL import Image
     n = m.group(1); wide, less = (Image.open(f'{ROOT}img/art/{n}{x}.webp').size[0] for x in ('', '-700'))
     return f'<img sizes="{sizes}" srcset="img/art/{n}-700.webp {less}w, img/art/{n}.webp {wide}w" src="img/art/{n}-700.webp" {attrs}>'
-DRIFT = [-0.07, 0.05, -0.03, 0.08, -0.05, 0.03]
 def hang(w, i):
     a, n, src, kind, c, r, title, maker = w
     art = f'<i class="fw-mask" style="--art:url({src})"></i>' if kind == 'mask' else small(src)
-    return (f'<a class="fw fw-k-{kind}" href="{a}" style="--fc:{c};--fr:{r};--i:{i};--s:{DRIFT[i % 6]}" data-s="{DRIFT[i % 6]}">'
+    return (f'<a class="fw fw-k-{kind}" href="{a}" style="--fc:{c};--fr:{r};--i:{i}">'
             f'<span class="fw-frame">{art}</span><span class="fw-label"><b>{title}</b>{maker}<span class="fw-room">Room {n}</span></span></a>')
 WALL = ''.join(hang(w, i) for i, w in enumerate(WORKS))
 i = s.index('</main>')
@@ -240,47 +224,20 @@ for sec, art, w, h in (('specimens', 'wall-atkins', 1400, 2057), ('pnet', 'wall-
 for n in range(1, 6):
     rep(f'<span class="run-n">{n}</span>', f'<span class="run-n" style="--art:url(img/sky/phase-{n}.webp)"><span class="vh">Step {n}</span></span>')
 
-# ---------- the case: focus lines burst around the lens on every rescore ----------
-rep('<svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5">', '<svg class="burst" id="burst" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"></svg>\n            <svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5">')
-rep("    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }", "    window.dispatchEvent(new Event('nevio-rescore'));\n    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }")
-
-# ---------- footer: the horizon ----------
-m = re.search(r'(<p>Dermoscopic photos via the ISIC Archive.*?</p>)', s, re.S)
-s = s.replace(m.group(1), m.group(1) + '\n        <p class="art-credits">Art in the public domain, some of it printed here in cobalt. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Anna Atkins, Scolopendrium Vulgare (1852 to 1854); Shen Zhou, The Thousand Acres of Clouds (after 1490); Utagawa Hiroshige, Night Rain at the Azuma Shrine (mid-1830s); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Tarocchi engraving, Urania (before 1467); Wall Tiles, Iznik (1600s); Charles Marville, Sky Study, Paris (1856 to 1857); Plate with Isle of the Immortals, Jingdezhen (1723 to 1735); anonymous cloud studies (1800s). Art Institute of Chicago (CC0): Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Sidney Hall, Urania\'s Mirror (1824).</p>', 1)
-
-
+# ---------- footer: the shared one, with this page's photo and art credits folded inside ----------
+ART = '''<p>Art in the public domain, some of it printed here in cobalt. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Anna Atkins, Scolopendrium Vulgare (1852 to 1854); Shen Zhou, The Thousand Acres of Clouds (after 1490); Utagawa Hiroshige, Night Rain at the Azuma Shrine (mid-1830s); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Tarocchi engraving, Urania (before 1467); Wall Tiles, Iznik (1600s); Charles Marville, Sky Study, Paris (1856 to 1857); Plate with Isle of the Immortals, Jingdezhen (1723 to 1735); anonymous cloud studies (1800s). Art Institute of Chicago (CC0): Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Sidney Hall, Urania\'s Mirror (1824).</p>'''
+FOLD = '    <details class="t-credits"><summary>Photo and art credits</summary>\n      ' + CREDITS + '\n      ' + ART + '\n    </details>\n'
+rep(m.group(0), bottom(FOLD))
 
 # ---------- the hero runs the real model: module scripts from this site, and WebAssembly ----------
 s = re.sub(r"(<meta http-equiv=\"Content-Security-Policy\" content=\"[^\"]*?script-src )", r"\1'self' 'wasm-unsafe-eval' ", s, count=1)
 
 # ---------- scripts ----------
-cut('// ---- the scan layer: one fixed WebGL canvas', '// ---- intro, once a visit', open(SK + 'sky.js').read())
-cut('// ---- theme: follows the system setting', '// ---- specimens: pick one to read', open(SK + 'theme.js').read())
-rep("  document.documentElement.classList.add('entered');\n", "  document.documentElement.classList.add('entered');\n  window.dispatchEvent(new Event('nevio-entered'));\n")
+rep('// ---- the hero window: tools/sky/sky.js goes here ----\n', open(SK + 'sky.js').read())
 rep('const RAMP = [[0, [11, 28, 51]], [0.2, [20, 94, 120]], [0.42, [34, 181, 160]], [0.62, [125, 214, 106]], [0.82, [215, 242, 90]], [1, [255, 251, 214]]];',
     'const RAMP = [[0, [244, 248, 252]], [0.2, [210, 224, 244]], [0.42, [157, 185, 224]], [0.62, [92, 131, 200]], [0.82, [42, 82, 181]], [1, [30, 62, 142]]];')
 rep("LINE = '#D7F25A'", "LINE = '#2A52B5'")
 s = s.replace("D[k] = c[0] * w; D[k + 1] = c[1] * w; D[k + 2] = c[2] * w; D[k + 3] = 255;", "D[k] = 255 + (c[0] - 255) * w; D[k + 1] = 255 + (c[1] - 255) * w; D[k + 2] = 255 + (c[2] - 255) * w; D[k + 3] = 255;")
-s = s.replace("CHARS = ' .:-=+*#%@'", "CHARS = ' \u02d9\u00b7\u2219\u2022\u2726'")
-
-s = s.replace("D[k] = D[k] + (215 - D[k]) * o; D[k + 1] = D[k + 1] + (242 - D[k + 1]) * o; D[k + 2] = D[k + 2] + (90 - D[k + 2]) * o;", "D[k] = D[k] + (42 - D[k]) * o; D[k + 1] = D[k + 1] + (82 - D[k + 1]) * o; D[k + 2] = D[k + 2] + (181 - D[k + 2]) * o;")
-s = s.replace("const st = [[0, [5, 8, 10]], [0.3, [8, 40, 44]], [0.6, [18, 140, 128]], [0.85, [47, 224, 198]], [1, [255, 214, 150]]];", "const st = [[0, [250, 252, 255]], [0.3, [222, 232, 246]], [0.6, [157, 185, 224]], [0.85, [60, 98, 180]], [1, [28, 42, 71]]];")
-i = s.index("      let ch;\n      if (near > 0.05 && Math.random() < near * 0.7)"); j = s.index("ctx.fillText(ch, cx, cy);", i) + len("ctx.fillText(ch, cx, cy);")
-s = s[:i] + """      // A star per cell: bigger and brighter where the letter is solid; the pointer makes them twinkle.
-      const tw = near > 0.05 ? Math.random() * near : 0, rr = (0.3 + c * 0.85 + tw * 1.3) * (CW / 9) * 1.7;
-      ctx.fillStyle = near > 0.06 ? `rgba(${HOT}, ${(0.45 + 0.55 * near).toFixed(2)})` : `rgba(${COOL}, ${(0.22 + c * 0.62).toFixed(2)})`;
-      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, 6.2832); ctx.fill();""" + s[j:]
-# ---------- the matchup: focus lines burst behind the big figure on every pick ----------
-rep('<p class="vs-big"><b><span id="vs-num">', '<p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">')
-rep("    stage.dataset.mode = v.mode;\n", "    stage.dataset.mode = v.mode;\n    window.dispatchEvent(new Event('nevio-vs'));\n")
-
-# ---------- speed and fit (Dec 21-22: "slow and clunky on other computers", wide monitors "don't fit") ----------
-# Light mode itself (html.lite and why, in data-lite) is decided at the top of classic.html's page script, and
-# sky.js checks isLite() wherever an effect repaints per frame. Here: the colour print loads only where a mouse
-# can reveal it, and fit.css (wider reading column on big screens, short laptops, off-screen rooms skipped).
-m = re.search(r'<img src="img/art/shen-clouds-color\.webp"([^>]*)>', s)
-rep(m.group(0), '<img data-src="img/art/shen-clouds-color.webp"' + m.group(1) + '>')
-rep("// ---- the painting under the pointer:", "// The colour print loads only where a mouse can reveal it, after the page has loaded.\naddEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.sizes = c.dataset.sizes; c.srcset = c.dataset.srcset; c.src = c.dataset.src; }, 400); }, { once: true });\n// ---- the painting under the pointer:")
 # ---------- big paintings: a 1600-wide copy for laptops and older screens ----------
 # The same picture at a third of the pixels to unpack and hold in memory. Larger and high-density screens
 # still get the full file. `sizes` follows how large each one is really drawn (cover crops included).
@@ -298,9 +255,8 @@ def responsive(m):
     return f'<img{before}{pre}sizes="{sizes}" {pre}srcset="img/art/{name}-1600.webp 1600w, img/art/{name}.webp {w}w" {attr}="img/art/{name}.webp"{after}>'
 s = re.sub(r'<img( [^>]*?)(data-src|src)="img/art/([a-z0-9-]+)\.webp"([^>]*)>', responsive, s)
 _i = s.rindex('</style>', 0, s.index('<body'))
-s = s[:_i] + open(SK + 'rooms.css').read() + open(SK + 'fit.css').read() + s[_i:]
+s = s[:_i] + open(SK + 'fit.css').read() + shared('shared.css') + s[_i:]
 rep('const EYES = false; // the build turns this on', 'const EYES = true;')
-s = s.replace('<a href="signin.html" class="nav-in">Sign in</a>', '<a href="signin.html" class="nav-in">Sign up</a>')
 
 # ---------- art that had one size only: a smaller copy where it is drawn small ----------
 for n in ('iznik-tiles', 'urania', 'atkins-fern', 'immortals-plate', 'hygieia'):

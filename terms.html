@@ -28,24 +28,35 @@
 <link rel="stylesheet" href="/assets/page.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://nevio.systems/terms.html#webpage","url":"https://nevio.systems/terms.html","name":"Terms of use | Nevio","isPartOf":{"@id":"https://nevio.systems/#website"},"inLanguage":"en","dateModified":"2026-12-02"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Nevio","item":"https://nevio.systems/"},{"@type":"ListItem","position":2,"name":"Terms of use","item":"https://nevio.systems/terms.html"}]}]}</script>
 </head>
-<body>
+<body id="top">
+<!-- top -->
 <a class="skip" href="#main">Skip to content</a>
-<header class="head">
-  <div class="head-in">
-    <a class="brand" href="/" aria-label="Nevio home">
+<header class="t-head">
+  <div class="t-in">
+    <a class="t-brand" href="/" aria-label="Nevio home">
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="#2A52B5"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
       <span>nevio</span>
     </a>
-    <nav class="nav" aria-label="Main">
+    <nav class="t-nav" aria-label="Main">
       <a href="/demo.html">Try it</a>
       <a href="/research.html">Research</a>
       <a href="/pilot.html">Pilot</a>
       <a href="/about.html">About</a>
-      <a href="/signin.html" class="nav-in">Sign up</a>
+      <a href="/signin.html">Sign up</a>
     </nav>
-    <a class="btn" href="/#pilot">Request a pilot</a>
+    <a class="btn btn-small" href="/#pilot">Request a pilot</a>
+    <button class="t-menu" type="button" popovertarget="t-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
   </div>
 </header>
+<nav class="t-pop" id="t-pop" popover aria-label="Menu">
+  <button class="t-close" type="button" popovertarget="t-pop" popovertargetaction="hide">Close</button>
+  <a href="/demo.html">Try it</a>
+  <a href="/research.html">Research</a>
+  <a href="/pilot.html">Pilot</a>
+  <a href="/about.html">About</a>
+  <a href="/signin.html">Sign up</a>
+</nav>
+<!-- /top -->
 
 <main id="main">
   <p class="crumbs"><a href="/">Nevio</a> / Terms of use</p>
@@ -82,27 +93,20 @@
   <p>If these terms change, the date at the top changes too. Questions go to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
 </main>
 
-<footer class="foot">
-  <div class="foot-in">
-    <div>
-      <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
+<!-- foot -->
+<footer class="t-foot">
+  <img class="t-land" src="/img/land.svg" width="1920" height="460" alt="" loading="lazy" decoding="async">
+  <div class="t-foot-in">
+    <div class="t-cols">
+      <nav aria-label="Product"><h2>Product</h2><a href="/demo.html">Try it</a><a href="/signin.html">Sign up</a><a href="/hardware.html">Equipment</a></nav>
+      <nav aria-label="Learn"><h2>Learn</h2><a href="/research.html">Research</a><a href="/pilot.html">Pilot</a><a href="/about.html">About</a></nav>
+      <nav aria-label="Legal"><h2>Legal</h2><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/accessibility.html">Accessibility</a></nav>
+      <div><h2>Contact</h2><a href="mailto:hello@nevio.systems">hello@nevio.systems</a></div>
     </div>
-    <div>
-      <ul class="foot-nav">
-        <li><a href="/">Home</a></li>
-        <li><a href="/demo.html">Try it</a></li>
-        <li><a href="/research.html">Research</a></li>
-        <li><a href="/pilot.html">Pilot</a></li>
-        <li><a href="/hardware.html">Equipment</a></li>
-        <li><a href="/about.html">About</a></li>
-        <li><a href="/privacy.html">Privacy notice</a></li>
-        <li><a href="/terms.html">Terms</a></li>
-        <li><a href="/accessibility.html">Accessibility</a></li>
-      </ul>
-      <p>Questions? Write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
-      <p>&copy; 2026 Nevio. Pennsylvania, USA.</p>
-    </div>
+    <p class="t-fda">Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
+    <p class="t-end"><span>&copy; 2026 Nevio, Pennsylvania</span><a href="#top">Back to top</a></p>
   </div>
 </footer>
+<!-- /foot -->
 </body>
 </html>

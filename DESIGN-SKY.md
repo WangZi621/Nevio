@@ -1,5 +1,7 @@
 # Nevio design system v3: "Open sky" (revision 10, Dec 21, 2026)
 
+> **Revision 11 (Dec 28, 2026): plain scrolling.** The look stays (paper, sky, cobalt, museum art), the movement goes: no lens, pins, drift, word by word headings, tilt, or room sign. Buttons are flat (solid cobalt, or white with a thin line; 48 px, 4 px corners), the two dark rooms have solid edges, and every page shares one header and one footer landscape. Where the sections below describe scroll or pointer effects, this note wins. See "Plain scrolling and shared parts" in `CLAUDE.md`.
+
 Jason, Dec 20, 2026: make Nevio look cultured and artistic (Nous Research's clouds and classical art as the reference), lighter ("things are too dark"), with no orange, and as a complete design system rather than a color change. This file is that system. It is built into `index.html` (the live home page since Dec 21, 2026) from `classic.html` by `python3 tools/sky/build.py`. The reading pages, the privacy notice and the 404 page wear the same tokens (`assets/page.css`'s Sky block).
 
 ## Idea

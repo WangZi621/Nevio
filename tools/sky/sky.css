@@ -14,7 +14,7 @@
   /* The one action color, and its deep shade for text */
   --cobalt: #2A52B5; --cobalt-deep: #1E3E8E; --cobalt-wash: #DCE7F7;
   /* Triage, only on results and always with their words. No orange. */
-  --urgent: #B23B35; --review: #2B7887; --routine: #4D8660;
+  --urgent: #B23B35; --review: #226673; --routine: #4D8660;
   /* Dusk, for the footer only */
   --dusk-1: #1E3567; --dusk-2: #3E5F9C;
 
@@ -52,25 +52,16 @@ h1, h2, .h2, .hero h1, .statement { font-weight: 400; }
 .hero h1 { font-size: var(--fs-display); line-height: 0.98; letter-spacing: -0.042em; }
 .lead { color: var(--ink-2); }
 a { text-decoration-color: color-mix(in srgb, var(--cobalt) 40%, transparent); }
-#scan, .ruler { display: none !important; }
 
 /* Rules: every chapter opens on a hairline, like a page in a catalogue */
 main > section:not(.hero):not(.recog) { border-top: 0; }
 
 /* ----- Header ----- */
-.site-head { border-bottom: 1px solid transparent; transition: border-color 300ms ease, background-color 300ms ease; }
-.site-head.is-solid { border-bottom-color: var(--line); }
-.brand span { font-weight: 600; letter-spacing: -0.03em; }
 
 /* ----- Buttons: cobalt, nearly square ----- */
-.btn { border-radius: var(--radius); height: 50px; padding: 0 26px; font-weight: 500; }
-.btn-led { background: var(--cobalt); color: #FFFFFF; box-shadow: none; }
-@media (hover: hover) { .btn-led:not(:disabled):hover { background: var(--cobalt-deep); } }
-.btn-ghost { background: rgba(255, 255, 255, 0.7); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
-@media (hover: hover) { .btn-ghost:hover { background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--cobalt); } }
 
 /* ----- Surfaces: paper panels with one hairline, no shadows, no dark screens ----- */
-.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast { border-radius: var(--radius); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card { border-radius: var(--radius); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
 .spec-view, .layer-maps, .pnet-pick button, .seg, .seg button, .people .face, .event img { border-radius: var(--radius); }
 .spec-view { background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
 .layer-maps { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
@@ -84,7 +75,6 @@ main > section:not(.hero):not(.recog) { border-top: 0; }
 .scope:not(.no-eye) .scope-clip img { filter: grayscale(0.45) brightness(1.04) contrast(0.96); }
 .scope-eye { mix-blend-mode: multiply; opacity: 0.9; }
 .scope-clip { background: var(--paper); }
-.scope-sweep { background: var(--cobalt); }
 
 /* ----- The page's sky: watercolor cloud studies the whole page climbs through as it scrolls, on paper grain ----- */
 html { background: #F7FAFE; }
@@ -95,35 +85,24 @@ body { background: transparent; }
 
 /* ----- Hero: Boudin's open sky. A lens follows the pointer and shows the ceiling painted beneath it ----- */
 .hero { --lx: 74%; --ly: 50%; --lr: clamp(120px, 15vw, 230px); position: relative; display: block; min-height: 100svh; overflow: clip; }
-.sky, .beneath { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
-.sky img, .beneath img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 72%, transparent 100%); }
+.sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247, 250, 254, 0.86) 0%, rgba(247, 250, 254, 0.6) 34%, rgba(247, 250, 254, 0) 56%); }
 .sky img { object-position: 60% 40%; }
-.beneath { clip-path: circle(var(--lr) at var(--lx) var(--ly)); -webkit-mask-image: none; mask-image: none; }
-.beneath img { object-position: 60% 40%; transform: scale(2); transform-origin: var(--lx) var(--ly); }
-.lens-rig { position: absolute; z-index: 0; left: var(--lx); top: var(--ly); width: calc(var(--lr) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
-.lens-rim { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 1px #FFFFFF, 0 0 0 9px rgba(255, 255, 255, 0.5), 0 0 0 10px #FFFFFF, 0 30px 60px -30px rgba(28, 42, 71, 0.35); }
-.speed { position: absolute; inset: -110%; width: 320%; height: 320%; overflow: visible; }
-.speed line { stroke: #FFFFFF; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.lens-ring { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; }
-.lens-ring .ticks line { stroke: #FFFFFF; stroke-width: 0.3; }
-.lens-ring .ticks line.major { stroke-width: 0.5; }
-.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: end; gap: 40px clamp(32px, 5vw, 80px); min-height: 100svh; padding-top: calc(var(--head) + 40px); padding-bottom: 104px; pointer-events: none; }
-.hero-grid > * { pointer-events: auto; }
+
 .hero h1 { font-size: clamp(50px, 6.2vw, 108px); line-height: 0.95; letter-spacing: -0.048em; max-width: 9.6em; color: var(--ink); }
-.hero-row { display: flex; flex-direction: column; align-items: flex-start; gap: 28px; margin-top: 36px; }
+
 .hero-sub { color: var(--ink-2); max-width: 34em; margin: 0; }
-.hero-row .actions { flex: none; }
-.lens-spot { align-self: center; justify-self: center; width: calc(var(--lr) * 2); aspect-ratio: 1; pointer-events: none !important; }
+
 .hero-foot { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 1; display: flex; justify-content: space-between; align-items: end; gap: 24px; font-size: var(--fs-label); color: var(--ink-3); }
 .hero-foot p { margin: 0; }
 .hero-foot .label { max-width: 34em; text-align: right; }
 @media (max-width: 900px) {
   .hero { --lr: min(34vw, 150px); }
-  .hero-grid { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 28px; padding-top: calc(var(--head) + 28px); padding-bottom: 40px; }
+
   .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.92) 0%, rgba(247, 250, 254, 0.78) 50%, rgba(247, 250, 254, 0.2) 75%); }
   .hero h1 { font-size: clamp(42px, 11.5vw, 64px); }
-  .lens-spot { margin: 24px 0 8px; }
+
   .hero-foot { position: static; flex-direction: column; align-items: start; padding-bottom: 24px; }
   .hero-foot .label { text-align: left; }
 }
@@ -176,11 +155,10 @@ body { background: transparent; }
 
 /* Speed lines: focus lines flash around the case lens and behind the matchup's figure */
 .scope { position: relative; }
-.scope .burst { position: absolute; inset: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; z-index: 0; }
-.burst line, .vs-lines line { stroke: var(--cobalt); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
+
 .scope-clip { z-index: 1; }
 .vs-big b { position: relative; display: inline-block; width: max-content; isolation: isolate; font-weight: 400; color: var(--cobalt); }
-.vs-lines { position: absolute; left: 50%; top: 50%; width: 260%; height: auto; aspect-ratio: 200 / 120; transform: translate(-50%, -50%); overflow: visible; z-index: -1; pointer-events: none; }
+
 .vs-stage { overflow: hidden; }
 .vs-grid.us .vs-array i { background: var(--cobalt); }
 .vs-array i { background: var(--jasper); }
@@ -198,11 +176,6 @@ body { background: transparent; }
 .fig-view .hair { fill: var(--sky); }
 
 /* ----- Footer: the page's sky deepens to a pale blue, the wordmark set in white stars ----- */
-.horizon { display: none; }
-.site-foot { position: relative; isolation: isolate; background: linear-gradient(180deg, rgba(232, 240, 250, 0) 0%, rgba(232, 240, 250, 0.55) 35%, rgba(216, 230, 248, 0.85) 100%); border-top: 0; overflow: hidden; }
-.site-foot .wrap { padding-top: clamp(96px, 12vw, 176px); }
-.foot-grid { border-top-color: rgba(28, 42, 71, 0.16) !important; }
-.art-credits { margin-top: 10px; }
 
 /* Nothing scrolls sideways, whatever runs past the edges */
 main { overflow-x: clip; }
@@ -210,7 +183,6 @@ main { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .ground img, .band-art img { transform: none; } }
 
 /* Inside the footer, the tokens turn to dusk */
-.site-foot { --ascii: 255, 255, 255; --ascii-hot: 42, 82, 181; }
 
 /* ----- Revision 5: a museum of blue. Each chapter is a room with its own tradition ----- */
 /* Every caption opens with its room and medium, like the first line of a wall label */
@@ -222,54 +194,34 @@ main { overflow-x: clip; }
 .plate-art.as-made img { width: 170px; }
 .plaque img { width: min(100%, 440px); }
 /* The room sign: fixed at the lower left on wide screens, it changes as you walk from room to room */
-.room-sign { position: fixed; z-index: 5; left: max(10px, calc((100vw - var(--max)) / 2 - 44px)); bottom: 24px; margin: 0; display: flex; align-items: center; gap: 10px; writing-mode: vertical-rl; transform: rotate(180deg) translateX(-6px); pointer-events: none; color: var(--ink-2); font-size: 12px; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
-.room-sign b { font-weight: 500; font-size: 13px; color: var(--cobalt); font-variant-numeric: lining-nums; }
-.room-sign b::after { content: ""; display: inline-block; width: 1px; height: 18px; margin-top: 10px; background: var(--line-2); vertical-align: middle; }
-.room-sign.on { opacity: 1; transform: rotate(180deg); }
-.room-sign.swap b, .room-sign.swap span { animation: room-swap 500ms var(--ease); }
-@keyframes room-swap { from { opacity: 0; } }
-@media (max-width: 1199px) { .room-sign { display: none; } }
-@media (prefers-reduced-motion: reduce) { .room-sign { transition: none; } .room-sign.swap b, .room-sign.swap span { animation: none; } }
-
 
 /* ----- Revision 6: every surface is sky or art ----- */
 /* On the sky, text is set in ink only; on paper, the three inks return */
 :root, html[data-theme="light"] { --ink-2: #1F2D4B; --ink-3: #26355A; --text-2: #1F2D4B; --muted: #26355A; }
-.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast, .layer-maps, .menu, .card-paper, .site-foot .foot-grid {
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .layer-maps, .menu, .card-paper {
   --ink-2: #44526F; --ink-3: #56647F; --text-2: #44526F; --muted: #56647F; }
 /* Paper surfaces are real paper: white with grain, a hairline, and a soft shadow onto the sky */
 .limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .layer-maps {
   background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); }
 /* Buttons are made of sky: deep cloud for the action, pale cloud for the ghost; the clouds drift under the pointer */
-.btn-led { background: var(--cobalt) url(img/art/btn-sky.webp) 30% 50% / 260% auto no-repeat; color: #FFFFFF; text-shadow: 0 1px 0 rgba(10, 25, 70, 0.35); transition: background-position 900ms var(--ease), transform 200ms var(--ease), box-shadow 300ms var(--ease); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
-.btn-ghost { background: #FFFFFF url(img/art/btn-mist.webp) 30% 50% / 260% auto no-repeat; transition: background-position 900ms var(--ease), transform 200ms var(--ease), box-shadow 300ms var(--ease); }
-@media (hover: hover) {
-  .btn-led:not(:disabled):hover { background-color: var(--cobalt-deep); background-position: 72% 50%; }
-  .btn-ghost:hover { background-color: #FFFFFF; background-position: 72% 50%; }
-}
-.btn-led:disabled { background-image: none; text-shadow: none; }
+
 /* The header is frosted glass over the sky */
 /* Near solid, never frosted: a blur under the header is redone on every scrolled frame, the costliest single effect on older computers. */
-.site-head, .site-head.is-solid, .site-head.is-open { background: rgba(247, 250, 254, 0.97) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
 /* Hero text sits on the painting's mist */
 .hero h1 { text-shadow: 0 0 40px rgba(247, 250, 254, 0.9); }
 .hero-sub { color: var(--ink); }
 
-
 /* Art arrives like a scroll being unrolled: top to bottom, once */
-html.js .unroll { clip-path: inset(0 0 100% 0); transition: clip-path 1300ms var(--ease); }
-html.js .unroll.seen { clip-path: inset(0 0 0 0); }
+
 html.js .band-art.unroll img { transform: translateY(calc(var(--bp, 0) * 1px)) scale(1.08); transition: transform 1600ms var(--ease); }
 html.js .band-art.unroll.seen img { transform: translateY(calc(var(--bp, 0) * 1px)) scale(1); }
 /* Headings rise word by word */
-.words .w { display: inline-block; overflow: clip; vertical-align: top; padding: 0 0.04em 0.16em; margin: 0 -0.04em -0.16em; }
-.words .w > span { display: inline-block; transform: translateY(105%); transition: transform 900ms var(--ease); transition-delay: calc(var(--i) * 45ms); }
-.words.seen .w > span { transform: none; }
+
 @media (prefers-reduced-motion: reduce) {
-  html.js .unroll, html.js .unroll.seen { clip-path: none; transition: none; }
+
   html.js .band-art.unroll img { transform: none; transition: none; }
-  .words .w > span { transform: none; transition: none; }
-  .btn-led, .btn-ghost { transition: none; }
+
 }
 
 /* ----- Walls: the room's work behind the whole section, held still while you walk through it ----- */
@@ -302,7 +254,6 @@ main > .has-wall { position: relative; isolation: isolate; }
 .wall img { opacity: 0.62; }
 /* (set once and inherited: naming every paragraph and span made each style update check thousands of ancestors) */
 main > .has-wall { text-shadow: 0 0 2px rgba(247, 250, 254, 0.95), 0 0 10px rgba(247, 250, 254, 0.95), 0 0 22px rgba(247, 250, 254, 0.8); }
-.has-wall :is(.btn, .form-card, .vs-stage, .limits, .pnet-panel, .spec-read, .layer-maps) { text-shadow: none; }
 
 /* ----- The case, restyled: a mounted record card beside a lens with a porcelain rim ----- */
 .case-card { display: grid; gap: 20px; padding: 22px 26px 24px; background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); outline: 1px solid rgba(28, 42, 71, 0.12); outline-offset: -9px;
@@ -357,19 +308,11 @@ main > .has-wall { text-shadow: 0 0 2px rgba(247, 250, 254, 0.95), 0 0 10px rgba
 .hero { --lr: clamp(96px, 10.5vw, 168px); }
 .hero h1 { font-size: clamp(64px, 10.4vw, 176px); line-height: 0.9; letter-spacing: -0.06em; max-width: 6em; }
 .hero-sub { max-width: 25em; font-size: clamp(18px, 1.35vw, 21px); line-height: 1.5; }
-.hero-row { margin-top: 28px; }
-.hero-grid { grid-template-columns: minmax(0, 1fr); align-items: end; padding-bottom: 120px; }
-.hero-top { max-width: 44rem; }
-.lens-spot { position: absolute; z-index: 0; left: 58.5%; top: 29%; width: calc(var(--lr) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); }
+
 /* The result card: a real case, mounted like a print, rising from the lower right of the painting */
-.hero-card { position: absolute; z-index: 2; right: max(var(--side), calc((100vw - var(--max)) / 2)); bottom: 132px; width: min(408px, 34vw); margin: 0; display: grid; gap: 16px; padding: 22px 24px 20px;
-  background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 40px 80px -36px rgba(20, 40, 90, 0.55); outline: 1px solid rgba(28, 42, 71, 0.12); outline-offset: -9px;
-  --ink-2: #44526F; --ink-3: #56647F; --text-2: #44526F; --muted: #56647F; }
-.hc-top { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 16px; }
+
 .hc-map { filter: contrast(1.35) saturate(1.3); width: 76px; height: 76px; border-radius: 50%; background: #F4F8FE; box-shadow: 0 0 0 4px #FFFFFF, 0 0 0 5px var(--cobalt), 0 0 0 8px #FFFFFF, 0 0 0 8.6px var(--cobalt); }
-.hc-top p { margin: 0; display: grid; gap: 2px; }
-.hc-top b { font-weight: 500; font-size: 20px; letter-spacing: -0.02em; color: var(--ink); }
-.hc-top span { font-size: 13px; color: var(--ink-3); }
+
 .hc-seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; gap: 3px; border-radius: var(--radius); background: #EEF3FB; }
 .hc-seg button { min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--radius); background: transparent; color: var(--ink-2); font: inherit; font-size: 14px; cursor: pointer; transition: background-color 250ms var(--ease), color 250ms var(--ease); }
 .hc-seg button[aria-pressed="true"] { background: #FFFFFF; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
@@ -378,35 +321,23 @@ main > .has-wall { text-shadow: 0 0 2px rgba(247, 250, 254, 0.95), 0 0 10px rgba
 .hc-scores b { font-weight: 400; font-size: 30px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .hc-scores .track { grid-column: 1 / -1; height: 9px; }
 .hc-scores .fill { transition: transform 1100ms var(--ease), background-color 400ms var(--ease); }
-.hero-card[data-tone="urgent"] .hc-scores li[data-k="mel"] .fill { background: var(--urgent); }
-.hero-card[data-tone="urgent"] .hc-scores li[data-k="mel"] b { color: var(--urgent); }
+
 .hc-verdict { margin: 2px 0 0; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .hc-verdict strong { padding: 6px 12px 8px; font-weight: 500; font-size: 21px; letter-spacing: -0.02em; background: #FFFFFF; box-shadow: inset 0 0 0 2px currentColor, inset 0 0 0 5px #FFFFFF, inset 0 0 0 6px currentColor; }
 .hc-verdict[data-tone="urgent"] strong { color: var(--urgent); }
 .hc-verdict[data-tone="review"] strong { color: var(--review); }
-.hc-why { font-size: 13px; color: var(--ink-3); }
-.hero-card figcaption { font-size: 12px; line-height: 1.45; color: var(--ink-3); }
-.hc-verdict.stamp strong { animation: hc-stamp 700ms var(--ease) both; }
-@keyframes hc-stamp { 0% { opacity: 0; transform: scale(1.35) rotate(-4deg); } 60% { opacity: 1; transform: scale(0.97) rotate(0.5deg); } 100% { transform: none; } }
-html.js .hero-card { opacity: 0; transform: translateY(48px); transition: opacity 900ms var(--ease), transform 1100ms var(--ease); }
-html.js .hero-card.up { opacity: 1; transform: none; }
-@media (max-width: 1180px) { .hero-card { width: min(380px, 40vw); } }
+
 @media (max-width: 900px) {
-  .lens-spot { position: relative; left: auto; top: auto; transform: none; margin: 8px auto 0; }
-  .hero-card { position: relative; right: auto; bottom: auto; width: auto; margin: 28px var(--side) 0; }
+
   .hero h1 { font-size: clamp(56px, 18vw, 96px); }
   .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.86) 0%, rgba(247, 250, 254, 0.62) 40%, rgba(247, 250, 254, 0.1) 70%); }
-  .hero-grid { min-height: auto; padding-bottom: 8px; }
+
 }
-@media (prefers-reduced-motion: reduce) { html.js .hero-card { opacity: 1; transform: none; transition: none; } .hc-verdict.stamp strong { animation: none; } .hc-scores .fill { transition: none; } }
+@media (prefers-reduced-motion: reduce) {   .hc-scores .fill { transition: none; } }
 
 /* The mark: a cobalt seal holding a lens, a sun and three cloud bands */
-.brand svg { width: 30px; height: 30px; }
-.brand span { font-weight: 500; letter-spacing: -0.045em; font-size: 23px; }
 
 /* Pictures answer the pointer: prints and objects tilt a little toward it, like a work turned to the light */
-.tilt { transition: transform 600ms var(--ease); transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)); will-change: transform; }
-@media (prefers-reduced-motion: reduce) { .tilt { transform: none !important; } }
 
 /* ----- Revision 8: the gallery-style hero. A short headline at the top, the product as a window in the painted sky ----- */
 .hero { min-height: 0; padding-top: calc(var(--head) + clamp(40px, 7vh, 88px)); padding-bottom: 32px; display: block; }
@@ -416,8 +347,7 @@ html.js .hero-card.up { opacity: 1; transform: none; }
 .hero h1 { max-width: 14em; margin: 0; font-size: clamp(44px, 5.6vw, 96px); line-height: 0.98; letter-spacing: -0.05em; text-shadow: 0 0 40px rgba(247, 250, 254, 0.9); }
 .hero-head .hero-sub { max-width: 30em; margin: 20px 0 0; font-size: clamp(17px, 1.25vw, 20px); color: var(--ink); }
 .hero-head .actions { margin-top: 28px; justify-content: center; }
-.hero-speed { position: absolute; z-index: 0; left: 50%; top: calc(var(--head) + 52vh); width: 2600px; height: 2600px; transform: translate(-50%, -50%); inset: auto; pointer-events: none; overflow: visible; }
-.hero-speed line { stroke: #FFFFFF; stroke-width: 1.3; }
+
 .hero-stage { position: relative; z-index: 2; margin-top: clamp(40px, 6vh, 72px); }
 /* The window: a Nevio result, white paper with a title bar, floating over the painting */
 .app { position: relative; margin: 0 auto; width: min(100%, 1120px); background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; border-radius: 8px; overflow: hidden;
@@ -457,8 +387,7 @@ html.js .hero-card.up { opacity: 1; transform: none; }
 .app[data-tone="urgent"] .hc-scores li[data-k="mel"] .fill { background: var(--urgent); }
 .app[data-tone="urgent"] .hc-scores li[data-k="mel"] b { color: var(--urgent); }
 .app figcaption { padding: 12px 18px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); background: rgba(244, 248, 254, 0.7); }
-html.js .app { opacity: 0; transform: translateY(70px) scale(0.98); transition: opacity 1000ms var(--ease), transform 1300ms var(--ease); }
-html.js .app.up { opacity: 1; transform: none; }
+
 .hero .hero-foot { position: relative; inset: auto; margin-top: 22px; display: flex; justify-content: space-between; gap: 24px; z-index: 2; }
 .hero .hero-foot .label { text-align: right; max-width: 36em; }
 @media (max-width: 1100px) {
@@ -480,18 +409,14 @@ html.js .app.up { opacity: 1; transform: none; }
   .hero-head { justify-items: start; text-align: left; }
   .hero-head .actions { justify-content: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { html.js .app { opacity: 1; transform: none; transition: none; } }
+
 @media (max-width: 720px) { .app-body { display: flex; flex-direction: column; } .app-result { order: 2; } .app-details { order: 3; border-top: 1px solid var(--line); } }
 
 /* ----- Revision 9: the hero window is the patient network demo, the painting answers the pointer ----- */
 .hero .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.8) 0%, rgba(247, 250, 254, 0.38) 30%, rgba(247, 250, 254, 0) 55%); }
-.sky-color { position: absolute; inset: 0; z-index: 0; pointer-events: none; --r: 0px;
-  -webkit-mask: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #000 calc(var(--r) - 70px), transparent var(--r)); mask: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #000 calc(var(--r) - 70px), transparent var(--r));
-  transition: --r 700ms var(--ease); }
-.sky-color img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
-.hero.lit .sky-color { --r: 230px; }
+
 .hero { --mx: 50%; --my: 50%; }
-.swarm { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+
 .app-body { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr) minmax(0, 0.95fr); }
 .app-lens { gap: 14px; }
 .app-scope { width: min(100%, 210px); }
@@ -517,7 +442,7 @@ html.js .app.up { opacity: 1; transform: none; }
 .app .app-h { overflow: hidden; }
 @media (max-width: 1100px) { .app-lens { grid-template-columns: auto minmax(0, 1fr); } .hp-pick { grid-column: 1 / -1; } }
 @media (max-width: 720px) { .app-model { order: 3; border-top: 1px solid var(--line); } .hp-pick { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-@media (prefers-reduced-motion: reduce) { .sky-color { transition: none; } }
+
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] .fill { background: var(--urgent); }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] b { color: var(--urgent); }
 
@@ -560,9 +485,9 @@ main > .inside.has-wall { text-shadow: 0 0 2px rgba(14, 27, 61, 0.9), 0 0 14px r
 .fw-k-obj:hover .fw-frame, .fw-k-obj:focus-visible .fw-frame { box-shadow: none; }
 .fw:hover .fw-label, .fw:focus-visible .fw-label { opacity: 1; transform: none; }
 /* Each work is hung the first time it is seen: it swings in from a slight tilt and settles */
-html.js .salon-wall:not(.hung) .fw-frame { opacity: 0; transform: translateY(-26px) rotate(calc((var(--i) - 6) * 0.6deg)); }
+
 html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform 1100ms cubic-bezier(0.34, 1.32, 0.5, 1), box-shadow 600ms var(--ease); transition-delay: calc(var(--i) * 70ms), calc(var(--i) * 70ms), 0ms; }
-.salon-wall.hung .fw:hover .fw-frame { transition-delay: 0ms; }
+
 @media (max-width: 1000px) { .salon-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 44px; } .fw { grid-column: span min(var(--fc), 6); } .salon-head { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .salon-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 64px; gap: 14px; } .fw { grid-column: span 1; grid-row: span 3; } .fw:first-child { grid-column: span 2; grid-row: span 4; } .fw-label { opacity: 1; position: static; transform: none; margin-top: 8px; } .fw-frame { position: absolute; } .fw-label { position: absolute; top: calc(100% + 6px); } .salon-wall { row-gap: 64px; } }
 @media (prefers-reduced-motion: reduce) { html.js .salon-wall .fw-frame { opacity: 1 !important; transform: none !important; transition: none; } .fw { transform: none; } }
@@ -577,35 +502,14 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 }
 
 /* ----- Revision 10: the portal. Scroll through the lens into the demo (wide screens; .hz-on is set by the script) ----- */
-.hz-hint, .hz-ring, .hz-disc { display: none; }
-.hero.hz-on { height: 280vh; padding: 0; min-height: 0; }
-.hz-on .hz-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
-.hz-on .hero-head { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--head) + clamp(24px, 6vh, 72px)); }
-.hz-on .hero h1, .hero.hz-on h1 { font-size: clamp(56px, 7.4vw, 128px); }
-.hz-on .hz-l, .hz-on .hz-r { display: inline-block; will-change: transform; }
-.hz-on .hz-l { transform: translateX(calc(var(--a, 0) * -55vw)); }
-.hz-on .hz-r { transform: translateX(calc(var(--a, 0) * 55vw)); }
-.hz-on .hero-head .hero-sub, .hz-on .hero-head .actions { opacity: calc(1 - var(--a, 0) * 2.4); }
-.hz-on .hero-speed { top: var(--cy, 64vh); }
-.hz-on .hz-portal { position: absolute; inset: 0; z-index: 3; clip-path: circle(var(--cr, 120px) at 50% var(--cy, 64%)); }
-.hz-on .hz-inside { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--hh, 72px) + 12px) 0 20px; box-sizing: border-box; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
-.hz-on .hz-inside::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--cy, 64%), rgba(14, 27, 61, 0.35), rgba(14, 27, 61, 0.92) 70%); }
-.hz-on .hz-disc { display: block; will-change: transform; position: absolute; z-index: 1; left: 50%; top: var(--cy, 64%); width: min(64vmin, 620px); aspect-ratio: 1; transform: translate(-50%, -50%) scale(var(--ds, 1)); opacity: var(--do, 1); border-radius: 50%; overflow: hidden; background: #F4F8FE; }
-.hz-on .hz-disc canvas { width: 100%; height: 100%; display: block; filter: contrast(1.3) saturate(1.2); }
-.hz-on .hz-ring { display: block; will-change: transform; position: absolute; z-index: 4; left: 50%; top: var(--cy, 64%); width: calc(var(--r0, 120px) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: calc(1 - var(--a, 0) * 1.6);
-  box-shadow: 0 0 0 9px #FFFFFF, 0 0 0 10.5px var(--cobalt), 0 0 0 15px #FFFFFF, 0 0 0 16px var(--cobalt), 0 30px 60px -20px rgba(20, 40, 90, 0.5); }
-.hz-on .hero-stage { position: relative; z-index: 2; margin: 0; width: 100%; opacity: var(--wo, 0); transform: translateY(calc((1 - var(--wo, 0)) * 70px)) scale(var(--fit, 1)); transform-origin: 50% 0; }
-.hz-on .app { opacity: 1 !important; transform: none !important; }
-.hz-on .hz-inside { will-change: transform; }
+
 /* engravings far down are fetched when they come near (see sky.js) */
 html.js .plate-head > i:not(.art-in), html.js .fw-mask:not(.art-in) { -webkit-mask-image: none !important; mask-image: none !important; visibility: hidden; }
-.hz-on .hz-hint { display: block; position: absolute; z-index: 2; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-size: 13px; color: var(--ink); opacity: calc(1 - var(--a, 0) * 4); }
-.hz-on .hz-hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(var(--ink), transparent); }
+
 .hz-on .hero-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 26px; margin: 0 auto; opacity: calc(1 - var(--a, 0) * 3); }
 .hz-on .hero-foot .label { max-width: min(36em, calc(50vw - var(--r0, 120px) - 56px)); }
 .hz-on .hero-foot p:first-child { visibility: hidden; }
-.hz-on .hz-hint { left: max(var(--side), calc((100vw - var(--max)) / 2)); right: auto; text-align: left; }
-.hz-on .hz-hint::after { margin: 10px 0 0; }
+
 @media (max-width: 1100px) { .app-lens .app-scope { width: 150px; flex: none; } }
 @media (max-width: 720px) { .app-lens .app-scope { width: 112px; } }
 
@@ -640,19 +544,13 @@ html.js .plate-head > i:not(.art-in), html.js .fw-mask:not(.art-in) { -webkit-ma
 .vs-table tr.is-on th button { border-left-color: var(--cobalt); }
 .vs-board *, .vs-board { text-shadow: none !important; }
 /* The footer's ASCII wordmark shows faintly against the pale sky. */
-.site-foot { --ascii: 120, 148, 205; --ascii-hot: 42, 82, 181; }
 
 /* ---- Light mode (html.lite, set by the page script on slow computers and very large screens) ----
    The same page and content, without the extras that repaint every frame. */
-.lite .sky-color, .lite #swarm { display: none !important; }
-.lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.lite .site-head { background: rgba(247, 250, 254, 0.97); }
-.lite .hp-load, .lite .toast { background-color: rgba(255, 255, 255, 0.96); }
-.lite .band-art img, .lite .fw { transform: none !important; will-change: auto; }
-.lite span.w { filter: none !important; }
+
+.lite .band-art img { transform: none !important; will-change: auto; }
+
 /* Promote a layer only while it moves, not for the life of the page. */
-.tilt, .face.tilt, .medallion.unroll { will-change: auto; }
-@media (hover: hover) { .tilt:hover, .face.tilt:hover { will-change: transform; } }
 
 /* The smallest phones (under 360 px): the header keeps the logo and the menu; the hero's own button asks for the pilot. */
-@media (max-width: 359px) { .head-cta { display: none; } }
+

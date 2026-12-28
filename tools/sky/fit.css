@@ -1,35 +1,195 @@
-
-/* ----- Speed and fit (Dec 21, 2026: "it's very slow and clunky on other computers, and on wide monitors it doesn't fit").
-   The sky behind the page is capped in size (sky.css: 1.75 screens), so wide and 4K screens don't paint a layer many screens tall.
-   html.lite (phones, tablets, modest computers, or a slow first second) keeps the look but drops everything
-   that repaints on each scroll frame: painting drift, the ink swarm, glass blur. ----- */
-.ground { contain: strict; }
+/* ----- Layout and sizes. Plain scrolling: nothing is pinned, nothing moves with the scroll, no section holds a guessed height. ----- */
+:root, html[data-theme="light"] { --max: var(--t-max); --head: 72px; --section: clamp(72px, 7vw, 112px); --cobalt-btn: #2A52B5; }
+html { scroll-padding-top: 88px; }
 body { overflow-x: clip; }
-html.lite .band-art img { top: 0; height: 100%; transform: none; will-change: auto; }
-html.lite .fw { transform: none !important; will-change: auto; }
-html.lite .tilt { transform: none !important; will-change: auto; }
-html.lite #swarm { display: none !important; }
-html.lite .site-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: rgba(247, 250, 254, 0.97) !important; }
-html.lite .hp-load { -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.lite .hz-l, html.lite .hz-r { will-change: auto; }
-/* Rooms far down the page skip layout and paint until they come near the screen */
-main > section:not(.hero):not(.recog) { content-visibility: auto; contain-intrinsic-size: auto var(--room, 1500px); }
-.site-foot { content-visibility: auto; contain-intrinsic-size: auto var(--room, 1000px); }
-/* Paintings drift with the scroll by the browser's own animation, off the main thread (sky.js does it where this isn't supported) */
-@supports (animation-timeline: view()) {
-  .band-art { --bh: clamp(220px, 34vw, 460px); view-timeline: --band block; }
-  .band-art img { will-change: auto; animation: band-drift linear both; animation-timeline: --band; }
-  .salon-wall { view-timeline: --wall block; }
-  .fw { will-change: auto; animation: fw-drift linear both; animation-timeline: --wall; }
-  @keyframes band-drift { from { translate: 0 calc((100vh + var(--bh)) * -0.07); } to { translate: 0 calc((100vh + var(--bh)) * 0.07); } }
-  @keyframes fw-drift { from { translate: 0 calc(var(--reach, 800) * var(--s) * 1px); } to { translate: 0 calc(var(--reach, 800) * var(--s) * -1px); } }
-  html.lite .band-art img, html.lite .fw { animation: none; }
-  @media (prefers-reduced-motion: reduce) { .band-art img, .fw { animation: none; } }
+.wrap { max-width: calc(var(--max) + 2 * var(--side)); }
+.ground { contain: strict; }
+main > .has-wall { text-shadow: none; }
+.check input, html[data-theme="light"] .check input { accent-color: #2A52B5; width: 22px; height: 22px; }
+
+/* Front page: solid ink on a near-white wash; the painting starts below the words */
+.hero { min-height: 0; padding: clamp(40px, 6vw, 80px) 0 28px; overflow: clip; }
+.hero { background: linear-gradient(180deg, rgba(247, 250, 254, 0.94) 0, rgba(247, 250, 254, 0.94) 260px, rgba(247, 250, 254, 0) 560px); }
+.hero .sky { top: clamp(250px, 27vw, 420px); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); }
+.hero .sky::after { display: none; }
+.hero-head { justify-items: start; text-align: left; }
+.hero h1 { max-width: none; font-size: clamp(44px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em; text-shadow: none; }
+.hero-head .hero-sub { max-width: 34em; margin: 20px 0 0; font-size: clamp(18px, 1.4vw, 20px); line-height: 1.55; color: #1C2A47; }
+.hero-head .actions { justify-content: flex-start; margin-top: 26px; }
+.hero-stage { margin-top: clamp(32px, 4vw, 56px); }
+.app { width: 100%; }
+.hero .hero-foot { align-items: flex-start; }
+.hero .hero-foot p { padding: 6px 12px; background: rgba(247, 250, 254, 0.94); color: #1C2A47; }
+
+/* On this page */
+.on-page { border-block: 1px solid var(--line); background: #F7FAFE; font-size: 15px; }
+.on-page .wrap { display: flex; align-items: center; gap: 4px 20px; overflow-x: auto; scrollbar-width: none; }
+.on-page .wrap::-webkit-scrollbar { display: none; }
+.on-page span { color: var(--muted); white-space: nowrap; }
+.on-page a { display: inline-flex; align-items: center; min-height: 48px; white-space: nowrap; color: var(--ink); text-decoration: none; }
+@media (hover: hover) { .on-page a:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: 4px; } }
+
+/* Art behind a whole room is faint enough to read over */
+.wall img { opacity: 0.26; }
+.inside .wall img { opacity: 0.2; }
+.band-art img { top: 0; height: 100%; transform: none; will-change: auto; }
+
+/* The case: photo beside its readout, steps by tap */
+.case { padding-top: var(--section); }
+.scope { width: min(100%, 460px); }
+.vec { border: 0; border-top: 1px solid var(--line); }
+.vec summary { min-height: 48px; padding: 8px 0; font-size: 15px; }
+.vec-head { margin: 0 0 8px; padding: 0; font-size: 14px; }
+.vec-cells { margin-bottom: 14px; }
+
+.pn-fold { border: 0; }
+.pn-fold summary { min-height: 44px; padding: 4px 0; font-size: 14px; }
+
+/* Three app screens side by side; a swipe row on phones */
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: 48px 0 0; padding: 0; list-style: none; }
+.shots figure { margin: 0 0 20px; }
+.shots img { display: block; width: min(100%, 280px); height: auto; border-radius: 26px; border: 8px solid #13265A; }
+.shots h3 { font-size: var(--fs-h3); line-height: 1.25; }
+.shots p { margin-top: 8px; max-width: 30em; color: var(--ink-2); }
+
+/* Steps of a pilot: all shown, no line filling in */
+.run-steps { --p: 1; }
+.run-steps .run-n { opacity: 1; }
+.run-steps li, .run-steps li p { color: var(--ink); }
+
+/* The painting fades at its edges; its label doesn't */
+.band-art { -webkit-mask-image: none; mask-image: none; }
+.band-art img { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
+
+/* Parts that fold on phones are plain headings elsewhere */
+/* Room for the longest wording, so nothing below moves when the demo plays */
+.pn-say { min-height: 5em; }
+#pn-given { min-height: 2.75em; }
+.fold { border: 0; }
+.fold > summary { min-height: 0; padding: 0; cursor: default; pointer-events: none; }
+.fold > summary .plus { display: none; }
+.fold p, .pn-fold p { max-width: none; padding-bottom: 0; }
+/* While the layers run, the last scores step back until the new ones are in */
+.app-result:has(.hp-count:not(:empty)) :is(.hc-scores, .hc-verdict) { opacity: 0.35; }
+
+/* The two dark rooms have solid edges: their fading borders left light words on a light sky */
+.inside { background: #0E1B3D; padding-bottom: var(--section); }
+.inside .wall { -webkit-mask-image: none; mask-image: none; }
+.salon { background: #13265A; padding: var(--section) 0 calc(var(--section) + 40px); }
+.salon::before { -webkit-mask-image: none; mask-image: none; }
+.salon + *, .inside + .band-art { margin-top: 0; }
+.ground { opacity: 0.88; }
+.fig-view figcaption { position: relative; padding: 1px 10px; background: #FFFFFF; border-radius: 4px; }
+
+/* The collection hangs still */
+.fw { transform: none; will-change: auto; }
+
+/* Tablets: the front page window has two panes under the photo; the eight lesions stay small */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .app-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .hp-pick { max-width: 460px; }
+  .spec-layout .spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 14px; }
 }
-/* The moving award strip stops drawing once it is off screen. */
-.recog { content-visibility: auto; contain-intrinsic-size: auto 99px; }
-/* Wide monitors: the reading column grows with the screen instead of leaving a narrow strip in the middle */
-@media (min-width: 1800px) { :root { --max: 1440px; } }
-@media (min-width: 2400px) { :root { --max: 1640px; } html { font-size: 106.25%; } }
-/* Short laptop screens (browser zoom or scaled displays): the hero keeps its buttons and the lens on screen */
-@media (max-height: 700px) and (min-width: 900px) { .hero h1 { font-size: clamp(40px, 5vw, 72px); } }
+@media (max-width: 959px) {
+  .case-card { order: 3; }
+  .case-left { order: 2; }
+  .case-head { order: 1; }
+}
+
+/* ----- Phones: the same content in about half the height ----- */
+@media (max-width: 720px) {
+  :root, html[data-theme="light"] { --section: 72px; --head: 64px; }
+  .h2 { font-size: 34px; line-height: 1.08; }
+  .lead { font-size: 17px; line-height: 1.5; }
+  .hero { padding-top: 32px; }
+  .hero .sky { top: 330px; }
+  .app-body > div { padding: 16px; }
+  .app-model .hp-layers, .app-model .hp-given + .hp-layers { display: none; }
+  .band-art { display: none; } /* the same paintings hang in the collection */
+  .sites-grid { grid-template-columns: minmax(0, 1fr); }
+  .plate-head, .plaque { display: none !important; }
+  .spec-layout { margin-top: 28px; gap: 20px; }
+  .spec-layout .spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .spec figcaption { display: none; }
+  .legend { margin-top: 14px; gap: 6px 16px; font-size: 14px; }
+  .spec-read { gap: 12px; padding: 18px; }
+  .scope { width: min(66vw, 260px); }
+  .score { gap: 2px 12px; } .cut-note { font-size: 12px; }
+  .inputs button { min-height: 44px; }
+  .case-grid { gap: 20px; }
+  .case-note { display: none; }
+  .case-card { padding: 16px 18px; gap: 14px; }
+  .score .s-val { font-size: 28px; }
+  .shots { display: flex; gap: 16px; margin-top: 28px; margin-inline: calc(-1 * var(--side)); padding: 0 var(--side) 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); }
+  .shots li { flex: 0 0 min(62vw, 250px); scroll-snap-align: start; }
+  .shots img { width: 100%; border-width: 6px; border-radius: 22px; }
+  .sites-grid { margin-top: 28px; gap: 20px; }
+  .body-figs { width: min(100%, 230px); }
+  .site-list { padding-block: 4px; }
+  .sites-side { gap: 14px; }
+  .sites-read b { font-size: 52px; }
+  .site-list button { min-height: 44px; }
+  .pnet-panel { margin-top: 28px; }
+  .pnet-map { gap: 18px !important; margin-top: 20px; }
+  .pn-photo, .pn-join { display: none; }
+  .pnet-map { grid-template-areas: "image" "meta" "patient" "out" !important; }
+  .pn-out { gap: 20px; }
+  .pn-say { margin-top: 20px; min-height: 10em; font-size: 16px; }
+  .hc-seg button, .seg button { min-height: 44px; }
+  .hp-run { min-height: 44px; }
+  .vs-table tbody th button { min-height: 44px !important; }
+  .pnet-more { margin-top: 24px; gap: 0; }
+  .facts { margin-top: 24px; gap: 18px; }
+  .room { margin-top: 32px; }
+  .fold > summary { min-height: 52px; cursor: pointer; pointer-events: auto; }
+  .fold > summary .plus { display: block; }
+  .pnet-more .fold { border-top: 1px solid var(--line-2); }
+  .pnet-more ul, .limits ul { margin-top: 6px; }
+  .limits { padding: 8px 18px; }
+  .hero .hero-foot .label, .room { display: none; }
+  .privacy .btn { margin-top: 28px; }
+  .statement { font-size: 44px; }
+  .facts div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 12px; padding-top: 14px; }
+  .facts dt { font-size: 21px; line-height: 1.25; }
+  .facts dd { margin: 0; font-size: 16px; }
+  .event { margin-top: 24px; }
+  .event-grid { display: flex; overflow-x: auto; margin-inline: calc(-1 * var(--side)); padding-inline: var(--side); scroll-snap-type: x proximity; scroll-padding-inline: var(--side); }
+  .event img { flex: 0 0 34vw; width: 34vw; scroll-snap-align: start; }
+  .people li { padding: 12px 0 0; }
+  .people .face { aspect-ratio: 1; margin-bottom: 12px; }
+  .people b { font-size: 26px; }
+  .people .role { margin-top: 4px; }
+  .run-steps { padding-left: 0; }
+  .run-steps::before, .run-steps::after { display: none; }
+  .run-steps li { grid-template-columns: 44px minmax(0, 1fr); gap: 2px 12px; }
+  .run-steps .run-n { grid-row: 1 / span 2; }
+  .field-f textarea { min-height: 88px; }
+  .pn-note { display: none; }
+  .vs-grids { display: none !important; }
+  .vs { margin-top: 28px; gap: 20px; }
+  .vs-table tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) 54px 62px; gap: 0 6px; align-items: center; padding: 6px 0; }
+  .vs-table tbody th { grid-column: 1; grid-row: 1; }
+  .vs-table tbody th button { min-height: 0; padding: 2px 0 0 8px; }
+  .vs-table th .n { font-size: 16px; line-height: 1.25; }
+  .vs-table th small { font-size: 13px; }
+  .vs-table td.vs-test-col { grid-column: 1; grid-row: 2; padding: 0 0 0 12px; font-size: 13px; line-height: 1.35; }
+  .vs-table td.vs-test-col small { display: none; } /* the full source shows when the row is picked */
+  .vs-table td.vs-them-col, .vs-table td.vs-us-col { grid-row: 1 / span 2; align-self: stretch; display: grid; place-items: center; align-content: center; padding: 4px 0; font-size: 19px; letter-spacing: -0.02em; border-radius: 4px !important; }
+  .vs-table td[data-h]::before { font-size: 11px; line-height: 1.2; }
+  .vs-key { margin-top: 12px; font-size: 14px; }
+  .vs-big b { font-size: 72px; }
+  .vs-big > span { font-size: 18px; }
+  .vs-note { font-size: 14px; min-height: 0; }
+  .layer-track { margin-top: 28px; }
+  .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .run-steps { margin-top: 28px; gap: 16px; }
+  .pilot-grid { gap: 28px; }
+  .salon { padding: 72px 0; }
+  .salon-head { margin-bottom: 24px; gap: 12px; }
+  .salon-head h2 { font-size: 40px; }
+  .salon-wall { display: flex; columns: auto; gap: 14px; overflow-x: auto; margin-inline: calc(-1 * var(--side)); padding: 6px var(--side) 12px; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); }
+  .fw, .fw:first-child { flex: 0 0 44vw; margin: 0; scroll-snap-align: start; }
+  .fw-frame { aspect-ratio: 1; padding: 0; }
+  .fw-frame img, .fw-frame .fw-mask { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
+}
+@media (prefers-reduced-motion: reduce) { .recog-track { overflow: visible; } .recog-list { flex-shrink: 1; min-width: 0; flex-wrap: wrap; gap: 8px 28px; } .recog-list li { white-space: normal; } .recog-list li::after { display: none; } }

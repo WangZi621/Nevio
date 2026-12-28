@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-NevcFq99fPakAKejP+n1AbFGDKHwiEivAiMtFVMaIbU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-jGpM+nqFfQFBZgi7Ywcx9vz074BQyg3iMr8Q68EJp3w=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -125,7 +125,7 @@ html[data-theme="light"] {
   --ascii-hot: 63, 90, 0;
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--head) + 8px); -webkit-text-size-adjust: 100%; background: var(--ground); scrollbar-color: #24302F var(--ground); }
+html { scroll-padding-top: calc(var(--head) + 8px); -webkit-text-size-adjust: 100%; background: var(--ground); scrollbar-color: #24302F var(--ground); }
 body { margin: 0; background: var(--ground); color: var(--text); font: 400 18px/1.6 var(--font); -webkit-font-smoothing: antialiased; text-wrap: pretty; caret-color: var(--lime); overflow-x: clip; font-variant-numeric: tabular-nums; }
 img { display: block; max-width: 100%; height: auto; }
 h1, h2, h3 { margin: 0; font-weight: 500; text-wrap: balance; }
@@ -141,116 +141,37 @@ a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1
 .h2 { font-size: var(--fs-h2); line-height: 1.02; letter-spacing: -0.035em; }
 .lead { font-size: var(--fs-lead); line-height: 1.55; color: var(--text-2); max-width: 34em; }
 .small { font-size: var(--fs-small); color: var(--muted); }
-.skip { position: absolute; left: 16px; top: -64px; z-index: 120; padding: 12px 16px; border-radius: var(--radius); background: var(--lime); color: var(--lime-ink); }
-.skip:focus { top: 12px; }
 
 /* The scan layer: one fixed WebGL canvas behind everything. Lit only where the pointer goes. */
-#scan { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
-main, .site-foot, .site-head { position: relative; z-index: 1; }
+
+main { position: relative; z-index: 1; }
 
 /* Buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 52px; padding: 0 24px; border: 0; border-radius: var(--radius); font-weight: 500; font-size: 16px; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 120ms var(--ease); }
-.btn:active { transform: translateY(1px) scale(0.99); }
-.btn-led { background: var(--lime); color: var(--lime-ink); box-shadow: inset 0 0 0 1px var(--btn-ring); }
-.btn-ghost { background: rgba(226, 240, 236, 0.03); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
-@media (hover: hover) and (pointer: fine) {
-  .btn-led:hover { background: var(--lime-hi); }
-  .btn-ghost:hover { background: rgba(226, 240, 236, 0.07); box-shadow: inset 0 0 0 1px rgba(226, 240, 236, 0.28); }
-}
 
 /* Header */
-.site-head { position: fixed; inset: 0 0 auto; z-index: 40; border-bottom: 1px solid transparent; transition: background-color 300ms ease, border-color 300ms ease; }
-.site-head.is-solid, .site-head.is-open { background: var(--head-bg); border-color: var(--line); -webkit-backdrop-filter: saturate(140%) blur(12px); backdrop-filter: saturate(140%) blur(12px); }
-html:not(.js) .site-head { background: var(--head-bg); border-color: var(--line); }
-.head-in { display: flex; align-items: center; gap: 24px; height: var(--head); }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--text); text-decoration: none; }
-.brand svg { width: 26px; height: 26px; flex: none; overflow: visible; }
-.brand span { font-weight: 600; font-size: 23px; letter-spacing: -0.03em; }
-.nav { display: flex; gap: 2px; margin-left: auto; }
-.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--text-2); text-decoration: none; font-size: 15px; transition: color 150ms ease; }
-@media (hover: hover) { .nav a:hover { color: var(--text); } }
-.nav a[aria-current="true"] { color: var(--text); }
-.menu-btn { display: none; }
-.theme-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--radius); background: transparent; color: var(--text-2); cursor: pointer; transition: color 150ms ease, background-color 150ms ease; }
-@media (hover: hover) { .theme-btn:hover { color: var(--text); background: rgba(127, 140, 137, 0.12); } }
-html[data-theme="light"] .theme-btn svg { transform: scaleX(-1); }
-.nav-theme { display: none; }
-@media (max-width: 860px) {
-  .theme-btn { display: none; }
-  .nav-theme { display: flex; align-items: center; min-height: 56px; padding: 0; border: 0; background: none; color: var(--text-2); font-size: 18px; text-align: left; cursor: pointer; }
-}
-.head-cta { height: 40px; padding: 0 16px; font-size: 15px; }
-@media (max-width: 860px) {
-  .head-in { gap: 12px; }
-  .menu-btn { display: inline-flex; align-items: center; height: 44px; margin-left: auto; padding: 0 16px; border: 0; border-radius: var(--radius); background: rgba(226, 240, 236, 0.05); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--text); font-size: 15px; font-weight: 500; cursor: pointer; }
-  .head-cta { height: 44px; }
-  .nav { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; padding: 8px var(--side) 20px; background: var(--menu-bg); border-bottom: 1px solid var(--line); }
-  .nav a { min-height: 56px; padding: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); border-bottom: 1px solid var(--line); }
-  .nav a:last-child { border-bottom: 0; }
-  .js .nav { opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 120ms ease, transform 120ms ease, visibility 0s 120ms; }
-  .js .site-head.is-open .nav { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms var(--ease), transform 200ms var(--ease), visibility 0s; }
-  .js .nav > * { opacity: 0; transform: translateY(10px); transition: opacity 260ms var(--ease), transform 360ms var(--ease); }
-  .js .site-head.is-open .nav > * { opacity: 1; transform: none; }
-  .js .site-head.is-open .nav > :nth-child(2) { transition-delay: 30ms; } .js .site-head.is-open .nav > :nth-child(3) { transition-delay: 60ms; }
-  .js .site-head.is-open .nav > :nth-child(4) { transition-delay: 90ms; } .js .site-head.is-open .nav > :nth-child(5) { transition-delay: 120ms; }
-  .js .site-head.is-open .nav > :nth-child(6) { transition-delay: 150ms; } .js .site-head.is-open .nav > :nth-child(7) { transition-delay: 180ms; }
-  html:not(.js) .nav { display: none; }
-}
-html:not(.js) .menu-btn, html:not(.js) .theme-btn, html:not(.js) .nav-theme { display: none; }
-html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, html:not(.js) .layer-bar, html:not(.js) .array, html:not(.js) .array-key { display: none; }
-@media (max-width: 400px) { .head-cta { padding: 0 12px; font-size: 14px; } .menu-btn { padding: 0 12px; } }
+
+html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, html:not(.js) .layer-bar, html:not(.js) .array-key { display: none; }
 
 /* Depth ruler: scroll is depth, from the surface down */
-.ruler { position: fixed; left: 18px; top: calc(var(--head) + 28px); bottom: 32px; z-index: 30; width: 44px; pointer-events: none; display: none; }
-@media (min-width: 1180px) { .js .ruler { display: block; } }
-.ruler .scale { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: repeating-linear-gradient(to bottom, var(--line-2) 0 1px, transparent 1px 5%); }
-.ruler .scale::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: repeating-linear-gradient(to bottom, rgba(226, 240, 236, 0.32) 0 1px, transparent 1px 25%); }
-.ruler .mark { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; transform: translateY(calc(var(--p, 0) * (100cqh - 1px))); }
-.ruler { container-type: size; }
-.ruler .mark i { width: 18px; height: 2px; background: var(--lime); }
-.ruler .mark span { display: none; font-size: 12px; color: var(--text-2); white-space: nowrap; }
-@media (min-width: 1560px) { .ruler .mark span { display: inline; } }
 
 /* Hero: the headline over a cross-section scan */
 .hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
-.hero-top { width: 100%; padding-top: calc(var(--head) + clamp(40px, 7vh, 88px)); }
+
 .hero h1 { font-size: var(--fs-display); line-height: 0.98; letter-spacing: -0.04em; max-width: 13.5em; }
-.hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px 48px; margin-top: clamp(24px, 3.4vh, 40px); }
+
 .hero-sub { max-width: 31em; font-size: var(--fs-lead); line-height: 1.55; color: var(--text-2); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.band { position: relative; min-height: 280px; margin-top: clamp(28px, 4vh, 48px); border-top: 1px solid var(--line); }
-.band-fallback { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 182, 72, 0.35) 0 1%, rgba(47, 224, 198, 0.22) 2% 24%, rgba(14, 74, 79, 0.35) 30%, transparent 92%); }
-html.has-gl .band-fallback { display: none; }
-.band-tag { position: absolute; z-index: 2; padding: 4px 9px; border-radius: 4px; background: var(--tag-bg); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; color: var(--text-2); }
-.band-note { position: absolute; right: var(--side); bottom: 16px; z-index: 2; display: flex; align-items: center; gap: 16px; font-size: 12px; color: var(--muted); }
-.band-note .ramp i { width: 64px; height: 4px; }
-.band-hint { position: absolute; left: var(--side); right: var(--side); bottom: 16px; z-index: 2; font-size: 12px; color: var(--muted); }
-.js:not(.entered) .hero-top > * { opacity: 0; transform: translateY(18px); filter: blur(6px); }
-.js .hero-top > * { transition: opacity 700ms var(--ease), transform 700ms var(--ease), filter 700ms var(--ease); }
-.js .hero-top > :nth-child(2) { transition-delay: 90ms; }
+
 @media (max-width: 760px) {
-  .hero-top { padding-top: calc(var(--head) + 32px); }
+
   .hero h1 { font-size: clamp(40px, 11.4vw, 56px); line-height: 1; }
-  .hero-row { margin-top: 20px; gap: 22px; }
+
   .hero-sub { font-size: 17px; }
   .actions { width: 100%; }
-  .actions .btn { flex: 1 1 0; padding: 0 14px; }
-  .band { min-height: 220px; }
-  .band-tag.deep { display: none; }
-  .band-hint { bottom: 40px; }
-  .band-note { left: var(--side); right: auto; }
+
 }
 
 /* Intro: a scan line sweeps across and acquires the mark, then it flies into the header */
-.intro { display: none; }
-.js .intro { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; }
-.intro-bg { position: absolute; inset: 0; background: var(--ground); }
-html.intro-done .intro { display: none; }
-.intro-in { position: relative; display: flex; align-items: center; gap: 20px; transform-origin: 0 0; clip-path: inset(0 100% 0 0); }
-.intro-mark { width: 92px; height: 92px; overflow: visible; }
-.intro-word { font-weight: 600; font-size: 96px; line-height: 1; letter-spacing: -0.045em; color: var(--text); padding-bottom: 8px; }
-.intro-line { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--accent-text); opacity: 0; transform: translateX(-2px); }
-@media (max-width: 640px) { .intro-mark { width: 64px; height: 64px; } .intro-word { font-size: 64px; } .intro-in { gap: 12px; } }
 
 /* Section heads */
 .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 64px; align-items: end; }
@@ -287,7 +208,7 @@ html.intro-done .intro { display: none; }
 .scope-clip canvas { transform: scale(var(--zoom, 1)); }
 .scope-eye { opacity: 0.85; transition: opacity 400ms var(--ease); mix-blend-mode: screen; }
 .scope.no-eye .scope-eye { opacity: 0; }
-.scope-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--lime); opacity: 0; }
+
 .scope svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ticks line { stroke: var(--text); stroke-opacity: 0.35; stroke-width: 0.3; }
 .ticks line.major { stroke-opacity: 0.7; stroke-width: 0.45; }
@@ -339,32 +260,11 @@ html.intro-done .intro { display: none; }
 .verdict[data-tone="review"] .v-word { color: var(--review); }
 .v-why { display: block; margin-top: 6px; color: var(--text-2); }
 @media (min-width: 960px) and (min-height: 700px) {
-  .js .case-track { height: 440vh; }
-  .js .case-stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding-top: var(--head); }
-  .js .case { padding-top: calc(var(--section) - 100px); }
-  .js .case-grid { width: 100%; gap: 24px clamp(40px, 6vw, 96px); }
-  .js .case-left { gap: 20px; }
-  .js .case-head .h2 { font-size: clamp(34px, 3vw, 46px); }
-  .js .scores { gap: 8px; }
-  .js .score .s-val { font-size: 26px; }
-  .js .verdict { padding-top: 14px; }
-  .js .v-word { font-size: 30px; }
+
   .js .scope { width: min(100%, 52vh, 500px); }
-  .js .readout { gap: 18px; }
-  .js .inputs button { min-height: 46px; }
+
 }
-@media (min-width: 960px) and (max-height: 1000px) { .js .case-head .lead-a { display: none; } .js .case-head { gap: 8px; } }
-@media (min-width: 960px) and (max-height: 800px) { .js .vec { display: none; } .js .inputs button { min-height: 42px; } }
-@media (min-width: 960px) and (max-height: 760px) {
-  .js .readout { gap: 12px; }
-  .js .case-head .h2 { font-size: 32px; }
-  .js .inputs button { min-height: 38px; }
-  .js .scores { gap: 4px; }
-  .js .score .s-val { font-size: 22px; }
-  .js .verdict { padding-top: 10px; }
-  .js .v-word { font-size: 26px; }
-  .js .v-why { margin-top: 2px; font-size: var(--fs-small); }
-}
+
 @media (max-width: 959px) {
   .case-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .scope { width: min(100%, 400px); }
@@ -376,35 +276,6 @@ html.intro-done .intro { display: none; }
 
 /* How a visit works */
 .how { padding-top: var(--section); }
-.how-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px clamp(40px, 6vw, 96px); align-items: center; }
-.phone { position: relative; width: min(100%, 320px); justify-self: center; margin: 0; padding: 10px; border-radius: 40px; background: #0C1215; box-shadow: inset 0 0 0 1px var(--line-2), 0 40px 80px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6); }
-.phone-screen { position: relative; aspect-ratio: 624 / 1152; border-radius: 30px; overflow: hidden; background: #f2f3f5; }
-.phone-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: translateY(12px) scale(1.01); transition: opacity 420ms var(--ease), transform 600ms var(--ease); }
-.phone-screen img.on { opacity: 1; transform: none; }
-.how-steps { display: grid; margin-top: 40px; }
-.how-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 16px; padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); transition: color 300ms ease; }
-.how-steps li.on { color: var(--text); }
-.how-steps .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); transition: color 300ms ease, background-color 300ms ease, box-shadow 300ms ease; }
-.how-steps li.on .n { color: var(--lime-ink); background: var(--lime); box-shadow: inset 0 0 0 1px var(--btn-ring); }
-.how-steps h3 { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.015em; color: inherit; }
-.how-steps p { grid-column: 2; color: var(--muted); max-width: 32em; }
-.how-steps li.on p { color: var(--text-2); }
-.step-shot { display: none; }
-@media (min-width: 960px) and (min-height: 700px) {
-  .js .how-track { height: 320vh; }
-  .js .how-stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding-top: var(--head); }
-  .js .how-grid { width: 100%; }
-  .js .phone { width: min(100%, 300px, 40vh); }
-}
-@media (max-width: 959px) {
-  .how-grid { grid-template-columns: minmax(0, 1fr); }
-  .how-grid > .phone { display: none; }
-  .how-steps li { color: var(--text); }
-  .how-steps .n { color: var(--lime-ink); background: var(--lime); box-shadow: none; }
-  .how-steps p { color: var(--text-2); }
-  .step-shot { display: block; grid-column: 2; width: min(100%, 260px); margin-top: 20px; padding: 8px; border-radius: 34px; background: #0C1215; box-shadow: inset 0 0 0 1px var(--line-2); }
-  .step-shot img { border-radius: 26px; }
-}
 
 /* Evidence */
 .evidence { padding-top: var(--section); }
@@ -415,11 +286,7 @@ html.intro-done .intro { display: none; }
 .freq .of { color: var(--muted); }
 .freq-label { margin-top: 18px; font-size: var(--fs-lead); line-height: 1.45; max-width: 19em; }
 .freq-meta { margin-top: 8px; font-size: var(--fs-small); color: var(--muted); }
-.array { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; margin-top: 32px; max-width: 440px; }
-.array i { aspect-ratio: 1; border-radius: 50%; background: var(--text); }
-.array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
-.js .array i { transition: opacity 320ms var(--ease), transform 320ms var(--ease); transition-delay: calc(var(--c) * 34ms + var(--r) * 6ms); }
-.js .array:not(.is-in) i { opacity: 0; transform: scale(0.3); }
+
 .array-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: var(--fs-small); color: var(--muted); }
 .array-key span { display: inline-flex; align-items: center; gap: 8px; }
 .array-key i { width: 10px; height: 10px; border-radius: 50%; background: var(--text); }
@@ -448,16 +315,13 @@ html.intro-done .intro { display: none; }
 /* Privacy */
 .privacy { padding-top: var(--section); }
 .statement { font-size: clamp(52px, 7vw, 96px); line-height: 0.98; letter-spacing: -0.04em; max-width: 9em; }
-.js .statement .w { opacity: var(--o, 0.16); filter: blur(calc((1 - var(--o, 0.16)) * 10px)); }
-.band-2 { min-height: 260px; margin-top: 64px; border-top: 0; }
-.band-2 .band-fallback { right: 38%; }
-.edge-tag { left: calc(62% + 14px); top: 16px; color: var(--text); }
+
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
 .facts div { padding-top: 20px; border-top: 1px solid var(--line-2); }
 .facts dt { font-weight: 500; font-size: 32px; letter-spacing: -0.03em; }
 .facts dd { margin: 10px 0 0; color: var(--text-2); max-width: 22em; }
-.privacy .btn { margin-top: 56px; }
-@media (max-width: 760px) { .facts { grid-template-columns: minmax(0, 1fr); gap: 28px; } .band-2 { min-height: 200px; } .edge-tag { left: auto; right: var(--side); top: auto; bottom: 16px; } }
+
+@media (max-width: 760px) { .facts { grid-template-columns: minmax(0, 1fr); gap: 28px; }   }
 
 /* Team */
 .team { padding-top: var(--section); }
@@ -521,7 +385,7 @@ summary::-webkit-details-marker { display: none; }
 .plus::after { transform: rotate(90deg); }
 details[open] .plus::after { transform: rotate(0deg); }
 details p { padding-bottom: 22px; color: var(--text-2); max-width: 34em; }
-details.closing .plus::after { transform: rotate(90deg); }
+
 @media (max-width: 899px) { .pilot-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "form" "faq"; gap: 40px; } }
 
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
@@ -551,7 +415,7 @@ html[data-theme="light"] .check input { accent-color: #3F5A00; }
 html:not(.js) #f-submit { display: none; }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 8px; }
-.btn[disabled] { cursor: progress; background: var(--disabled); color: var(--text-2); }
+
 .spinner { display: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
 .btn.is-busy .spinner { display: block; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -571,22 +435,8 @@ html:not(.js) #f-submit { display: none; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
 /* Footer: the wordmark set in scan characters, built from the evidence numbers */
-.site-foot { border-top: 1px solid var(--line); font-size: var(--fs-small); line-height: 1.6; color: var(--muted); }
-.foot-word { position: relative; display: block; padding-top: 48px; font-weight: 600; font-size: clamp(110px, 37vw, 520px); line-height: 0.8; letter-spacing: -0.05em; color: #0E1517; user-select: none; }
-.foot-word canvas { position: absolute; left: 0; pointer-events: none; }
-.foot-word.is-ascii { color: transparent; }
-.foot-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr); gap: 32px 48px; padding-block: 40px 56px; }
-.site-foot .brand { align-self: start; }
-.site-foot p + p { margin-top: 12px; }
-.foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
-kbd { font: inherit; font-size: 13px; color: var(--text); padding: 1px 6px; border-radius: 4px; background: rgba(226, 240, 236, 0.06); box-shadow: inset 0 0 0 1px var(--line-2), 0 1px 0 var(--line-2); }
-@media (max-width: 860px) { .foot-grid { grid-template-columns: minmax(0, 1fr); padding-block: 32px 40px; } }
 
 /* Easter eggs */
-.toast { position: fixed; left: var(--side); bottom: 24px; z-index: 70; width: min(440px, calc(100vw - 2 * var(--side))); padding: 18px 20px; border-radius: 10px; background: var(--toast-bg); box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 60px -20px rgba(0, 0, 0, 0.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 15px; color: var(--text-2); visibility: hidden; opacity: 0; transform: translateY(10px); transition: opacity 160ms ease, transform 160ms var(--ease), visibility 0s 160ms; }
-.toast.on { visibility: visible; opacity: 1; transform: none; transition: opacity 240ms var(--ease), transform 240ms var(--ease), visibility 0s; }
-.toast b { display: block; margin-bottom: 4px; font-weight: 500; font-size: 18px; color: var(--text); }
-
 
 /* Specimens with a readout */
 .spec-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px clamp(32px, 4vw, 64px); align-items: start; margin-top: 64px; }
@@ -850,60 +700,23 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 @media (max-width: 520px) { .vs-array { gap: 4px; } .vs-grids { gap: 16px; } .vs-grid figcaption { flex-direction: column; align-items: flex-start; } }
 
 /* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos color on touch */
-@view-transition { navigation: auto; }
-.js .rv { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--rd, 0ms); }
-.js .rv.in, .js .rv:focus-within { opacity: 1; transform: none; }
+
 .people .face.live, .event img.live { filter: none; }
 a, button, summary, label, select { -webkit-tap-highlight-color: transparent; }
-button, summary, .btn { touch-action: manipulation; }
-@media (hover: hover) { .btn-led:hover, .btn-ghost:hover { transform: translateY(-1px); } .btn:active { transform: translateY(1px) scale(0.99); } }
+button, summary { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-  .js .rv { opacity: 1; transform: none; }
-  html { scroll-behavior: auto; }
+
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; }
-  .js:not(.entered) .hero-top > * { opacity: 1; transform: none; filter: none; }
-  .js .array:not(.is-in) i { opacity: 1; transform: none; }
-  .js .statement .w { opacity: 1; filter: none; }
+
   .spinner { animation: none; }
 }
 </style>
 </head>
 
 <body>
-<a class="skip" href="#main">Skip to content</a>
 <canvas id="scan" aria-hidden="true"></canvas>
-<div class="intro" id="intro" aria-hidden="true">
-  <div class="intro-bg"></div>
-  <div class="intro-in">
-    <svg class="intro-mark" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18.5" fill="none" style="stroke:var(--text)" stroke-width="3"/><path d="M10 28.5h28" style="stroke:var(--accent-text)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4" style="fill:var(--text)"/></svg>
-    <span class="intro-word">nevio</span>
-    <span class="intro-line"></span>
-  </div>
-</div>
-<div class="ruler" aria-hidden="true"><div class="scale"></div><div class="mark" id="ruler-mark"><i></i><span id="ruler-read">0.00 mm</span></div></div>
-
-<header class="site-head" id="site-head">
-  <div class="wrap head-in">
-    <a class="brand" href="#top" aria-label="Nevio, back to top">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18.5" fill="none" style="stroke:var(--text)" stroke-width="3"/><path d="M10 28.5h28" style="stroke:var(--accent-text)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4" style="fill:var(--text)"/></svg>
-      <span>nevio</span>
-    </a>
-    <button class="menu-btn" type="button" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
-    <nav class="nav" id="nav" aria-label="Main">
-      <a href="demo.html">Try it</a>
-      <a href="#case">The case</a>
-      <a href="#how">How it works</a>
-      <a href="#evidence">Evidence</a>
-      <a href="#team">Team</a>
-      <a href="#faq">FAQ</a>
-      <button class="nav-theme" type="button" data-theme-toggle aria-pressed="false">Light mode</button>
-    </nav>
-    <button class="theme-btn" type="button" id="theme-btn" data-theme-toggle aria-pressed="false" aria-label="Light mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
-    <a class="btn btn-led head-cta" href="#pilot">Request a pilot</a>
-  </div>
-</header>
+<!-- header: tools/site/header.html -->
 
 <main id="main">
 
@@ -981,7 +794,6 @@ button, summary, .btn { touch-action: manipulation; }
             <div class="scope-clip">
               <img src="img/mis-5700648.jpg" loading="lazy" width="760" height="760" alt="Dermoscopic photo of the case: a faint pink and brown spot ringed by purple ink marks, later confirmed by biopsy as melanoma in situ">
               <canvas class="scope-eye" id="scope-eye" width="520" height="520" aria-hidden="true"></canvas>
-              <span class="scope-sweep" id="scope-sweep"></span>
             </div>
             <svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5"><circle cx="50" cy="50" r="44.5" fill="none" style="stroke:var(--text)" stroke-opacity="0.25" stroke-width="0.4"/></svg>
           </figure>
@@ -995,7 +807,7 @@ button, summary, .btn { touch-action: manipulation; }
         <div class="readout">
           <div class="case-head">
             <h2 class="h2" id="case-h">How the patient's details change the score</h2>
-            <p class="lead"><span class="lead-a">Follow one biopsy-confirmed melanoma as a clinician adds the patient's details, one step at a time. </span>Scroll or pick a step.</p>
+            <p class="lead"><span class="lead-a">Follow one biopsy-confirmed melanoma as a clinician adds the patient's details, one step at a time. </span>Pick a step.</p>
           </div>
           <div class="inputs" role="group" aria-label="Details given to the model">
             <button type="button" data-step="0"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Dermoscopic photo</span><span class="value">Added</span></button>
@@ -1003,10 +815,11 @@ button, summary, .btn { touch-action: manipulation; }
             <button type="button" data-step="2"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Age and sex</span><span class="value">65, female</span></button>
             <button type="button" data-step="3"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Body site</span><span class="value">Head or neck</span></button>
           </div>
-          <div class="vec" aria-hidden="true">
-            <p class="vec-head"><span>The 17 numbers the model uses</span><span id="vec-now">Blank fields use neutral defaults</span></p>
-            <div class="vec-cells" id="vec-cells"></div>
-          </div>
+          <details class="vec">
+            <summary>The 17 numbers the model uses<span class="plus" aria-hidden="true"></span></summary>
+            <p class="vec-head" id="vec-now">Blank fields use neutral defaults</p>
+            <div class="vec-cells" id="vec-cells" aria-hidden="true"></div>
+          </details>
           <ul class="scores" aria-label="Nevio's scores">
             <li class="score" data-k="mel" data-tone="urgent">
               <span>Melanoma</span><span class="s-val"><span data-num>82</span>%</span>
@@ -1073,7 +886,7 @@ button, summary, .btn { touch-action: manipulation; }
         </figure>
         <div class="pn-block pn-meta">
           <p class="pn-label"><b>Patient details</b><span id="pn-given">Left blank</span></p>
-          <div class="pn-cells" id="pn-cells" role="group" aria-label="The 17 numbers the patient neural network takes"></div>
+          <details class="pn-fold" open><summary>The 17 numbers<span class="plus" aria-hidden="true"></span></summary><div class="pn-cells" id="pn-cells" role="group" aria-label="The 17 numbers the patient neural network takes"></div></details>
         </div>
         <div class="pn-block pn-image">
           <p class="pn-label"><b>Image network</b><span>EfficientNet-B4 with attention</span></p>
@@ -1121,50 +934,39 @@ button, summary, .btn { touch-action: manipulation; }
       </div>
     </div>
     <div class="pnet-more">
-      <div>
-        <h3>Why it works</h3>
+      <details class="fold" open>
+        <summary><h3>Why it works</h3><span class="plus" aria-hidden="true"></span></summary>
         <ul>
           <li>A 4 mm brown lesion means one thing at 25 and another at 70, one thing on the back and another on the sole of the foot. An AI that sees only the photo can't tell the difference.</li>
           <li>The network is trained with details randomly left out, so it still works when a clinician skips a question.</li>
         </ul>
-      </div>
-      <div>
-        <h3>Dermatologists work the same way</h3>
+      </details>
+      <details class="fold" open>
+        <summary><h3>Dermatologists work the same way</h3><span class="plus" aria-hidden="true"></span></summary>
         <p>In a 2018 study of 58 dermatologists, clinical information made them better at spotting melanoma: sensitivity rose from 86.6% to 88.9% and specificity from 71.3% to 75.7%. Nevio builds that context into the network itself.</p>
         <p class="small">Haenssle et al., Annals of Oncology, 2018. <a href="#evidence">See how Nevio compares</a></p>
-      </div>
+      </details>
     </div>
   </div>
 </section>
 
 <section class="how" id="how" aria-labelledby="how-h">
-  <div class="how-track" data-scene="how">
-    <div class="how-stage">
-      <div class="wrap how-grid">
-        <figure class="phone" style="margin:0">
-          <div class="phone-screen">
-            <img class="on" src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone: the case photo in a round viewer and a photo check reading Good to analyze.">
-            <img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone, Patient details step: age 65, sex female, head selected on a body figure.">
-            <img src="img/app-result.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone, Result step: Refer urgently, melanoma 82% above the 27.8% cutoff.">
-          </div>
-        </figure>
-        <div>
-          <h2 class="h2" id="how-h">It fits inside a normal visit</h2>
-          <p class="lead" style="margin-top:20px">Screenshots from the research app, running the case above. A clinic needs only a phone it already has and a clip-on dermatoscope.</p>
-          <ol class="how-steps">
-            <li class="on"><span class="n">1</span><h3>Photograph the lesion</h3><p>Capture an image through a clip-on dermatoscope. The app checks focus, exposure, and contrast before scoring it.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
-            <li><span class="n">2</span><h3>Add the patient's details</h3><p>Age, sex, body site, and a few short answers. Every field is optional, and each one can shift the scores.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
-            <li><span class="n">3</span><h3>Read the suggestion</h3><p>Three scores, one suggestion, and a printable referral note to support the clinician's decision.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-result.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
-          </ol>
-        </div>
-      </div>
-    </div>
+  <div class="wrap sec-head">
+    <h2 class="h2" id="how-h">It fits inside a normal visit</h2>
+    <p class="lead">Screenshots from the research app, running the case above. A clinic needs only a phone it already has and a clip-on dermatoscope.</p>
+  </div>
+  <div class="wrap">
+    <ol class="shots" tabindex="0" aria-label="Three steps, scroll sideways on a phone">
+      <li><figure><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone: the case photo in a round viewer and a photo check reading Good to analyze."></figure><h3>1. Photograph the lesion</h3><p>Capture an image through a clip-on dermatoscope. The app checks focus, exposure, and contrast before scoring it.</p></li>
+      <li><figure><img src="img/app-details.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone, Patient details step: age 65, sex female, head selected on a body figure."></figure><h3>2. Add the patient's details</h3><p>Age, sex, body site, and a few short answers. Every field is optional, and each one can shift the scores.</p></li>
+      <li><figure><img src="img/app-result.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone, Result step: Refer urgently, melanoma 82% above the 27.8% cutoff."></figure><h3>3. Read the suggestion</h3><p>Three scores, one suggestion, and a printable referral note to support the clinician's decision.</p></li>
+    </ol>
   </div>
 </section>
 
 <section class="privacy" id="privacy" aria-labelledby="privacy-h">
   <div class="wrap">
-    <h2 class="statement" id="privacy-h" data-words>Photos never leave the room</h2>
+    <h2 class="statement" id="privacy-h">Photos never leave the room</h2>
     <p class="lead" style="margin-top:32px">The model runs in the browser on the clinic's own phone. No photo or patient detail is uploaded to us or to anyone else.</p>
   </div>
   <div class="band band-2" id="band2" aria-hidden="true">
@@ -1215,8 +1017,8 @@ button, summary, .btn { touch-action: manipulation; }
         <div class="vs-gains" id="vs-bars" aria-hidden="true"></div>
         <p class="vs-note" id="vs-note" aria-live="polite">The top ISIC 2024 teams added patient data with a separate model stacked on the image score; Nevio builds it into the network. Cancer AUC, Nevio first: PAD-UFES-20 0.89 vs 0.81, Korean dataset 0.92 vs 0.91, MIDAS 0.82 vs 0.79. Each lead is statistically significant, even with their method tuned on each test set's own patients. Each grid is 100 pairs of one skin cancer and one benign lesion; a hollow dot is a pair the AI got the wrong way round.</p>
       </div>
-      <div class="limits vs-limits">
-        <h3>How these were tested</h3>
+      <details class="limits vs-limits fold" open>
+        <summary><h3>How these were tested</h3><span class="plus" aria-hidden="true"></span></summary>
         <ul>
           <li>Nevio was scored on held-out patients it never trained on; the published results come from the whole datasets. These are side-by-side results, not head-to-head trials, and retrospective, not a clinical study.</li>
           <li>On ordinary camera photos, without a dermatoscope, Nevio still trails dermatologists, and at the same cutoff it clears far fewer benign spots on US camera photos. That's why pilot clinics get a clip-on dermatoscope.</li>
@@ -1224,7 +1026,7 @@ button, summary, .btn { touch-action: manipulation; }
           <li>Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</li>
         </ul>
         <p class="more"><a href="research.html">Read the full research summary</a></p>
-      </div>
+      </details>
     </div>
   </div>
 </section>
@@ -1329,12 +1131,12 @@ button, summary, .btn { touch-action: manipulation; }
     <div class="faq" id="faq">
       <h3>Questions clinics ask</h3>
       <div class="faq-list">
-        <details><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. During pilots, clinicians keep full responsibility for every decision.</p></details>
-        <details><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion (refer urgently, refer for review, or routine follow-up). Only clinicians and biopsy results can establish a diagnosis.</p></details>
-        <details><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>They stay on the clinic's device. The model runs in the browser, so photos and patient details are never uploaded to us or shared with anyone else.</p></details>
-        <details><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser and a polarized dermatoscope. We lend pilot clinics a dermatoscope for the study. <a href="/hardware.html">More about equipment</a></p></details>
-        <details><summary>How well does it work on darker skin?<span class="plus" aria-hidden="true"></span></summary><p>We don't know enough yet. Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</p></details>
-        <details><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Free use of Nevio for the study, a loaned clip-on dermatoscope, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
+        <details name="faq"><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. During pilots, clinicians keep full responsibility for every decision.</p></details>
+        <details name="faq"><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion (refer urgently, refer for review, or routine follow-up). Only clinicians and biopsy results can establish a diagnosis.</p></details>
+        <details name="faq"><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>They stay on the clinic's device. The model runs in the browser, so photos and patient details are never uploaded to us or shared with anyone else.</p></details>
+        <details name="faq"><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser and a polarized dermatoscope. We lend pilot clinics a dermatoscope for the study. <a href="/hardware.html">More about equipment</a></p></details>
+        <details name="faq"><summary>How well does it work on darker skin?<span class="plus" aria-hidden="true"></span></summary><p>We don't know enough yet. Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</p></details>
+        <details name="faq"><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Free use of Nevio for the study, a loaned clip-on dermatoscope, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
       </div>
     </div>
   </div>
@@ -1342,28 +1144,8 @@ button, summary, .btn { touch-action: manipulation; }
 
 </main>
 
-<footer class="site-foot">
-  <div class="wrap">
-    <span class="foot-word" aria-hidden="true">nevio</span>
-    <div class="foot-grid">
-      <a class="brand" href="#top" aria-label="Nevio, back to top">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18.5" fill="none" style="stroke:var(--text)" stroke-width="3"/><path d="M10 28.5h28" style="stroke:var(--accent-text)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4" style="fill:var(--text)"/></svg>
-        <span>nevio</span>
-      </a>
-      <div>
-        <p>Nevio is an investigational research tool. It is not cleared or approved by the U.S. Food and Drug Administration, is not intended to diagnose any disease, and is used only in research settings under clinician supervision.</p>
-        <p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p>
-      </div>
-      <div>
-        <p>Questions? Use the <a href="#pilot">pilot request form</a> or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>.</p>
-        <p class="foot-links"><a href="demo.html">Try it live</a><a href="research.html">Research</a><a href="pilot.html">Pilot</a><a href="hardware.html">Equipment</a><a href="about.html">About</a><a href="privacy.html">Privacy notice</a><a href="terms.html">Terms</a><a href="accessibility.html">Accessibility</a></p>
-        <p>&copy; 2026 Nevio. Pennsylvania, USA.</p>
-        <p>Type <kbd>scan</kbd> or <kbd>abcde</kbd> anywhere on the page.</p>
-      </div>
-    </div>
-  </div>
-</footer>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- footer: tools/site/footer.html -->
+<!-- credits --><p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p><!-- /credits -->
 
 <script>
 {
@@ -1393,34 +1175,9 @@ const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 // the pointer, drifting layers, frosted glass) switch off; every section, number
 // and the live model stay. It starts on for few-core or low-memory devices, touch screens, reduced motion, data saver and screens past about
 // 9 million device pixels or 3.2 million CSS pixels, or once the first scroll runs slowly. ?lite=1 and ?lite=0 force it for testing.
-const root = document.documentElement;
-const isLite = () => root.classList.contains('lite');
-{
-  const q = /[?&]lite=([01])/.exec(location.search), cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
-  const saveData = !!(navigator.connection && navigator.connection.saveData);
-  const pixels = innerWidth * innerHeight * Math.min(3, window.devicePixelRatio || 1) ** 2;
-  const goLite = () => {
-    // Wait until the page is still, so nothing changes under a visitor who is scrolling.
-    let t = 0;
-    const apply = () => { window.removeEventListener('scroll', later); if (!isLite()) { root.classList.add('lite'); root.dataset.lite = 'slow'; window.dispatchEvent(new Event('nevio-lite')); } };
-    const later = () => { clearTimeout(t); t = setTimeout(apply, 400); };
-    window.addEventListener('scroll', later, { passive: true });
-    later();
-  };
-  // Big windows (2560 x 1440 and up, ultrawides) paint millions of pixels a frame, so they start light too.
-  // Phones and tablets (no fine pointer) count as light too: they gain little from the effects and pay for them in battery.
-  const weak = cores <= 4 || mem <= 4 || saveData || !fine.matches || reduce.matches;
-  if (q ? q[1] === '1' : (weak || pixels > 9e6 || innerWidth * innerHeight > 3.2e6)) { root.classList.add('lite'); root.dataset.lite = q ? 'forced' : weak ? 'device' : 'size'; }
-  else if (!q) {
-    // Watch the first second or so of scrolling: if frames take more than about 32 ms, go light.
-    let n = 0, last = 0, slow = 0, on = false;
-    const tick = t => { if (last) { n++; if (t - last > 32) slow++; } last = t; if (n < 40) requestAnimationFrame(tick); else if (slow > 16) goLite(); };
-    window.addEventListener('scroll', () => { if (!on) { on = true; requestAnimationFrame(tick); } }, { passive: true, once: true });
-  }
-}
+if (innerWidth <= 720) $$('.fold, .pn-fold').forEach(d => { d.open = false; }); // long parts start folded on phones
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const EYES = false; // the build turns this on
-const scrollJobs = []; // run once a frame while the page scrolls, by the one scroll loop below
 // Runs something once, when an element comes near the screen, so work for the lower page waits until it's needed.
 const whenNear = (el, run, margin = '900px 0px') => {
   if (!el || !('IntersectionObserver' in window)) return run();
@@ -1428,20 +1185,6 @@ const whenNear = (el, run, margin = '900px 0px') => {
   io.observe(el);
 };
 const NS = 'http://www.w3.org/2000/svg';
-
-// ---- header and mobile menu ----
-const head = $('#site-head'), menuBtn = $('#menu-btn'), nav = $('#nav');
-function setMenu(open) {
-  head.classList.toggle('is-open', open);
-  menuBtn.setAttribute('aria-expanded', String(open));
-  menuBtn.textContent = open ? 'Close' : 'Menu';
-}
-menuBtn.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
-nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && head.classList.contains('is-open')) { setMenu(false); menuBtn.focus(); } });
-document.addEventListener('click', e => { if (head.classList.contains('is-open') && !e.target.closest('#site-head')) setMenu(false); });
-head.addEventListener('focusout', e => { if (head.classList.contains('is-open') && e.relatedTarget && !head.contains(e.relatedTarget)) setMenu(false); });
-window.matchMedia('(min-width: 861px)').addEventListener?.('change', m => { if (m.matches) setMenu(false); });
 
 // ---- reticle ticks around the case lens ----
 for (const svg of $$('svg[data-ticks]')) {
@@ -1499,225 +1242,7 @@ function mapSampler(id) {
 
 const MAPS = {"5700648":[1200,1600,"Gree39qWtvZZixe956JNByVZrjj47evzGbgdqElpbttDld23nuBkmgsxii42eoomlpGwBha0esoxGZBSsub2bCoGKONrGppcouEpBImDyLvBvIwolsfpCDTYtqk74586fzTZsj8300248dnD"],"3099700":[1326,994,"a2001322221R311145bb65565568agxCk68aa9gFpADNFc5587QNZtBKvr212jDZzCqAHc617cZJMlAMAu427atZsKMTZq833adkDEPZJi9444a7foEwdd63gd6347755222jt9211222121"],"1464567":[1600,1600,"d3211101133Z2313125223433346aa561322357eskm72221468AFKzh722134eqZZZv7522248vOZVg9253226kzzje24ae1238c9b113cr32234a3302cg751023300146982012221124"],"9178598":[1600,1200,"a3011236ZZRZ330045eeZZJ322379qpwDFm19ggcqsSUxa10msosjADOB731dhmizjvvp65545aLAudg996711fJPpb8846611aEHukgffdc116fmgjplgif213655aff777433442398213"],"9154271":[1200,1600,"zc47ih413kKZdb36kk656hyw5525bea77bda557fktzqecb39bmCQZZNnfa3bctVZZZKpd8468mNPNwte840538vyqqf74313239fba954415435665448749c54313369bdegb300028gin"],"8821098":[960,720,"jea77erZZYCZ9b977eqZZJqh69858dfjfdba7879emjd6776766alAFn9443554eyNMz9422433eHLIk8422344dtzpb53224448cfc76332442386863433520024443221530012442111"],"6249262":[1200,1600,"ZwmGGaed7sRZvrwwvKgdkfPCcjbmFcRtaocd7ngPcSmkB6a2jeSkZskLam849rjZUuMfwk85djnCSTmJh5919cdebtqid711561ab5ha2380fb33cf51359gwq73bc743bEPNw7249612gSZ"],"6991057":[889,667,"42111212110B31123232110023b7b9451111234zyhp4a17121bxGZnH1a23255zZCZai552318bHZFZ2421132bmSZdb1310132bfef2723011236535221111112322121011111012210"]};
 
-// ---- the scan layer: one fixed WebGL canvas, still until the pointer lights it ----
-// Everywhere: a faint speckle field, lit teal where the pointer is. In the hero band: an
-// illustrated cross-section of skin (surface, epidermis, dermis), acquired left of a scan line
-// that follows the pointer. Nothing moves on its own; it redraws only when something changes.
-const band = $('#band'), band2 = $('#band2'), hero = $('.hero');
-// bx, by: the attention bloom's place (by is measured from the band's top); bs: its strength.
-const scanState = { mx: -9999, my: -9999, tx: -9999, ty: -9999, light: 0, tlight: 0, sx: -40, tsx: -40, wide: 0, twide: 0,
-  bx: 0, by: 150, tbx: 0, tby: 150, bs: 0, tbs: 0, drawing: false, last: 0 };
-const gl = (() => {
-  const canvas = $('#scan');
-  const ctx = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  if (!ctx) { canvas.remove(); return null; }
-  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-  const fs = `
-#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-uniform vec2 uRes; uniform float uDpr; uniform vec2 uMouse; uniform float uLight; uniform vec2 uBand; uniform float uScan; uniform float uWide;
-uniform vec3 uBloom; uniform vec2 uBand2; uniform float uEdge; uniform float uTheme;
-vec3 lutL(float v){
-  vec3 c0=vec3(.45,.75,.71),c1=vec3(.07,.54,.49),c2=vec3(.03,.3,.28),c3=vec3(.66,.37,.01);
-  if(v<.4)return mix(c0,c1,v/.4); if(v<.8)return mix(c1,c2,(v-.4)/.4); return mix(c2,c3,clamp((v-.8)/.2,0.,1.));
-}
-vec3 att(float v){
-  vec3 a0=vec3(.043,.11,.2),a1=vec3(.078,.369,.471),a2=vec3(.133,.71,.627),a3=vec3(.49,.839,.416),a4=vec3(.843,.949,.353),a5=vec3(1.,.984,.839);
-  if(v<.2)return mix(a0,a1,v/.2); if(v<.42)return mix(a1,a2,(v-.2)/.22); if(v<.62)return mix(a2,a3,(v-.42)/.2);
-  if(v<.82)return mix(a3,a4,(v-.62)/.2); return mix(a4,a5,clamp((v-.82)/.18,0.,1.));
-}
-float tissue(float x,float yb,float lx,vec2 cell){
-  float y0=26.+9.*sin(x/95.)+5.*sin(x/33.);
-  float dej=y0+70.+14.*sin(x/21.)+5.*sin(x/9.);
-  float les=smoothstep(0.,1.,1.-abs(x-lx)/190.);
-  float v=0.;
-  if(yb<y0)v=0.;
-  else if(yb<y0+6.)v=.95;
-  else if(yb<dej)v=.56-les*.22+.07*sin(yb/3.+x/40.);
-  else{float d=yb-dej;v=.6*exp(-d/170.)+.1*max(0.,sin(x/14.+yb/40.))*exp(-d/260.)-les*.25*exp(-d/90.);if(d<5.)v+=.16;}
-  if(les>.2&&yb>y0+16.&&yb<dej+26.){float cx=mod(x,56.)-28.;if(length(vec2(cx,yb-dej+8.))<13.*les)v*=.3;}
-  return v;
-}
-float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-vec3 lut(float v){
-  vec3 c0=vec3(.02,.031,.039),c1=vec3(.031,.157,.173),c2=vec3(.071,.549,.502),c3=vec3(.184,.878,.776),c4=vec3(1.,.714,.282),c5=vec3(1.,.965,.894);
-  if(v<.22)return mix(c0,c1,v/.22); if(v<.45)return mix(c1,c2,(v-.22)/.23); if(v<.62)return mix(c2,c3,(v-.45)/.17);
-  if(v<.8)return mix(c3,c4,(v-.62)/.18); return mix(c4,c5,clamp((v-.8)/.2,0.,1.));
-}
-void main(){
-  vec2 px=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
-  vec2 cell=floor(px*uDpr);
-  float sp=h1(cell)*h1(cell+17.31);
-  float dm=distance(px,uMouse);
-  float lit=(1.-smoothstep(0.,230.+uWide*220.,dm))*uLight;
-  vec3 col=mix(mix(vec3(.85,.92,.9),vec3(.184,.878,.776),lit),mix(vec3(.05,.12,.11),vec3(.07,.54,.49),lit),uTheme);
-  float fib=.5+.5*sin(px.x/38.+sin(px.y/57.)*2.4+sin(px.x/211.+px.y/97.)*3.);
-  fib=smoothstep(.62,1.,fib)*(.6+.4*sin(px.y/23.+px.x/301.));
-  float a=sp*(.05+.26*lit)+fib*sp*(.035+.2*lit);
-  vec3 pre=col*a;
-  if(px.y>uBand.x&&px.y<uBand.y){
-    float x=px.x, yb=px.y-uBand.x, H=uBand.y-uBand.x;
-    float v=tissue(x,yb,uRes.x*.68,cell);
-    float y0=26.+9.*sin(x/95.)+5.*sin(x/33.);
-    v*=.35+1.1*h1(cell+3.7)*h1(cell+9.1);
-    float acq=1.-smoothstep(uScan-26.,uScan+2.,x);
-    float vis=max(.2+.8*acq,lit*.95);
-    float fade=1.-smoothstep(H-110.,H,yb);
-    float ba=clamp(v*1.7,0.,1.)*vis*fade;
-    vec3 bc=mix(lut(v),lutL(v),uTheme);
-    pre=bc*ba+pre*(1.-ba);
-    float al=ba+a*(1.-ba);
-    // attention bloom: where the pointer rests, drawn on the attention ramp, inside the tissue only
-    float bd=distance(px,uBloom.xy);
-    // An attention map, not a glow: stretched along the dermal-epidermal junction, warped by the
-    // tissue's own ridges and fibres, fading where the tissue is dark, stepped into contour bands.
-    float bs=clamp(H/420.,.45,1.);
-    vec2 dl=px-uBloom.xy;
-    dl.y+=7.*sin(x/21.)+5.*sin(yb/17.+x/43.);
-    dl.x+=9.*sin(yb/23.+x/61.);
-    float g=exp(-dl.x*dl.x/(2.*90.*90.*bs*bs)-dl.y*dl.y/(2.*50.*50.*bs*bs))*uBloom.z*step(y0+5.,yb)*fade;
-    g*=clamp(.3+tissue(x,yb,uRes.x*.68,cell)*1.5,0.,1.);
-    float q=floor(g*6.)/6.;
-    float bw=step(1./6.,g)*.84;
-    vec3 bcol=att(q+.08)*(.86+.28*h1(cell+5.3));
-    float ring=step(1./6.,g)*(1.-smoothstep(.0,.07,fract(g*6.)));
-    bcol=mix(bcol,mix(vec3(1.,.984,.839),vec3(.04,.08,.07),uTheme),ring*.55);
-    pre=pre*(1.-bw)+bcol*bw; al=max(al,bw);
-    float line=(1.-smoothstep(.0,1.6,abs(x-uScan)))*fade;
-    float trail=step(x,uScan)*(1.-smoothstep(0.,70.,uScan-x))*.10*fade;
-    vec3 lime=mix(vec3(.843,.949,.353),vec3(.25,.35,0.),uTheme);
-    pre+=lime*(line*.95+trail); al=clamp(al+line*.95+trail,0.,1.);
-    gl_FragColor=vec4(pre,al);
-    return;
-  }
-  if(px.y>uBand2.x&&px.y<uBand2.y){
-    // privacy band: the scan exists only up to the edge of the clinic's device
-    float x=px.x, yb=px.y-uBand2.x, H=uBand2.y-uBand2.x;
-    float v=tissue(x,yb,-9999.,cell)*(.35+1.1*h1(cell+3.7)*h1(cell+9.1));
-    float inside=1.-smoothstep(uEdge-2.,uEdge,x);
-    float fade=(1.-smoothstep(H-70.,H,yb));
-    float ba=clamp(v*1.7,0.,1.)*max(.55,lit)*inside*fade;
-    pre=mix(lut(v),lutL(v),uTheme)*ba+pre*(1.-ba);
-    float al=ba+a*(1.-ba);
-    float line=(1.-smoothstep(.0,1.4,abs(x-uEdge)))*fade;
-    pre+=mix(vec3(.843,.949,.353),vec3(.25,.35,0.),uTheme)*line*.9; al=clamp(al+line*.9,0.,1.);
-    gl_FragColor=vec4(pre,al);
-    return;
-  }
-  gl_FragColor=vec4(pre,a);
-}`;
-  const sh = (t, s) => { const x = ctx.createShader(t); ctx.shaderSource(x, s); ctx.compileShader(x); return ctx.getShaderParameter(x, ctx.COMPILE_STATUS) ? x : null; };
-  const v = sh(ctx.VERTEX_SHADER, vs), f = sh(ctx.FRAGMENT_SHADER, fs);
-  if (!v || !f) { canvas.remove(); return null; }
-  const prog = ctx.createProgram(); ctx.attachShader(prog, v); ctx.attachShader(prog, f); ctx.linkProgram(prog);
-  if (!ctx.getProgramParameter(prog, ctx.LINK_STATUS)) { canvas.remove(); return null; }
-  ctx.useProgram(prog);
-  const buf = ctx.createBuffer(); ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
-  ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), ctx.STATIC_DRAW);
-  const loc = ctx.getAttribLocation(prog, 'p'); ctx.enableVertexAttribArray(loc); ctx.vertexAttribPointer(loc, 2, ctx.FLOAT, false, 0, 0);
-  const u = n => ctx.getUniformLocation(prog, n);
-  const U = { res: u('uRes'), dpr: u('uDpr'), mouse: u('uMouse'), light: u('uLight'), band: u('uBand'), scan: u('uScan'), wide: u('uWide'), bloom: u('uBloom'), band2: u('uBand2'), edge: u('uEdge'), theme: u('uTheme') };
-  let dpr = 1, w = 0, h = 0;
-  function size() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5); w = window.innerWidth; h = window.innerHeight;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    ctx.viewport(0, 0, canvas.width, canvas.height);
-  }
-  size();
-  document.documentElement.classList.add('has-gl');
-  function draw() {
-    const s = scanState, br = band.getBoundingClientRect();
-    ctx.uniform2f(U.res, w, h); ctx.uniform1f(U.dpr, dpr);
-    ctx.uniform2f(U.mouse, s.mx, s.my); ctx.uniform1f(U.light, s.light);
-    ctx.uniform2f(U.band, br.top, br.bottom); ctx.uniform1f(U.scan, s.sx); ctx.uniform1f(U.wide, s.wide);
-    ctx.uniform3f(U.bloom, s.bx, br.top + s.by, s.bs);
-    ctx.uniform1f(U.theme, document.documentElement.dataset.theme === 'light' ? 1 : 0);
-    const b2 = band2.getBoundingClientRect();
-    ctx.uniform2f(U.band2, b2.top, b2.bottom); ctx.uniform1f(U.edge, b2.left + b2.width * 0.62);
-    ctx.drawArrays(ctx.TRIANGLE_STRIP, 0, 4);
-  }
-  return { draw, size };
-})();
-function scanFrame(now) {
-  const s = scanState, dt = Math.min(100, s.last ? now - s.last : 16.7) / 16.7; s.last = now;
-  const k = r => reduce.matches ? 1 : 1 - Math.pow(1 - r, dt);
-  s.mx += (s.tx - s.mx) * k(0.2); s.my += (s.ty - s.my) * k(0.2);
-  s.light += (s.tlight - s.light) * k(0.1);
-  s.sx += (s.tsx - s.sx) * k(s.sweep ? 0.045 : 0.12);
-  s.wide += (s.twide - s.wide) * k(0.08);
-  s.bx += (s.tbx - s.bx) * k(0.08); s.by += (s.tby - s.by) * k(0.08); s.bs += (s.tbs - s.bs) * k(0.09);
-  if (gl) gl.draw();
-  const busy = Math.abs(s.tx - s.mx) > 0.3 || Math.abs(s.ty - s.my) > 0.3 || Math.abs(s.tlight - s.light) > 0.003 || Math.abs(s.tsx - s.sx) > 0.3 || Math.abs(s.twide - s.wide) > 0.003
-    || Math.abs(s.tbx - s.bx) > 0.3 || Math.abs(s.tby - s.by) > 0.3 || Math.abs(s.tbs - s.bs) > 0.003;
-  if (busy) requestAnimationFrame(scanFrame); else { s.drawing = false; s.last = 0; s.sweep = false; }
-}
-function wake() { if (!scanState.drawing) { scanState.drawing = true; requestAnimationFrame(scanFrame); } }
-window.addEventListener('nevio-theme', () => wake());
-const restScan = () => window.innerWidth * (window.innerWidth < 760 ? 0.82 : 0.64);
-let restTimer = 0;
-function bloomAt(x, y) { const s = scanState; s.tbx = x; s.tby = y; s.tbs = 1; if (s.bs < 0.05) { s.bx = x; s.by = y; } wake(); }
-window.addEventListener('pointermove', e => {
-  if (e.pointerType === 'touch') return;
-  const s = scanState;
-  if (s.mx < -9000) { s.mx = e.clientX; s.my = e.clientY; }
-  s.tx = e.clientX; s.ty = e.clientY; s.tlight = 1;
-  const hr = hero.getBoundingClientRect();
-  if (e.clientY > hr.top && e.clientY < hr.bottom && document.documentElement.classList.contains('entered')) s.tsx = e.clientX;
-  // Where the pointer rests on the cross-section for a moment, the attention bloom gathers.
-  clearTimeout(restTimer);
-  const br = band.getBoundingClientRect();
-  if (e.clientY > br.top + 30 && e.clientY < br.bottom - 40) restTimer = setTimeout(() => bloomAt(e.clientX, e.clientY - br.top), 300);
-  wake();
-}, { passive: true });
-document.documentElement.addEventListener('pointerleave', () => { scanState.tlight = 0; wake(); });
-band.addEventListener('pointerdown', e => { scanState.tsx = e.clientX; scanState.tx = e.clientX; scanState.ty = e.clientY; scanState.tlight = 1; bloomAt(e.clientX, e.clientY - band.getBoundingClientRect().top); });
-window.addEventListener('resize', () => { if (gl) gl.size(); if (scanState.tsx > window.innerWidth) scanState.tsx = restScan(); wake(); });
-
-// ---- intro, once a visit: a scan line sweeps across and acquires the mark, which flies to the header ----
-const intro = $('#intro'), brandMark = $('.site-head .brand svg'), brandWord = $('.site-head .brand span');
-function enterHero() {
-  document.documentElement.classList.add('entered');
-  // The one authored moment on the page: the hero's scan line sweeps in and acquires the cross-section.
-  scanState.sweep = !reduce.matches; scanState.tsx = restScan(); if (reduce.matches) scanState.sx = scanState.tsx;
-  // Once the sweep has passed the lesion, attention gathers on it.
-  setTimeout(() => bloomAt(window.innerWidth * 0.68, Math.min(170, band.offsetHeight * 0.5)), reduce.matches ? 0 : 1300);
-  wake();
-}
-function endIntro() {
-  if (!intro.isConnected) return;
-  intro.remove(); document.documentElement.classList.add('intro-done');
-  brandMark.style.opacity = ''; brandWord.style.opacity = '';
-  enterHero();
-}
-let seen = false;
-try { seen = sessionStorage.getItem('nevio-intro') === '1'; sessionStorage.setItem('nevio-intro', '1'); } catch (err) { /* private mode */ }
-if (/[?&]intro=off\b/.test(location.search)) seen = true; // for screenshots and demos
-if (seen || reduce.matches || !intro.animate) endIntro();
-else {
-  brandMark.style.opacity = '0'; brandWord.style.opacity = '0';
-  const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)', MOVE = 'cubic-bezier(0.77, 0, 0.175, 1)';
-  const q = sel => intro.querySelector(sel), anims = [];
-  anims.push(q('.intro-in').animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 900, delay: 150, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }));
-  const lineW = q('.intro-in').offsetWidth;
-  anims.push(q('.intro-line').animate([{ transform: 'translateX(-2px)', opacity: 1 }, { transform: `translateX(${lineW - 2}px)`, opacity: 1, offset: 0.92 }, { transform: `translateX(${lineW - 2}px)`, opacity: 0 }], { duration: 980, delay: 150, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }));
-  const fly = setTimeout(() => {
-    const from = q('.intro-mark').getBoundingClientRect(), to = brandMark.getBoundingClientRect();
-    const sc = to.width / from.width;
-    const box = q('.intro-in').getBoundingClientRect();
-    const dx = to.left - (box.left + (from.left - box.left) * sc), dy = to.top - (box.top + (from.top - box.top) * sc);
-    const move = q('.intro-in').animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})` }], { duration: 720, easing: MOVE, fill: 'forwards' });
-    anims.push(move);
-    anims.push(q('.intro-bg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 160, easing: 'ease', fill: 'forwards' }));
-    setTimeout(enterHero, 120); // the headline starts to arrive while the mark is still in flight
-    move.onfinish = endIntro;
-  }, 1150);
-  const skip = () => { clearTimeout(fly); anims.forEach(x => x.cancel()); endIntro(); };
-  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, skip, { once: true, passive: true }));
-  setTimeout(endIntro, 4200);
-}
+// ---- the hero window: tools/sky/sky.js goes here ----
 
 // ---- specimens: the model's view of each photo; the pointer develops the photo itself ----
 function paintEye(img, id, canvas, mode) {
@@ -1854,7 +1379,7 @@ const STEPS = [
   { mel: 72, ben: 27, oth: 2,  lead: 'mel', tone: 'urgent', word: 'Refer urgently',   why: 'Melanoma 72%, still over the cutoff.' },
   { mel: 82, ben: 17, oth: 2,  lead: 'mel', tone: 'urgent', word: 'Refer urgently',   why: 'Melanoma 82%. The biopsy confirmed melanoma.' },
 ];
-const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict'), sweep = $('#scope-sweep');
+const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict');
 const stepBtns = $$('.inputs button'), eyeSwitch = $('#eye-switch');
 const caseImg = scope.querySelector('img');
 whenNear(caseImg.closest('section'), () => showEye(caseImg, '5700648', $('#scope-eye'), 'light'));
@@ -1873,17 +1398,8 @@ cells.forEach((c, i) => {
   c.addEventListener('pointerleave', () => { vecHover = -1; vecNow.textContent = VEC_REST; });
 });
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-function tween(el, to, ms, from = Number(el.textContent)) {
-  if (reduce.matches || from === to || !ms) { el.textContent = to; return; }
-  const t0 = performance.now(), id = (el._tw = (el._tw || 0) + 1);
-  const tick = now => {
-    if (el._tw !== id) return;
-    const p = Math.min(1, (now - t0) / ms);
-    el.textContent = Math.round(from + (to - from) * ease(p));
-    if (p < 1) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-}
+// Figures are written as they are, at once: a medical number never counts up or passes through a value that isn't real.
+const put = (el, v) => { el.textContent = v; };
 function showStep(i) {
   if (i === current) return;
   const first = current === -1;
@@ -1900,160 +1416,21 @@ function showStep(i) {
   for (const li of $$('.score')) {
     const k = li.dataset.k;
     li.querySelector('.fill').style.setProperty('--v', c[k] / 100);
-    tween(li.querySelector('[data-num]'), c[k], first ? 0 : 600);
+    put(li.querySelector('[data-num]'), c[k]);
     if (k === c.lead) li.dataset.tone = c.tone; else delete li.dataset.tone;
   }
   const vec = VECS[i], prev = first ? null : VECS[prevStep];
   cells.forEach((cell, j) => { cell.style.setProperty('--v', vec[j]); cell.classList.toggle('hit', !!prev && prev[j] !== vec[j]); });
   if (vecHover >= 0) vecNow.textContent = vecLabel(vecHover);
   prevStep = i;
-  if (!first && !reduce.matches && sweep.animate) {
-    // The model rescores: a scan line passes over the photo.
-    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${scope.querySelector('.scope-clip').offsetWidth}px)`, opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 640, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
-  }
-  const apply = () => { verdict.dataset.tone = c.tone; $('#v-word').textContent = c.word; $('#v-why').textContent = c.why; };
-  if (first || reduce.matches || !verdict.animate) apply();
-  else {
-    if (swap) swap.cancel();
-    swap = verdict.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 120, easing: 'ease-in', fill: 'forwards' });
-    swap.onfinish = () => { apply(); swap = verdict.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }); };
-  }
+  verdict.dataset.tone = c.tone; $('#v-word').textContent = c.word; $('#v-why').textContent = c.why;
 }
-const pinned = window.matchMedia('(min-width: 960px) and (min-height: 700px)');
-stepBtns.forEach((b, j) => b.addEventListener('click', () => {
-  if (pinned.matches) {
-    const r = caseTrack.getBoundingClientRect(), total = r.height - window.innerHeight;
-    window.scrollTo({ top: window.scrollY + r.top + total * ((j + 0.5) / STEPS.length), behavior: reduce.matches ? 'auto' : 'smooth' });
-  }
-  showStep(j);
-}));
+stepBtns.forEach((b, j) => b.addEventListener('click', () => showStep(j)));
 showStep(0);
-
-// ---- how a visit works: the phone steps through the app ----
-const howTrack = $('[data-scene="how"]'), shots = $$('.phone-screen img'), howSteps = $$('.how-steps li');
-let howCurrent = 0;
-function showHow(i) {
-  if (i === howCurrent) return;
-  howCurrent = i;
-  shots.forEach((s, j) => s.classList.toggle('on', j === i));
-  howSteps.forEach((s, j) => s.classList.toggle('on', j === i));
-}
-
-// ---- privacy statement: words come into focus as it scrolls up ----
-const statement = $('[data-words]');
-statement.setAttribute('aria-label', statement.textContent);
-statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
-const words = $$('.statement .w');
-
-// ---- one scroll loop: header, depth ruler, pinned scenes, statement, and whatever else joins scrollJobs ----
-// Where things are is measured once and kept until a section changes size, so a frame only compares numbers. It
-// writes only what changed, and only for a scene on screen: a write to a hidden section would make the browser lay
-// that section out again (they are skipped with content-visibility).
-const ruler = $('.ruler'), rulerMark = $('#ruler-mark'), rulerRead = $('#ruler-read');
-const navLinks = $$('#nav a'), navTargets = navLinks.map(a => document.querySelector(a.getAttribute('href')));
-const runSteps = $('#run-steps'), runItems = $$('#run-steps li');
-let ticking = false, moved = true; const at = {};
-const written = new Map(); // the last value written for each thing, so the same one is never written twice
-const write = (key, value, how) => { if (written.get(key) !== value) { written.set(key, value); how(value); } };
-const boxOf = el => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; };
-// Something inside a section is measured only when that section comes near: asking about a hidden one lays it out.
-const roomOf = el => el.closest('main > *') || el;
-function inside(el) {
-  const room = roomOf(el); let own = null;
-  return () => {
-    const r = rooms.get(room) || (rooms.set(room, boxOf(room)), rooms.get(room));
-    if (own && own.h0 === r.h) return { top: r.top + own.dy, h: own.h };
-    if (el === room || r.top > scrollY + innerHeight * 1.5 || r.top + r.h < scrollY - innerHeight * 0.5) return r;
-    const b = boxOf(el); own = { h0: r.h, dy: b.top - r.top, h: b.h }; return b;
-  };
-}
-const rooms = new Map(), where = { scene: inside(caseTrack), how: inside(howTrack), words: inside(statement), runs: inside(runSteps) }, navWhere = navTargets.map(t => t && inside(t));
-let rulerOn = false;
-function measure() {
-  moved = false; rooms.clear();
-  rulerOn = getComputedStyle(ruler).display !== 'none';
-  at.max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-}
-const near = (b, y, vh) => b.top < y + vh * 1.2 && b.top + b.h > y - vh * 0.2;
-const through = (b, y, vh) => (b.h > vh ? clamp((y - b.top) / (b.h - vh), 0, 1) : 0);
-function onScroll() {
-  ticking = false;
-  for (const job of scrollJobs) job();
-  if (moved) measure();
-  const y = scrollY, vh = innerHeight, scene = where.scene(), how = where.how(), wordsAt = where.words(), runs = where.runs();
-  write('head', y > 24, v => head.classList.toggle('is-solid', v));
-  if (rulerOn) {
-    // Scroll is depth: the page reads from the surface down to 2 mm.
-    const p = clamp(y / at.max, 0, 1);
-    write('ruler', p.toFixed(4), v => rulerMark.style.setProperty('--p', v));
-    write('depth', (p * 2).toFixed(2) + ' mm', v => { rulerRead.textContent = v; });
-  }
-  let on = -1;
-  navWhere.forEach((box, i) => { if (box && box().top - y < vh * 0.4) on = i; });
-  write('nav', on, () => navLinks.forEach((a, i) => { if (i === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }));
-  if (pinned.matches) {
-    if (near(scene, y, vh)) {
-      const cp = through(scene, y, vh);
-      showStep(Math.min(STEPS.length - 1, Math.floor(cp * STEPS.length)));
-      if (!reduce.matches && !isLite()) {
-        write('zoom', (1 + cp * 0.16).toFixed(3), v => scope.style.setProperty('--zoom', v));
-        write('blur', (Math.max(0, 1 - cp * 8) * 5).toFixed(1) + 'px', v => scope.style.setProperty('--blur', v));
-      }
-    }
-    if (near(how, y, vh)) showHow(Math.min(2, Math.floor(through(how, y, vh) * 3)));
-  }
-  if (near(wordsAt, y, vh)) {
-    const sp = clamp((vh * 0.9 - (wordsAt.top - y)) / (vh * 0.55), 0, 1);
-    words.forEach((w, i) => write(w, (0.16 + clamp(sp * words.length - i, 0, 1) * 0.84).toFixed(2), v => w.style.setProperty('--o', v)));
-  }
-  // How a pilot runs: the line fills and the steps light as the section scrolls up.
-  if (near(runs, y, vh)) {
-    const p = clamp((vh * 0.85 - (runs.top - y)) / (vh * 0.6), 0, 1);
-    write('runs', p.toFixed(3), v => runSteps.style.setProperty('--p', v));
-    runItems.forEach((li, i) => write(li, p >= (i + 0.5) / runItems.length || reduce.matches, v => li.classList.toggle('on', v)));
-  }
-  if (gl) {
-    // Redraw while the hero's band is on screen, and once more as it leaves, so it never lingers.
-    const b2r = band2.getBoundingClientRect(), bandOn = band.getBoundingClientRect().bottom > 0 || (b2r.bottom > 0 && b2r.top < vh);
-    if (bandOn || bandShown) wake();
-    bandShown = bandOn;
-  }
-}
-let bandShown = true;
-const nextFrame = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
-const remeasure = () => { moved = true; nextFrame(); };
-window.addEventListener('scroll', nextFrame, { passive: true });
-window.addEventListener('resize', remeasure);
-if ('ResizeObserver' in window) { const ro = new ResizeObserver(remeasure); $$('main > *').forEach(el => ro.observe(el)); } else window.addEventListener('scroll', () => { moved = true; }, { passive: true });
-onScroll();
 
 const SPECIMENS = {"5700648":{"photo":[0.0644,0.1817,0.7539],"details":[0.8167,0.1653,0.018],"pt":"Refer for review","dt":"Refer urgently","patient":{"age":65,"sex":"female","site":"head/neck","melanocytic":"yes"}},"3099700":{"photo":[0.0647,0.8077,0.1275],"details":[0.0228,0.9214,0.0558],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":30,"sex":"female","site":"anterior torso","diameterMm":8,"melanocytic":"unsure"}},"1464567":{"photo":[0.031,0.0846,0.8844],"details":[0.0424,0.2425,0.7151],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"upper extremity","melanocytic":"unsure"}},"9178598":{"photo":[0.0445,0.7312,0.2243],"details":[0.0388,0.8431,0.1181],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":60,"sex":"male","site":"lateral torso","diameterMm":3,"melanocytic":"unsure"}},"9154271":{"photo":[0.0226,0.015,0.9624],"details":[0.0143,0.0514,0.9343],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"8821098":{"photo":[0.1151,0.5704,0.3145],"details":[0.133,0.6908,0.1762],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"anterior torso","diameterMm":5.4,"melanocytic":"unsure"}},"6249262":{"photo":[0.0209,0.0402,0.939],"details":[0.0126,0.1921,0.7953],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"6991057":{"photo":[0.0531,0.5308,0.4161],"details":[0.0357,0.7769,0.1874],"pt":"Refer for review","dt":"Refer for review","patient":{"age":50,"sex":"female","site":"lower extremity","diameterMm":3,"melanocytic":"unsure"}}};
 const SITE_RUNS = {"none":{"p":[0.719,0.2663,0.0147],"t":"Refer urgently"},"anterior torso":{"p":[0.5709,0.4106,0.0185],"t":"Refer urgently"},"head/neck":{"p":[0.8167,0.1653,0.018],"t":"Refer urgently"},"lateral torso":{"p":[0.5671,0.4156,0.0173],"t":"Refer urgently"},"lower extremity":{"p":[0.7147,0.2674,0.0179],"t":"Refer urgently"},"oral/genital":{"p":[0.6792,0.3067,0.0141],"t":"Refer urgently"},"palms/soles":{"p":[0.8673,0.1222,0.0105],"t":"Refer urgently"},"posterior torso":{"p":[0.5562,0.4276,0.0162],"t":"Refer urgently"},"upper extremity":{"p":[0.7441,0.2362,0.0196],"t":"Refer urgently"}};
 const LAYERS = {"stem":{"C":48,"H":190,"W":190,"channels":[32,24,27,40]},"b2":{"C":32,"H":95,"W":95,"channels":[2,19,13,10]},"b3":{"C":56,"H":48,"W":48,"channels":[6,44,34,3]},"b4":{"C":112,"H":24,"W":24,"channels":[71,5,25,66]},"b5":{"C":160,"H":24,"W":24,"channels":[133,76,12,49]},"b6":{"C":272,"H":12,"W":12,"channels":[233,201,127,119]},"top":{"C":1792,"H":12,"W":12,"channels":[3,912,1403,1675]}};
-
-// ---- theme: follows the system setting until the visitor picks one with the toggle, then remembered here ----
-const themeMeta = document.querySelector('meta[name="theme-color"]');
-function applyTheme(light) {
-  if (light) document.documentElement.dataset.theme = 'light'; else delete document.documentElement.dataset.theme;
-  $$('[data-theme-toggle]').forEach(b => { b.setAttribute('aria-pressed', String(light)); if (b.classList.contains('nav-theme')) b.textContent = light ? 'Dark mode' : 'Light mode'; });
-  themeMeta.setAttribute('content', light ? '#EDF1EF' : '#05080A');
-  window.dispatchEvent(new Event('nevio-theme'));
-}
-applyTheme(document.documentElement.dataset.theme === 'light');
-const systemLight = matchMedia('(prefers-color-scheme: light)');
-// The saved choice uses a new key, so choices saved before the site followed the system are ignored.
-const savedTheme = () => { try { return localStorage.getItem('nevio-theme-choice'); } catch (err) { return null; } };
-systemLight.addEventListener('change', e => { if (!savedTheme()) applyTheme(e.matches); });
-$$('[data-theme-toggle]').forEach(b => b.addEventListener('click', () => {
-  const light = document.documentElement.dataset.theme !== 'light';
-  // Save only a choice that differs from the system; picking the system's own mode goes back to following it.
-  try {
-    localStorage.removeItem('nevio-theme');
-    if (light === systemLight.matches) localStorage.removeItem('nevio-theme-choice');
-    else localStorage.setItem('nevio-theme-choice', light ? 'light' : 'dark');
-  } catch (err) { /* private mode */ }
-  applyTheme(light);
-}));
 
 // ---- specimens: pick one to read the model's real scores, photo only or with the ISIC record's details ----
 const SITE_WORDS = { 'head/neck': 'Head or neck', 'anterior torso': 'Chest or abdomen', 'posterior torso': 'Back', 'lateral torso': 'Side of torso',
@@ -2070,7 +1447,7 @@ function readSpec() {
   $('#sr-biopsy').textContent = 'Biopsy confirmed: ' + fig.querySelector('figcaption b').textContent.toLowerCase();
   const lead = word === 'Refer urgently' ? 0 : word === 'Refer for review' ? (probs[2] >= probs[0] ? 2 : 0) : 1;
   [...srScores.children].forEach((li, i) => {
-    tween(li.querySelector('b span'), Math.round(probs[i] * 100), 500);
+    put(li.querySelector('b span'), Math.round(probs[i] * 100));
     li.querySelector('.fill').style.setProperty('--v', probs[i]);
     if (i === lead) li.dataset.tone = TONE[word]; else delete li.dataset.tone;
   });
@@ -2111,7 +1488,7 @@ function pickSite(k) {
   // regions overlap by design (sides over chest, feet over legs), so their order never changes
   zones.forEach(z => z.classList.toggle('on', z.dataset.site === k));
   $('#site-name').textContent = SITE_WORDS[k];
-  tween($('#site-score'), Math.round(run.p[0] * 100), 420);
+  put($('#site-score'), Math.round(run.p[0] * 100));
 }
 pickSite('head/neck');
 $$('#site-list button').forEach(b => { b.addEventListener('click', () => pickSite(b.dataset.site)); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pickSite(b.dataset.site); }); });
@@ -2156,130 +1533,6 @@ layerTrack.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse')
 window.addEventListener('pointermove', e => { if (drag) layerTrack.scrollLeft = drag.l - (e.clientX - drag.x); });
 window.addEventListener('pointerup', () => { drag = null; layerTrack.classList.remove('is-drag'); });
 layerTrack.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); layerTrack.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 320, behavior: reduce.matches ? 'auto' : 'smooth' }); } });
-
-// ---- counters and icon arrays fill when they come into view ----
-for (const a of $$('[data-array]')) {
-  const total = +a.dataset.total, hit = +a.dataset.hit;
-  // Filled column by column, like a scan line passing left to right.
-  a.innerHTML = Array.from({ length: total }, (_, i) => `<i${i >= hit ? ' class="miss"' : ''} style="--c:${i % 20};--r:${Math.floor(i / 20)}"></i>`).join('');
-}
-const watched = $$('[data-array], [data-count]');
-function onSeen(el) {
-  el.classList.add('is-in');
-  if (el.dataset.count) tween(el, +el.dataset.count, 1400, 0);
-}
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { onSeen(e.target); io.unobserve(e.target); } }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
-  watched.forEach(el => io.observe(el));
-} else watched.forEach(onSeen);
-
-// ---- footer: the wordmark set in scan characters built from the evidence numbers; the pointer stirs it ----
-(() => {
-  const box = $('.foot-word'); if (!box) return;
-  const cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
-  const ctx = cv.getContext('2d');
-  const NUMS = '0.92 0.82 0.92 0.86 0.79 0.68 82 78 '.replace(/ /g, '·'), CHARS = ' .:-=+*#%@';
-  let CW = 9, CH = 13, FS = 12, cols = 0, rows = 0, cov = null, W = 0, H = 0, dpr = 1, mx = -999, my = -999, heat = 0, theat = 0, running = false, last = 0;
-  function layout() {
-    const cs = getComputedStyle(box), pad = parseFloat(cs.paddingTop);
-    W = box.clientWidth; H = box.clientHeight - pad; dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (W < 40 || H < 20) return;
-    const small = W < 700; CW = small ? 5 : 9; CH = small ? 7 : 13; FS = small ? 7 : 12;
-    cv.style.top = pad + 'px'; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    cols = Math.floor(W / CW); rows = Math.floor(H / CH);
-    const off = document.createElement('canvas'); off.width = cols; off.height = rows;
-    const o = off.getContext('2d', { willReadFrequently: true });
-    o.font = `600 ${parseFloat(cs.fontSize)}px "Host Grotesk", sans-serif`;
-    const range = document.createRange(); range.selectNodeContents(box);
-    const tr = range.getBoundingClientRect(), br = box.getBoundingClientRect();
-    const m = o.measureText('nevio'), sx = m.width ? tr.width / m.width : 1;
-    const top = m.actualBoundingBoxAscent, bottom = m.actualBoundingBoxDescent;
-    o.setTransform(sx / CW, 0, 0, 1 / CH, 0, 0);
-    o.fillText('nevio', (tr.left - br.left) / sx, (H - (top + bottom)) / 2 + top);
-    const d = o.getImageData(0, 0, cols, rows).data;
-    cov = new Float32Array(cols * rows);
-    for (let i = 0; i < cols * rows; i++) cov[i] = d[i * 4 + 3] / 255;
-    box.append(cv); box.classList.add('is-ascii');
-    draw(true);
-  }
-  window.addEventListener('nevio-theme', () => { if (cov) draw(true); });
-  function draw(settle) {
-    const cs = getComputedStyle(document.documentElement), HOT = cs.getPropertyValue('--ascii-hot').trim(), COOL = cs.getPropertyValue('--ascii').trim();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    ctx.font = `500 ${FS}px "Host Grotesk", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const R = CW > 6 ? 140 : 80;
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const i = y * cols + x, c = cov[i], cx = x * CW + CW / 2, cy = y * CH + CH / 2;
-      const near = settle ? 0 : heat * Math.max(0, 1 - Math.hypot(cx - mx, cy - my) / R);
-      if (c < 0.12 && near < 0.2) continue;
-      let ch;
-      if (near > 0.05 && Math.random() < near * 0.7) ch = CHARS[1 + Math.floor(Math.random() * 9)];
-      else if (c > 0.8) ch = NUMS[i % NUMS.length];
-      else if (c >= 0.12) ch = CHARS[Math.min(9, 1 + Math.floor(c * 8))];
-      else ch = '.';
-      ctx.fillStyle = near > 0.06 ? `rgba(${HOT}, ${(0.4 + 0.6 * near).toFixed(2)})` : `rgba(${COOL}, ${c > 0.8 ? 0.78 : 0.5})`;
-      ctx.fillText(ch, cx, cy);
-    }
-  }
-  function loop(now) {
-    heat += (theat - heat) * 0.12;
-    if (now - last > 50) { draw(false); last = now; }
-    if (heat > 0.01 || theat) requestAnimationFrame(loop); else { running = false; draw(true); }
-  }
-  const foot = $('.site-foot');
-  foot.addEventListener('pointermove', e => {
-    if (!cov || reduce.matches) return;
-    const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
-    theat = my > -80 && my < H + 80 ? 1 : 0;
-    if (!running) { running = true; requestAnimationFrame(loop); }
-  });
-  foot.addEventListener('pointerleave', () => { theat = 0; });
-  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 200); });
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(layout);
-})();
-
-// ---- easter eggs: type "scan" or "abcde"; numbers and names re-read themselves on hover ----
-const toastEl = $('#toast');
-let toastT;
-function toast(html, ms = 7000) {
-  toastEl.innerHTML = html; toastEl.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
-}
-let typed = '', wideOn = false;
-document.addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.target.closest('input, textarea, select, [contenteditable]')) return;
-  typed = (typed + e.key.toLowerCase()).slice(-8);
-  if (typed.endsWith('scan')) {
-    typed = ''; wideOn = !wideOn; scanState.twide = wideOn ? 1 : 0; scanState.tlight = 1; wake();
-    toast(wideOn ? '<b>Wide scan on</b>Your pointer lights a wider patch of the page. Type scan again to narrow it.' : '<b>Wide scan off</b>Back to the normal light.', wideOn ? 6000 : 2400);
-  } else if (typed.endsWith('abcde')) {
-    typed = '';
-    toast('<b>You found ABCDE</b>Asymmetry, Border, Color, Diameter over 6 mm, Evolving. The checklist many clinicians learn for spotting melanoma.', 9000);
-  }
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') toastEl.classList.remove('on'); });
-const DIGITS = '0123456789', LETTERS = 'abcdefghijklmnopqrstuvwxyz';
-for (const el of $$('.sheet dd, .facts dt, .people b')) {
-  const text = el.textContent;
-  let busy = false;
-  el.addEventListener('pointerenter', e => {
-    if (e.pointerType !== 'mouse' || reduce.matches || busy) return;
-    busy = true; const t0 = performance.now();
-    const tick = now => {
-      const p = Math.min(1, (now - t0) / 520), keep = Math.floor(p * text.length);
-      el.textContent = [...text].map((ch, i) => {
-        if (i < keep || !/[0-9a-z]/i.test(ch)) return ch;
-        const set = /[0-9]/.test(ch) ? DIGITS : LETTERS, r = set[Math.floor(Math.random() * set.length)];
-        return ch === ch.toUpperCase() && /[a-z]/i.test(ch) ? r.toUpperCase() : r;
-      }).join('');
-      if (p < 1) requestAnimationFrame(tick); else { el.textContent = text; busy = false; }
-    };
-    requestAnimationFrame(tick);
-  });
-}
-console.log('%c\n   .-""""""-.\n  /  .----.  \\\n |  (  ()  )  |   nevio\n |~~~~~~~~~~~~|   scan line\n  \\  \'----\'  /\n   \'-......-\'\n', 'color:#D7F25A');
-console.log('Looking under the hood? The model runs in the browser and photos never leave the device. Try typing scan or abcde on the page.');
 
 // ---- pilot form ----
 const form = $('#pilot-form');
@@ -2424,7 +1677,7 @@ function reveal(box) {
   box.hidden = false;
   box.classList.remove('is-new'); void box.offsetWidth; box.classList.add('is-new');
   box.focus({ preventScroll: true });
-  box.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' });
+  box.scrollIntoView({ block: 'nearest' });
 }
 let busy = false;
 form.addEventListener('submit', async e => {
@@ -2569,7 +1822,7 @@ $('#fb-copy').addEventListener('click', () => {
   function scores(p, ms, word) {
     const lead = word === 'Refer urgently' ? 0 : word === 'Refer for review' ? (p[2] >= p[0] ? 2 : 0) : 1;
     $$('#pn-scores li').forEach((li, i) => {
-      tween(li.querySelector('b span'), pct(p[i]), ms);
+      put(li.querySelector('b span'), pct(p[i]));
       li.querySelector('.fill').style.setProperty('--v', p[i]);
       if (i === lead) li.dataset.tone = TONE[word]; else delete li.dataset.tone;
     });
@@ -2710,7 +1963,7 @@ $('#fb-copy').addEventListener('click', () => {
     const v = VS[id];
     $$('#vs .vs-table tbody tr').forEach(r => { const on = r.dataset.vs === id; r.classList.toggle('is-on', on); r.querySelector('button').setAttribute('aria-pressed', String(on)); });
     stage.dataset.mode = v.mode;
-    tween($('#vs-num'), v.num, 700, 0);
+    put($('#vs-num'), v.num);
     $('#vs-unit').textContent = v.unit; $('#vs-what').textContent = v.what; $('#vs-note').textContent = v.note;
     if (v.mode === 'bars') drawBars(v);
     else {
@@ -2722,52 +1975,21 @@ $('#fb-copy').addEventListener('click', () => {
   $$('#vs .vs-table tbody tr').forEach(r => r.addEventListener('click', () => pick(r.dataset.vs)));
   fill(us, 89); fill(th, 81);
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-table tr.is-on').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
     io.observe(stage);
   } else vs.classList.add('is-in');
 })();
 
-// ---- small motion: the FAQ slides, sections rise into place, photos color on touch (scrolling is the browser's own) ----
+// ---- small motion: one short fade as a section first comes up from below. Nothing is hidden beforehand, so text always shows ----
 (() => {
-  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
-  // FAQ answers slide open and shut in every browser; without JavaScript, <details> still opens at once.
-  for (const d of $$('.faq-list details')) {
-    const sum = d.querySelector('summary'), body = d.querySelector('p');
-    let anim = null;
-    sum.addEventListener('click', e => {
-      if (reduce.matches || !d.animate) return;
-      e.preventDefault();
-      const opening = !d.open || d.classList.contains('closing');
-      if (anim) anim.cancel();
-      const start = d.offsetHeight;
-      d.style.overflow = 'hidden';
-      let end;
-      if (opening) { d.classList.remove('closing'); d.open = true; end = d.offsetHeight; }
-      else { d.open = false; end = d.offsetHeight; d.open = true; d.classList.add('closing'); }
-      anim = d.animate({ height: [`${start}px`, `${end}px`] }, { duration: opening ? 440 : 320, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
-      if (opening && body) body.animate({ opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: 420, easing: EASE });
-      anim.onfinish = () => { if (!opening) { d.open = false; d.classList.remove('closing'); } d.style.overflow = ''; anim = null; };
-      anim.oncancel = () => { d.style.overflow = ''; };
-    });
-  }
-
   if (!('IntersectionObserver' in window)) return;
-  // Headings and cards below the fold rise into place the first time they come into view.
-  if (!reduce.matches) {
-    const groups = [
-      ...$$('main section:not(.hero) .h2'), ...$$('main section:not(.hero) .sec-head .lead'),
-      $$('.people li'), $$('.facts > div'), $$('.sheet > div'), $$('.honors li'), $$('.faq-list details'),
-      ...$$('.event, .limits, .form-card'),
-    ];
-    const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-    for (const g of groups) {
-      (Array.isArray(g) ? g : [g]).forEach((el, i) => {
-        if (!el || el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it be
-        el.classList.add('rv');
-        el.style.setProperty('--rd', `${Math.min(i, 6) * 70}ms`);
-        rise.observe(el);
-      });
-    }
+  if (!reduce.matches && document.body.animate) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      if (e.boundingClientRect.top > innerHeight * 0.5) e.target.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+    }));
+    $$('main > section:not(.hero) .h2, main > section:not(.hero) .lead, .band-art img').forEach(el => io.observe(el));
   }
   // No hover on touch screens: team and conference photos turn to color while they sit mid-screen.
   const tint = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) e.target.classList.toggle('live', e.isIntersecting); }), { rootMargin: '-30% 0px -30% 0px' });
