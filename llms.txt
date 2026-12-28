@@ -50,6 +50,7 @@ Jason (CEO and CTO), Daisy (marketing and outreach), Kenny (COO), James (CFO).
 - [How Nevio was built and tested](https://nevio.systems/research.html): the model, the data, the results with their limits, and real outputs on eight biopsy-confirmed images
 - [Free research pilot](https://nevio.systems/pilot.html): who can join, how a pilot runs, the pilot app (clinicians who apply with a work email can open it right away; patient use needs the study's ethics approval), what a clinic needs, and questions clinics ask
 - [Dermatoscopes and equipment](https://nevio.systems/hardware.html): why Nevio needs a dermatoscope, three ways to connect one, and the one we lend to pilot clinics
+- [When to refer a skin lesion](https://nevio.systems/referral-guide.html): a sourced guide for primary care clinicians (ABCDE signs, the 7-point checklist, UK referral times, the three-step TADA dermoscopy check); not yet reviewed by a clinician
 - [About Nevio](https://nevio.systems/about.html): why it started, the team, and contacts
 - [Privacy notice](https://nevio.systems/privacy.html): what the pilot request form keeps and for how long
 
