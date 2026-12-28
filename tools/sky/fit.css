@@ -135,7 +135,7 @@ main > .has-wall { text-shadow: none; }
   .pnet-map { grid-template-areas: "image" "meta" "patient" "out" !important; }
   .pn-out { gap: 20px; }
   .pn-say { margin-top: 20px; min-height: 10em; font-size: 16px; }
-  .hc-seg button, .seg button { min-height: 44px; }
+  .hc-seg button, .seg button { min-height: 44px; padding: 0 4px; font-size: 14px; white-space: nowrap; }
   .hp-run { min-height: 44px; }
   .vs-table tbody th button { min-height: 44px !important; }
   .pnet-more { margin-top: 24px; gap: 0; }
