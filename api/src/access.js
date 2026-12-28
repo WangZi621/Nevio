@@ -49,7 +49,8 @@ export async function grantAccess(env, d, signupId) {
   if (!CLINIC_ROLES.includes(d.role)) return { why: 'role' };
   if (PERSONAL_DOMAINS.has(domain)) return { why: 'personal_email' };
   // an earlier request the team declined, or enrolled and then removed: their call stays
-  const before = await env.DB.prepare("SELECT id FROM signups WHERE email = ?1 AND id != ?2 AND (status = 'declined' OR site_code != '') LIMIT 1").bind(d.email, signupId || '').first();
+  // (any letter case, and the same-day request itself counts: it may be the one the team declined)
+  const before = await env.DB.prepare("SELECT id FROM signups WHERE lower(email) = ?1 AND (status = 'declined' OR site_code != '') LIMIT 1").bind(email).first();
   if (before) return { why: 'team' };
 
   // at most AUTO_ACCESS_PER_DAY new people a day, so a flood can't open the app to hundreds

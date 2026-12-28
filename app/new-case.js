@@ -139,6 +139,7 @@ export function startCase(practice) {
 function goStep(n, focus = true) {
   if (n !== 1) camOff();
   W.step = n;
+  W.at = performance.now(); // a second tap on Next right after this one is ignored
   for (const s of $$('.step')) s.hidden = Number(s.dataset.step) !== n;
   for (const li of $$('#steps li')) {
     const k = Number(li.dataset.step);
@@ -161,6 +162,8 @@ function stepError(n, msg) {
 }
 
 async function next() {
+  // A double tap would otherwise run two steps at once and skip Details or the result.
+  if (W.at && performance.now() - W.at < 400) return;
   const n = W.step;
   if (n === 1) {
     if (W.loading) return stepError(1, 'Wait for the photo to finish loading.');
@@ -218,6 +221,8 @@ async function usePhoto(file, { practice = false, scope = false } = {}) {
   // sample never lands in a real case.
   if (!file || !W || W.practice !== practice) return;
   if (W.step !== 1) return;
+  // The decision before Nevio belongs to the photo it was made on.
+  if (W.seen) { const e = $('#e-1'); e.textContent = "You've seen Nevio's result for this photo. Start a new case for a different photo."; e.hidden = false; return; }
   const w = W, mine = ++w.photo;
   const stale = () => W !== w || mine !== w.photo; // another case or another photo since
   const err = $('#e-1');
@@ -323,18 +328,21 @@ async function runNevio() {
     status.textContent = phase === 'ready' ? 'Scoring on this device' : phase === 'prepare' ? 'Preparing Nevio on this device'
       : phase === 'download' && !DESKTOP ? `Downloading Nevio, ${(loaded / 1048576).toFixed(1)} of ${(total / 1048576).toFixed(1)} MB` : 'Getting Nevio ready on this device';
   });
+  let pending = null;
   try {
     await frame(); // so the line above is on screen first, if this browser has to score on the page
-    const photo = w.photo, r = await begin(w), p = r.details;
+    const photo = w.photo;
+    pending = begin(w);
+    const r = await pending, p = r.details;
     if (w.photo !== photo || r.key !== runKey(w)) return; // the photo or details changed while this ran
     const blank = { sex: p.sex === 'unknown', age: p.age === undefined, site: !p.site, size: p.diameterMm === undefined, skin: !p.fitzpatrick, mole: p.melanocytic === 'unsure' };
-    Object.assign(w, { probs: r.probs, map: r.map, photoOnly: r.photoOnly, given: r.given, alts: r.alts, details: p, steps: null, inside: { net: r.net, ms: r.ms, blank, photo: w.bitmap } });
+    Object.assign(w, { probs: r.probs, map: r.map, photoOnly: r.photoOnly, given: Object.values(blank).some(b => !b), alts: r.alts, details: p, steps: null, inside: { net: r.net, ms: r.ms, blank, photo: w.bitmap } });
     if (W !== w) return;
     bar.hidden = true;
     status.textContent = '';
     if (w.step === 4) { renderScores(); $('#next').disabled = false; }
   } catch (e) {
-    w.run = null; // Back, then Next, starts over
+    if (w.run && w.run.result === pending) w.run = null; // Back, then Next, starts over; an older run's failure leaves a newer run alone
     if (W !== w || w.step !== 4) return;
     bar.hidden = true;
     status.textContent = '';

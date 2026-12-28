@@ -121,7 +121,8 @@ export function cameraPanel({ video, pick, note, meter, onReady = () => {} }) {
   };
 
   // the device's own camera, going by its name, rather than a connected one
-  const isOwn = () => { const o = pick.selectedOptions[0]; return !!o && BUILT_IN.test(o.textContent); };
+  // A name that says dermatoscope wins: many USB dermatoscopes call themselves "USB2.0 HD UVC WebCam".
+  const isOwn = () => { const o = pick.selectedOptions[0]; return !!o && !SCOPE.test(o.textContent) && BUILT_IN.test(o.textContent); };
 
   return { start: () => start(null), stop, capture, isOwn };
 }
