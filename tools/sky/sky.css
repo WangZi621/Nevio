@@ -273,7 +273,7 @@ html.js .band-art.unroll.seen img { transform: translateY(calc(var(--bp, 0) * 1p
 }
 
 /* ----- Walls: the room's work behind the whole section, held still while you walk through it ----- */
-main > section:has(> .wall) { position: relative; isolation: isolate; }
+main > .has-wall { position: relative; isolation: isolate; }
 .wall { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%); }
 .wall img { position: sticky; top: 0; display: block; width: 100%; height: 100vh; object-fit: cover; opacity: 0.9; }
 .wall-specimens img { object-position: 50% 30%; }
@@ -300,8 +300,9 @@ main > section:has(> .wall) { position: relative; isolation: isolate; }
 @media (prefers-reduced-motion: reduce) { .wall img { position: static; height: 100%; } }
 /* Text on a wall sits in a little mist, the way ink sits on a cloud in the paintings */
 .wall img { opacity: 0.62; }
-main > section:has(> .wall) :is(p, li, dt, dd, h2, h3, summary, figcaption, label, small, span):not(.btn *):not(.form-card *):not(.vs-stage *):not(.limits *):not(.pnet-panel *):not(.spec-read *):not(.layer-maps *) {
-  text-shadow: 0 0 2px rgba(247, 250, 254, 0.95), 0 0 10px rgba(247, 250, 254, 0.95), 0 0 22px rgba(247, 250, 254, 0.8); }
+/* (set once and inherited: naming every paragraph and span made each style update check thousands of ancestors) */
+main > .has-wall { text-shadow: 0 0 2px rgba(247, 250, 254, 0.95), 0 0 10px rgba(247, 250, 254, 0.95), 0 0 22px rgba(247, 250, 254, 0.8); }
+.has-wall :is(.btn, .form-card, .vs-stage, .limits, .pnet-panel, .spec-read, .layer-maps) { text-shadow: none; }
 
 /* ----- The case, restyled: a mounted record card beside a lens with a porcelain rim ----- */
 .case-card { display: grid; gap: 20px; padding: 22px 26px 24px; background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); outline: 1px solid rgba(28, 42, 71, 0.12); outline-offset: -9px;
@@ -524,7 +525,7 @@ html.js .app.up { opacity: 1; transform: none; }
 .inside { background: linear-gradient(180deg, rgba(14, 27, 61, 0) 0, #0E1B3D 180px, #0E1B3D calc(100% - 180px), rgba(14, 27, 61, 0) 100%);
   --ink: #EEF3FC; --ink-2: #C9D5EC; --ink-3: #A9B9DC; --text: #EEF3FC; --text-2: #C9D5EC; --muted: #A9B9DC; --line: rgba(238, 243, 252, 0.14); --line-2: rgba(238, 243, 252, 0.26); color: var(--ink); }
 .inside .wall img { opacity: 0.55; }
-main > section.inside:has(> .wall) :is(p, li, dt, dd, h2, h3, summary, figcaption, label, small, span) { text-shadow: 0 0 2px rgba(14, 27, 61, 0.9), 0 0 14px rgba(14, 27, 61, 0.9) !important; }
+main > .inside.has-wall { text-shadow: 0 0 2px rgba(14, 27, 61, 0.9), 0 0 14px rgba(14, 27, 61, 0.9); }
 .inside .medium { color: #9DB9E0; }
 .inside .plate-art.as-made img { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 24px 40px -20px rgba(0, 0, 0, 0.6); }
 .inside .layer-maps { background: #0B1531; box-shadow: inset 0 0 0 1px rgba(238, 243, 252, 0.16), 0 24px 48px -30px rgba(0, 0, 0, 0.7); outline-color: rgba(238, 243, 252, 0.14); }

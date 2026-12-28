@@ -5,17 +5,16 @@ const gl = null;
 function wake() {}
 const restScan = () => 0;
 function bloomAt() {}
-// The painting bands drift a little slower than the page as it scrolls.
+// Paintings drift a little slower than the page. Where the browser can tie an animation to the scroll by itself
+// (sky.css, view timelines), it does, off the main thread; elsewhere the one scroll loop does it.
+const selfDrift = !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: view()'));
 (() => {
-  const bands = $$('.band-art'); if (!bands.length || reduce.matches) return;
-  let tick = false;
-  const move = () => {
-    tick = false; if (isLite()) return;
+  const bands = $$('.band-art'); if (!bands.length || reduce.matches || selfDrift) return;
+  scrollJobs.push(() => {
+    if (isLite()) return;
     const vh = innerHeight, at = bands.map(b => b.getBoundingClientRect()); // read everything, then write
     bands.forEach((b, i) => { const r = at[i]; if (r.bottom < -50 || r.top > vh + 50) return; b.style.setProperty('--bp', ((r.top + r.height / 2 - vh / 2) * -0.14).toFixed(1)); });
-  };
-  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
-  move();
+  });
 })();
 
 // ---- the hero's focus lines: drawn once, converging on the product window ----
@@ -30,6 +29,8 @@ function bloomAt() {}
   }
   svg.innerHTML = out.join('');
   if (reduce.matches || !svg.animate) return;
+  // 150 animations at once are too many for a phone or an older computer: there the lines fade in as one picture.
+  if (isLite()) { svg.style.opacity = 0; window.addEventListener('nevio-entered', () => svg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 80, easing: 'ease-out', fill: 'forwards' }), { once: true }); return; }
   // Each line shoots in from the edge toward the lens, a few at a time: the one authored moment on the page.
   const lines = [...svg.children];
   lines.forEach(l => { const len = Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value); l.style.strokeDasharray = `${len} ${len}`; l.style.strokeDashoffset = String(len); l._len = len; });
@@ -88,9 +89,9 @@ function bloomAt() {}
   const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) show(e.target); }, { rootMargin: '-50% 0px -50% 0px' });
   rooms.forEach(r => io.observe(r));
   // The sign appears once the visitor has left the first room's doorway, and stays off over the footer.
-  const foot = $('.site-foot');
-  const vis = () => { const past = scrollY > innerHeight * 0.6, atFoot = foot && foot.getBoundingClientRect().top < innerHeight * 0.85; sign.classList.toggle('on', past && !atFoot); };
-  window.addEventListener('scroll', vis, { passive: true }); vis();
+  const foot = $('.site-foot'), first = $('.hero'), seen = new Map();
+  const edge = new IntersectionObserver(es => { for (const e of es) seen.set(e.target, e.isIntersecting); sign.classList.toggle('on', !seen.get(first) && !seen.get(foot)); }, { rootMargin: '-40% 0px -15% 0px' });
+  edge.observe(first); if (foot) edge.observe(foot);
 })();
 
 // ---- the engravings far down the page load only when they come near (their masks are most of the weight) ----
@@ -141,16 +142,27 @@ setTimeout(() => {
     return bits.join(', ');
   };
   const dpr = () => Math.min(2, window.devicePixelRatio || 1);
+  // Each layer's outputs as a strip one pixel tall, worked out once. A frame of the sweep then only lays two strips
+  // side by side; it used to work out every column of every layer again, for three seconds, on every visit.
+  const strips = new WeakMap();
+  const strip = (arr, W) => {
+    let c = strips.get(arr); if (c && c.width === W) return c;
+    c = document.createElement('canvas'); c.width = W; c.height = 1;
+    const g = c.getContext('2d'), px = g.createImageData(W, 1), n = arr.length;
+    for (let x = 0; x < W; x++) {
+      const i0 = Math.floor(x * n / W), i1 = Math.max(i0 + 1, Math.ceil((x + 1) * n / W)); let v = 0;
+      for (let i = i0; i < i1; i++) v = Math.max(v, arr[i] || 0);
+      const [r, gg, b] = ramp(v); px.data.set([r | 0, gg | 0, b | 0, 255], x * 4);
+    }
+    g.putImageData(px, 0, 0); strips.set(arr, c); return c;
+  };
   const paint = s => {
     if (!s.b) return;
-    const g = s.el.getContext('2d'), W = s.el.width, H = s.el.height, n = s.b.length, edge = s.p < 1 ? s.p * W : W;
-    g.clearRect(0, 0, W, H);
-    for (let x = 0; x < W; x++) {
-      const arr = x < edge ? s.b : (s.a || s.b), i0 = Math.floor(x * n / W), i1 = Math.max(i0 + 1, Math.ceil((x + 1) * n / W));
-      let v = 0; for (let i = i0; i < i1; i++) v = Math.max(v, arr[i] || 0);
-      const [r, gg, bb] = ramp(v); g.fillStyle = `rgb(${r | 0},${gg | 0},${bb | 0})`; g.fillRect(x, 0, 1, H);
-    }
-    if (s.p > 0 && s.p < 1) { g.fillStyle = '#1E3E8E'; g.fillRect(Math.round(edge) - dpr(), 0, Math.round(2 * dpr()), H); }
+    const g = s.g || (s.g = s.el.getContext('2d')), W = s.el.width, H = s.el.height, edge = s.p < 1 ? Math.round(s.p * W) : W;
+    g.imageSmoothingEnabled = false;
+    if (edge > 0) g.drawImage(strip(s.b, W), 0, 0, edge, 1, 0, 0, edge, H);
+    if (edge < W) g.drawImage(strip(s.a || s.b, W), edge, 0, W - edge, 1, edge, 0, W - edge, H);
+    if (s.p > 0 && s.p < 1) { g.fillStyle = '#1E3E8E'; g.fillRect(edge - dpr(), 0, Math.round(2 * dpr()), H); }
   };
   const size = () => L.forEach(k => { const s = cv[k], w = s.el.clientWidth, h = s.el.clientHeight; s.el.width = Math.max(1, Math.round(w * dpr())); s.el.height = Math.max(1, Math.round(h * dpr())); paint(s); });
   const sweep = (k, to, dur, delay) => new Promise(res => {
@@ -201,21 +213,10 @@ setTimeout(() => {
     }
   };
   runBtn.addEventListener('click', () => beginLive());
-  // The download and first run compete with scrolling, so they wait until the demo has been on screen, still, for a moment.
-  // Someone who scrolls straight past downloads nothing.
-  const beginWhenStill = () => {
-    let t = 0;
-    const tryNow = () => {
-      const r = card.getBoundingClientRect();
-      if (r.bottom < innerHeight * 0.35 || r.top > innerHeight * 0.65) return;
-      window.removeEventListener('scroll', arm); beginLive();
-    };
-    const arm = () => { clearTimeout(t); t = setTimeout(tryNow, 900); };
-    window.addEventListener('scroll', arm, { passive: true }); arm();
-  };
+  const sample = id => { const im = new Image(); im.src = `img/specimens/ISIC_${id}.webp`; return im; };
   const setHead = id => {
     $('#hp-name').textContent = NAMES[id][0]; $('#hp-bx').textContent = `Biopsy-confirmed ${NAMES[id][1]}, ISIC Archive`; $('#hp-case').textContent = `Sample ISIC_${id}`;
-    const im = new Image(); im.onload = () => { try { paintEye(im, id, map, 'tint'); } catch (e) {} }; im.src = `img/specimens/ISIC_${id}.webp`;
+    showEye(() => sample(id), id, map, 'tint');
     [...pick.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   };
   const show = async (id, next, how) => {
@@ -247,8 +248,12 @@ setTimeout(() => {
   modeBtns.forEach(b => b.addEventListener('click', () => { played = true; if (b.dataset.mode !== mode) show(cur, b.dataset.mode, b.dataset.mode === 'details' ? 'add' : 'quick'); }));
   // The sample picker: each sample shown as the model's map, never the photo.
   pick.innerHTML = ORDER.map(id => `<button type="button" data-id="${id}" aria-pressed="${id === cur}" aria-label="${NAMES[id][0]}"><canvas width="96" height="96"></canvas></button>`).join('');
+  // All eight thumbnails come in one small picture.
+  const sheet = new Image();
+  sheet.onload = () => [...pick.children].forEach((b, i) => b.querySelector('canvas').getContext('2d').drawImage(sheet, i * 96, 0, 96, 96, 0, 0, 96, 96));
+  sheet.onerror = () => [...pick.children].forEach(b => { const im = sample(b.dataset.id); im.onload = () => { try { paintEye(im, b.dataset.id, b.querySelector('canvas'), 'tint'); } catch (e) { /* no map */ } }; });
+  sheet.src = 'img/eyes/picks.webp';
   [...pick.children].forEach(b => {
-    const im = new Image(); im.onload = () => { try { paintEye(im, b.dataset.id, b.querySelector('canvas'), 'tint'); } catch (e) {} }; im.src = `img/specimens/ISIC_${b.dataset.id}.webp`;
     b.addEventListener('click', () => { played = true; show(b.dataset.id, 'photo', 'quick').then(() => setTimeout(() => { if (cur === b.dataset.id && mode === 'photo') show(cur, 'details', 'add'); }, 700)); });
   });
   setHead(cur);
@@ -259,11 +264,12 @@ setTimeout(() => {
     size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
     const start = () => {
       card.classList.add('up');
-      // On a laptop or desktop the real model loads and runs at once; on a phone it waits for a tap (about 35 MB).
-      if (fine.matches && innerWidth >= 900 && !navigator.connection?.saveData && (!isLite() || document.documentElement.dataset.lite === 'size')) { show(cur, 'photo', 'instant'); beginWhenStill(); return; }
+      // The real outputs, recorded from the same model, play at once for everyone. Running the model here takes a
+      // download of about 35 MB and some seconds of work, so it waits to be asked (the button under the window).
       runBtn.hidden = false;
       if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
-      show(cur, 'photo', 'instant'); setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1500);
+      show(cur, 'photo', 'instant');
+      whenNear(card, () => setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1100), '-25% 0px -25% 0px');
     };
     const go = () => { if ($('.hero').classList.contains('hz-on')) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start(); };
     if (document.documentElement.classList.contains('entered')) go(); else window.addEventListener('nevio-entered', go, { once: true });
@@ -362,10 +368,12 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   if (reduce.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }
   const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { wall.classList.add('hung'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
   io.observe(wall);
-  const works = $$('.fw'); let tick = false;
-  const move = () => { tick = false; if (isLite()) return; const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2); works.forEach(w => w.style.setProperty('--sy', (c * parseFloat(w.dataset.s)).toFixed(1))); };
-  window.addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(move); } }, { passive: true });
-  move();
+  const works = $$('.fw');
+  if (selfDrift) { // the browser drifts them; it only needs to know how far the wall travels past the screen
+    if ('ResizeObserver' in window) new ResizeObserver(es => { for (const e of es) wall.style.setProperty('--reach', Math.round((innerHeight + e.contentRect.height) / 2)); }).observe(wall);
+    return;
+  }
+  scrollJobs.push(() => { if (isLite()) return; const r = wall.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return; const c = (r.top + r.height / 2 - innerHeight / 2); works.forEach(w => w.style.setProperty('--sy', (c * parseFloat(w.dataset.s)).toFixed(1))); });
 })();
 
 
@@ -381,12 +389,11 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   // out slow while scrolling loses the other effects, never the lens: removing it made the page jump.
   const lightAtLoad = isLite() && document.documentElement.dataset.lite !== 'size';
   const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && !lightAtLoad;
-  const im = new Image(); im.onload = () => { try { paintEye(im, '5700648', map, 'tint'); } catch (e) {} }; im.src = 'img/specimens/ISIC_5700648.webp';
   const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, cl = (v, a, b) => Math.max(a, Math.min(b, v));
   let on = false, raf = 0, fit = 1, r0 = 120, cy = 0, last = -1;
   const moved = [L, Rr, portal, box, ring, disc, hint, foot, ...soft].filter(Boolean);
   const setup = () => {
-    const want = wideEnough(); if (want !== on) { on = want; hero.classList.toggle('hz-on', on); }
+    const want = wideEnough(); if (want !== on) { on = want; hero.classList.toggle('hz-on', on); if (on) showEye(() => { const im = new Image(); im.src = 'img/specimens/ISIC_5700648.webp'; return im; }, '5700648', map, 'tint'); }
     if (!on) { moved.forEach(el => { el.style.transform = el.style.opacity = el.style.clipPath = el.style.width = ''; }); return; }
     fitWin();
     // The lens sits under the headline and its buttons, never over them.
@@ -422,7 +429,7 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
     if (foot) foot.style.opacity = Math.max(0, 1 - a * 3).toFixed(3);
     if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
   };
-  window.addEventListener('scroll', () => { if (on && !raf) raf = requestAnimationFrame(frame); }, { passive: true });
+  scrollJobs.push(() => { if (on) frame(); });
   window.addEventListener('resize', setup);
   reduce.addEventListener && reduce.addEventListener('change', setup);
   setup();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-oZD7HhKZBfCn89JiT0VPfRG/2qWeOSio6SbzuxSXmzM=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-8f5idz5IfqV+ZLbahT38cDNFU3IAw7EMZJ3aX1/uv30=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -979,7 +979,7 @@ button, summary, .btn { touch-action: manipulation; }
         <div class="case-left">
           <figure class="scope" id="scope">
             <div class="scope-clip">
-              <img src="img/mis-5700648.jpg" width="760" height="760" alt="Dermoscopic photo of the case: a faint pink and brown spot ringed by purple ink marks, later confirmed by biopsy as melanoma in situ">
+              <img src="img/mis-5700648.jpg" loading="lazy" width="760" height="760" alt="Dermoscopic photo of the case: a faint pink and brown spot ringed by purple ink marks, later confirmed by biopsy as melanoma in situ">
               <canvas class="scope-eye" id="scope-eye" width="520" height="520" aria-hidden="true"></canvas>
               <span class="scope-sweep" id="scope-sweep"></span>
             </div>
@@ -1419,6 +1419,14 @@ const isLite = () => root.classList.contains('lite');
   }
 }
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const EYES = false; // the build turns this on
+const scrollJobs = []; // run once a frame while the page scrolls, by the one scroll loop below
+// Runs something once, when an element comes near the screen, so work for the lower page waits until it's needed.
+const whenNear = (el, run, margin = '900px 0px') => {
+  if (!el || !('IntersectionObserver' in window)) return run();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); } }, { rootMargin: margin });
+  io.observe(el);
+};
 const NS = 'http://www.w3.org/2000/svg';
 
 // ---- header and mobile menu ----
@@ -1760,6 +1768,19 @@ function paintEye(img, id, canvas, mode) {
   }
   ctx.putImageData(out, 0, 0);
 }
+// The same map, from a picture made beforehand (tools/sky/eyes.js); worked out here only if there is none. `img` is the
+// photo it belongs to: an image on the page, or a function that loads one.
+function showEye(img, id, canvas, mode) {
+  const draw = () => {
+    const photo = typeof img === 'function' ? img() : img, go = () => { try { paintEye(photo, id, canvas, mode); } catch (e) { /* no map */ } };
+    if (photo.complete && photo.naturalWidth) go(); else photo.addEventListener('load', go, { once: true });
+  };
+  if (!EYES) return draw();
+  const im = new Image(), mine = (canvas._eye = (canvas._eye || 0) + 1);
+  im.onload = () => { if (canvas._eye === mine) canvas.getContext('2d').drawImage(im, 0, 0, canvas.width, canvas.height); };
+  im.onerror = () => { if (canvas._eye === mine) draw(); };
+  im.src = `img/eyes/${mode === 'light' ? 'case' : id}-${canvas.width}.webp`;
+}
 function scanLut(v) {
   const st = [[0, [5, 8, 10]], [0.3, [8, 40, 44]], [0.6, [18, 140, 128]], [0.85, [47, 224, 198]], [1, [255, 214, 150]]];
   v = clamp(v, 0, 1);
@@ -1771,8 +1792,7 @@ for (const fig of specs) {
   const view = fig.querySelector('.spec-view'), img = view.querySelector('img');
   const cv = document.createElement('canvas'); cv.className = 'spec-eye'; cv.width = cv.height = 240; cv.setAttribute('aria-hidden', 'true');
   view.append(cv);
-  const ready = () => paintEye(img, fig.dataset.id, cv, 'tint');
-  if (img.complete && img.naturalWidth) ready(); else img.addEventListener('load', ready, { once: true });
+  whenNear(fig.closest('section'), () => showEye(img, fig.dataset.id, cv, 'tint'));
   const aim = e => { const r = view.getBoundingClientRect(); cv.style.setProperty('--mx', (e.clientX - r.left) + 'px'); cv.style.setProperty('--my', (e.clientY - r.top) + 'px'); };
   view.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { aim(e); fig.classList.add('is-lit'); } });
   view.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim(e); });
@@ -1807,8 +1827,7 @@ const STEPS = [
 const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict'), sweep = $('#scope-sweep');
 const stepBtns = $$('.inputs button'), eyeSwitch = $('#eye-switch');
 const caseImg = scope.querySelector('img');
-const paintCase = () => paintEye(caseImg, '5700648', $('#scope-eye'), 'light');
-if (caseImg.complete && caseImg.naturalWidth) paintCase(); else caseImg.addEventListener('load', paintCase, { once: true });
+whenNear(caseImg.closest('section'), () => showEye(caseImg, '5700648', $('#scope-eye'), 'light'));
 eyeSwitch.addEventListener('click', () => {
   const on = eyeSwitch.getAttribute('aria-pressed') !== 'true';
   eyeSwitch.setAttribute('aria-pressed', String(on));
@@ -1871,10 +1890,6 @@ function showStep(i) {
   }
 }
 const pinned = window.matchMedia('(min-width: 960px) and (min-height: 700px)');
-function sceneProgress(el) {
-  const r = el.getBoundingClientRect(), total = r.height - window.innerHeight;
-  return total > 0 ? clamp(-r.top / total, 0, 1) : 0;
-}
 stepBtns.forEach((b, j) => b.addEventListener('click', () => {
   if (pinned.matches) {
     const r = caseTrack.getBoundingClientRect(), total = r.height - window.innerHeight;
@@ -1900,41 +1915,73 @@ statement.setAttribute('aria-label', statement.textContent);
 statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
 const words = $$('.statement .w');
 
-// ---- one scroll loop: header, depth ruler, pinned scenes, statement ----
-const rulerMark = $('#ruler-mark'), rulerRead = $('#ruler-read');
+// ---- one scroll loop: header, depth ruler, pinned scenes, statement, and whatever else joins scrollJobs ----
+// Where things are is measured once and kept until a section changes size, so a frame only compares numbers. It
+// writes only what changed, and only for a scene on screen: a write to a hidden section would make the browser lay
+// that section out again (they are skipped with content-visibility).
+const ruler = $('.ruler'), rulerMark = $('#ruler-mark'), rulerRead = $('#ruler-read');
 const navLinks = $$('#nav a'), navTargets = navLinks.map(a => document.querySelector(a.getAttribute('href')));
-let ticking = false;
+const runSteps = $('#run-steps'), runItems = $$('#run-steps li');
+let ticking = false, moved = true, at = {};
+const written = new Map(); // the last value written for each thing, so the same one is never written twice
+const write = (key, value, how) => { if (written.get(key) !== value) { written.set(key, value); how(value); } };
+const boxOf = el => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; };
+function measure() {
+  moved = false;
+  at = { max: Math.max(1, document.documentElement.scrollHeight - innerHeight), nav: navTargets.map(t => (t ? boxOf(t).top : Infinity)), ruler: ruler.offsetParent !== null || getComputedStyle(ruler).display !== 'none',
+    scene: boxOf(caseTrack), how: boxOf(howTrack), words: boxOf(statement), runs: boxOf(runSteps) };
+}
+const near = (b, y, vh) => b.top < y + vh * 1.2 && b.top + b.h > y - vh * 0.2;
+const through = (b, y, vh) => (b.h > vh ? clamp((y - b.top) / (b.h - vh), 0, 1) : 0);
 function onScroll() {
   ticking = false;
-  const vh = window.innerHeight, max = Math.max(1, document.documentElement.scrollHeight - vh), p = clamp(window.scrollY / max, 0, 1);
-  head.classList.toggle('is-solid', window.scrollY > 24);
-  // Scroll is depth: the page reads from the surface down to 2 mm.
-  rulerMark.style.setProperty('--p', p.toFixed(4));
-  rulerRead.textContent = (p * 2).toFixed(2) + ' mm';
-  let on = -1;
-  navTargets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < vh * 0.4) on = i; });
-  navLinks.forEach((a, i) => { if (i === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
-  if (pinned.matches) {
-    const cp = sceneProgress(caseTrack);
-    showStep(Math.min(STEPS.length - 1, Math.floor(cp * STEPS.length)));
-    if (!reduce.matches && !isLite()) {
-      scope.style.setProperty('--zoom', (1 + cp * 0.16).toFixed(3));
-      scope.style.setProperty('--blur', (Math.max(0, 1 - cp * 8) * 5).toFixed(2) + 'px');
-    }
-    showHow(Math.min(2, Math.floor(sceneProgress(howTrack) * 3)));
+  for (const job of scrollJobs) job();
+  if (moved) measure();
+  const y = scrollY, vh = innerHeight;
+  write('head', y > 24, v => head.classList.toggle('is-solid', v));
+  if (at.ruler) {
+    // Scroll is depth: the page reads from the surface down to 2 mm.
+    const p = clamp(y / at.max, 0, 1);
+    write('ruler', p.toFixed(4), v => rulerMark.style.setProperty('--p', v));
+    write('depth', (p * 2).toFixed(2) + ' mm', v => { rulerRead.textContent = v; });
   }
-  const r = statement.getBoundingClientRect();
-  const sp = clamp((vh * 0.9 - r.top) / (vh * 0.55), 0, 1);
-  words.forEach((w, i) => w.style.setProperty('--o', (0.16 + clamp(sp * words.length - i, 0, 1) * 0.84).toFixed(3)));
-  // Redraw while the hero's band is on screen, and once more as it leaves, so it never lingers.
-  const b2r = band2.getBoundingClientRect();
-  const bandOn = band.getBoundingClientRect().bottom > 0 || (b2r.bottom > 0 && b2r.top < vh);
-  if (gl && (bandOn || bandShown)) wake();
-  bandShown = bandOn;
+  let on = -1;
+  at.nav.forEach((top, i) => { if (top - y < vh * 0.4) on = i; });
+  write('nav', on, () => navLinks.forEach((a, i) => { if (i === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }));
+  if (pinned.matches) {
+    if (near(at.scene, y, vh)) {
+      const cp = through(at.scene, y, vh);
+      showStep(Math.min(STEPS.length - 1, Math.floor(cp * STEPS.length)));
+      if (!reduce.matches && !isLite()) {
+        write('zoom', (1 + cp * 0.16).toFixed(3), v => scope.style.setProperty('--zoom', v));
+        write('blur', (Math.max(0, 1 - cp * 8) * 5).toFixed(1) + 'px', v => scope.style.setProperty('--blur', v));
+      }
+    }
+    if (near(at.how, y, vh)) showHow(Math.min(2, Math.floor(through(at.how, y, vh) * 3)));
+  }
+  if (near(at.words, y, vh)) {
+    const sp = clamp((vh * 0.9 - (at.words.top - y)) / (vh * 0.55), 0, 1);
+    words.forEach((w, i) => write(w, (0.16 + clamp(sp * words.length - i, 0, 1) * 0.84).toFixed(2), v => w.style.setProperty('--o', v)));
+  }
+  // How a pilot runs: the line fills and the steps light as the section scrolls up.
+  if (near(at.runs, y, vh)) {
+    const p = clamp((vh * 0.85 - (at.runs.top - y)) / (vh * 0.6), 0, 1);
+    write('runs', p.toFixed(3), v => runSteps.style.setProperty('--p', v));
+    runItems.forEach((li, i) => write(li, p >= (i + 0.5) / runItems.length || reduce.matches, v => li.classList.toggle('on', v)));
+  }
+  if (gl) {
+    // Redraw while the hero's band is on screen, and once more as it leaves, so it never lingers.
+    const b2r = band2.getBoundingClientRect(), bandOn = band.getBoundingClientRect().bottom > 0 || (b2r.bottom > 0 && b2r.top < vh);
+    if (bandOn || bandShown) wake();
+    bandShown = bandOn;
+  }
 }
 let bandShown = true;
-window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-window.addEventListener('resize', onScroll);
+const nextFrame = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+const remeasure = () => { moved = true; nextFrame(); };
+window.addEventListener('scroll', nextFrame, { passive: true });
+window.addEventListener('resize', remeasure);
+if ('ResizeObserver' in window) { const ro = new ResizeObserver(remeasure); $$('main > *').forEach(el => ro.observe(el)); } else window.addEventListener('scroll', () => { moved = true; }, { passive: true });
 onScroll();
 
 const SPECIMENS = {"5700648":{"photo":[0.0644,0.1817,0.7539],"details":[0.8167,0.1653,0.018],"pt":"Refer for review","dt":"Refer urgently","patient":{"age":65,"sex":"female","site":"head/neck","melanocytic":"yes"}},"3099700":{"photo":[0.0647,0.8077,0.1275],"details":[0.0228,0.9214,0.0558],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":30,"sex":"female","site":"anterior torso","diameterMm":8,"melanocytic":"unsure"}},"1464567":{"photo":[0.031,0.0846,0.8844],"details":[0.0424,0.2425,0.7151],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"upper extremity","melanocytic":"unsure"}},"9178598":{"photo":[0.0445,0.7312,0.2243],"details":[0.0388,0.8431,0.1181],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":60,"sex":"male","site":"lateral torso","diameterMm":3,"melanocytic":"unsure"}},"9154271":{"photo":[0.0226,0.015,0.9624],"details":[0.0143,0.0514,0.9343],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"8821098":{"photo":[0.1151,0.5704,0.3145],"details":[0.133,0.6908,0.1762],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"anterior torso","diameterMm":5.4,"melanocytic":"unsure"}},"6249262":{"photo":[0.0209,0.0402,0.939],"details":[0.0126,0.1921,0.7953],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"6991057":{"photo":[0.0531,0.5308,0.4161],"details":[0.0357,0.7769,0.1874],"pt":"Refer for review","dt":"Refer for review","patient":{"age":50,"sex":"female","site":"lower extremity","diameterMm":3,"melanocytic":"unsure"}}};
@@ -2052,11 +2099,11 @@ for (const box of $$('.layer-maps[data-layer]')) {
       cv.getContext('2d').putImageData(out, 0, 0);
     });
   };
-  img.src = `img/model/layer-${key}.png`;
+  whenNear($('#inside'), () => { img.src = `img/model/layer-${key}.png`; });
 }
-(() => { const cv = $('#layer-final'), N = 240, f = mapSampler('5700648'), g = cv.getContext('2d'), out = g.createImageData(N, N);
+whenNear($('#inside'), () => { const cv = $('#layer-final'), N = 240, f = mapSampler('5700648'), g = cv.getContext('2d'), out = g.createImageData(N, N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = ramp(f(x / N, y / N)), k = (y * N + x) * 4; out.data[k] = c[0]; out.data[k + 1] = c[1]; out.data[k + 2] = c[2]; out.data[k + 3] = 255; }
-  g.putImageData(out, 0, 0); })();
+  g.putImageData(out, 0, 0); });
 const layerTrack = $('#layer-track'), layerProg = $('#layer-prog');
 const syncLayer = () => layerProg.style.setProperty('--p', (0.1 + 0.9 * layerTrack.scrollLeft / Math.max(1, layerTrack.scrollWidth - layerTrack.clientWidth)).toFixed(3));
 layerTrack.addEventListener('scroll', syncLayer, { passive: true }); syncLayer();
@@ -2065,15 +2112,6 @@ layerTrack.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse')
 window.addEventListener('pointermove', e => { if (drag) layerTrack.scrollLeft = drag.l - (e.clientX - drag.x); });
 window.addEventListener('pointerup', () => { drag = null; layerTrack.classList.remove('is-drag'); });
 layerTrack.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); layerTrack.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 320, behavior: reduce.matches ? 'auto' : 'smooth' }); } });
-
-// ---- how a pilot runs: the line fills and steps light as the section scrolls up ----
-const runSteps = $('#run-steps'), runItems = $$('#run-steps li');
-function syncRuns() {
-  const r = runSteps.getBoundingClientRect(), vh = window.innerHeight, p = clamp((vh * 0.85 - r.top) / (vh * 0.6), 0, 1);
-  runSteps.style.setProperty('--p', p.toFixed(3));
-  runItems.forEach((li, i) => li.classList.toggle('on', p >= (i + 0.5) / runItems.length || reduce.matches));
-}
-window.addEventListener('scroll', syncRuns, { passive: true }); syncRuns();
 
 // ---- counters and icon arrays fill when they come into view ----
 for (const a of $$('[data-array]')) {

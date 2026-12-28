@@ -59,7 +59,7 @@ sub = '<p class="hero-sub">Most skin AI scores only the photo. Nevio adds a seco
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
  <div class="hz-stage">
-  <div class="sky" aria-hidden="true"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></div>
+  <div class="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio: 3/4)" srcset="img/art/shen-clouds-tall.webp"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></picture></div>
   <div class="sky-color" aria-hidden="true"><img src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div>
   <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
   <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
@@ -204,10 +204,20 @@ WORKS = [  # (room anchor, numeral, file, kind, cols, rows, title, maker)
     ('#pilot', 'XII', 'img/sky/hevelius-sky.webp', 'mask', 4, 3, 'Selenographia', 'Johannes Hevelius, Danzig, 1647'),
     ('#case', 'III', 'img/specimens/ISIC_5700648.webp', 'duo', 2, 3, 'Melanoma in situ', 'Dermoscopic photograph, ISIC Archive, MSK'),
 ]
+# The collection's frames are small, so they use 700-wide copies; only a high-density screen asks for the room's own file.
+# (Unpacking a 2600-wide painting to fill a 450-wide frame was a visible hitch.) Same copies for the rooms on phones.
+def small(src, attrs='alt="" loading="lazy" decoding="async"', sizes='(max-width: 600px) 90vw, 38vw'):
+    m = re.fullmatch(r'img/art/([a-z0-9-]+)\.webp', src)
+    if not m:
+        return f'<img src="{src}" {attrs}>'
+    from PIL import Image
+    n = m.group(1); wide, less = (Image.open(f'{ROOT}img/art/{n}{x}.webp').size[0] for x in ('', '-700'))
+    return f'<img sizes="{sizes}" srcset="img/art/{n}-700.webp {less}w, img/art/{n}.webp {wide}w" src="img/art/{n}-700.webp" {attrs}>'
+DRIFT = [-0.07, 0.05, -0.03, 0.08, -0.05, 0.03]
 def hang(w, i):
     a, n, src, kind, c, r, title, maker = w
-    art = f'<i class="fw-mask" style="--art:url({src})"></i>' if kind == 'mask' else f'<img src="{src}" alt="" loading="lazy" decoding="async">'
-    return (f'<a class="fw fw-k-{kind}" href="{a}" style="--fc:{c};--fr:{r};--i:{i}" data-s="{[-0.07, 0.05, -0.03, 0.08, -0.05, 0.03][i % 6]}">'
+    art = f'<i class="fw-mask" style="--art:url({src})"></i>' if kind == 'mask' else small(src)
+    return (f'<a class="fw fw-k-{kind}" href="{a}" style="--fc:{c};--fr:{r};--i:{i};--s:{DRIFT[i % 6]}" data-s="{DRIFT[i % 6]}">'
             f'<span class="fw-frame">{art}</span><span class="fw-label"><b>{title}</b>{maker}<span class="fw-room">Room {n}</span></span></a>')
 WALL = ''.join(hang(w, i) for i, w in enumerate(WORKS))
 i = s.index('</main>')
@@ -222,7 +232,8 @@ s = s[:i] + f'''<section class="salon" id="collection" aria-labelledby="salon-h"
 # ---------- walls: each room's work, printed large in the sky's tones, stays behind the room as you walk through ----------
 for sec, art, w, h in (('specimens', 'wall-atkins', 1400, 2057), ('pnet', 'wall-hygieia', 1012, 1012), ('how', 'wall-hiroshige', 2000, 1004),
                        ('evidence', 'wall-tiepolo', 2000, 1499), ('inside', 'wall-iznik-night', 1400, 1390), ('pilot', 'wall-hevelius', 1280, 2157)):
-    i = s.index(f'class="{sec}"'); j = s.index('>', i) + 1
+    s = s.replace(f'class="{sec}"', f'class="{sec} has-wall"', 1)
+    i = s.index(f'class="{sec} has-wall"'); j = s.index('>', i) + 1
     s = s[:j] + f'\n  <div class="wall wall-{sec}" aria-hidden="true"><img src="img/art/{art}.webp" width="{w}" height="{h}" alt="" loading="lazy" decoding="async"></div>' + s[j:]
 
 # ---------- how a pilot runs: Galileo's five phases mark the five steps ----------
@@ -287,8 +298,22 @@ def responsive(m):
     return f'<img{before}{pre}sizes="{sizes}" {pre}srcset="img/art/{name}-1600.webp 1600w, img/art/{name}.webp {w}w" {attr}="img/art/{name}.webp"{after}>'
 s = re.sub(r'<img( [^>]*?)(data-src|src)="img/art/([a-z0-9-]+)\.webp"([^>]*)>', responsive, s)
 _i = s.rindex('</style>', 0, s.index('<body'))
-s = s[:_i] + open(SK + 'fit.css').read() + s[_i:]
+s = s[:_i] + open(SK + 'rooms.css').read() + open(SK + 'fit.css').read() + s[_i:]
+rep('const EYES = false; // the build turns this on', 'const EYES = true;')
 s = s.replace('<a href="signin.html" class="nav-in">Sign in</a>', '<a href="signin.html" class="nav-in">Sign up</a>')
+
+# ---------- art that had one size only: a smaller copy where it is drawn small ----------
+for n in ('iznik-tiles', 'urania', 'atkins-fern', 'immortals-plate', 'hygieia'):
+    m = re.search(r'<img( class="[^"]*")? src="img/art/' + n + r'\.webp"([^>]*)>', s)
+    rep(m.group(0), small(f'img/art/{n}.webp', (m.group(1) or '').strip() + m.group(2), '(max-width: 900px) 80vw, 440px'))
+
+# ---------- the published page carries no comments or indentation (the source files keep them) ----------
+def lean_css(m):
+    return m.group(1) + re.sub(r'\n\s*', '\n', re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S)).replace('\n\n', '\n') + m.group(3)
+def lean_js(m):
+    return m.group(1) + '\n'.join(l for l in (x.strip() for x in m.group(2).split('\n')) if l and not l.startswith('//')) + m.group(3)
+s = re.sub(r'(<style>)(.*?)(</style>)', lean_css, s, flags=re.S)
+s = re.sub(r'(<script>)(.*?)(</script>)', lean_js, s, flags=re.S)
 
 # ---------- CSP: hash the inline scripts again ----------
 scripts = re.findall(r'<script>(.*?)</script>', s, re.S)

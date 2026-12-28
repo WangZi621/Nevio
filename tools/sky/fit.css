@@ -13,7 +13,19 @@ html.lite .site-head { -webkit-backdrop-filter: none !important; backdrop-filter
 html.lite .hp-load { -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.lite .hz-l, html.lite .hz-r { will-change: auto; }
 /* Rooms far down the page skip layout and paint until they come near the screen */
-#faq, #collection, .site-foot { content-visibility: auto; contain-intrinsic-size: auto 1200px; }
+main > section:not(.hero):not(.recog) { content-visibility: auto; contain-intrinsic-size: auto var(--room, 1500px); }
+.site-foot { content-visibility: auto; contain-intrinsic-size: auto var(--room, 1000px); }
+/* Paintings drift with the scroll by the browser's own animation, off the main thread (sky.js does it where this isn't supported) */
+@supports (animation-timeline: view()) {
+  .band-art { --bh: clamp(220px, 34vw, 460px); view-timeline: --band block; }
+  .band-art img { will-change: auto; animation: band-drift linear both; animation-timeline: --band; }
+  .salon-wall { view-timeline: --wall block; }
+  .fw { will-change: auto; animation: fw-drift linear both; animation-timeline: --wall; }
+  @keyframes band-drift { from { translate: 0 calc((100vh + var(--bh)) * -0.07); } to { translate: 0 calc((100vh + var(--bh)) * 0.07); } }
+  @keyframes fw-drift { from { translate: 0 calc(var(--reach, 800) * var(--s) * 1px); } to { translate: 0 calc(var(--reach, 800) * var(--s) * -1px); } }
+  html.lite .band-art img, html.lite .fw { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .band-art img, .fw { animation: none; } }
+}
 /* The moving award strip stops drawing once it is off screen. */
 .recog { content-visibility: auto; contain-intrinsic-size: auto 99px; }
 /* Wide monitors: the reading column grows with the screen instead of leaving a narrow strip in the middle */
