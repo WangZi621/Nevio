@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-jGpM+nqFfQFBZgi7Ywcx9vz074BQyg3iMr8Q68EJp3w=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-K2e3pHPKxtDxCkyYbtz9EboU2TpH1w5Z48PPAmd5lxY=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -150,7 +150,7 @@ main { position: relative; z-index: 1; }
 
 /* Header */
 
-html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, html:not(.js) .layer-bar, html:not(.js) .array-key { display: none; }
+html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, html:not(.js) .layer-bar, html:not(.js) .array, html:not(.js) .array-key { display: none; }
 
 /* Depth ruler: scroll is depth, from the surface down */
 
@@ -172,6 +172,15 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 }
 
 /* Intro: a scan line sweeps across and acquires the mark, then it flies into the header */
+.intro { display: none; }
+.js .intro { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; }
+.intro-bg { position: absolute; inset: 0; background: var(--ground); }
+html.intro-done .intro { display: none; }
+.intro-in { position: relative; display: flex; align-items: center; gap: 20px; transform-origin: 0 0; clip-path: inset(0 100% 0 0); }
+.intro-mark { width: 92px; height: 92px; overflow: visible; }
+.intro-word { font-weight: 600; font-size: 96px; line-height: 1; letter-spacing: -0.045em; color: var(--text); padding-bottom: 8px; }
+.intro-line { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--accent-text); opacity: 0; transform: translateX(-2px); }
+@media (max-width: 640px) { .intro-mark { width: 64px; height: 64px; } .intro-word { font-size: 64px; } .intro-in { gap: 12px; } }
 
 /* Section heads */
 .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 64px; align-items: end; }
@@ -208,7 +217,7 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 .scope-clip canvas { transform: scale(var(--zoom, 1)); }
 .scope-eye { opacity: 0.85; transition: opacity 400ms var(--ease); mix-blend-mode: screen; }
 .scope.no-eye .scope-eye { opacity: 0; }
-
+.scope-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--lime); opacity: 0; }
 .scope svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ticks line { stroke: var(--text); stroke-opacity: 0.35; stroke-width: 0.3; }
 .ticks line.major { stroke-opacity: 0.7; stroke-width: 0.45; }
@@ -260,11 +269,32 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 .verdict[data-tone="review"] .v-word { color: var(--review); }
 .v-why { display: block; margin-top: 6px; color: var(--text-2); }
 @media (min-width: 960px) and (min-height: 700px) {
-
+  .js .case-track { height: 440vh; }
+  .js .case-stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding-top: var(--head); }
+  .js .case { padding-top: calc(var(--section) - 100px); }
+  .js .case-grid { width: 100%; gap: 24px clamp(40px, 6vw, 96px); }
+  .js .case-left { gap: 20px; }
+  .js .case-head .h2 { font-size: clamp(34px, 3vw, 46px); }
+  .js .scores { gap: 8px; }
+  .js .score .s-val { font-size: 26px; }
+  .js .verdict { padding-top: 14px; }
+  .js .v-word { font-size: 30px; }
   .js .scope { width: min(100%, 52vh, 500px); }
-
+  .js .readout { gap: 18px; }
+  .js .inputs button { min-height: 46px; }
 }
-
+@media (min-width: 960px) and (max-height: 1000px) { .js .case-head .lead-a { display: none; } .js .case-head { gap: 8px; } }
+@media (min-width: 960px) and (max-height: 800px) { .js .vec { display: none; } .js .inputs button { min-height: 42px; } }
+@media (min-width: 960px) and (max-height: 760px) {
+  .js .readout { gap: 12px; }
+  .js .case-head .h2 { font-size: 32px; }
+  .js .inputs button { min-height: 38px; }
+  .js .scores { gap: 4px; }
+  .js .score .s-val { font-size: 22px; }
+  .js .verdict { padding-top: 10px; }
+  .js .v-word { font-size: 26px; }
+  .js .v-why { margin-top: 2px; font-size: var(--fs-small); }
+}
 @media (max-width: 959px) {
   .case-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .scope { width: min(100%, 400px); }
@@ -276,6 +306,35 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 
 /* How a visit works */
 .how { padding-top: var(--section); }
+.how-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px clamp(40px, 6vw, 96px); align-items: center; }
+.phone { position: relative; width: min(100%, 320px); justify-self: center; margin: 0; padding: 10px; border-radius: 40px; background: #0C1215; box-shadow: inset 0 0 0 1px var(--line-2), 0 40px 80px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.phone-screen { position: relative; aspect-ratio: 624 / 1152; border-radius: 30px; overflow: hidden; background: #f2f3f5; }
+.phone-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: translateY(12px) scale(1.01); transition: opacity 420ms var(--ease), transform 600ms var(--ease); }
+.phone-screen img.on { opacity: 1; transform: none; }
+.how-steps { display: grid; margin-top: 40px; }
+.how-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 16px; padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); transition: color 300ms ease; }
+.how-steps li.on { color: var(--text); }
+.how-steps .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); transition: color 300ms ease, background-color 300ms ease, box-shadow 300ms ease; }
+.how-steps li.on .n { color: var(--lime-ink); background: var(--lime); box-shadow: inset 0 0 0 1px var(--btn-ring); }
+.how-steps h3 { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.015em; color: inherit; }
+.how-steps p { grid-column: 2; color: var(--muted); max-width: 32em; }
+.how-steps li.on p { color: var(--text-2); }
+.step-shot { display: none; }
+@media (min-width: 960px) and (min-height: 700px) {
+  .js .how-track { height: 320vh; }
+  .js .how-stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding-top: var(--head); }
+  .js .how-grid { width: 100%; }
+  .js .phone { width: min(100%, 300px, 40vh); }
+}
+@media (max-width: 959px) {
+  .how-grid { grid-template-columns: minmax(0, 1fr); }
+  .how-grid > .phone { display: none; }
+  .how-steps li { color: var(--text); }
+  .how-steps .n { color: var(--lime-ink); background: var(--lime); box-shadow: none; }
+  .how-steps p { color: var(--text-2); }
+  .step-shot { display: block; grid-column: 2; width: min(100%, 260px); margin-top: 20px; padding: 8px; border-radius: 34px; background: #0C1215; box-shadow: inset 0 0 0 1px var(--line-2); }
+  .step-shot img { border-radius: 26px; }
+}
 
 /* Evidence */
 .evidence { padding-top: var(--section); }
@@ -286,7 +345,11 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 .freq .of { color: var(--muted); }
 .freq-label { margin-top: 18px; font-size: var(--fs-lead); line-height: 1.45; max-width: 19em; }
 .freq-meta { margin-top: 8px; font-size: var(--fs-small); color: var(--muted); }
-
+.array { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; margin-top: 32px; max-width: 440px; }
+.array i { aspect-ratio: 1; border-radius: 50%; background: var(--text); }
+.array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.js .array i { transition: opacity 320ms var(--ease), transform 320ms var(--ease); transition-delay: calc(var(--c) * 34ms + var(--r) * 6ms); }
+.js .array:not(.is-in) i { opacity: 0; transform: scale(0.3); }
 .array-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: var(--fs-small); color: var(--muted); }
 .array-key span { display: inline-flex; align-items: center; gap: 8px; }
 .array-key i { width: 10px; height: 10px; border-radius: 50%; background: var(--text); }
@@ -315,6 +378,7 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 /* Privacy */
 .privacy { padding-top: var(--section); }
 .statement { font-size: clamp(52px, 7vw, 96px); line-height: 0.98; letter-spacing: -0.04em; max-width: 9em; }
+.js .statement .w { opacity: var(--o, 0.16); filter: blur(calc((1 - var(--o, 0.16)) * 10px)); }
 
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
 .facts div { padding-top: 20px; border-top: 1px solid var(--line-2); }
@@ -385,7 +449,7 @@ summary::-webkit-details-marker { display: none; }
 .plus::after { transform: rotate(90deg); }
 details[open] .plus::after { transform: rotate(0deg); }
 details p { padding-bottom: 22px; color: var(--text-2); max-width: 34em; }
-
+details.closing .plus::after { transform: rotate(90deg); }
 @media (max-width: 899px) { .pilot-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "form" "faq"; gap: 40px; } }
 
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
@@ -437,6 +501,9 @@ html:not(.js) #f-submit { display: none; }
 /* Footer: the wordmark set in scan characters, built from the evidence numbers */
 
 /* Easter eggs */
+.toast { position: fixed; left: var(--side); bottom: 24px; z-index: 70; width: min(440px, calc(100vw - 2 * var(--side))); padding: 18px 20px; border-radius: 10px; background: var(--toast-bg); box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 60px -20px rgba(0, 0, 0, 0.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 15px; color: var(--text-2); visibility: hidden; opacity: 0; transform: translateY(10px); transition: opacity 160ms ease, transform 160ms var(--ease), visibility 0s 160ms; }
+.toast.on { visibility: visible; opacity: 1; transform: none; transition: opacity 240ms var(--ease), transform 240ms var(--ease), visibility 0s; }
+.toast b { display: block; margin-bottom: 4px; font-weight: 500; font-size: 18px; color: var(--text); }
 
 /* Specimens with a readout */
 .spec-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px clamp(32px, 4vw, 64px); align-items: start; margin-top: 64px; }
@@ -665,7 +732,7 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 .vs-array i { aspect-ratio: 1; border-radius: 50%; background: var(--muted); transition: background-color 260ms var(--ease), box-shadow 260ms var(--ease), opacity 420ms var(--ease), transform 420ms var(--ease); transition-delay: calc(var(--c) * 30ms + var(--r) * 10ms); }
 .vs-grid.us .vs-array i { background: var(--accent-text); }
 .vs-array i.miss, .vs-grid.us .vs-array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-2); }
-.js .vs:not(.is-in) .vs-array i { opacity: 0; transform: scale(0.3); }
+.js .vs:not(.is-in) .vs-row { opacity: 0; transform: translateY(10px); }
 .vs-gains { display: grid; gap: 14px; }
 .vs-gains .pn-row { align-items: end; font-size: 17px; line-height: 1.35; }
 .vs-gains .pn-row b { font-size: 24px; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
@@ -701,20 +768,33 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 
 /* Small motion: sections rise into place once, buttons lift a little, pages crossfade, photos color on touch */
 
+.js .rv { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--rd, 0ms); }
+.js .rv.in, .js .rv:focus-within { opacity: 1; transform: none; }
 .people .face.live, .event img.live { filter: none; }
 a, button, summary, label, select { -webkit-tap-highlight-color: transparent; }
 button, summary { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
 
+  .js .rv { opacity: 1; transform: none; }
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; }
 
+  .js .array:not(.is-in) i { opacity: 1; transform: none; }
+  .js .statement .w { opacity: 1; filter: none; }
   .spinner { animation: none; }
 }
 </style>
 </head>
 
 <body>
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-bg"></div>
+  <div class="intro-in">
+    <svg class="intro-mark" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18.5" fill="none" style="stroke:var(--text)" stroke-width="3"/><path d="M10 28.5h28" style="stroke:var(--accent-text)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4" style="fill:var(--text)"/></svg>
+    <span class="intro-word">nevio</span>
+    <span class="intro-line"></span>
+  </div>
+</div>
 <canvas id="scan" aria-hidden="true"></canvas>
 <!-- header: tools/site/header.html -->
 
@@ -794,6 +874,7 @@ button, summary { touch-action: manipulation; }
             <div class="scope-clip">
               <img src="img/mis-5700648.jpg" loading="lazy" width="760" height="760" alt="Dermoscopic photo of the case: a faint pink and brown spot ringed by purple ink marks, later confirmed by biopsy as melanoma in situ">
               <canvas class="scope-eye" id="scope-eye" width="520" height="520" aria-hidden="true"></canvas>
+              <span class="scope-sweep" id="scope-sweep"></span>
             </div>
             <svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5"><circle cx="50" cy="50" r="44.5" fill="none" style="stroke:var(--text)" stroke-opacity="0.25" stroke-width="0.4"/></svg>
           </figure>
@@ -807,7 +888,7 @@ button, summary { touch-action: manipulation; }
         <div class="readout">
           <div class="case-head">
             <h2 class="h2" id="case-h">How the patient's details change the score</h2>
-            <p class="lead"><span class="lead-a">Follow one biopsy-confirmed melanoma as a clinician adds the patient's details, one step at a time. </span>Pick a step.</p>
+            <p class="lead"><span class="lead-a">Follow one biopsy-confirmed melanoma as a clinician adds the patient's details, one step at a time. </span>Scroll or pick a step.</p>
           </div>
           <div class="inputs" role="group" aria-label="Details given to the model">
             <button type="button" data-step="0"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Dermoscopic photo</span><span class="value">Added</span></button>
@@ -815,7 +896,7 @@ button, summary { touch-action: manipulation; }
             <button type="button" data-step="2"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Age and sex</span><span class="value">65, female</span></button>
             <button type="button" data-step="3"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Body site</span><span class="value">Head or neck</span></button>
           </div>
-          <details class="vec">
+          <details class="vec fold" open>
             <summary>The 17 numbers the model uses<span class="plus" aria-hidden="true"></span></summary>
             <p class="vec-head" id="vec-now">Blank fields use neutral defaults</p>
             <div class="vec-cells" id="vec-cells" aria-hidden="true"></div>
@@ -951,22 +1032,33 @@ button, summary { touch-action: manipulation; }
 </section>
 
 <section class="how" id="how" aria-labelledby="how-h">
-  <div class="wrap sec-head">
-    <h2 class="h2" id="how-h">It fits inside a normal visit</h2>
-    <p class="lead">Screenshots from the research app, running the case above. A clinic needs only a phone it already has and a clip-on dermatoscope.</p>
-  </div>
-  <div class="wrap">
-    <ol class="shots" tabindex="0" aria-label="Three steps, scroll sideways on a phone">
-      <li><figure><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone: the case photo in a round viewer and a photo check reading Good to analyze."></figure><h3>1. Photograph the lesion</h3><p>Capture an image through a clip-on dermatoscope. The app checks focus, exposure, and contrast before scoring it.</p></li>
-      <li><figure><img src="img/app-details.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone, Patient details step: age 65, sex female, head selected on a body figure."></figure><h3>2. Add the patient's details</h3><p>Age, sex, body site, and a few short answers. Every field is optional, and each one can shift the scores.</p></li>
-      <li><figure><img src="img/app-result.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone, Result step: Refer urgently, melanoma 82% above the 27.8% cutoff."></figure><h3>3. Read the suggestion</h3><p>Three scores, one suggestion, and a printable referral note to support the clinician's decision.</p></li>
-    </ol>
+  <div class="how-track" data-scene="how">
+    <div class="how-stage">
+      <div class="wrap how-grid">
+        <figure class="phone" style="margin:0">
+          <div class="phone-screen">
+            <img class="on" src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone: the case photo in a round viewer and a photo check reading Good to analyze.">
+            <img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone, Patient details step: age 65, sex female, head selected on a body figure.">
+            <img src="img/app-result.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone, Result step: Refer urgently, melanoma 82% above the 27.8% cutoff.">
+          </div>
+        </figure>
+        <div>
+          <h2 class="h2" id="how-h">It fits inside a normal visit</h2>
+          <p class="lead" style="margin-top:20px">Screenshots from the research app, running the case above. A clinic needs only a phone it already has and a clip-on dermatoscope.</p>
+          <ol class="how-steps">
+            <li class="on"><span class="n">1</span><h3>Photograph the lesion</h3><p>Capture an image through a clip-on dermatoscope. The app checks focus, exposure, and contrast before scoring it.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+            <li><span class="n">2</span><h3>Add the patient's details</h3><p>Age, sex, body site, and a few short answers. Every field is optional, and each one can shift the scores.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+            <li><span class="n">3</span><h3>Read the suggestion</h3><p>Three scores, one suggestion, and a printable referral note to support the clinician's decision.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-result.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+          </ol>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="privacy" id="privacy" aria-labelledby="privacy-h">
   <div class="wrap">
-    <h2 class="statement" id="privacy-h">Photos never leave the room</h2>
+    <h2 class="statement" id="privacy-h" data-words>Photos never leave the room</h2>
     <p class="lead" style="margin-top:32px">The model runs in the browser on the clinic's own phone. No photo or patient detail is uploaded to us or to anyone else.</p>
   </div>
   <div class="band band-2" id="band2" aria-hidden="true">
@@ -1131,12 +1223,12 @@ button, summary { touch-action: manipulation; }
     <div class="faq" id="faq">
       <h3>Questions clinics ask</h3>
       <div class="faq-list">
-        <details name="faq"><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. During pilots, clinicians keep full responsibility for every decision.</p></details>
-        <details name="faq"><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion (refer urgently, refer for review, or routine follow-up). Only clinicians and biopsy results can establish a diagnosis.</p></details>
-        <details name="faq"><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>They stay on the clinic's device. The model runs in the browser, so photos and patient details are never uploaded to us or shared with anyone else.</p></details>
-        <details name="faq"><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser and a polarized dermatoscope. We lend pilot clinics a dermatoscope for the study. <a href="/hardware.html">More about equipment</a></p></details>
-        <details name="faq"><summary>How well does it work on darker skin?<span class="plus" aria-hidden="true"></span></summary><p>We don't know enough yet. Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</p></details>
-        <details name="faq"><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Free use of Nevio for the study, a loaned clip-on dermatoscope, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
+        <details><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. During pilots, clinicians keep full responsibility for every decision.</p></details>
+        <details><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion (refer urgently, refer for review, or routine follow-up). Only clinicians and biopsy results can establish a diagnosis.</p></details>
+        <details><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>They stay on the clinic's device. The model runs in the browser, so photos and patient details are never uploaded to us or shared with anyone else.</p></details>
+        <details><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser and a polarized dermatoscope. We lend pilot clinics a dermatoscope for the study. <a href="/hardware.html">More about equipment</a></p></details>
+        <details><summary>How well does it work on darker skin?<span class="plus" aria-hidden="true"></span></summary><p>We don't know enough yet. Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</p></details>
+        <details><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Free use of Nevio for the study, a loaned clip-on dermatoscope, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
       </div>
     </div>
   </div>
@@ -1146,6 +1238,7 @@ button, summary { touch-action: manipulation; }
 
 <!-- footer: tools/site/footer.html -->
 <!-- credits --><p>Dermoscopic photos via the ISIC Archive, licensed CC BY 4.0: ISIC_5700648, ISIC_1464567, ISIC_9154271, and ISIC_6249262 by Memorial Sloan Kettering Cancer Center; ISIC_3099700, ISIC_9178598, ISIC_8821098, and ISIC_6991057 by Dr. Cristian Navarrete et al. Body outlines from react-native-body-highlighter (MIT, ELABBASSI Hicham).</p><!-- /credits -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 {
@@ -1175,9 +1268,52 @@ const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
 // the pointer, drifting layers, frosted glass) switch off; every section, number
 // and the live model stay. It starts on for few-core or low-memory devices, touch screens, reduced motion, data saver and screens past about
 // 9 million device pixels or 3.2 million CSS pixels, or once the first scroll runs slowly. ?lite=1 and ?lite=0 force it for testing.
+const root = document.documentElement;
+const isLite = () => root.classList.contains('lite');
+{
+  const q = /[?&]lite=([01])/.exec(location.search), cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  const pixels = innerWidth * innerHeight * Math.min(3, window.devicePixelRatio || 1) ** 2;
+  const goLite = () => {
+    // Wait until the page is still, so nothing changes under a visitor who is scrolling.
+    let t = 0;
+    const apply = () => { window.removeEventListener('scroll', later); if (!isLite()) { root.classList.add('lite'); root.dataset.lite = 'slow'; window.dispatchEvent(new Event('nevio-lite')); } };
+    const later = () => { clearTimeout(t); t = setTimeout(apply, 400); };
+    window.addEventListener('scroll', later, { passive: true });
+    later();
+  };
+  // Big windows (2560 x 1440 and up, ultrawides) paint millions of pixels a frame, so they start light too.
+  // Phones and tablets (no fine pointer) count as light too: they gain little from the effects and pay for them in battery.
+  const weak = cores <= 4 || mem <= 4 || saveData || !fine.matches || reduce.matches;
+  if (q ? q[1] === '1' : (weak || pixels > 9e6 || innerWidth * innerHeight > 3.2e6)) { root.classList.add('lite'); root.dataset.lite = q ? 'forced' : weak ? 'device' : 'size'; }
+  else if (!q) {
+    // Watch the first second or so of scrolling: if frames take more than about 32 ms, go light.
+    let n = 0, last = 0, slow = 0, on = false;
+    const tick = t => { if (last) { n++; if (t - last > 32) slow++; } last = t; if (n < 40) requestAnimationFrame(tick); else if (slow > 16) goLite(); };
+    window.addEventListener('scroll', () => { if (!on) { on = true; requestAnimationFrame(tick); } }, { passive: true, once: true });
+  }
+}
 if (innerWidth <= 720) $$('.fold, .pn-fold').forEach(d => { d.open = false; }); // long parts start folded on phones
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const EYES = false; // the build turns this on
+const scrollJobs = [], measures = []; // for the one scroll loop below: what to switch, and what to measure when the page changes size
+// Ties an animation to the scroll. Where the browser can (Chrome, Edge, Safari 26), it runs off this thread and never waits
+// for the page; elsewhere the scroll loop sets the same animation's position. `from` and `to` are view timeline ranges.
+const HAS_TIMELINE = 'ViewTimeline' in window && 'rangeStart' in Animation.prototype;
+function spot(el) { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; }
+function follow(subject, el, keyframes, from, to, progress, pseudoElement) {
+  if (!el || !el.animate || reduce.matches) return () => {};
+  if (HAS_TIMELINE) try {
+    const a = el.animate(keyframes, { timeline: new ViewTimeline({ subject, axis: 'block', inset: '0px 0px' }), rangeStart: from, rangeEnd: to, fill: 'both', easing: 'linear', pseudoElement });
+    return () => a.cancel();
+  } catch (err) { /* a browser with only part of it: the scroll loop below does the same */ }
+  const a = el.animate(keyframes, { duration: 1000, fill: 'both', easing: 'linear', pseudoElement }); a.pause();
+  let b = { top: 0, h: 1 }, last = -1; const m = () => { b = spot(subject); last = -1; };
+  const job = (y, vh) => { const p = clamp(progress(b.top - y, b.h, vh), 0, 1); if (p !== last) { last = p; a.currentTime = p * 1000; } };
+  measures.push(m); scrollJobs.push(job); m();
+  return () => { a.cancel(); measures.splice(measures.indexOf(m), 1); scrollJobs.splice(scrollJobs.indexOf(job), 1); };
+}
+const PINNED = ['contain 0%', 'contain 100%', (top, h, vh) => -top / Math.max(1, h - vh)]; // across a pinned scene
 // Runs something once, when an element comes near the screen, so work for the lower page waits until it's needed.
 const whenNear = (el, run, margin = '900px 0px') => {
   if (!el || !('IntersectionObserver' in window)) return run();
@@ -1242,7 +1378,46 @@ function mapSampler(id) {
 
 const MAPS = {"5700648":[1200,1600,"Gree39qWtvZZixe956JNByVZrjj47evzGbgdqElpbttDld23nuBkmgsxii42eoomlpGwBha0esoxGZBSsub2bCoGKONrGppcouEpBImDyLvBvIwolsfpCDTYtqk74586fzTZsj8300248dnD"],"3099700":[1326,994,"a2001322221R311145bb65565568agxCk68aa9gFpADNFc5587QNZtBKvr212jDZzCqAHc617cZJMlAMAu427atZsKMTZq833adkDEPZJi9444a7foEwdd63gd6347755222jt9211222121"],"1464567":[1600,1600,"d3211101133Z2313125223433346aa561322357eskm72221468AFKzh722134eqZZZv7522248vOZVg9253226kzzje24ae1238c9b113cr32234a3302cg751023300146982012221124"],"9178598":[1600,1200,"a3011236ZZRZ330045eeZZJ322379qpwDFm19ggcqsSUxa10msosjADOB731dhmizjvvp65545aLAudg996711fJPpb8846611aEHukgffdc116fmgjplgif213655aff777433442398213"],"9154271":[1200,1600,"zc47ih413kKZdb36kk656hyw5525bea77bda557fktzqecb39bmCQZZNnfa3bctVZZZKpd8468mNPNwte840538vyqqf74313239fba954415435665448749c54313369bdegb300028gin"],"8821098":[960,720,"jea77erZZYCZ9b977eqZZJqh69858dfjfdba7879emjd6776766alAFn9443554eyNMz9422433eHLIk8422344dtzpb53224448cfc76332442386863433520024443221530012442111"],"6249262":[1200,1600,"ZwmGGaed7sRZvrwwvKgdkfPCcjbmFcRtaocd7ngPcSmkB6a2jeSkZskLam849rjZUuMfwk85djnCSTmJh5919cdebtqid711561ab5ha2380fb33cf51359gwq73bc743bEPNw7249612gSZ"],"6991057":[889,667,"42111212110B31123232110023b7b9451111234zyhp4a17121bxGZnH1a23255zZCZai552318bHZFZ2421132bmSZdb1310132bfef2723011236535221111112322121011111012210"]};
 
-// ---- the hero window: tools/sky/sky.js goes here ----
+// ---- the moving parts: tools/sky/sky.js goes here ----
+
+// ---- intro, once a visit: a scan line sweeps across and acquires the mark, which flies to the header ----
+const intro = $('#intro'), brandMark = $('.t-brand svg'), brandWord = $('.t-brand span');
+function enterHero() {
+  document.documentElement.classList.add('entered');
+  window.dispatchEvent(new Event('nevio-entered'));
+}
+function endIntro() {
+  if (!intro.isConnected) return;
+  intro.remove(); document.documentElement.classList.add('intro-done');
+  brandMark.style.opacity = ''; brandWord.style.opacity = '';
+  enterHero();
+}
+let seen = false;
+try { seen = sessionStorage.getItem('nevio-intro') === '1'; sessionStorage.setItem('nevio-intro', '1'); } catch (err) { /* private mode */ }
+if (/[?&]intro=off\b/.test(location.search)) seen = true; // for screenshots and demos
+if (seen || reduce.matches || !intro.animate) endIntro();
+else {
+  brandMark.style.opacity = '0'; brandWord.style.opacity = '0';
+  const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)', MOVE = 'cubic-bezier(0.77, 0, 0.175, 1)';
+  const q = sel => intro.querySelector(sel), anims = [];
+  anims.push(q('.intro-in').animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 900, delay: 150, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }));
+  const lineW = q('.intro-in').offsetWidth;
+  anims.push(q('.intro-line').animate([{ transform: 'translateX(-2px)', opacity: 1 }, { transform: `translateX(${lineW - 2}px)`, opacity: 1, offset: 0.92 }, { transform: `translateX(${lineW - 2}px)`, opacity: 0 }], { duration: 980, delay: 150, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }));
+  const fly = setTimeout(() => {
+    const from = q('.intro-mark').getBoundingClientRect(), to = brandMark.getBoundingClientRect();
+    const sc = to.width / from.width;
+    const box = q('.intro-in').getBoundingClientRect();
+    const dx = to.left - (box.left + (from.left - box.left) * sc), dy = to.top - (box.top + (from.top - box.top) * sc);
+    const move = q('.intro-in').animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})` }], { duration: 720, easing: MOVE, fill: 'forwards' });
+    anims.push(move);
+    anims.push(q('.intro-bg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 160, easing: 'ease', fill: 'forwards' }));
+    setTimeout(enterHero, 120); // the headline starts to arrive while the mark is still in flight
+    move.onfinish = endIntro;
+  }, 1150);
+  const skip = () => { clearTimeout(fly); anims.forEach(x => x.cancel()); endIntro(); };
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, skip, { once: true, passive: true }));
+  setTimeout(endIntro, 4200);
+}
 
 // ---- specimens: the model's view of each photo; the pointer develops the photo itself ----
 function paintEye(img, id, canvas, mode) {
@@ -1379,7 +1554,7 @@ const STEPS = [
   { mel: 72, ben: 27, oth: 2,  lead: 'mel', tone: 'urgent', word: 'Refer urgently',   why: 'Melanoma 72%, still over the cutoff.' },
   { mel: 82, ben: 17, oth: 2,  lead: 'mel', tone: 'urgent', word: 'Refer urgently',   why: 'Melanoma 82%. The biopsy confirmed melanoma.' },
 ];
-const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict');
+const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict'), sweep = $('#scope-sweep');
 const stepBtns = $$('.inputs button'), eyeSwitch = $('#eye-switch');
 const caseImg = scope.querySelector('img');
 whenNear(caseImg.closest('section'), () => showEye(caseImg, '5700648', $('#scope-eye'), 'light'));
@@ -1398,8 +1573,20 @@ cells.forEach((c, i) => {
   c.addEventListener('pointerleave', () => { vecHover = -1; vecNow.textContent = VEC_REST; });
 });
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-// Figures are written as they are, at once: a medical number never counts up or passes through a value that isn't real.
-const put = (el, v) => { el.textContent = v; };
+// A number only ever moves between two real values, and always ends on the exact one: the progress is held between
+// 0 and 1, where it is now is kept in a variable (never read back off the page), and a timer finishes it regardless.
+const setText = (el, v) => { const t = el.firstChild, x = String(v); if (t && t.nodeType === 3 && !t.nextSibling) { if (t.data !== x) t.data = x; } else el.textContent = x; };
+function tween(el, to, ms, from = el._at === undefined ? to : el._at) {
+  cancelAnimationFrame(el._raf); clearTimeout(el._end);
+  const done = () => { cancelAnimationFrame(el._raf); clearTimeout(el._end); el._at = to; setText(el, to); };
+  if (reduce.matches || from === to || !ms) return done();
+  const t0 = performance.now();
+  const tick = now => {
+    const p = clamp((now - t0) / ms, 0, 1); el._at = from + (to - from) * ease(p); setText(el, Math.round(el._at));
+    if (p < 1) el._raf = requestAnimationFrame(tick); else done();
+  };
+  el._raf = requestAnimationFrame(tick); el._end = setTimeout(done, ms + 120);
+}
 function showStep(i) {
   if (i === current) return;
   const first = current === -1;
@@ -1416,17 +1603,77 @@ function showStep(i) {
   for (const li of $$('.score')) {
     const k = li.dataset.k;
     li.querySelector('.fill').style.setProperty('--v', c[k] / 100);
-    put(li.querySelector('[data-num]'), c[k]);
+    tween(li.querySelector('[data-num]'), c[k], first ? 0 : 600);
     if (k === c.lead) li.dataset.tone = c.tone; else delete li.dataset.tone;
   }
   const vec = VECS[i], prev = first ? null : VECS[prevStep];
   cells.forEach((cell, j) => { cell.style.setProperty('--v', vec[j]); cell.classList.toggle('hit', !!prev && prev[j] !== vec[j]); });
   if (vecHover >= 0) vecNow.textContent = vecLabel(vecHover);
   prevStep = i;
-  verdict.dataset.tone = c.tone; $('#v-word').textContent = c.word; $('#v-why').textContent = c.why;
+  if (!first && !reduce.matches && sweep.animate) {
+    // The model rescores: a scan line passes over the photo.
+    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${scope.querySelector('.scope-clip').offsetWidth}px)`, opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 640, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
+  }
+  const apply = () => { verdict.dataset.tone = c.tone; $('#v-word').textContent = c.word; $('#v-why').textContent = c.why; };
+  if (first || reduce.matches || !verdict.animate) apply();
+  else {
+    if (swap) swap.cancel();
+    swap = verdict.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 120, easing: 'ease-in', fill: 'forwards' });
+    swap.onfinish = () => { apply(); swap = verdict.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }); };
+  }
 }
-stepBtns.forEach((b, j) => b.addEventListener('click', () => showStep(j)));
+const pinned = window.matchMedia('(min-width: 960px) and (min-height: 700px)');
+stepBtns.forEach((b, j) => b.addEventListener('click', () => {
+  if (pinned.matches) {
+    const r = caseTrack.getBoundingClientRect(), total = r.height - window.innerHeight;
+    window.scrollTo({ top: window.scrollY + r.top + total * ((j + 0.5) / STEPS.length), behavior: reduce.matches ? 'auto' : 'smooth' });
+  }
+  showStep(j);
+}));
 showStep(0);
+
+// ---- how a visit works: the phone steps through the app ----
+const howTrack = $('[data-scene="how"]'), shots = $$('.phone-screen img'), howSteps = $$('.how-steps li');
+let howCurrent = 0;
+function showHow(i) {
+  if (i === howCurrent) return;
+  howCurrent = i;
+  shots.forEach((s, j) => s.classList.toggle('on', j === i));
+  howSteps.forEach((s, j) => s.classList.toggle('on', j === i));
+}
+
+// ---- privacy statement: words come into focus as it scrolls up ----
+const statement = $('[data-words]');
+statement.setAttribute('aria-label', statement.textContent);
+statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+const words = $$('.statement .w');
+
+// ---- scrolling ----
+// Smooth movement is the browser's own (follow() below): it moves finished layers with the scroll, off this thread,
+// so nothing here can make it stutter. This loop only switches steps, and only compares numbers measured beforehand.
+const runSteps = $('#run-steps'), runItems = $$('#run-steps li');
+const at = {}; let ticking = false, stale = true;
+function measure() { stale = false; at.scene = spot(caseTrack); at.how = spot(howTrack); at.runs = spot(runSteps); for (const m of measures) m(); }
+const through = (b, y, vh) => (b.h > vh ? clamp((y - b.top) / (b.h - vh), 0, 1) : 0);
+const near = (b, y, vh) => b.top < y + vh * 1.2 && b.top + b.h > y - vh * 0.2;
+let lit = -1;
+function onScroll() {
+  ticking = false; if (stale) measure();
+  const y = scrollY, vh = innerHeight;
+  for (const job of scrollJobs) job(y, vh);
+  if (pinned.matches) {
+    if (near(at.scene, y, vh)) { const p = through(at.scene, y, vh); showStep(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length))); scope.classList.toggle('in-focus', p > 0.015); }
+    if (near(at.how, y, vh)) showHow(Math.min(2, Math.floor(through(at.how, y, vh) * 3)));
+  }
+  const n = reduce.matches ? runItems.length : Math.round(clamp((vh * 0.85 - (at.runs.top - y)) / (vh * 0.6), 0, 1) * runItems.length);
+  if (n !== lit) { lit = n; runItems.forEach((li, i) => li.classList.toggle('on', i < n)); }
+}
+const nextFrame = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+const remeasure = () => { stale = true; nextFrame(); };
+window.addEventListener('scroll', nextFrame, { passive: true });
+window.addEventListener('resize', remeasure);
+if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe($('main'));
+setTimeout(remeasure, 0);
 
 const SPECIMENS = {"5700648":{"photo":[0.0644,0.1817,0.7539],"details":[0.8167,0.1653,0.018],"pt":"Refer for review","dt":"Refer urgently","patient":{"age":65,"sex":"female","site":"head/neck","melanocytic":"yes"}},"3099700":{"photo":[0.0647,0.8077,0.1275],"details":[0.0228,0.9214,0.0558],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":30,"sex":"female","site":"anterior torso","diameterMm":8,"melanocytic":"unsure"}},"1464567":{"photo":[0.031,0.0846,0.8844],"details":[0.0424,0.2425,0.7151],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"upper extremity","melanocytic":"unsure"}},"9178598":{"photo":[0.0445,0.7312,0.2243],"details":[0.0388,0.8431,0.1181],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":60,"sex":"male","site":"lateral torso","diameterMm":3,"melanocytic":"unsure"}},"9154271":{"photo":[0.0226,0.015,0.9624],"details":[0.0143,0.0514,0.9343],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"8821098":{"photo":[0.1151,0.5704,0.3145],"details":[0.133,0.6908,0.1762],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"anterior torso","diameterMm":5.4,"melanocytic":"unsure"}},"6249262":{"photo":[0.0209,0.0402,0.939],"details":[0.0126,0.1921,0.7953],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"6991057":{"photo":[0.0531,0.5308,0.4161],"details":[0.0357,0.7769,0.1874],"pt":"Refer for review","dt":"Refer for review","patient":{"age":50,"sex":"female","site":"lower extremity","diameterMm":3,"melanocytic":"unsure"}}};
 const SITE_RUNS = {"none":{"p":[0.719,0.2663,0.0147],"t":"Refer urgently"},"anterior torso":{"p":[0.5709,0.4106,0.0185],"t":"Refer urgently"},"head/neck":{"p":[0.8167,0.1653,0.018],"t":"Refer urgently"},"lateral torso":{"p":[0.5671,0.4156,0.0173],"t":"Refer urgently"},"lower extremity":{"p":[0.7147,0.2674,0.0179],"t":"Refer urgently"},"oral/genital":{"p":[0.6792,0.3067,0.0141],"t":"Refer urgently"},"palms/soles":{"p":[0.8673,0.1222,0.0105],"t":"Refer urgently"},"posterior torso":{"p":[0.5562,0.4276,0.0162],"t":"Refer urgently"},"upper extremity":{"p":[0.7441,0.2362,0.0196],"t":"Refer urgently"}};
@@ -1447,7 +1694,7 @@ function readSpec() {
   $('#sr-biopsy').textContent = 'Biopsy confirmed: ' + fig.querySelector('figcaption b').textContent.toLowerCase();
   const lead = word === 'Refer urgently' ? 0 : word === 'Refer for review' ? (probs[2] >= probs[0] ? 2 : 0) : 1;
   [...srScores.children].forEach((li, i) => {
-    put(li.querySelector('b span'), Math.round(probs[i] * 100));
+    tween(li.querySelector('b span'), Math.round(probs[i] * 100), 500);
     li.querySelector('.fill').style.setProperty('--v', probs[i]);
     if (i === lead) li.dataset.tone = TONE[word]; else delete li.dataset.tone;
   });
@@ -1488,7 +1735,7 @@ function pickSite(k) {
   // regions overlap by design (sides over chest, feet over legs), so their order never changes
   zones.forEach(z => z.classList.toggle('on', z.dataset.site === k));
   $('#site-name').textContent = SITE_WORDS[k];
-  put($('#site-score'), Math.round(run.p[0] * 100));
+  tween($('#site-score'), Math.round(run.p[0] * 100), 420);
 }
 pickSite('head/neck');
 $$('#site-list button').forEach(b => { b.addEventListener('click', () => pickSite(b.dataset.site)); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pickSite(b.dataset.site); }); });
@@ -1533,6 +1780,60 @@ layerTrack.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse')
 window.addEventListener('pointermove', e => { if (drag) layerTrack.scrollLeft = drag.l - (e.clientX - drag.x); });
 window.addEventListener('pointerup', () => { drag = null; layerTrack.classList.remove('is-drag'); });
 layerTrack.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); layerTrack.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 320, behavior: reduce.matches ? 'auto' : 'smooth' }); } });
+
+// ---- counters and icon arrays fill when they come into view ----
+for (const a of $$('[data-array]')) {
+  const total = +a.dataset.total, hit = +a.dataset.hit;
+  // Filled column by column, like a scan line passing left to right.
+  a.innerHTML = Array.from({ length: total }, (_, i) => `<i${i >= hit ? ' class="miss"' : ''} style="--c:${i % 20};--r:${Math.floor(i / 20)}"></i>`).join('');
+}
+const watched = $$('[data-array], [data-count]');
+function onSeen(el) {
+  el.classList.add('is-in');
+  if (el.dataset.count) tween(el, +el.dataset.count, 1400, 0);
+}
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { onSeen(e.target); io.unobserve(e.target); } }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+  watched.forEach(el => io.observe(el));
+} else watched.forEach(onSeen);
+
+// ---- easter eggs: type "scan" or "abcde"; numbers and names re-read themselves on hover ----
+const toastEl = $('#toast');
+let toastT;
+function toast(html, ms = 7000) {
+  toastEl.innerHTML = html; toastEl.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
+}
+let typed = '';
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.target.closest('input, textarea, select, [contenteditable]')) return;
+  typed = (typed + e.key.toLowerCase()).slice(-8);
+  if (typed.endsWith('abcde')) {
+    typed = '';
+    toast('<b>You found ABCDE</b>Asymmetry, Border, Color, Diameter over 6 mm, Evolving. The checklist many clinicians learn for spotting melanoma.', 9000);
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toastEl.classList.remove('on'); });
+const DIGITS = '0123456789', LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+for (const el of $$('.people b')) {
+  const text = el.textContent;
+  let busy = false;
+  el.addEventListener('pointerenter', e => {
+    if (e.pointerType !== 'mouse' || reduce.matches || busy) return;
+    busy = true; const t0 = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now - t0) / 520), keep = Math.floor(p * text.length);
+      el.textContent = [...text].map((ch, i) => {
+        if (i < keep || !/[0-9a-z]/i.test(ch)) return ch;
+        const set = /[0-9]/.test(ch) ? DIGITS : LETTERS, r = set[Math.floor(Math.random() * set.length)];
+        return ch === ch.toUpperCase() && /[a-z]/i.test(ch) ? r.toUpperCase() : r;
+      }).join('');
+      if (p < 1) requestAnimationFrame(tick); else { el.textContent = text; busy = false; }
+    };
+    requestAnimationFrame(tick);
+  });
+}
+console.log('Looking under the hood? The model runs in the browser and photos never leave the device. Try typing abcde on the page.');
 
 // ---- pilot form ----
 const form = $('#pilot-form');
@@ -1815,14 +2116,14 @@ $('#fb-copy').addEventListener('click', () => {
   function setCells(vals, from, p) {
     cells.forEach((li, i) => {
       const v = from[i] + (vals[i] - from[i]) * p; metaNow[i] = v;
-      li.querySelector('.v').textContent = (i === 1 || i >= 14) ? v.toFixed(2) : String(Math.round(v));
+      setText(li.querySelector('.v'), (i === 1 || i >= 14) ? v.toFixed(2) : Math.round(v));
       const [r, g, b] = ramp(i === 1 ? (v + 2) / 4 : v); li.style.setProperty('--c', `rgb(${r | 0},${g | 0},${b | 0})`);
     });
   }
   function scores(p, ms, word) {
     const lead = word === 'Refer urgently' ? 0 : word === 'Refer for review' ? (p[2] >= p[0] ? 2 : 0) : 1;
     $$('#pn-scores li').forEach((li, i) => {
-      put(li.querySelector('b span'), pct(p[i]));
+      tween(li.querySelector('b span'), pct(p[i]), ms);
       li.querySelector('.fill').style.setProperty('--v', p[i]);
       if (i === lead) li.dataset.tone = TONE[word]; else delete li.dataset.tone;
     });
@@ -1946,10 +2247,10 @@ $('#fb-copy').addEventListener('click', () => {
       note: 'DermaSensor, FDA-cleared in 2024 for primary care, flagged 95.5% of skin cancers and cleared 20.7% of benign lesions in its 1,579-lesion DERM-SUCCESS study. On the 599 lesions of the Derm7pt dataset, never used in training, Nevio referred 97.6% of cancers and cleared 35.4% of benign lesions from a regular and a dermatoscope photo, at a cutoff fixed beforehand. Different patients, so this is side by side, not head-to-head.', axis: ['0%', '50%', '100%'], lo: 0, hi: 100,
       bars: [['DermaSensor: skin cancers flagged', '95.5%', 0, 95.5], ['Nevio: skin cancers referred', '97.6%', 0, 97.6], ['DermaSensor: benign lesions cleared', '20.7%', 0, 20.7], ['Nevio: benign lesions cleared', '35.4%', 0, 35.4]] },
   };
-  const cells = n => Array.from({ length: 100 }, (_, i) => `<i style="--c:${i % 10};--r:${Math.floor(i / 10)}"></i>`).join('');
+  const cells = () => Array.from({ length: 10 }, (_, r) => `<span class="vs-row" style="--r:${r}">${'<i></i>'.repeat(10)}</span>`).join('');
   const us = $('#vs-us'), th = $('#vs-th'), stage = $('#vs-stage');
   us.innerHTML = cells(); th.innerHTML = cells();
-  const fill = (grid, hit) => [...grid.children].forEach((c, i) => c.classList.toggle('miss', i >= hit));
+  const fill = (grid, hit) => grid.querySelectorAll('i').forEach((c, i) => c.classList.toggle('miss', i >= hit));
   const bars = $('#vs-bars');
   function drawBars(v) {
     const at = x => ((x - v.lo) / (v.hi - v.lo)).toFixed(3);
@@ -1963,7 +2264,7 @@ $('#fb-copy').addEventListener('click', () => {
     const v = VS[id];
     $$('#vs .vs-table tbody tr').forEach(r => { const on = r.dataset.vs === id; r.classList.toggle('is-on', on); r.querySelector('button').setAttribute('aria-pressed', String(on)); });
     stage.dataset.mode = v.mode;
-    put($('#vs-num'), v.num);
+    tween($('#vs-num'), v.num, 700, 0);
     $('#vs-unit').textContent = v.unit; $('#vs-what').textContent = v.what; $('#vs-note').textContent = v.note;
     if (v.mode === 'bars') drawBars(v);
     else {
@@ -1975,21 +2276,52 @@ $('#fb-copy').addEventListener('click', () => {
   $$('#vs .vs-table tbody tr').forEach(r => r.addEventListener('click', () => pick(r.dataset.vs)));
   fill(us, 89); fill(th, 81);
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-table tr.is-on').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
     io.observe(stage);
   } else vs.classList.add('is-in');
 })();
 
-// ---- small motion: one short fade as a section first comes up from below. Nothing is hidden beforehand, so text always shows ----
+// ---- small motion: the FAQ slides, sections rise into place, photos color on touch (scrolling is the browser's own) ----
 (() => {
+  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  // FAQ answers slide open and shut in every browser; without JavaScript, <details> still opens at once.
+  for (const d of $$('.faq-list details')) {
+    const sum = d.querySelector('summary'), body = d.querySelector('p');
+    let anim = null;
+    sum.addEventListener('click', e => {
+      if (reduce.matches || !d.animate) return;
+      e.preventDefault();
+      const opening = !d.open || d.classList.contains('closing');
+      const start = d.offsetHeight; // read before stopping it, or it jumps
+      if (anim) anim.cancel();
+      d.style.overflow = 'hidden';
+      let end;
+      if (opening) { d.classList.remove('closing'); d.open = true; end = d.offsetHeight; }
+      else { d.open = false; end = d.offsetHeight; d.open = true; d.classList.add('closing'); }
+      anim = d.animate({ height: [`${start}px`, `${end}px`] }, { duration: opening ? 440 : 320, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+      if (opening && body) body.animate({ opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: 420, easing: EASE });
+      anim.onfinish = () => { if (!opening) { d.open = false; d.classList.remove('closing'); } d.style.overflow = ''; anim = null; };
+      anim.oncancel = () => { d.style.overflow = ''; };
+    });
+  }
+
   if (!('IntersectionObserver' in window)) return;
-  if (!reduce.matches && document.body.animate) {
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
-      io.unobserve(e.target);
-      if (e.boundingClientRect.top > innerHeight * 0.5) e.target.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
-    }));
-    $$('main > section:not(.hero) .h2, main > section:not(.hero) .lead, .band-art img').forEach(el => io.observe(el));
+  // Headings and cards below the fold rise into place the first time they come into view.
+  if (!reduce.matches) {
+    const groups = [
+      ...$$('main section:not(.hero) .h2'), ...$$('main section:not(.hero) .sec-head .lead'),
+      $$('.people li'), $$('.facts > div'), $$('.sheet > div'), $$('.honors li'), $$('.faq-list details'),
+      ...$$('.event, .limits, .form-card'),
+    ];
+    const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (e.boundingClientRect.top < 0) e.target.classList.add('now'); e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '100000px 0px -10% 0px' });
+    for (const g of groups) {
+      (Array.isArray(g) ? g : [g]).forEach((el, i) => {
+        if (!el || el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it be
+        el.classList.add('rv');
+        el.style.setProperty('--rd', `${Math.min(i, 6) * 70}ms`);
+        rise.observe(el);
+      });
+    }
   }
   // No hover on touch screens: team and conference photos turn to color while they sit mid-screen.
   const tint = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) e.target.classList.toggle('live', e.isIntersecting); }), { rootMargin: '-30% 0px -30% 0px' });

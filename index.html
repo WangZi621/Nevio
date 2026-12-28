@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-dHPWu8ubQ97x82kTozNxJ3XomlVNlzX4Fq2DuJTOSVY=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-qWxqC5gcsP3LSc5DidSsEUwxKZwtIXn/5q9C5dSvDHw=' 'sha256-iaQGNWGYwsmQuJcraWoeFOFA3r1aYsMVmJlhyKPpHpU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems","description":"Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. It reads a dermoscopic photo and up to 17 patient details and suggests how soon to refer. It is not FDA-cleared and does not diagnose.","address":{"@type":"PostalAddress","addressRegion":"PA","addressCountry":"US"},"award":["First place in Computer Science, 2026 Delaware Valley Science Fair","Paper accepted to IEEE HealthCom 2026","Awards and funding from Thermo Fisher Scientific, Johnson & Johnson, and Merck"],"knowsAbout":["Skin lesion triage","Dermoscopy","Melanoma","Basal cell carcinoma","Squamous cell carcinoma","Machine learning in medical imaging"]},{"@type":"WebSite","@id":"https://nevio.systems/#website","url":"https://nevio.systems/","name":"Nevio","publisher":{"@id":"https://nevio.systems/#org"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://nevio.systems/#webpage","url":"https://nevio.systems/","name":"Nevio | AI skin lesion triage for primary care clinics","description":"Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"primaryImageOfPage":"https://nevio.systems/img/og.jpg","inLanguage":"en","significantLink":["https://nevio.systems/research.html","https://nevio.systems/pilot.html","https://nevio.systems/about.html"]}]}</script>
-<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}document.documentElement.dataset.theme='light';document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
+<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}document.documentElement.dataset.theme='light';try{var nv=performance.getEntriesByType('navigation')[0];if(!location.hash&&nv&&nv.type==='navigate')document.documentElement.classList.add('first-look');}catch(e){}document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
 <style>
 @font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("assets/fonts/host-grotesk-latin.woff2") format("woff2");
 unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -134,7 +134,7 @@ a { color: var(--text); text-decoration: underline; text-decoration-thickness: 1
 .lead { font-size: var(--fs-lead); line-height: 1.55; color: var(--text-2); max-width: 34em; }
 .small { font-size: var(--fs-small); color: var(--muted); }
 main { position: relative; z-index: 1; }
-html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, html:not(.js) .layer-bar, html:not(.js) .array-key { display: none; }
+html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, html:not(.js) .layer-bar, html:not(.js) .array, html:not(.js) .array-key { display: none; }
 .hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
 .hero h1 { font-size: var(--fs-display); line-height: 0.98; letter-spacing: -0.04em; max-width: 13.5em; }
 .hero-sub { max-width: 31em; font-size: var(--fs-lead); line-height: 1.55; color: var(--text-2); }
@@ -144,6 +144,15 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 .hero-sub { font-size: 17px; }
 .actions { width: 100%; }
 }
+.intro { display: none; }
+.js .intro { display: grid; position: fixed; inset: 0; z-index: 100; place-items: center; }
+.intro-bg { position: absolute; inset: 0; background: var(--ground); }
+html.intro-done .intro { display: none; }
+.intro-in { position: relative; display: flex; align-items: center; gap: 20px; transform-origin: 0 0; clip-path: inset(0 100% 0 0); }
+.intro-mark { width: 92px; height: 92px; overflow: visible; }
+.intro-word { font-weight: 600; font-size: 96px; line-height: 1; letter-spacing: -0.045em; color: var(--text); padding-bottom: 8px; }
+.intro-line { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--accent-text); opacity: 0; transform: translateX(-2px); }
+@media (max-width: 640px) { .intro-mark { width: 64px; height: 64px; } .intro-word { font-size: 64px; } .intro-in { gap: 12px; } }
 .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 64px; align-items: end; }
 .sec-head .lead { justify-self: end; }
 @media (max-width: 900px) { .sec-head { grid-template-columns: minmax(0, 1fr); } .sec-head .lead { justify-self: start; } }
@@ -174,6 +183,7 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 .scope-clip canvas { transform: scale(var(--zoom, 1)); }
 .scope-eye { opacity: 0.85; transition: opacity 400ms var(--ease); mix-blend-mode: screen; }
 .scope.no-eye .scope-eye { opacity: 0; }
+.scope-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--lime); opacity: 0; }
 .scope svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .ticks line { stroke: var(--text); stroke-opacity: 0.35; stroke-width: 0.3; }
 .ticks line.major { stroke-opacity: 0.7; stroke-width: 0.45; }
@@ -225,7 +235,31 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 .verdict[data-tone="review"] .v-word { color: var(--review); }
 .v-why { display: block; margin-top: 6px; color: var(--text-2); }
 @media (min-width: 960px) and (min-height: 700px) {
+.js .case-track { height: 440vh; }
+.js .case-stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding-top: var(--head); }
+.js .case { padding-top: calc(var(--section) - 100px); }
+.js .case-grid { width: 100%; gap: 24px clamp(40px, 6vw, 96px); }
+.js .case-left { gap: 20px; }
+.js .case-head .h2 { font-size: clamp(34px, 3vw, 46px); }
+.js .scores { gap: 8px; }
+.js .score .s-val { font-size: 26px; }
+.js .verdict { padding-top: 14px; }
+.js .v-word { font-size: 30px; }
 .js .scope { width: min(100%, 52vh, 500px); }
+.js .readout { gap: 18px; }
+.js .inputs button { min-height: 46px; }
+}
+@media (min-width: 960px) and (max-height: 1000px) { .js .case-head .lead-a { display: none; } .js .case-head { gap: 8px; } }
+@media (min-width: 960px) and (max-height: 800px) { .js .vec { display: none; } .js .inputs button { min-height: 42px; } }
+@media (min-width: 960px) and (max-height: 760px) {
+.js .readout { gap: 12px; }
+.js .case-head .h2 { font-size: 32px; }
+.js .inputs button { min-height: 38px; }
+.js .scores { gap: 4px; }
+.js .score .s-val { font-size: 22px; }
+.js .verdict { padding-top: 10px; }
+.js .v-word { font-size: 26px; }
+.js .v-why { margin-top: 2px; font-size: var(--fs-small); }
 }
 @media (max-width: 959px) {
 .case-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -236,6 +270,35 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 .inputs, .vec, .scores, .verdict { order: 3; }
 }
 .how { padding-top: var(--section); }
+.how-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px clamp(40px, 6vw, 96px); align-items: center; }
+.phone { position: relative; width: min(100%, 320px); justify-self: center; margin: 0; padding: 10px; border-radius: 40px; background: #0C1215; box-shadow: inset 0 0 0 1px var(--line-2), 0 40px 80px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.6); }
+.phone-screen { position: relative; aspect-ratio: 624 / 1152; border-radius: 30px; overflow: hidden; background: #f2f3f5; }
+.phone-screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: translateY(12px) scale(1.01); transition: opacity 420ms var(--ease), transform 600ms var(--ease); }
+.phone-screen img.on { opacity: 1; transform: none; }
+.how-steps { display: grid; margin-top: 40px; }
+.how-steps li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 16px; padding: 22px 0; border-top: 1px solid var(--line); color: var(--muted); transition: color 300ms ease; }
+.how-steps li.on { color: var(--text); }
+.how-steps .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 500; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-2); transition: color 300ms ease, background-color 300ms ease, box-shadow 300ms ease; }
+.how-steps li.on .n { color: var(--lime-ink); background: var(--lime); box-shadow: inset 0 0 0 1px var(--btn-ring); }
+.how-steps h3 { font-size: var(--fs-h3); line-height: 1.25; letter-spacing: -0.015em; color: inherit; }
+.how-steps p { grid-column: 2; color: var(--muted); max-width: 32em; }
+.how-steps li.on p { color: var(--text-2); }
+.step-shot { display: none; }
+@media (min-width: 960px) and (min-height: 700px) {
+.js .how-track { height: 320vh; }
+.js .how-stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; padding-top: var(--head); }
+.js .how-grid { width: 100%; }
+.js .phone { width: min(100%, 300px, 40vh); }
+}
+@media (max-width: 959px) {
+.how-grid { grid-template-columns: minmax(0, 1fr); }
+.how-grid > .phone { display: none; }
+.how-steps li { color: var(--text); }
+.how-steps .n { color: var(--lime-ink); background: var(--lime); box-shadow: none; }
+.how-steps p { color: var(--text-2); }
+.step-shot { display: block; grid-column: 2; width: min(100%, 260px); margin-top: 20px; padding: 8px; border-radius: 34px; background: #0C1215; box-shadow: inset 0 0 0 1px var(--line-2); }
+.step-shot img { border-radius: 26px; }
+}
 .evidence { padding-top: var(--section); }
 .arrays { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(40px, 6vw, 96px); margin-top: 72px; }
 .arrays > div { display: grid; grid-template-rows: subgrid; grid-row: span 5; align-content: start; }
@@ -244,6 +307,11 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 .freq .of { color: var(--muted); }
 .freq-label { margin-top: 18px; font-size: var(--fs-lead); line-height: 1.45; max-width: 19em; }
 .freq-meta { margin-top: 8px; font-size: var(--fs-small); color: var(--muted); }
+.array { display: grid; grid-template-columns: repeat(20, 1fr); gap: 5px; margin-top: 32px; max-width: 440px; }
+.array i { aspect-ratio: 1; border-radius: 50%; background: var(--text); }
+.array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.js .array i { transition: opacity 320ms var(--ease), transform 320ms var(--ease); transition-delay: calc(var(--c) * 34ms + var(--r) * 6ms); }
+.js .array:not(.is-in) i { opacity: 0; transform: scale(0.3); }
 .array-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; font-size: var(--fs-small); color: var(--muted); }
 .array-key span { display: inline-flex; align-items: center; gap: 8px; }
 .array-key i { width: 10px; height: 10px; border-radius: 50%; background: var(--text); }
@@ -270,6 +338,7 @@ html:not(.js) .spec-read, html:not(.js) .site-list, html:not(.js) .layer-track, 
 }
 .privacy { padding-top: var(--section); }
 .statement { font-size: clamp(52px, 7vw, 96px); line-height: 0.98; letter-spacing: -0.04em; max-width: 9em; }
+.js .statement .w { opacity: var(--o, 0.16); filter: blur(calc((1 - var(--o, 0.16)) * 10px)); }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
 .facts div { padding-top: 20px; border-top: 1px solid var(--line-2); }
 .facts dt { font-weight: 500; font-size: 32px; letter-spacing: -0.03em; }
@@ -333,6 +402,7 @@ summary::-webkit-details-marker { display: none; }
 .plus::after { transform: rotate(90deg); }
 details[open] .plus::after { transform: rotate(0deg); }
 details p { padding-bottom: 22px; color: var(--text-2); max-width: 34em; }
+details.closing .plus::after { transform: rotate(90deg); }
 @media (max-width: 899px) { .pilot-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "form" "faq"; gap: 40px; } }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
 .field-f { display: grid; gap: 8px; align-content: start; }
@@ -378,6 +448,9 @@ html:not(.js) #f-submit { display: none; }
 .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .js .msg.is-new { animation: rise 400ms var(--ease); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.toast { position: fixed; left: var(--side); bottom: 24px; z-index: 70; width: min(440px, calc(100vw - 2 * var(--side))); padding: 18px 20px; border-radius: 10px; background: var(--toast-bg); box-shadow: inset 0 0 0 1px var(--line-2), 0 24px 60px -20px rgba(0, 0, 0, 0.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); font-size: 15px; color: var(--text-2); visibility: hidden; opacity: 0; transform: translateY(10px); transition: opacity 160ms ease, transform 160ms var(--ease), visibility 0s 160ms; }
+.toast.on { visibility: visible; opacity: 1; transform: none; transition: opacity 240ms var(--ease), transform 240ms var(--ease), visibility 0s; }
+.toast b { display: block; margin-bottom: 4px; font-weight: 500; font-size: 18px; color: var(--text); }
 .spec-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 40px clamp(32px, 4vw, 64px); align-items: start; margin-top: 64px; }
 .spec-layout .spec-grid { margin-top: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 16px; }
 button.spec-view { width: 100%; padding: 0; border: 0; cursor: pointer; }
@@ -593,7 +666,7 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 .vs-array i { aspect-ratio: 1; border-radius: 50%; background: var(--muted); transition: background-color 260ms var(--ease), box-shadow 260ms var(--ease), opacity 420ms var(--ease), transform 420ms var(--ease); transition-delay: calc(var(--c) * 30ms + var(--r) * 10ms); }
 .vs-grid.us .vs-array i { background: var(--accent-text); }
 .vs-array i.miss, .vs-grid.us .vs-array i.miss { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-2); }
-.js .vs:not(.is-in) .vs-array i { opacity: 0; transform: scale(0.3); }
+.js .vs:not(.is-in) .vs-row { opacity: 0; transform: translateY(10px); }
 .vs-gains { display: grid; gap: 14px; }
 .vs-gains .pn-row { align-items: end; font-size: 17px; line-height: 1.35; }
 .vs-gains .pn-row b { font-size: 24px; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
@@ -625,11 +698,16 @@ html:not(.js) .pnet-go, html:not(.js) .pnet-pick { display: none; }
 .vs-table td.vs-test-col { padding: 10px 8px 0; font-size: 15px; }
 }
 @media (max-width: 520px) { .vs-array { gap: 4px; } .vs-grids { gap: 16px; } .vs-grid figcaption { flex-direction: column; align-items: flex-start; } }
+.js .rv { opacity: 0; transform: translateY(18px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); transition-delay: var(--rd, 0ms); }
+.js .rv.in, .js .rv:focus-within { opacity: 1; transform: none; }
 .people .face.live, .event img.live { filter: none; }
 a, button, summary, label, select { -webkit-tap-highlight-color: transparent; }
 button, summary { touch-action: manipulation; }
 @media (prefers-reduced-motion: reduce) {
+.js .rv { opacity: 1; transform: none; }
 *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: 0s !important; }
+.js .array:not(.is-in) i { opacity: 1; transform: none; }
+.js .statement .w { opacity: 1; filter: none; }
 .spinner { animation: none; }
 }
 :root, html[data-theme="light"] {
@@ -668,7 +746,7 @@ h1, h2, .h2, .hero h1, .statement { font-weight: 400; }
 .lead { color: var(--ink-2); }
 a { text-decoration-color: color-mix(in srgb, var(--cobalt) 40%, transparent); }
 main > section:not(.hero):not(.recog) { border-top: 0; }
-.limits, .vs-stage, .pnet-panel, .spec-read, .form-card { border-radius: var(--radius); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast { border-radius: var(--radius); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-2); }
 .spec-view, .layer-maps, .pnet-pick button, .seg, .seg button, .people .face, .event img { border-radius: var(--radius); }
 .spec-view { background: var(--mist); box-shadow: inset 0 0 0 1px var(--line); }
 .layer-maps { background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
@@ -680,6 +758,7 @@ main > section:not(.hero):not(.recog) { border-top: 0; }
 .scope:not(.no-eye) .scope-clip img { filter: grayscale(0.45) brightness(1.04) contrast(0.96); }
 .scope-eye { mix-blend-mode: multiply; opacity: 0.9; }
 .scope-clip { background: var(--paper); }
+.scope-sweep { background: var(--cobalt); }
 html { background: #F7FAFE; }
 body { background: transparent; }
 .ground { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
@@ -690,6 +769,8 @@ body { background: transparent; }
 .sky img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 .sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247, 250, 254, 0.86) 0%, rgba(247, 250, 254, 0.6) 34%, rgba(247, 250, 254, 0) 56%); }
 .sky img { object-position: 60% 40%; }
+.speed { position: absolute; inset: -110%; width: 320%; height: 320%; overflow: visible; }
+.speed line { stroke: #FFFFFF; stroke-width: 1.2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 .hero h1 { font-size: clamp(50px, 6.2vw, 108px); line-height: 0.95; letter-spacing: -0.048em; max-width: 9.6em; color: var(--ink); }
 .hero-sub { color: var(--ink-2); max-width: 34em; margin: 0; }
 .hero-foot { position: absolute; left: 0; right: 0; bottom: 28px; z-index: 1; display: flex; justify-content: space-between; align-items: end; gap: 24px; font-size: var(--fs-label); color: var(--ink-3); }
@@ -737,8 +818,11 @@ body { background: transparent; }
 .run-steps li.on .run-n { opacity: 1; }
 .run-steps::after { background: var(--cobalt); }
 .scope { position: relative; }
+.scope .burst { position: absolute; inset: -50%; width: 200%; height: 200%; overflow: visible; pointer-events: none; z-index: 0; }
+.burst line, .vs-lines line { stroke: var(--cobalt); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-linecap: round; opacity: 0; }
 .scope-clip { z-index: 1; }
 .vs-big b { position: relative; display: inline-block; width: max-content; isolation: isolate; font-weight: 400; color: var(--cobalt); }
+.vs-lines { position: absolute; left: 50%; top: 50%; width: 260%; height: auto; aspect-ratio: 200 / 120; transform: translate(-50%, -50%); overflow: visible; z-index: -1; pointer-events: none; }
 .vs-stage { overflow: hidden; }
 .vs-grid.us .vs-array i { background: var(--cobalt); }
 .vs-array i { background: var(--jasper); }
@@ -756,17 +840,32 @@ main { overflow-x: clip; }
 .sec-head .plate-art.as-made { grid-template-columns: 170px minmax(0, 1fr); }
 .plate-art.as-made img { width: 170px; }
 .plaque img { width: min(100%, 440px); }
+.room-sign { position: fixed; z-index: 5; left: max(10px, calc((100vw - var(--max)) / 2 - 44px)); bottom: 24px; margin: 0; display: flex; align-items: center; gap: 10px; writing-mode: vertical-rl; transform: rotate(180deg) translateX(-6px); pointer-events: none; color: var(--ink-2); font-size: 12px; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity 400ms var(--ease), transform 400ms var(--ease); }
+.room-sign b { font-weight: 500; font-size: 13px; color: var(--cobalt); font-variant-numeric: lining-nums; }
+.room-sign b::after { content: ""; display: inline-block; width: 1px; height: 18px; margin-top: 10px; background: var(--line-2); vertical-align: middle; }
+.room-sign.on { opacity: 1; transform: rotate(180deg); }
+.room-sign.swap b, .room-sign.swap span { animation: room-swap 500ms var(--ease); }
+@keyframes room-swap { from { opacity: 0; } }
+@media (max-width: 1199px) { .room-sign { display: none; } }
+@media (prefers-reduced-motion: reduce) { .room-sign { transition: none; } .room-sign.swap b, .room-sign.swap span { animation: none; } }
 :root, html[data-theme="light"] { --ink-2: #1F2D4B; --ink-3: #26355A; --text-2: #1F2D4B; --muted: #26355A; }
-.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .layer-maps, .menu, .card-paper {
+.limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .toast, .layer-maps, .menu, .card-paper {
 --ink-2: #44526F; --ink-3: #56647F; --text-2: #44526F; --muted: #56647F; }
 .limits, .vs-stage, .pnet-panel, .spec-read, .form-card, .layer-maps {
 background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; box-shadow: inset 0 0 0 1px var(--line), 0 24px 48px -32px rgba(20, 40, 90, 0.45); }
 .hero h1 { text-shadow: 0 0 40px rgba(247, 250, 254, 0.9); }
 .hero-sub { color: var(--ink); }
+html.js .unroll { clip-path: inset(0 0 100% 0); transition: clip-path 1300ms var(--ease); }
+html.js .unroll.seen { clip-path: inset(0 0 0 0); }
 html.js .band-art.unroll img { transform: translateY(calc(var(--bp, 0) * 1px)) scale(1.08); transition: transform 1600ms var(--ease); }
 html.js .band-art.unroll.seen img { transform: translateY(calc(var(--bp, 0) * 1px)) scale(1); }
+.words .w { display: inline-block; overflow: clip; vertical-align: top; padding: 0 0.04em 0.16em; margin: 0 -0.04em -0.16em; }
+.words .w > span { display: inline-block; transform: translateY(105%); transition: transform 900ms var(--ease); transition-delay: calc(var(--i) * 45ms); }
+.words.seen .w > span { transform: none; }
 @media (prefers-reduced-motion: reduce) {
+html.js .unroll, html.js .unroll.seen { clip-path: none; transition: none; }
 html.js .band-art.unroll img { transform: none; transition: none; }
+.words .w > span { transform: none; transition: none; }
 }
 main > .has-wall { position: relative; isolation: isolate; }
 .wall { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 220px, #000 calc(100% - 220px), transparent 100%); }
@@ -847,11 +946,15 @@ box-shadow: inset 0 0 0 10px #FFFFFF, inset 0 0 0 11.5px var(--cobalt), inset 0 
 .hc-verdict strong { padding: 6px 12px 8px; font-weight: 500; font-size: 21px; letter-spacing: -0.02em; background: #FFFFFF; box-shadow: inset 0 0 0 2px currentColor, inset 0 0 0 5px #FFFFFF, inset 0 0 0 6px currentColor; }
 .hc-verdict[data-tone="urgent"] strong { color: var(--urgent); }
 .hc-verdict[data-tone="review"] strong { color: var(--review); }
+.hc-verdict.stamp strong { animation: hc-stamp 700ms var(--ease) both; }
+@keyframes hc-stamp { 0% { opacity: 0; transform: scale(1.35) rotate(-4deg); } 60% { opacity: 1; transform: scale(0.97) rotate(0.5deg); } 100% { transform: none; } }
 @media (max-width: 900px) {
 .hero h1 { font-size: clamp(56px, 18vw, 96px); }
 .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.86) 0%, rgba(247, 250, 254, 0.62) 40%, rgba(247, 250, 254, 0.1) 70%); }
 }
-@media (prefers-reduced-motion: reduce) {   .hc-scores .fill { transition: none; } }
+@media (prefers-reduced-motion: reduce) {  .hc-verdict.stamp strong { animation: none; } .hc-scores .fill { transition: none; } }
+.tilt { transition: transform 600ms var(--ease); transform: perspective(900px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg)); will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .tilt { transform: none !important; } }
 .hero { min-height: 0; padding-top: calc(var(--head) + clamp(40px, 7vh, 88px)); padding-bottom: 32px; display: block; }
 .hero .sky img { object-position: 50% 45%; }
 .hero .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.88) 0%, rgba(247, 250, 254, 0.5) 34%, rgba(247, 250, 254, 0) 62%); }
@@ -859,6 +962,8 @@ box-shadow: inset 0 0 0 10px #FFFFFF, inset 0 0 0 11.5px var(--cobalt), inset 0 
 .hero h1 { max-width: 14em; margin: 0; font-size: clamp(44px, 5.6vw, 96px); line-height: 0.98; letter-spacing: -0.05em; text-shadow: 0 0 40px rgba(247, 250, 254, 0.9); }
 .hero-head .hero-sub { max-width: 30em; margin: 20px 0 0; font-size: clamp(17px, 1.25vw, 20px); color: var(--ink); }
 .hero-head .actions { margin-top: 28px; justify-content: center; }
+.hero-speed { position: absolute; z-index: 0; left: 50%; top: calc(var(--head) + 52vh); width: 2600px; height: 2600px; transform: translate(-50%, -50%); inset: auto; pointer-events: none; overflow: visible; }
+.hero-speed line { stroke: #FFFFFF; stroke-width: 1.3; }
 .hero-stage { position: relative; z-index: 2; margin-top: clamp(40px, 6vh, 72px); }
 .app { position: relative; margin: 0 auto; width: min(100%, 1120px); background: #FFFFFF url(img/sky/grain.webp) 0 0 / 240px repeat; border-radius: 8px; overflow: hidden;
 box-shadow: 0 0 0 1px rgba(28, 42, 71, 0.12), 0 50px 100px -40px rgba(20, 40, 90, 0.55), 0 18px 36px -24px rgba(20, 40, 90, 0.35);
@@ -897,6 +1002,8 @@ box-shadow: 0 0 0 7px #FFFFFF, 0 0 0 8.5px var(--cobalt), 0 0 0 12px #FFFFFF, 0 
 .app[data-tone="urgent"] .hc-scores li[data-k="mel"] .fill { background: var(--urgent); }
 .app[data-tone="urgent"] .hc-scores li[data-k="mel"] b { color: var(--urgent); }
 .app figcaption { padding: 12px 18px 14px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3); background: rgba(244, 248, 254, 0.7); }
+html.js .app { opacity: 0; transform: translateY(70px) scale(0.98); transition: opacity 1000ms var(--ease), transform 1300ms var(--ease); }
+html.js .app.up { opacity: 1; transform: none; }
 .hero .hero-foot { position: relative; inset: auto; margin-top: 22px; display: flex; justify-content: space-between; gap: 24px; z-index: 2; }
 .hero .hero-foot .label { text-align: right; max-width: 36em; }
 @media (max-width: 1100px) {
@@ -918,9 +1025,16 @@ box-shadow: 0 0 0 7px #FFFFFF, 0 0 0 8.5px var(--cobalt), 0 0 0 12px #FFFFFF, 0 
 .hero-head { justify-items: start; text-align: left; }
 .hero-head .actions { justify-content: flex-start; }
 }
+@media (prefers-reduced-motion: reduce) { html.js .app { opacity: 1; transform: none; transition: none; } }
 @media (max-width: 720px) { .app-body { display: flex; flex-direction: column; } .app-result { order: 2; } .app-details { order: 3; border-top: 1px solid var(--line); } }
 .hero .sky::after { background: linear-gradient(180deg, rgba(247, 250, 254, 0.8) 0%, rgba(247, 250, 254, 0.38) 30%, rgba(247, 250, 254, 0) 55%); }
+.sky-color { position: absolute; inset: 0; z-index: 0; pointer-events: none; --r: 0px;
+-webkit-mask: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #000 calc(var(--r) - 70px), transparent var(--r)); mask: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #000 calc(var(--r) - 70px), transparent var(--r));
+transition: --r 700ms var(--ease); }
+.sky-color img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.hero.lit .sky-color { --r: 230px; }
 .hero { --mx: 50%; --my: 50%; }
+.swarm { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .app-body { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr) minmax(0, 0.95fr); }
 .app-lens { gap: 14px; }
 .app-scope { width: min(100%, 210px); }
@@ -946,6 +1060,7 @@ box-shadow: 0 0 0 7px #FFFFFF, 0 0 0 8.5px var(--cobalt), 0 0 0 12px #FFFFFF, 0 
 .app .app-h { overflow: hidden; }
 @media (max-width: 1100px) { .app-lens { grid-template-columns: auto minmax(0, 1fr); } .hp-pick { grid-column: 1 / -1; } }
 @media (max-width: 720px) { .app-model { order: 3; border-top: 1px solid var(--line); } .hp-pick { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .sky-color { transition: none; } }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] .fill { background: var(--urgent); }
 .app[data-tone="urgent"] .hc-scores li[data-k="0"] b { color: var(--urgent); }
 .inside { background: linear-gradient(180deg, rgba(14, 27, 61, 0) 0, #0E1B3D 180px, #0E1B3D calc(100% - 180px), rgba(14, 27, 61, 0) 100%);
@@ -983,7 +1098,9 @@ box-shadow: 0 0 0 5px #0A1430, 0 0 0 6px rgba(255, 255, 255, 0.12), 0 30px 50px 
 .fw:hover .fw-frame, .fw:focus-visible .fw-frame { transform: scale(1.035); box-shadow: 0 0 0 5px #0A1430, 0 0 0 6px rgba(255, 255, 255, 0.3), 0 44px 70px -24px rgba(0, 0, 0, 0.8); }
 .fw-k-obj:hover .fw-frame, .fw-k-obj:focus-visible .fw-frame { box-shadow: none; }
 .fw:hover .fw-label, .fw:focus-visible .fw-label { opacity: 1; transform: none; }
+html.js .salon-wall:not(.hung) .fw-frame { opacity: 0; transform: translateY(-26px) rotate(calc((var(--i) - 6) * 0.6deg)); }
 html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform 1100ms cubic-bezier(0.34, 1.32, 0.5, 1), box-shadow 600ms var(--ease); transition-delay: calc(var(--i) * 70ms), calc(var(--i) * 70ms), 0ms; }
+.salon-wall.hung .fw:hover .fw-frame { transition-delay: 0ms; }
 @media (max-width: 1000px) { .salon-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 44px; } .fw { grid-column: span min(var(--fc), 6); } .salon-head { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .salon-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 64px; gap: 14px; } .fw { grid-column: span 1; grid-row: span 3; } .fw:first-child { grid-column: span 2; grid-row: span 4; } .fw-label { opacity: 1; position: static; transform: none; margin-top: 8px; } .fw-frame { position: absolute; } .fw-label { position: absolute; top: calc(100% + 6px); } .salon-wall { row-gap: 64px; } }
 @media (prefers-reduced-motion: reduce) { html.js .salon-wall .fw-frame { opacity: 1 !important; transform: none !important; transition: none; } .fw { transform: none; } }
@@ -996,10 +1113,34 @@ html.js .salon-wall .fw-frame { transition: opacity 700ms var(--ease), transform
 .fw-k-obj .fw-frame { padding: 0; }
 .fw-label { position: static; opacity: 1; transform: none; margin-top: 10px; font-size: 12px; }
 }
+.hz-hint, .hz-ring, .hz-disc { display: none; }
+.hero.hz-on { height: 280vh; padding: 0; min-height: 0; }
+.hz-on .hz-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.hz-on .hero-head { position: absolute; z-index: 2; left: 0; right: 0; top: calc(var(--head) + clamp(24px, 6vh, 72px)); }
+.hz-on .hero h1, .hero.hz-on h1 { font-size: clamp(56px, 7.4vw, 128px); }
+.hz-on .hz-l, .hz-on .hz-r { display: inline-block; will-change: transform; }
+.hz-on .hz-l { transform: translateX(calc(var(--a, 0) * -55vw)); }
+.hz-on .hz-r { transform: translateX(calc(var(--a, 0) * 55vw)); }
+.hz-on .hero-head .hero-sub, .hz-on .hero-head .actions { opacity: calc(1 - var(--a, 0) * 2.4); }
+.hz-on .hero-speed { top: var(--cy, 64vh); }
+.hz-on .hz-portal { position: absolute; inset: 0; z-index: 3; clip-path: circle(var(--cr, 120px) at 50% var(--cy, 64%)); }
+.hz-on .hz-inside { position: absolute; inset: 0; display: grid; place-items: center; padding: calc(var(--hh, 72px) + 12px) 0 20px; box-sizing: border-box; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
+.hz-on .hz-inside::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--cy, 64%), rgba(14, 27, 61, 0.35), rgba(14, 27, 61, 0.92) 70%); }
+.hz-on .hz-disc { display: block; will-change: transform; position: absolute; z-index: 1; left: 50%; top: var(--cy, 64%); width: min(64vmin, 620px); aspect-ratio: 1; transform: translate(-50%, -50%) scale(var(--ds, 1)); opacity: var(--do, 1); border-radius: 50%; overflow: hidden; background: #F4F8FE; }
+.hz-on .hz-disc canvas { width: 100%; height: 100%; display: block; filter: contrast(1.3) saturate(1.2); }
+.hz-on .hz-ring { display: block; will-change: transform; position: absolute; z-index: 4; left: 50%; top: var(--cy, 64%); width: calc(var(--r0, 120px) * 2); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: calc(1 - var(--a, 0) * 1.6);
+box-shadow: 0 0 0 9px #FFFFFF, 0 0 0 10.5px var(--cobalt), 0 0 0 15px #FFFFFF, 0 0 0 16px var(--cobalt), 0 30px 60px -20px rgba(20, 40, 90, 0.5); }
+.hz-on .hero-stage { position: relative; z-index: 2; margin: 0; width: 100%; opacity: var(--wo, 0); transform: translateY(calc((1 - var(--wo, 0)) * 70px)) scale(var(--fit, 1)); transform-origin: 50% 0; }
+.hz-on .app { opacity: 1 !important; transform: none !important; }
+.hz-on .hz-inside { will-change: transform; }
 html.js .plate-head > i:not(.art-in), html.js .fw-mask:not(.art-in) { -webkit-mask-image: none !important; mask-image: none !important; visibility: hidden; }
+.hz-on .hz-hint { display: block; position: absolute; z-index: 2; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-size: 13px; color: var(--ink); opacity: calc(1 - var(--a, 0) * 4); }
+.hz-on .hz-hint::after { content: ""; display: block; width: 1px; height: 34px; margin: 10px auto 0; background: linear-gradient(var(--ink), transparent); }
 .hz-on .hero-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 26px; margin: 0 auto; opacity: calc(1 - var(--a, 0) * 3); }
 .hz-on .hero-foot .label { max-width: min(36em, calc(50vw - var(--r0, 120px) - 56px)); }
 .hz-on .hero-foot p:first-child { visibility: hidden; }
+.hz-on .hz-hint { left: max(var(--side), calc((100vw - var(--max)) / 2)); right: auto; text-align: left; }
+.hz-on .hz-hint::after { margin: 10px 0 0; }
 @media (max-width: 1100px) { .app-lens .app-scope { width: 150px; flex: none; } }
 @media (max-width: 720px) { .app-lens .app-scope { width: 112px; } }
 .app { position: relative; }
@@ -1025,7 +1166,13 @@ html.js .plate-head > i:not(.art-in), html.js .fw-mask:not(.art-in) { -webkit-ma
 .vs-table tr.is-on td.vs-us-col { background: #1E3E8E; }
 .vs-table tr.is-on th button { border-left-color: var(--cobalt); }
 .vs-board *, .vs-board { text-shadow: none !important; }
-.lite .band-art img { transform: none !important; will-change: auto; }
+.lite .sky-color, .lite #swarm { display: none !important; }
+.lite *, .lite *::before, .lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lite .hp-load, .lite .toast { background-color: rgba(255, 255, 255, 0.96); }
+.lite .band-art img, .lite .fw { transform: none !important; will-change: auto; }
+.lite span.w { filter: none !important; }
+.tilt, .face.tilt, .medallion.unroll { will-change: auto; }
+@media (hover: hover) { .tilt:hover, .face.tilt:hover { will-change: transform; } }
 :root, html[data-theme="light"] { --max: var(--t-max); --head: 72px; --section: clamp(72px, 7vw, 112px); --cobalt-btn: #2A52B5; }
 html { scroll-padding-top: 88px; }
 body { overflow-x: clip; }
@@ -1033,51 +1180,80 @@ body { overflow-x: clip; }
 .ground { contain: strict; }
 main > .has-wall { text-shadow: none; }
 .check input, html[data-theme="light"] .check input { accent-color: #2A52B5; width: 22px; height: 22px; }
-.hero { min-height: 0; padding: clamp(40px, 6vw, 80px) 0 28px; overflow: clip; }
-.hero { background: linear-gradient(180deg, rgba(247, 250, 254, 0.94) 0, rgba(247, 250, 254, 0.94) 260px, rgba(247, 250, 254, 0) 560px); }
-.hero .sky { top: clamp(250px, 27vw, 420px); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); }
-.hero .sky::after { display: none; }
-.hero-head { justify-items: start; text-align: left; }
-.hero h1 { max-width: none; font-size: clamp(44px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em; text-shadow: none; }
-.hero-head .hero-sub { max-width: 34em; margin: 20px 0 0; font-size: clamp(18px, 1.4vw, 20px); line-height: 1.55; color: #1C2A47; }
-.hero-head .actions { justify-content: flex-start; margin-top: 26px; }
-.hero-stage { margin-top: clamp(32px, 4vw, 56px); }
-.app { width: 100%; }
-.hero .hero-foot { align-items: flex-start; }
+.first-look :is(.specimens, .sites, .pnet, .evidence, .inside, .team, .pilot), .skip-far { content-visibility: auto; contain-intrinsic-size: auto var(--tall, 1500px); }
+main > .measuring { content-visibility: visible !important; }
+.vs-array { grid-template-columns: minmax(0, 1fr); }
+.vs-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: inherit; transition: opacity 420ms var(--ease), transform 420ms var(--ease); transition-delay: calc(var(--r) * 45ms); }
+.hero { overflow: clip; }
+.hero:not(.hz-on) { min-height: 0; padding: clamp(40px, 6vw, 80px) 0 28px; }
+.hero.hz-on { margin-top: calc(-1 * var(--hh, 72px)); }
+.hero h1 { text-shadow: none; }
+.hero-head .hero-sub { max-width: 34em; font-size: clamp(18px, 1.4vw, 20px); line-height: 1.55; color: #1C2A47; }
+.hz-wash { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1240px, 118vw); height: 175%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(247, 250, 254, 0.97) 0, rgba(247, 250, 254, 0.95) 58%, rgba(247, 250, 254, 0) 100%); pointer-events: none; }
 .hero .hero-foot p { padding: 6px 12px; background: rgba(247, 250, 254, 0.94); color: #1C2A47; }
+.hz-on .hz-hint { padding: 0 12px; }
+.hz-lens { display: none; }
+.hz-on .hz-lens { display: block; position: absolute; z-index: 3; border-radius: 50%; overflow: hidden; will-change: transform; pointer-events: none; transform: scale(0.12); }
+.hz-world { position: absolute; will-change: transform; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
+.hz-world::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--cy, 64%), rgba(14, 27, 61, 0.35), rgba(14, 27, 61, 0.92) 70%); }
+.hz-on .hz-ring { z-index: 4; }
+.hz-on .hz-inside { position: absolute; z-index: 5; inset: 0; background: none; pointer-events: none; }
+.hz-on .hz-inside::before { display: none; }
+.hz-on.hz-open .hz-inside .app { pointer-events: auto; }
+.hz-on.hz-open .hero-head, .hz-on.hz-open .hero-foot { pointer-events: none; }
+.hz-on .hero-stage { will-change: transform, opacity; }
+.hz-disc img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.hz-shut .sky, .hz-shut .sky-color, .hz-shut .swarm, .hz-shut .hero-speed, .hz-shut .hero-head, .hz-shut .hz-ring { visibility: hidden; }
+.speed line, .burst line, .vs-lines line { opacity: inherit; }
+.burst, .vs-lines { opacity: 0; }
+.sky-color { inset: auto; left: 0; top: 0; width: 460px; height: 460px; overflow: hidden; opacity: 0; transition: opacity 500ms var(--ease); will-change: transform;
+-webkit-mask: radial-gradient(closest-side, #000 68%, transparent); mask: radial-gradient(closest-side, #000 68%, transparent); }
+.sky-color > div { position: absolute; left: 0; top: 0; will-change: transform; }
+.lit .sky-color { opacity: 1; }
 .on-page { border-block: 1px solid var(--line); background: #F7FAFE; font-size: 15px; }
 .on-page .wrap { display: flex; align-items: center; gap: 4px 20px; overflow-x: auto; scrollbar-width: none; }
 .on-page .wrap::-webkit-scrollbar { display: none; }
 .on-page span { color: var(--muted); white-space: nowrap; }
 .on-page a { display: inline-flex; align-items: center; min-height: 48px; white-space: nowrap; color: var(--ink); text-decoration: none; }
 @media (hover: hover) { .on-page a:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: 4px; } }
-.wall img { opacity: 0.26; }
+.wall img { opacity: 0.34; }
 .inside .wall img { opacity: 0.2; }
-.band-art img { top: 0; height: 100%; transform: none; will-change: auto; }
 .case { padding-top: var(--section); }
-.scope { width: min(100%, 460px); }
+.scope-clip img, .scope-clip canvas { transform: none; }
+.scope-clip img { transition: filter 700ms var(--ease); }
+@media (min-width: 960px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) { html.js:not(.lite) .scope:not(.in-focus):not(.no-eye) .scope-clip img { filter: grayscale(0.45) brightness(1.04) contrast(0.96) blur(5px); } }
 .vec { border: 0; border-top: 1px solid var(--line); }
 .vec summary { min-height: 48px; padding: 8px 0; font-size: 15px; }
 .vec-head { margin: 0 0 8px; padding: 0; font-size: 14px; }
 .vec-cells { margin-bottom: 14px; }
+@media (min-width: 721px) { .vec { position: relative; } .vec > .vec-head { position: absolute; right: 0; top: 0; margin: 0; font-size: 13px; line-height: 22px; } .vec.fold > summary { line-height: 22px; margin-bottom: 8px; padding-top: 0; } .vec { border-top: 0; } }
 .pn-fold { border: 0; }
 .pn-fold summary { min-height: 44px; padding: 4px 0; font-size: 14px; }
-.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: 48px 0 0; padding: 0; list-style: none; }
-.shots figure { margin: 0 0 20px; }
-.shots img { display: block; width: min(100%, 280px); height: auto; border-radius: 26px; border: 8px solid #13265A; }
-.shots h3 { font-size: var(--fs-h3); line-height: 1.25; }
-.shots p { margin-top: 8px; max-width: 30em; color: var(--ink-2); }
+@media (max-width: 959px) {
+.how-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+.how-steps li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 0; border: 0; }
+.how-steps .step-shot { order: -1; grid-column: 1; width: min(100%, 280px); margin: 0 0 10px !important; }
+.how-steps .n { display: none; }
+.how-steps p { grid-column: 1; }
+}
 .run-steps { --p: 1; }
-.run-steps .run-n { opacity: 1; }
-.run-steps li, .run-steps li p { color: var(--ink); }
+.run-steps li p { color: var(--ink); }
+.run-steps li { color: var(--ink); }
 .band-art { -webkit-mask-image: none; mask-image: none; }
-.band-art img { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
+.band-in { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
+.band-art img { transform: none; will-change: auto; }
+html.js .band-art.unroll img, html.js .band-art.unroll.seen img { transform: none; transition: none; }
+html.js .unroll.now, .words.now .w > span, .js .rv.now, .salon-wall.now .fw-frame { transition: none !important; }
+html.js .unroll.seen { clip-path: none; }
+html.js .unroll.seen:not(.now) { animation: unroll 1300ms var(--ease); }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 .pn-say { min-height: 5em; }
 #pn-given { min-height: 2.75em; }
 .fold { border: 0; }
 .fold > summary { min-height: 0; padding: 0; cursor: default; pointer-events: none; }
 .fold > summary .plus { display: none; }
 .fold p, .pn-fold p { max-width: none; padding-bottom: 0; }
+html.js .hp-run[hidden] { display: inline-block !important; visibility: hidden; }
 .app-result:has(.hp-count:not(:empty)) :is(.hc-scores, .hc-verdict) { opacity: 0.35; }
 .inside { background: #0E1B3D; padding-bottom: var(--section); }
 .inside .wall { -webkit-mask-image: none; mask-image: none; }
@@ -1086,6 +1262,7 @@ main > .has-wall { text-shadow: none; }
 .salon + *, .inside + .band-art { margin-top: 0; }
 .ground { opacity: 0.88; }
 .fig-view figcaption { position: relative; padding: 1px 10px; background: #FFFFFF; border-radius: 4px; }
+.room-sign { padding: 12px 5px; background: rgba(247, 250, 254, 0.92); border-radius: 3px; }
 .fw { transform: none; will-change: auto; }
 @media (min-width: 721px) and (max-width: 1100px) {
 .app-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
@@ -1101,8 +1278,10 @@ main > .has-wall { text-shadow: none; }
 :root, html[data-theme="light"] { --section: 72px; --head: 64px; }
 .h2 { font-size: 34px; line-height: 1.08; }
 .lead { font-size: 17px; line-height: 1.5; }
-.hero { padding-top: 32px; }
-.hero .sky { top: 330px; }
+.hero:not(.hz-on) { padding-top: 32px; }
+.hero .sky { top: 330px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); }
+.hero .sky::after, .hero-speed, .hz-wash { display: none; }
+.hero { background: linear-gradient(180deg, rgba(247, 250, 254, 0.94) 0, rgba(247, 250, 254, 0.94) 260px, rgba(247, 250, 254, 0) 560px); }
 .app-body > div { padding: 16px; }
 .app-model .hp-layers, .app-model .hp-given + .hp-layers { display: none; }
 .band-art { display: none; } 
@@ -1120,9 +1299,9 @@ main > .has-wall { text-shadow: none; }
 .case-note { display: none; }
 .case-card { padding: 16px 18px; gap: 14px; }
 .score .s-val { font-size: 28px; }
-.shots { display: flex; gap: 16px; margin-top: 28px; margin-inline: calc(-1 * var(--side)); padding: 0 var(--side) 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); }
-.shots li { flex: 0 0 min(62vw, 250px); scroll-snap-align: start; }
-.shots img { width: 100%; border-width: 6px; border-radius: 22px; }
+.how-steps { display: flex; gap: 16px; margin-inline: calc(-1 * var(--side)); padding: 0 var(--side) 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); }
+.how-steps li { flex: 0 0 min(62vw, 250px); scroll-snap-align: start; }
+.how-steps .step-shot { width: 100%; }
 .sites-grid { margin-top: 28px; gap: 20px; }
 .body-figs { width: min(100%, 230px); }
 .site-list { padding-block: 4px; }
@@ -1193,6 +1372,9 @@ main > .has-wall { text-shadow: none; }
 .fw-frame img, .fw-frame .fw-mask { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
 }
 @media (prefers-reduced-motion: reduce) { .recog-track { overflow: visible; } .recog-list { flex-shrink: 1; min-width: 0; flex-wrap: wrap; gap: 8px 28px; } .recog-list li { white-space: normal; } .recog-list li::after { display: none; } }
+html.lite .band-art img, html.lite .fw, html.lite .tilt { transform: none !important; will-change: auto; }
+html.lite .band-art img { top: 0; height: 100%; }
+html.lite .sky-color, html.lite #swarm { display: none !important; }
 :root { --t-max: 1200px; }
 @media (min-width: 1800px) { :root { --t-max: 1400px; } }
 @media (min-width: 2400px) { :root { --t-max: 1600px; } }
@@ -1249,6 +1431,14 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
 </head>
 
 <body>
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-bg"></div>
+  <div class="intro-in">
+    <svg class="intro-mark" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span class="intro-word">nevio</span>
+    <span class="intro-line"></span>
+  </div>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <filter id="duo-day" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.24 1"/><feFuncG type="table" tableValues="0.37 1"/><feFuncB type="table" tableValues="0.70 1"/></feComponentTransfer></filter>
   <filter id="duo-night" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.02 0.83"/><feFuncG type="table" tableValues="0.05 0.89"/><feFuncB type="table" tableValues="0.16 1"/></feComponentTransfer></filter>
@@ -1284,18 +1474,27 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
 </nav>
 <!-- /top -->
 
+<p class="room-sign" id="room-sign" aria-hidden="true"><b>I</b><span>Ink painting</span></p>
 <main id="main">
 
 <section data-room="I" data-medium="Ink painting" class="hero" id="top" aria-labelledby="hero-h">
+ <div class="hz-stage">
   <div class="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio: 3/4)" srcset="img/art/shen-clouds-tall.webp"><img sizes="(max-aspect-ratio: 5/4) 700vw, 100vw" srcset="img/art/shen-clouds-1600.webp 1600w, img/art/shen-clouds.webp 2600w" src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></picture></div>
+  <div class="sky-color" aria-hidden="true"><div><img data-sizes="(max-aspect-ratio: 5/4) 700vw, 100vw" data-srcset="img/art/shen-clouds-color-1600.webp 1600w, img/art/shen-clouds-color.webp 2600w" data-src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div></div>
+  <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
+  <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
-    <h1 id="hero-h">Which lesion can’t wait?</h1>
+    <i class="hz-wash" aria-hidden="true"></i>
+    <h1 id="hero-h"><span class="hz-l">Which lesion</span> <span class="hz-r">can’t wait?</span></h1>
     <p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient’s details, then suggests how soon to refer. The clinician decides.</p>
     <div class="actions">
         <a class="btn btn-led" href="#pilot">Request a free pilot</a>
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
       </div>
   </div>
+  <div class="hz-lens" id="hz-lens" aria-hidden="true"><div class="hz-world"><div class="hz-disc"><img src="img/eyes/lens-640.webp" width="640" height="640" alt="" loading="lazy"></div></div></div>
+  <div class="hz-ring" aria-hidden="true"></div>
+  <div class="hz-inside">
   <div class="wrap hero-stage">
     <figure class="app" id="hero-card" data-mode="details" data-tone="urgent">
       <div class="app-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-title"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Nevio</span><span class="app-case" id="hp-case">Sample ISIC_5700648</span></div>
@@ -1336,7 +1535,10 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
       </div>
     </figure>
   </div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I · Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt. Cleveland Museum of Art.</p></div>
+  </div>
+  <p class="hz-hint" aria-hidden="true">Scroll to look closer</p>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I · Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; under the pointer it shows its own ink. Cleveland Museum of Art.</p></div>
+ </div>
 </section>
 <nav class="on-page" aria-label="On this page"><div class="wrap"><span>On this page</span><a href="#case">The case</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a href="#team">Team</a><a href="#faq">FAQ</a></div></nav>
 
@@ -1397,7 +1599,9 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
             <div class="scope-clip">
               <img src="img/mis-5700648.jpg" loading="lazy" width="760" height="760" alt="Dermoscopic photo of the case: a faint pink and brown spot ringed by purple ink marks, later confirmed by biopsy as melanoma in situ">
               <canvas class="scope-eye" id="scope-eye" width="520" height="520" aria-hidden="true"></canvas>
+              <span class="scope-sweep" id="scope-sweep"></span>
             </div>
+            <svg class="burst" id="burst" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"></svg>
             <svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5"><circle cx="50" cy="50" r="44.5" fill="none" style="stroke:var(--text)" stroke-opacity="0.25" stroke-width="0.4"/></svg>
           </figure>
           <div class="scope-bar">
@@ -1410,7 +1614,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
         <div class="readout">
           <div class="case-head">
             <h2 class="h2" id="case-h">How the patient's details change the score</h2>
-            <p class="lead"><span class="lead-a">Follow one biopsy-confirmed melanoma as a clinician adds the patient's details, one step at a time. </span>Pick a step.</p>
+            <p class="lead"><span class="lead-a">Follow one biopsy-confirmed melanoma as a clinician adds the patient's details, one step at a time. </span>Scroll or pick a step.</p>
           </div>
           <div class="case-card">
           <div class="inputs" role="group" aria-label="Details given to the model">
@@ -1419,7 +1623,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
             <button type="button" data-step="2"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Age and sex</span><span class="value">65, female</span></button>
             <button type="button" data-step="3"><span class="tick"><svg viewBox="0 0 24 24" fill="none" style="stroke:var(--lime-ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span><span class="label">Body site</span><span class="value">Head or neck</span></button>
           </div>
-          <details class="vec">
+          <details class="vec fold" open>
             <summary>The 17 numbers the model uses<span class="plus" aria-hidden="true"></span></summary>
             <p class="vec-head" id="vec-now">Blank fields use neutral defaults</p>
             <div class="vec-cells" id="vec-cells" aria-hidden="true"></div>
@@ -1560,26 +1764,37 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
   </div>
 </section>
 
-<figure class="band-art" aria-label="Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art." data-room="VI" data-medium="Woodblock print"><img sizes="(max-width: 600px) 145vw, 100vw" srcset="img/art/hiroshige-rain-1600.webp 1600w, img/art/hiroshige-rain.webp 2400w" src="img/art/hiroshige-rain.webp" width="2400" height="1171" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room VI · Woodblock print</span>Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art." data-room="VI" data-medium="Woodblock print"><div class="band-in"><img sizes="(max-width: 600px) 145vw, 100vw" srcset="img/art/hiroshige-rain-1600.webp 1600w, img/art/hiroshige-rain.webp 2400w" src="img/art/hiroshige-rain.webp" width="2400" height="1171" alt="" loading="lazy"></div><figcaption class="label"><span class="medium">Room VI · Woodblock print</span>Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art.</figcaption></figure>
 
 <section data-room="VI" data-medium="Woodblock print" class="how has-wall" id="how" aria-labelledby="how-h">
   <div class="wall wall-how" aria-hidden="true"><img sizes="(max-width: 600px) 450vw, (max-width: 1400px) 112vw, 125vw" srcset="img/art/wall-hiroshige-1600.webp 1600w, img/art/wall-hiroshige.webp 2000w" src="img/art/wall-hiroshige.webp" width="2000" height="1004" alt="" loading="lazy" decoding="async"></div>
-  <div class="wrap sec-head">
-    <h2 class="h2" id="how-h">It fits inside a normal visit</h2>
-    <p class="lead">Screenshots from the research app, running the case above. A clinic needs only a phone it already has and a clip-on dermatoscope.</p>
-  </div>
-  <div class="wrap">
-    <ol class="shots" tabindex="0" aria-label="Three steps, scroll sideways on a phone">
-      <li><figure><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone: the case photo in a round viewer and a photo check reading Good to analyze."></figure><h3>1. Photograph the lesion</h3><p>Capture an image through a clip-on dermatoscope. The app checks focus, exposure, and contrast before scoring it.</p></li>
-      <li><figure><img src="img/app-details.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone, Patient details step: age 65, sex female, head selected on a body figure."></figure><h3>2. Add the patient's details</h3><p>Age, sex, body site, and a few short answers. Every field is optional, and each one can shift the scores.</p></li>
-      <li><figure><img src="img/app-result.webp" width="624" height="1152" loading="lazy" decoding="async" alt="Research app on a phone, Result step: Refer urgently, melanoma 82% above the 27.8% cutoff."></figure><h3>3. Read the suggestion</h3><p>Three scores, one suggestion, and a printable referral note to support the clinician's decision.</p></li>
-    </ol>
+  <div class="how-track" data-scene="how">
+    <div class="how-stage">
+      <div class="wrap how-grid">
+        <figure class="phone" style="margin:0">
+          <div class="phone-screen">
+            <img class="on" src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone: the case photo in a round viewer and a photo check reading Good to analyze.">
+            <img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone, Patient details step: age 65, sex female, head selected on a body figure.">
+            <img src="img/app-result.webp" width="624" height="1152" loading="lazy" alt="Research app on a phone, Result step: Refer urgently, melanoma 82% above the 27.8% cutoff.">
+          </div>
+        </figure>
+        <div>
+          <h2 class="h2" id="how-h">It fits inside a normal visit</h2>
+          <p class="lead" style="margin-top:20px">Screenshots from the research app, running the case above. A clinic needs only a phone it already has and a clip-on dermatoscope.</p>
+          <ol class="how-steps">
+            <li class="on"><span class="n">1</span><h3>Photograph the lesion</h3><p>Capture an image through a clip-on dermatoscope. The app checks focus, exposure, and contrast before scoring it.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-photo.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+            <li><span class="n">2</span><h3>Add the patient's details</h3><p>Age, sex, body site, and a few short answers. Every field is optional, and each one can shift the scores.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-details.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+            <li><span class="n">3</span><h3>Read the suggestion</h3><p>Three scores, one suggestion, and a printable referral note to support the clinician's decision.</p><figure class="step-shot" style="margin:20px 0 0"><img src="img/app-result.webp" width="624" height="1152" loading="lazy" alt=""></figure></li>
+          </ol>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section data-room="VII" data-medium="Engraving" class="privacy" id="privacy" aria-labelledby="privacy-h">
   <div class="wrap">
-    <h2 class="statement" id="privacy-h">Photos never leave the room</h2>
+    <h2 class="statement" id="privacy-h" data-words>Photos never leave the room</h2>
     <p class="lead" style="margin-top:32px">The model runs in the browser on the clinic's own phone. No photo or patient detail is uploaded to us or to anyone else.</p>
   </div>
   <figure class="room" id="band2">
@@ -1598,7 +1813,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
   </div>
 </section>
 
-<figure class="band-art" aria-label="Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art." data-room="VIII" data-medium="Italian prints and drawings"><img sizes="100vw" srcset="img/art/tiepolo-cupids-1600.webp 1600w, img/art/tiepolo-cupids.webp 2000w" src="img/art/tiepolo-cupids.webp" width="2000" height="1499" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room VIII · Italian prints and drawings</span>Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art." data-room="VIII" data-medium="Italian prints and drawings"><div class="band-in"><img sizes="100vw" srcset="img/art/tiepolo-cupids-1600.webp 1600w, img/art/tiepolo-cupids.webp 2000w" src="img/art/tiepolo-cupids.webp" width="2000" height="1499" alt="" loading="lazy"></div><figcaption class="label"><span class="medium">Room VIII · Italian prints and drawings</span>Cupid in the Clouds with Attendant Cherubs, Giovanni Domenico Tiepolo, 1757 or after. Pen and wash. Cleveland Museum of Art.</figcaption></figure>
 
 <section data-room="VIII" data-medium="Italian prints and drawings" class="evidence has-wall" id="evidence" aria-labelledby="evidence-h">
   <div class="wall wall-evidence" aria-hidden="true"><img sizes="(max-width: 600px) 300vw, 100vw" srcset="img/art/wall-tiepolo-1600.webp 1600w, img/art/wall-tiepolo.webp 2000w" src="img/art/wall-tiepolo.webp" width="2000" height="1499" alt="" loading="lazy" decoding="async"></div>
@@ -1628,7 +1843,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
         <p class="vs-key">Higher is better in every row. Pick a row to see it drawn out. Rows on different photos sit side by side: they are not head-to-head trials.</p>
       </div>
       <div class="vs-stage" id="vs-stage" data-mode="pairs">
-        <p class="vs-big"><b><span id="vs-num">42</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than the method the ISIC 2024 winners used to add patient data, on Brazil's PAD-UFES-20 phone photos</span></p>
+        <p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">42</span><span id="vs-unit">%</span></b><span id="vs-what">fewer mix-ups than the method the ISIC 2024 winners used to add patient data, on Brazil's PAD-UFES-20 phone photos</span></p>
         <div class="vs-grids" aria-hidden="true">
           <figure class="vs-grid us"><figcaption><b>Nevio</b><span id="vs-us-cap">11 mix-ups, AUC 0.89</span></figcaption><div class="vs-array" id="vs-us"></div></figure>
           <figure class="vs-grid them"><figcaption><b id="vs-them">ISIC 2024 method</b><span id="vs-them-cap">19 mix-ups, AUC 0.81</span></figcaption><div class="vs-array" id="vs-th"></div></figure>
@@ -1664,7 +1879,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
   <div class="wrap layer-bar"><span class="layer-prog" aria-hidden="true"><i id="layer-prog"></i></span><span class="small">Drag or scroll sideways</span></div>
 </section>
 
-<figure class="band-art" aria-label="Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art." data-room="X" data-medium="Photograph"><img sizes="100vw" srcset="img/art/marville-sky-1600.webp 1600w, img/art/marville-sky.webp 2400w" src="img/art/marville-sky.webp" width="2400" height="1718" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room X · Photograph</span>Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art." data-room="X" data-medium="Photograph"><div class="band-in"><img sizes="100vw" srcset="img/art/marville-sky-1600.webp 1600w, img/art/marville-sky.webp 2400w" src="img/art/marville-sky.webp" width="2400" height="1718" alt="" loading="lazy"></div><figcaption class="label"><span class="medium">Room X · Photograph</span>Sky Study, Paris, Charles Marville, 1856 to 1857. Albumen print from a glass negative. Cleveland Museum of Art.</figcaption></figure>
 
 <section data-room="X" data-medium="Photograph" class="team" id="team" aria-labelledby="team-h">
   <div class="wrap team-grid">
@@ -1696,7 +1911,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
   </div>
 </section>
 
-<figure class="band-art" aria-label="Seascape with Open Sky, Eugène Boudin, France, 1860. Oil on wood. Cleveland Museum of Art." data-room="XI" data-medium="Oil painting"><img sizes="100vw" srcset="img/art/boudin-sky-1600.webp 1600w, img/art/boudin-sky.webp 2400w" src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room XI · Oil painting</span>Seascape with Open Sky, Eugène Boudin, France, 1860. Oil on wood. Cleveland Museum of Art.</figcaption></figure>
+<figure class="band-art" aria-label="Seascape with Open Sky, Eugène Boudin, France, 1860. Oil on wood. Cleveland Museum of Art." data-room="XI" data-medium="Oil painting"><div class="band-in"><img sizes="100vw" srcset="img/art/boudin-sky-1600.webp 1600w, img/art/boudin-sky.webp 2400w" src="img/art/boudin-sky.webp" width="2400" height="1811" alt="" loading="lazy"></div><figcaption class="label"><span class="medium">Room XI · Oil painting</span>Seascape with Open Sky, Eugène Boudin, France, 1860. Oil on wood. Cleveland Museum of Art.</figcaption></figure>
 
 <section data-room="XI" data-medium="Oil painting" class="runs" id="runs" aria-labelledby="runs-h">
   <div class="wrap">
@@ -1764,12 +1979,12 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
     <div class="faq" id="faq">
       <h3>Questions clinics ask</h3>
       <div class="faq-list">
-        <details name="faq"><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. During pilots, clinicians keep full responsibility for every decision.</p></details>
-        <details name="faq"><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion (refer urgently, refer for review, or routine follow-up). Only clinicians and biopsy results can establish a diagnosis.</p></details>
-        <details name="faq"><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>They stay on the clinic's device. The model runs in the browser, so photos and patient details are never uploaded to us or shared with anyone else.</p></details>
-        <details name="faq"><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser and a polarized dermatoscope. We lend pilot clinics a dermatoscope for the study. <a href="/hardware.html">More about equipment</a></p></details>
-        <details name="faq"><summary>How well does it work on darker skin?<span class="plus" aria-hidden="true"></span></summary><p>We don't know enough yet. Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</p></details>
-        <details name="faq"><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Free use of Nevio for the study, a loaned clip-on dermatoscope, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
+        <details><summary>Is Nevio FDA-cleared?<span class="plus" aria-hidden="true"></span></summary><p>No. Nevio is an investigational research tool. It is not FDA-cleared or approved, and it is not for sale. During pilots, clinicians keep full responsibility for every decision.</p></details>
+        <details><summary>Does Nevio diagnose skin cancer?<span class="plus" aria-hidden="true"></span></summary><p>No. It gives three scores and one triage suggestion (refer urgently, refer for review, or routine follow-up). Only clinicians and biopsy results can establish a diagnosis.</p></details>
+        <details><summary>Where do the photos go?<span class="plus" aria-hidden="true"></span></summary><p>They stay on the clinic's device. The model runs in the browser, so photos and patient details are never uploaded to us or shared with anyone else.</p></details>
+        <details><summary>What equipment does a clinic need?<span class="plus" aria-hidden="true"></span></summary><p>A computer or phone with a modern browser and a polarized dermatoscope. We lend pilot clinics a dermatoscope for the study. <a href="/hardware.html">More about equipment</a></p></details>
+        <details><summary>How well does it work on darker skin?<span class="plus" aria-hidden="true"></span></summary><p>We don't know enough yet. Public skin image collections have few images of darker skin, and so does ours. Testing on more skin tones is a main goal of the pilots.</p></details>
+        <details><summary>What does a pilot involve?<span class="plus" aria-hidden="true"></span></summary><p>Free use of Nevio for the study, a loaned clip-on dermatoscope, in-person setup and staff training, and a summary comparing Nevio's suggestions with dermatologists' decisions and biopsy results.</p></details>
       </div>
     </div>
   </div>
@@ -1802,6 +2017,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
   </div>
 </footer>
 <!-- /foot -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>{
 const FORM_ENDPOINT = "";
@@ -1813,9 +2029,46 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+const root = document.documentElement;
+const isLite = () => root.classList.contains('lite');
+{
+const q = /[?&]lite=([01])/.exec(location.search), cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
+const saveData = !!(navigator.connection && navigator.connection.saveData);
+const pixels = innerWidth * innerHeight * Math.min(3, window.devicePixelRatio || 1) ** 2;
+const goLite = () => {
+let t = 0;
+const apply = () => { window.removeEventListener('scroll', later); if (!isLite()) { root.classList.add('lite'); root.dataset.lite = 'slow'; window.dispatchEvent(new Event('nevio-lite')); } };
+const later = () => { clearTimeout(t); t = setTimeout(apply, 400); };
+window.addEventListener('scroll', later, { passive: true });
+later();
+};
+const weak = cores <= 4 || mem <= 4 || saveData || !fine.matches || reduce.matches;
+if (q ? q[1] === '1' : (weak || pixels > 9e6 || innerWidth * innerHeight > 3.2e6)) { root.classList.add('lite'); root.dataset.lite = q ? 'forced' : weak ? 'device' : 'size'; }
+else if (!q) {
+let n = 0, last = 0, slow = 0, on = false;
+const tick = t => { if (last) { n++; if (t - last > 32) slow++; } last = t; if (n < 40) requestAnimationFrame(tick); else if (slow > 16) goLite(); };
+window.addEventListener('scroll', () => { if (!on) { on = true; requestAnimationFrame(tick); } }, { passive: true, once: true });
+}
+}
 if (innerWidth <= 720) $$('.fold, .pn-fold').forEach(d => { d.open = false; }); // long parts start folded on phones
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const EYES = true;
+const scrollJobs = [], measures = []; // for the one scroll loop below: what to switch, and what to measure when the page changes size
+const HAS_TIMELINE = 'ViewTimeline' in window && 'rangeStart' in Animation.prototype;
+function spot(el) { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; }
+function follow(subject, el, keyframes, from, to, progress, pseudoElement) {
+if (!el || !el.animate || reduce.matches) return () => {};
+if (HAS_TIMELINE) try {
+const a = el.animate(keyframes, { timeline: new ViewTimeline({ subject, axis: 'block', inset: '0px 0px' }), rangeStart: from, rangeEnd: to, fill: 'both', easing: 'linear', pseudoElement });
+return () => a.cancel();
+} catch (err) { /* a browser with only part of it: the scroll loop below does the same */ }
+const a = el.animate(keyframes, { duration: 1000, fill: 'both', easing: 'linear', pseudoElement }); a.pause();
+let b = { top: 0, h: 1 }, last = -1; const m = () => { b = spot(subject); last = -1; };
+const job = (y, vh) => { const p = clamp(progress(b.top - y, b.h, vh), 0, 1); if (p !== last) { last = p; a.currentTime = p * 1000; } };
+measures.push(m); scrollJobs.push(job); m();
+return () => { a.cancel(); measures.splice(measures.indexOf(m), 1); scrollJobs.splice(scrollJobs.indexOf(job), 1); };
+}
+const PINNED = ['contain 0%', 'contain 100%', (top, h, vh) => -top / Math.max(1, h - vh)]; // across a pinned scene
 const whenNear = (el, run, margin = '900px 0px') => {
 if (!el || !('IntersectionObserver' in window)) return run();
 const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); } }, { rootMargin: margin });
@@ -1870,11 +2123,78 @@ return (a + (b - a) * ty) * edge;
 };
 }
 const MAPS = {"5700648":[1200,1600,"Gree39qWtvZZixe956JNByVZrjj47evzGbgdqElpbttDld23nuBkmgsxii42eoomlpGwBha0esoxGZBSsub2bCoGKONrGppcouEpBImDyLvBvIwolsfpCDTYtqk74586fzTZsj8300248dnD"],"3099700":[1326,994,"a2001322221R311145bb65565568agxCk68aa9gFpADNFc5587QNZtBKvr212jDZzCqAHc617cZJMlAMAu427atZsKMTZq833adkDEPZJi9444a7foEwdd63gd6347755222jt9211222121"],"1464567":[1600,1600,"d3211101133Z2313125223433346aa561322357eskm72221468AFKzh722134eqZZZv7522248vOZVg9253226kzzje24ae1238c9b113cr32234a3302cg751023300146982012221124"],"9178598":[1600,1200,"a3011236ZZRZ330045eeZZJ322379qpwDFm19ggcqsSUxa10msosjADOB731dhmizjvvp65545aLAudg996711fJPpb8846611aEHukgffdc116fmgjplgif213655aff777433442398213"],"9154271":[1200,1600,"zc47ih413kKZdb36kk656hyw5525bea77bda557fktzqecb39bmCQZZNnfa3bctVZZZKpd8468mNPNwte840538vyqqf74313239fba954415435665448749c54313369bdegb300028gin"],"8821098":[960,720,"jea77erZZYCZ9b977eqZZJqh69858dfjfdba7879emjd6776766alAFn9443554eyNMz9422433eHLIk8422344dtzpb53224448cfc76332442386863433520024443221530012442111"],"6249262":[1200,1600,"ZwmGGaed7sRZvrwwvKgdkfPCcjbmFcRtaocd7ngPcSmkB6a2jeSkZskLam849rjZUuMfwk85djnCSTmJh5919cdebtqid711561ab5ha2380fb33cf51359gwq73bc743bEPNw7249612gSZ"],"6991057":[889,667,"42111212110B31123232110023b7b9451111234zyhp4a17121bxGZnH1a23255zZCZai552318bHZFZ2421132bmSZdb1310132bfef2723011236535221111112322121011111012210"]};
+const hero = $('.hero');
+const seenOnce = (els, run, below = '-12%') => {
+if (!('IntersectionObserver' in window)) return els.forEach(e => run(e, true));
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target, e.boundingClientRect.top < 0); } }), { rootMargin: `100000px 0px ${below} 0px` });
+els.forEach(e => io.observe(e));
+};
+setTimeout(() => { // once the rest of the page script has run
+if (!isLite()) $$('.band-art').forEach(b => whenNear(b, () => follow(b, b.querySelector('img'), [{ transform: 'translateY(-7%)' }, { transform: 'translateY(7%)' }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h))));
+words.forEach((w, i) => { const n = words.length, a = 10 + (i / n) * 55, z = 10 + ((i + 1) / n) * 55;
+follow(statement, w, [{ opacity: 0.16, filter: isLite() ? 'none' : 'blur(8px)' }, { opacity: 1, filter: isLite() ? 'none' : 'blur(0px)' }], `cover ${a}vh`, `cover ${z}vh`, (top, h, vh) => (vh - top - vh * a / 100) / (vh * (z - a) / 100)); });
+follow(runSteps, runSteps, [{ transform: innerWidth > 900 ? 'scaleX(0)' : 'scaleY(0)' }, { transform: 'none' }], 'cover 15vh', 'cover 75vh', (top, h, vh) => (vh * 0.85 - top) / (vh * 0.6), '::after');
+if (pinned.matches && !isLite()) $$('.scope-clip img, .scope-clip canvas').forEach(el => follow(caseTrack, el, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }], ...PINNED));
+}, 0);
+function sheets(svg, many, count, line) {
+const seed = many * 1.37, rnd = (i, k) => { const x = Math.sin(i * seed + k * 271.3) * 43758.5453; return x - Math.floor(x); };
+const piles = Array.from({ length: count }, () => []);
+for (let i = 0; i < many; i++) piles[i * 7 % count].push(line((i / many) * Math.PI * 2 + (rnd(i, 1) - 0.5) * 0.06, k => rnd(i, k)));
+return piles.map((lines, i) => { const sheet = i ? svg.cloneNode(false) : svg; if (i) { sheet.removeAttribute('id'); svg.after(sheet); } sheet.innerHTML = lines.join(''); return sheet; });
+}
+const ray = (a, r1, r2, o, sx = 1, sy = 1) => `<line x1="${(Math.cos(a) * r2 * sx).toFixed(1)}" y1="${(Math.sin(a) * r2 * sy).toFixed(1)}" x2="${(Math.cos(a) * r1 * sx).toFixed(1)}" y2="${(Math.sin(a) * r1 * sy).toFixed(1)}" style="opacity:${o.toFixed(2)}"/>`;
+const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+(() => {
+const svg = $('#speed'); if (!svg) return;
+const all = sheets(svg, 150, 4, (a, r) => ray(a, 113 + r(2) * 14, 158 + r(3) ** 0.7 * 92, 0.18 + r(4) * 0.62));
+if (reduce.matches || !svg.animate) return;
+all.forEach(x => { x.style.opacity = 0; });
+window.addEventListener('nevio-entered', () => all.forEach((x, i) => { x.style.opacity = ''; x.animate([{ opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1 }], { duration: 800, delay: 60 + i * 130, easing: OUT, fill: 'backwards' }); }), { once: true });
+})();
+[['#burst', 'nevio-rescore', 90, (a, r) => ray(a, 48 + r(2) * 4, 60 + r(3) ** 0.8 * 26, 0.3 + r(4) * 0.6)],
+['#vs-lines', 'nevio-vs', 70, (a, r) => ray(a, 1 + r(2) * 0.12, 1.35 + r(3) ** 0.8 * 0.75, 0.35 + r(4) * 0.55, 44, 28)]].forEach(([id, event, many, line]) => {
+const svg = $(id); if (!svg) return; const all = sheets(svg, many, 3, line);
+window.addEventListener(event, () => {
+if (reduce.matches || !svg.animate) return;
+all.forEach((x, i) => x.animate([{ opacity: 0, scale: 1.14 }, { opacity: 1, scale: 1, offset: 0.3 }, { opacity: 0, scale: 0.98 }], { duration: 900, delay: i * 65, easing: OUT }));
+});
+});
+(() => {
+const sign = $('#room-sign'); if (!sign || !('IntersectionObserver' in window)) return;
+const rooms = $$('[data-room]'), b = sign.querySelector('b'), span = sign.querySelector('span');
+let current = '';
+const show = el => {
+const r = el.dataset.room; if (r === current) return; current = r;
+b.textContent = r; span.textContent = el.dataset.medium;
+sign.classList.remove('swap'); void sign.offsetWidth; sign.classList.add('swap');
+};
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) show(e.target); }, { rootMargin: '-50% 0px -50% 0px' });
+rooms.forEach(r => io.observe(r));
+const foot = $('.t-foot'), first = $('.hero'), seen = new Map();
+const edge = new IntersectionObserver(es => { for (const e of es) seen.set(e.target, e.isIntersecting); sign.classList.toggle('on', !seen.get(first) && !seen.get(foot)); }, { rootMargin: '-40% 0px -15% 0px' });
+edge.observe(first); if (foot) edge.observe(foot);
+})();
 (() => {
 const art = $$('.plate-head > i, .fw-mask'); if (!art.length) return;
 if (!('IntersectionObserver' in window)) { art.forEach(a => a.classList.add('art-in')); return; }
 const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('art-in'); near.unobserve(e.target); } }), { rootMargin: '1400px 0px' });
 art.forEach(a => near.observe(a));
+})();
+(() => {
+if (reduce.matches || !('IntersectionObserver' in window)) return;
+const art = $$('.band-art, .plate-art, .plate-head, .plaque, .room, .medallion');
+art.forEach(el => el.classList.add('unroll'));
+const heads = $$('main h2').filter(h => [...h.childNodes].every(n => n.nodeType === 3));
+heads.forEach(h => {
+const words = h.textContent.trim().split(/\s+/); h.setAttribute('aria-label', h.textContent.trim()); h.textContent = '';
+words.forEach((w, i) => {
+const o = document.createElement('span'), inner = document.createElement('span');
+o.className = 'w'; o.setAttribute('aria-hidden', 'true'); inner.textContent = w; inner.style.setProperty('--i', i);
+o.appendChild(inner); h.appendChild(o); if (i < words.length - 1) h.appendChild(document.createTextNode(' '));
+});
+h.classList.add('words');
+});
+seenOnce([...art, ...heads], (el, above) => { if (above) el.classList.add('now'); el.classList.add('seen'); });
 })();
 setTimeout(() => {
 const card = $('#hero-card'); if (!card) return;
@@ -1899,14 +2219,21 @@ const s = cv[k]; s.a = s.b || to; s.b = to; s.p = 0;
 if (!dur || reduce.matches) { s.p = 1; paint(s); return res(); }
 setTimeout(() => { const t0 = performance.now(); const f = t => { s.p = Math.min(1, (t - t0) / dur); paint(s); if (s.p < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }, delay || 0);
 });
+let shown = [0.82, 0.17, 0.02], anim = 0, finish = 0;
 let srT = 0;
-const scores = (p, w) => {
-const tone = TONE[w] || 'review';
+const scores = (p, w, motion) => {
+const tone = TONE[w] || 'review', from = shown.slice(); shown = p.slice();
 card.dataset.tone = tone; verdict.dataset.tone = tone;
-word.textContent = w;
+const changed = word.textContent !== w; word.textContent = w;
 clearTimeout(srT); srT = setTimeout(() => { const sr = $('#hp-sr'); if (sr) sr.textContent = `Melanoma ${Math.round(p[0] * 100)}%, benign ${Math.round(p[1] * 100)}%, other skin cancer ${Math.round(p[2] * 100)}%: ${w}.`; }, 1000);
 rows.forEach((li, i) => li.querySelector('.fill').style.setProperty('--v', p[i].toFixed(3)));
-rows.forEach((li, i) => { li.querySelector('.hc-n').textContent = Math.round(p[i] * 100); });
+cancelAnimationFrame(anim); clearTimeout(finish);
+if (!motion) { rows.forEach((li, i) => { li.querySelector('.hc-n').textContent = Math.round(p[i] * 100); }); return; }
+if (changed) { verdict.classList.remove('stamp'); void verdict.offsetWidth; verdict.classList.add('stamp'); }
+const cells = rows.map(li => li.querySelector('.hc-n')), end = () => cells.forEach((el, i) => { setText(el, Math.round(p[i] * 100)); });
+const t0 = performance.now();
+const f = t => { const k = clamp((t - t0) / 800, 0, 1), e = 1 - Math.pow(1 - k, 3); if (k >= 1) return end(); cells.forEach((el, i) => { setText(el, Math.round((from[i] + (p[i] - from[i]) * e) * 100)); }); anim = requestAnimationFrame(f); };
+anim = requestAnimationFrame(f); clearTimeout(finish); finish = setTimeout(() => { cancelAnimationFrame(anim); end(); }, 920);
 };
 let D = null, cur = '5700648', mode = 'details', run = 0, played = false;
 const LIVE = {}; let live = null, liveState = 'idle';
@@ -1950,7 +2277,7 @@ cur = id; mode = next; card.dataset.mode = next;
 modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === next)));
 $('#hp-given').textContent = next === 'photo' ? 'Left blank' : given(id);
 const w = src ? src[next].w : SPECIMENS[id][next === 'photo' ? 'pt' : 'dt'], p = src ? src[next].p : SPECIMENS[id][next === 'photo' ? 'photo' : 'details'];
-if (!motion) { L.forEach(k => sweep(k, k === 'img' ? r.img : st[k], 0)); scores(p, w); count.textContent = ''; return; }
+if (!motion) { L.forEach(k => sweep(k, k === 'img' ? r.img : st[k], 0)); scores(p, w, false); count.textContent = ''; return; }
 if (how === 'add') {
 await sweep('img', r.img, cv.img.b ? 0 : 300);
 const seq = ['m1', 'm2', 'm3', 'h1', 'h2', 'h3'];
@@ -1960,11 +2287,11 @@ count.textContent = `layer ${i + 2} of 7`;
 await sweep(seq[i], st[seq[i]], 340, i === 3 ? 160 : 40);
 }
 if (my !== run) return;
-count.textContent = ''; scores(p, w); return;
+count.textContent = ''; scores(p, w, true); return;
 }
 count.textContent = '';
 await Promise.all(L.map(k => sweep(k, k === 'img' ? r.img : st[k], 420)));
-if (my === run) scores(p, w);
+if (my === run) scores(p, w, true);
 };
 modeBtns.forEach(b => b.addEventListener('click', () => { played = true; if (b.dataset.mode !== mode) show(cur, b.dataset.mode, b.dataset.mode === 'details' ? 'add' : 'quick'); }));
 pick.innerHTML = ORDER.map(id => `<button type="button" data-id="${id}" aria-pressed="${id === cur}" aria-label="${NAMES[id][0]}"><canvas width="96" height="96"></canvas></button>`).join('');
@@ -1980,14 +2307,211 @@ layerRuns().then(runs => {
 D = runs;
 size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
 const start = () => {
+card.classList.add('up');
 runBtn.hidden = false;
 if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
 show(cur, 'photo', 'instant');
 whenNear(card, () => setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1100), '-25% 0px -25% 0px');
 };
-start();
-}).catch(() => {});
+const go = () => { if ($('.hero').classList.contains('hz-on')) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start(); };
+if (document.documentElement.classList.contains('entered')) go(); else window.addEventListener('nevio-entered', go, { once: true });
+}).catch(() => card.classList.add('up'));
 }, 0);
+addEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.sizes = c.dataset.sizes; c.srcset = c.dataset.srcset; c.src = c.dataset.src; }, 400); }, { once: true });
+setTimeout(() => {
+const heroEl = $('.hz-stage') || $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
+if (!fine.matches || isLite()) return;
+let px = 0, py = 0, pend = 0, box = null; const under = color && color.firstElementChild;
+const put = () => { pend = 0; if (!under) return; color.style.transform = `translate3d(${px - 230}px, ${py - 230}px, 0)`; under.style.transform = `translate3d(${230 - px}px, ${230 - py}px, 0)`; };
+const aim = e => { px = e.clientX - box.left; py = e.clientY - box.top; if (!pend) pend = requestAnimationFrame(put); };
+heroEl.addEventListener('pointerenter', e => { box = heroEl.getBoundingClientRect(); if (under) { under.style.width = box.width + 'px'; under.style.height = box.height + 'px'; } aim(e); heroEl.classList.add('lit'); });
+heroEl.addEventListener('pointermove', e => { if (!box || isLite()) return; aim(e); }, { passive: true });
+window.addEventListener('scroll', () => { if (heroEl.classList.contains('lit')) box = heroEl.getBoundingClientRect(); }, { passive: true });
+heroEl.addEventListener('pointerleave', () => heroEl.classList.remove('lit'));
+if (reduce.matches) return;
+const art = $('.hero .sky img'), g = cvs.getContext('2d');
+let P = [], W = 0, H = 0, mx = -9999, my = -9999, lastMove = 0, raf = 0;
+const build = () => {
+const r = heroEl.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); W = r.width; H = r.height;
+cvs.width = Math.round(W * d); cvs.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
+if (!art.naturalWidth) return;
+const sw = 320, sh = Math.round(sw * art.naturalHeight / art.naturalWidth), off = document.createElement('canvas'); off.width = sw; off.height = sh;
+const o = off.getContext('2d', { willReadFrequently: true }); o.drawImage(art, 0, 0, sw, sh);
+let px; try { px = o.getImageData(0, 0, sw, sh).data; } catch (e) { return; }
+const s = Math.max(W / sw, H / sh), ox = (W - sw * s) * 0.5, oy = (H - sh * s) * 0.45, pts = [];
+for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const k = (y * sw + x) * 4, l = (px[k] + px[k + 1] + px[k + 2]) / 765; if (l < 0.58) pts.push([ox + x * s, oy + y * s]); }
+let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+P = []; const N = Math.min(1800, pts.length);
+for (let i = 0; i < N; i++) { const q = pts[Math.floor(rnd() * pts.length)], hx = q[0] + (rnd() - 0.5) * s, hy = q[1] + (rnd() - 0.5) * s; P.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, k: 0.7 + rnd() * 0.6, sz: 0.8 + rnd() * 1.6 }); }
+};
+let wipe = null;
+const step = t => {
+raf = 0; if (wipe) g.clearRect(wipe[0] - 4, wipe[1] - 4, wipe[2] - wipe[0] + 8, wipe[3] - wipe[1] + 8); wipe = null;
+const active = t - lastMove < 1400, R = 170; let moving = false;
+g.fillStyle = '#1E3E8E';
+for (const p of P) {
+if (p.still && (!active || Math.abs(p.hx - mx) > R || Math.abs(p.hy - my) > R)) continue;
+if (active) {
+const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1;
+if (d < R) { const f = (1 - d / R) * 1.4 * p.k; p.vx += (dx / d) * f * 0.6 + (-dy / d) * f * 1.6; p.vy += (dy / d) * f * 0.6 + (dx / d) * f * 1.6; }
+}
+p.vx += (p.hx - p.x) * 0.018; p.vy += (p.hy - p.y) * 0.018; p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx; p.y += p.vy;
+const disp = Math.hypot(p.x - p.hx, p.y - p.hy);
+p.still = !(disp > 0.4 || Math.abs(p.vx) + Math.abs(p.vy) > 0.05); if (!p.still) moving = true;
+if (disp > 1.2) { g.globalAlpha = Math.min(0.9, disp / 26); g.fillRect(p.x, p.y, p.sz, p.sz); wipe = wipe ? [Math.min(wipe[0], p.x), Math.min(wipe[1], p.y), Math.max(wipe[2], p.x + p.sz), Math.max(wipe[3], p.y + p.sz)] : [p.x, p.y, p.x + p.sz, p.y + p.sz]; }
+}
+g.globalAlpha = 1;
+if (active || moving) raf = requestAnimationFrame(step); else cvs.style.visibility = 'hidden';
+};
+heroEl.addEventListener('pointermove', e => { if (isLite()) return; if (!box) return; mx = e.clientX - box.left; my = e.clientY - box.top; lastMove = performance.now(); if (!raf) { cvs.style.visibility = 'visible'; raf = requestAnimationFrame(step); } }, { passive: true });
+window.addEventListener('nevio-lite', () => { cancelAnimationFrame(raf); raf = 0; g.clearRect(0, 0, W, H); });
+const go = () => build(); if (art.complete && art.naturalWidth) go(); else art.addEventListener('load', go, { once: true });
+let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
+}, 0);
+document.addEventListener('focusin', e => { const rv = e.target.closest && e.target.closest('.rv'); if (rv) rv.classList.add('in'); });
+(() => {
+if (reduce.matches || !('IntersectionObserver' in window)) return;
+const els = $$('.pn-gain b, .facts dt').filter(el => /\d/.test(el.textContent));
+const run = el => {
+const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node, target = null;
+while ((node = walker.nextNode())) if (/\d/.test(node.nodeValue)) { target = node; break; }
+if (!target) return;
+const final = target.nodeValue, m = final.match(/(\d[\d,]*\.?\d*)/); if (!m) return;
+const num = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, t0 = performance.now(), D = 1200;
+const tick = t => {
+if (target.nodeValue !== last) return; // something else changed it; leave it
+const f = clamp((t - t0) / D, 0, 1), e = 1 - Math.pow(1 - f, 3);
+last = target.nodeValue = final.replace(m[1], (num * e).toFixed(dec));
+if (f < 1) requestAnimationFrame(tick); else { target.nodeValue = final; if (region) region.removeAttribute('aria-busy'); }
+};
+const region = el.closest('[aria-live]'); if (region) region.setAttribute('aria-busy', 'true');
+let last = target.nodeValue = final.replace(m[1], (0).toFixed(dec));
+requestAnimationFrame(tick);
+};
+seenOnce(els, (el, above) => { if (!above) run(el); }, '-15%');
+})();
+(() => {
+if (reduce.matches || !fine.matches) return;
+$$('.plate-art img, .plaque img, .medallion, .people .face').forEach(el => {
+el.classList.add('tilt');
+el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
+el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+});
+})();
+(() => {
+const wall = $('.salon-wall'); if (!wall) return;
+if (reduce.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }
+seenOnce([wall], (el, above) => { if (above) el.classList.add('now'); el.classList.add('hung'); }, '-20%');
+if (isLite() || innerWidth <= 1000) return;
+const drift = [-0.07, 0.05, -0.03, 0.08, -0.05, 0.03];
+whenNear(wall, () => $$('.fw').forEach((f, i) => { const d = drift[i % 6] * 700; follow(wall, f, [{ transform: `translateY(${d}px)` }, { transform: `translateY(${-d}px)` }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h)); }));
+})();
+(() => {
+const stage = $('.hz-stage'), lens = $('#hz-lens'); if (!hero || !stage || !lens) return;
+const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), world = $('.hz-world'), disc = $('.hz-disc');
+const box = $('.hz-inside .hero-stage'), ring = $('.hz-ring'), hint = $('.hz-hint'), foot = $('.hero-foot');
+const soft = [$('.hero-head .hero-sub'), $('.hero-head .actions'), $('.hz-wash')];
+const lightAtLoad = isLite() && document.documentElement.dataset.lite !== 'size';
+const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && !lightAtLoad;
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+let on = false, stops = [], key = '';
+const frames = (make, n, end) => [...Array.from({ length: n + 1 }, (_, k) => k / n * end), 1].map(p => ({ offset: p, ...make(p, ease(clamp(p / 0.55, 0, 1))) }));
+const setup = () => {
+const want = wideEnough();
+if (want !== on) { on = want; key = ''; hero.classList.toggle('hz-on', on); if (!on) hero.classList.remove('hz-open'); }
+if (!on) { stops.forEach(x => x()); stops = []; return; }
+const W = document.documentElement.clientWidth, H = innerHeight, tall = box.offsetHeight, hb = $('.hz-on .hero-head').offsetTop + $('.hz-on .hero-head').offsetHeight, was = [W, H, tall, hb].join(); if (was === key) return; key = was;
+stops.forEach(x => x()); stops = [];
+const HH = $('.t-head').offsetHeight, fit = Math.min(1, (H - HH - 40) / Math.max(1, tall));
+const r0 = Math.max(48, Math.min(W * 0.09, 132, (H - hb - 64) / 2)), lo = hb + r0 + 28;
+const cy = Math.round(Math.max(lo, Math.min(H - r0 - 64, Math.max(H * 0.6, lo)))), R = Math.ceil(Math.hypot(W, H) * 0.75);
+hero.style.setProperty('--cy', cy + 'px'); hero.style.setProperty('--r0', r0 + 'px'); hero.style.setProperty('--hh', HH + 'px');
+ring.style.width = r0 * 2 + 'px';
+Object.assign(lens.style, { width: R * 2 + 'px', height: R * 2 + 'px', left: W / 2 - R + 'px', top: cy - R + 'px' });
+Object.assign(world.style, { width: W + 'px', height: H + 'px', left: R - W / 2 + 'px', top: R - cy + 'px', transformOrigin: `${W / 2}px ${cy}px` });
+const size = a => (r0 + (R - r0) * a) / R, tie = (el, make, n = 20, end = 0.55) => { if (el) stops.push(follow(hero, el, frames(make, n, end), ...PINNED)); };
+tie(lens, (p, a) => ({ transform: `scale(${size(a).toFixed(5)})` }), 64);
+tie(world, (p, a) => ({ transform: `scale(${(1 / size(a)).toFixed(5)})` }), 64);
+tie(disc, (p, a) => ({ transform: `translate(-50%, -50%) scale(${(1 + a * 1.1).toFixed(4)})`, opacity: +(1 - clamp((p - 0.3) / 0.16, 0, 1)).toFixed(3) }));
+tie(ring, (p, a) => ({ transform: `translate(-50%, -50%) scale(${(size(a) * R / r0).toFixed(4)})`, opacity: +Math.max(0, 1 - a * 1.6).toFixed(3) }), 48);
+tie(L, (p, a) => ({ transform: `translateX(${(-55 * a).toFixed(2)}vw)` }));
+tie(Rr, (p, a) => ({ transform: `translateX(${(55 * a).toFixed(2)}vw)` }));
+soft.forEach(el => tie(el, (p, a) => ({ opacity: +Math.max(0, 1 - a * 2.4).toFixed(3) })));
+const away = `translateY(70px) scale(${fit.toFixed(3)})`, here = `translateY(0px) scale(${fit.toFixed(3)})`;
+if (box) stops.push(follow(hero, box, [{ offset: 0, opacity: 0, transform: away }, { offset: 0.42, opacity: 0, transform: away }, { offset: 0.62, opacity: 1, transform: here }, { offset: 1, opacity: 1, transform: here }], ...PINNED));
+tie(hint, (p, a) => ({ opacity: +Math.max(0, 1 - a * 4).toFixed(3) }));
+tie(foot, (p, a) => ({ opacity: +Math.max(0, 1 - a * 3).toFixed(3) }));
+};
+let b = { top: 0, h: 1 }, open = false, shut = false; measures.push(() => { b = spot(hero); });
+scrollJobs.push((y, vh) => {
+if (!on) return;
+const p = clamp((y - b.top) / Math.max(1, b.h - vh), 0, 1), now = p > 0.45;
+if (now !== open) { open = now; hero.classList.toggle('hz-open', now); }
+if (p > 0.6 !== shut) { shut = p > 0.6; hero.classList.toggle('hz-shut', shut); }
+if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
+});
+let wait = 0; const later = () => { clearTimeout(wait); wait = setTimeout(setup, 120); };
+window.addEventListener('resize', later);
+if ('ResizeObserver' in window) new ResizeObserver(later).observe(box);
+if (reduce.addEventListener) reduce.addEventListener('change', setup);
+setup(); document.fonts.ready.then(setup);
+$('.hero-head').addEventListener('focusin', () => { if (on && hero.getBoundingClientRect().top < -4) scrollTo(0, hero.getBoundingClientRect().top + scrollY); });
+win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.66) scrollTo(0, r.top + scrollY + span * 0.7); });
+})();
+(() => {
+if (!CSS.supports('content-visibility', 'auto')) return;
+const rooms = $$('.specimens, .sites, .pnet, .evidence, .inside, .team, .pilot'); let wide = 0, t = 0;
+const show = () => rooms.forEach(r => r.classList.remove('skip-far'));
+const soon = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 60));
+const hold = () => {
+if (innerWidth === wide) return; const w = wide = innerWidth; let k = 0;
+const next = () => {
+const r = rooms[k++]; if (!r || w !== wide) { root.classList.remove('first-look'); return; }
+r.classList.add('measuring'); const c = getComputedStyle(r), tall = r.getBoundingClientRect().height - parseFloat(c.borderTopWidth) - parseFloat(c.borderBottomWidth) - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom);
+r.style.setProperty('--tall', tall + 'px'); r.classList.remove('measuring'); r.classList.add('skip-far'); soon(next);
+};
+next();
+};
+window.addEventListener('load', () => document.fonts.ready.then(() => soon(hold)));
+window.addEventListener('resize', () => { if (innerWidth !== wide) { show(); clearTimeout(t); t = setTimeout(hold, 250); } });
+})();
+const intro = $('#intro'), brandMark = $('.t-brand svg'), brandWord = $('.t-brand span');
+function enterHero() {
+document.documentElement.classList.add('entered');
+window.dispatchEvent(new Event('nevio-entered'));
+}
+function endIntro() {
+if (!intro.isConnected) return;
+intro.remove(); document.documentElement.classList.add('intro-done');
+brandMark.style.opacity = ''; brandWord.style.opacity = '';
+enterHero();
+}
+let seen = false;
+try { seen = sessionStorage.getItem('nevio-intro') === '1'; sessionStorage.setItem('nevio-intro', '1'); } catch (err) { /* private mode */ }
+if (/[?&]intro=off\b/.test(location.search)) seen = true; // for screenshots and demos
+if (seen || reduce.matches || !intro.animate) endIntro();
+else {
+brandMark.style.opacity = '0'; brandWord.style.opacity = '0';
+const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)', MOVE = 'cubic-bezier(0.77, 0, 0.175, 1)';
+const q = sel => intro.querySelector(sel), anims = [];
+anims.push(q('.intro-in').animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }], { duration: 900, delay: 150, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }));
+const lineW = q('.intro-in').offsetWidth;
+anims.push(q('.intro-line').animate([{ transform: 'translateX(-2px)', opacity: 1 }, { transform: `translateX(${lineW - 2}px)`, opacity: 1, offset: 0.92 }, { transform: `translateX(${lineW - 2}px)`, opacity: 0 }], { duration: 980, delay: 150, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' }));
+const fly = setTimeout(() => {
+const from = q('.intro-mark').getBoundingClientRect(), to = brandMark.getBoundingClientRect();
+const sc = to.width / from.width;
+const box = q('.intro-in').getBoundingClientRect();
+const dx = to.left - (box.left + (from.left - box.left) * sc), dy = to.top - (box.top + (from.top - box.top) * sc);
+const move = q('.intro-in').animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(${sc})` }], { duration: 720, easing: MOVE, fill: 'forwards' });
+anims.push(move);
+anims.push(q('.intro-bg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 520, delay: 160, easing: 'ease', fill: 'forwards' }));
+setTimeout(enterHero, 120); // the headline starts to arrive while the mark is still in flight
+move.onfinish = endIntro;
+}, 1150);
+const skip = () => { clearTimeout(fly); anims.forEach(x => x.cancel()); endIntro(); };
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, skip, { once: true, passive: true }));
+setTimeout(endIntro, 4200);
+}
 function paintEye(img, id, canvas, mode) {
 const N = canvas.width, sample = mapSampler(id), ctx = canvas.getContext('2d');
 let lum = null;
@@ -2106,7 +2630,7 @@ const STEPS = [
 { mel: 72, ben: 27, oth: 2,  lead: 'mel', tone: 'urgent', word: 'Refer urgently',   why: 'Melanoma 72%, still over the cutoff.' },
 { mel: 82, ben: 17, oth: 2,  lead: 'mel', tone: 'urgent', word: 'Refer urgently',   why: 'Melanoma 82%. The biopsy confirmed melanoma.' },
 ];
-const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict');
+const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict'), sweep = $('#scope-sweep');
 const stepBtns = $$('.inputs button'), eyeSwitch = $('#eye-switch');
 const caseImg = scope.querySelector('img');
 whenNear(caseImg.closest('section'), () => showEye(caseImg, '5700648', $('#scope-eye'), 'light'));
@@ -2125,7 +2649,18 @@ c.addEventListener('pointerenter', () => { vecHover = i; vecNow.textContent = ve
 c.addEventListener('pointerleave', () => { vecHover = -1; vecNow.textContent = VEC_REST; });
 });
 const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const put = (el, v) => { el.textContent = v; };
+const setText = (el, v) => { const t = el.firstChild, x = String(v); if (t && t.nodeType === 3 && !t.nextSibling) { if (t.data !== x) t.data = x; } else el.textContent = x; };
+function tween(el, to, ms, from = el._at === undefined ? to : el._at) {
+cancelAnimationFrame(el._raf); clearTimeout(el._end);
+const done = () => { cancelAnimationFrame(el._raf); clearTimeout(el._end); el._at = to; setText(el, to); };
+if (reduce.matches || from === to || !ms) return done();
+const t0 = performance.now();
+const tick = now => {
+const p = clamp((now - t0) / ms, 0, 1); el._at = from + (to - from) * ease(p); setText(el, Math.round(el._at));
+if (p < 1) el._raf = requestAnimationFrame(tick); else done();
+};
+el._raf = requestAnimationFrame(tick); el._end = setTimeout(done, ms + 120);
+}
 function showStep(i) {
 if (i === current) return;
 const first = current === -1;
@@ -2141,17 +2676,69 @@ st.textContent = j <= i ? ' (given to the model)' : ' (not given yet)';
 for (const li of $$('.score')) {
 const k = li.dataset.k;
 li.querySelector('.fill').style.setProperty('--v', c[k] / 100);
-put(li.querySelector('[data-num]'), c[k]);
+tween(li.querySelector('[data-num]'), c[k], first ? 0 : 600);
 if (k === c.lead) li.dataset.tone = c.tone; else delete li.dataset.tone;
 }
 const vec = VECS[i], prev = first ? null : VECS[prevStep];
 cells.forEach((cell, j) => { cell.style.setProperty('--v', vec[j]); cell.classList.toggle('hit', !!prev && prev[j] !== vec[j]); });
 if (vecHover >= 0) vecNow.textContent = vecLabel(vecHover);
 prevStep = i;
-verdict.dataset.tone = c.tone; $('#v-word').textContent = c.word; $('#v-why').textContent = c.why;
+if (!first && !reduce.matches && sweep.animate) {
+window.dispatchEvent(new Event('nevio-rescore'));
+sweep.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${scope.querySelector('.scope-clip').offsetWidth}px)`, opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 640, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
 }
-stepBtns.forEach((b, j) => b.addEventListener('click', () => showStep(j)));
+const apply = () => { verdict.dataset.tone = c.tone; $('#v-word').textContent = c.word; $('#v-why').textContent = c.why; };
+if (first || reduce.matches || !verdict.animate) apply();
+else {
+if (swap) swap.cancel();
+swap = verdict.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 120, easing: 'ease-in', fill: 'forwards' });
+swap.onfinish = () => { apply(); swap = verdict.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }); };
+}
+}
+const pinned = window.matchMedia('(min-width: 960px) and (min-height: 700px)');
+stepBtns.forEach((b, j) => b.addEventListener('click', () => {
+if (pinned.matches) {
+const r = caseTrack.getBoundingClientRect(), total = r.height - window.innerHeight;
+window.scrollTo({ top: window.scrollY + r.top + total * ((j + 0.5) / STEPS.length), behavior: reduce.matches ? 'auto' : 'smooth' });
+}
+showStep(j);
+}));
 showStep(0);
+const howTrack = $('[data-scene="how"]'), shots = $$('.phone-screen img'), howSteps = $$('.how-steps li');
+let howCurrent = 0;
+function showHow(i) {
+if (i === howCurrent) return;
+howCurrent = i;
+shots.forEach((s, j) => s.classList.toggle('on', j === i));
+howSteps.forEach((s, j) => s.classList.toggle('on', j === i));
+}
+const statement = $('[data-words]');
+statement.setAttribute('aria-label', statement.textContent);
+statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+const words = $$('.statement .w');
+const runSteps = $('#run-steps'), runItems = $$('#run-steps li');
+const at = {}; let ticking = false, stale = true;
+function measure() { stale = false; at.scene = spot(caseTrack); at.how = spot(howTrack); at.runs = spot(runSteps); for (const m of measures) m(); }
+const through = (b, y, vh) => (b.h > vh ? clamp((y - b.top) / (b.h - vh), 0, 1) : 0);
+const near = (b, y, vh) => b.top < y + vh * 1.2 && b.top + b.h > y - vh * 0.2;
+let lit = -1;
+function onScroll() {
+ticking = false; if (stale) measure();
+const y = scrollY, vh = innerHeight;
+for (const job of scrollJobs) job(y, vh);
+if (pinned.matches) {
+if (near(at.scene, y, vh)) { const p = through(at.scene, y, vh); showStep(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length))); scope.classList.toggle('in-focus', p > 0.015); }
+if (near(at.how, y, vh)) showHow(Math.min(2, Math.floor(through(at.how, y, vh) * 3)));
+}
+const n = reduce.matches ? runItems.length : Math.round(clamp((vh * 0.85 - (at.runs.top - y)) / (vh * 0.6), 0, 1) * runItems.length);
+if (n !== lit) { lit = n; runItems.forEach((li, i) => li.classList.toggle('on', i < n)); }
+}
+const nextFrame = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+const remeasure = () => { stale = true; nextFrame(); };
+window.addEventListener('scroll', nextFrame, { passive: true });
+window.addEventListener('resize', remeasure);
+if ('ResizeObserver' in window) new ResizeObserver(remeasure).observe($('main'));
+setTimeout(remeasure, 0);
 const SPECIMENS = {"5700648":{"photo":[0.0644,0.1817,0.7539],"details":[0.8167,0.1653,0.018],"pt":"Refer for review","dt":"Refer urgently","patient":{"age":65,"sex":"female","site":"head/neck","melanocytic":"yes"}},"3099700":{"photo":[0.0647,0.8077,0.1275],"details":[0.0228,0.9214,0.0558],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":30,"sex":"female","site":"anterior torso","diameterMm":8,"melanocytic":"unsure"}},"1464567":{"photo":[0.031,0.0846,0.8844],"details":[0.0424,0.2425,0.7151],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"upper extremity","melanocytic":"unsure"}},"9178598":{"photo":[0.0445,0.7312,0.2243],"details":[0.0388,0.8431,0.1181],"pt":"Routine follow-up","dt":"Routine follow-up","patient":{"age":60,"sex":"male","site":"lateral torso","diameterMm":3,"melanocytic":"unsure"}},"9154271":{"photo":[0.0226,0.015,0.9624],"details":[0.0143,0.0514,0.9343],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"8821098":{"photo":[0.1151,0.5704,0.3145],"details":[0.133,0.6908,0.1762],"pt":"Refer for review","dt":"Refer for review","patient":{"age":60,"sex":"female","site":"anterior torso","diameterMm":5.4,"melanocytic":"unsure"}},"6249262":{"photo":[0.0209,0.0402,0.939],"details":[0.0126,0.1921,0.7953],"pt":"Refer for review","dt":"Refer for review","patient":{"age":70,"sex":"male","site":"upper extremity","melanocytic":"no"}},"6991057":{"photo":[0.0531,0.5308,0.4161],"details":[0.0357,0.7769,0.1874],"pt":"Refer for review","dt":"Refer for review","patient":{"age":50,"sex":"female","site":"lower extremity","diameterMm":3,"melanocytic":"unsure"}}};
 const SITE_RUNS = {"none":{"p":[0.719,0.2663,0.0147],"t":"Refer urgently"},"anterior torso":{"p":[0.5709,0.4106,0.0185],"t":"Refer urgently"},"head/neck":{"p":[0.8167,0.1653,0.018],"t":"Refer urgently"},"lateral torso":{"p":[0.5671,0.4156,0.0173],"t":"Refer urgently"},"lower extremity":{"p":[0.7147,0.2674,0.0179],"t":"Refer urgently"},"oral/genital":{"p":[0.6792,0.3067,0.0141],"t":"Refer urgently"},"palms/soles":{"p":[0.8673,0.1222,0.0105],"t":"Refer urgently"},"posterior torso":{"p":[0.5562,0.4276,0.0162],"t":"Refer urgently"},"upper extremity":{"p":[0.7441,0.2362,0.0196],"t":"Refer urgently"}};
 const LAYERS = {"stem":{"C":48,"H":190,"W":190,"channels":[32,24,27,40]},"b2":{"C":32,"H":95,"W":95,"channels":[2,19,13,10]},"b3":{"C":56,"H":48,"W":48,"channels":[6,44,34,3]},"b4":{"C":112,"H":24,"W":24,"channels":[71,5,25,66]},"b5":{"C":160,"H":24,"W":24,"channels":[133,76,12,49]},"b6":{"C":272,"H":12,"W":12,"channels":[233,201,127,119]},"top":{"C":1792,"H":12,"W":12,"channels":[3,912,1403,1675]}};
@@ -2169,7 +2756,7 @@ $('#sr-name').textContent = fig.querySelector('figcaption span').textContent.rep
 $('#sr-biopsy').textContent = 'Biopsy confirmed: ' + fig.querySelector('figcaption b').textContent.toLowerCase();
 const lead = word === 'Refer urgently' ? 0 : word === 'Refer for review' ? (probs[2] >= probs[0] ? 2 : 0) : 1;
 [...srScores.children].forEach((li, i) => {
-put(li.querySelector('b span'), Math.round(probs[i] * 100));
+tween(li.querySelector('b span'), Math.round(probs[i] * 100), 500);
 li.querySelector('.fill').style.setProperty('--v', probs[i]);
 if (i === lead) li.dataset.tone = TONE[word]; else delete li.dataset.tone;
 });
@@ -2206,7 +2793,7 @@ const run = SITE_RUNS[k];
 $$('#site-list button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.site === k)));
 zones.forEach(z => z.classList.toggle('on', z.dataset.site === k));
 $('#site-name').textContent = SITE_WORDS[k];
-put($('#site-score'), Math.round(run.p[0] * 100));
+tween($('#site-score'), Math.round(run.p[0] * 100), 420);
 }
 pickSite('head/neck');
 $$('#site-list button').forEach(b => { b.addEventListener('click', () => pickSite(b.dataset.site)); b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') pickSite(b.dataset.site); }); });
@@ -2248,6 +2835,55 @@ layerTrack.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse')
 window.addEventListener('pointermove', e => { if (drag) layerTrack.scrollLeft = drag.l - (e.clientX - drag.x); });
 window.addEventListener('pointerup', () => { drag = null; layerTrack.classList.remove('is-drag'); });
 layerTrack.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); layerTrack.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * 320, behavior: reduce.matches ? 'auto' : 'smooth' }); } });
+for (const a of $$('[data-array]')) {
+const total = +a.dataset.total, hit = +a.dataset.hit;
+a.innerHTML = Array.from({ length: total }, (_, i) => `<i${i >= hit ? ' class="miss"' : ''} style="--c:${i % 20};--r:${Math.floor(i / 20)}"></i>`).join('');
+}
+const watched = $$('[data-array], [data-count]');
+function onSeen(el) {
+el.classList.add('is-in');
+if (el.dataset.count) tween(el, +el.dataset.count, 1400, 0);
+}
+if ('IntersectionObserver' in window) {
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { onSeen(e.target); io.unobserve(e.target); } }), { threshold: 0.2, rootMargin: '0px 0px -8% 0px' });
+watched.forEach(el => io.observe(el));
+} else watched.forEach(onSeen);
+const toastEl = $('#toast');
+let toastT;
+function toast(html, ms = 7000) {
+toastEl.innerHTML = html; toastEl.classList.add('on');
+clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
+}
+let typed = '';
+document.addEventListener('keydown', e => {
+if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.target.closest('input, textarea, select, [contenteditable]')) return;
+typed = (typed + e.key.toLowerCase()).slice(-8);
+if (typed.endsWith('abcde')) {
+typed = '';
+toast('<b>You found ABCDE</b>Asymmetry, Border, Color, Diameter over 6 mm, Evolving. The checklist many clinicians learn for spotting melanoma.', 9000);
+}
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') toastEl.classList.remove('on'); });
+const DIGITS = '0123456789', LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+for (const el of $$('.people b')) {
+const text = el.textContent;
+let busy = false;
+el.addEventListener('pointerenter', e => {
+if (e.pointerType !== 'mouse' || reduce.matches || busy) return;
+busy = true; const t0 = performance.now();
+const tick = now => {
+const p = Math.min(1, (now - t0) / 520), keep = Math.floor(p * text.length);
+el.textContent = [...text].map((ch, i) => {
+if (i < keep || !/[0-9a-z]/i.test(ch)) return ch;
+const set = /[0-9]/.test(ch) ? DIGITS : LETTERS, r = set[Math.floor(Math.random() * set.length)];
+return ch === ch.toUpperCase() && /[a-z]/i.test(ch) ? r.toUpperCase() : r;
+}).join('');
+if (p < 1) requestAnimationFrame(tick); else { el.textContent = text; busy = false; }
+};
+requestAnimationFrame(tick);
+});
+}
+console.log('Looking under the hood? The model runs in the browser and photos never leave the device. Try typing abcde on the page.');
 const form = $('#pilot-form');
 const fields = [
 ['f-name', 'e-name', 'Enter your name.'],
@@ -2504,14 +3140,14 @@ let D = null, cur = '5700648', mode = 'photo', metaNow = Array(17).fill(0), run 
 function setCells(vals, from, p) {
 cells.forEach((li, i) => {
 const v = from[i] + (vals[i] - from[i]) * p; metaNow[i] = v;
-li.querySelector('.v').textContent = (i === 1 || i >= 14) ? v.toFixed(2) : String(Math.round(v));
+setText(li.querySelector('.v'), (i === 1 || i >= 14) ? v.toFixed(2) : Math.round(v));
 const [r, g, b] = ramp(i === 1 ? (v + 2) / 4 : v); li.style.setProperty('--c', `rgb(${r | 0},${g | 0},${b | 0})`);
 });
 }
 function scores(p, ms, word) {
 const lead = word === 'Refer urgently' ? 0 : word === 'Refer for review' ? (p[2] >= p[0] ? 2 : 0) : 1;
 $$('#pn-scores li').forEach((li, i) => {
-put(li.querySelector('b span'), pct(p[i]));
+tween(li.querySelector('b span'), pct(p[i]), ms);
 li.querySelector('.fill').style.setProperty('--v', p[i]);
 if (i === lead) li.dataset.tone = TONE[word]; else delete li.dataset.tone;
 });
@@ -2629,10 +3265,10 @@ dsensor: { mode: 'bars', num: 35, unit: '%', what: 'of benign spots cleared whil
 note: 'DermaSensor, FDA-cleared in 2024 for primary care, flagged 95.5% of skin cancers and cleared 20.7% of benign lesions in its 1,579-lesion DERM-SUCCESS study. On the 599 lesions of the Derm7pt dataset, never used in training, Nevio referred 97.6% of cancers and cleared 35.4% of benign lesions from a regular and a dermatoscope photo, at a cutoff fixed beforehand. Different patients, so this is side by side, not head-to-head.', axis: ['0%', '50%', '100%'], lo: 0, hi: 100,
 bars: [['DermaSensor: skin cancers flagged', '95.5%', 0, 95.5], ['Nevio: skin cancers referred', '97.6%', 0, 97.6], ['DermaSensor: benign lesions cleared', '20.7%', 0, 20.7], ['Nevio: benign lesions cleared', '35.4%', 0, 35.4]] },
 };
-const cells = n => Array.from({ length: 100 }, (_, i) => `<i style="--c:${i % 10};--r:${Math.floor(i / 10)}"></i>`).join('');
+const cells = () => Array.from({ length: 10 }, (_, r) => `<span class="vs-row" style="--r:${r}">${'<i></i>'.repeat(10)}</span>`).join('');
 const us = $('#vs-us'), th = $('#vs-th'), stage = $('#vs-stage');
 us.innerHTML = cells(); th.innerHTML = cells();
-const fill = (grid, hit) => [...grid.children].forEach((c, i) => c.classList.toggle('miss', i >= hit));
+const fill = (grid, hit) => grid.querySelectorAll('i').forEach((c, i) => c.classList.toggle('miss', i >= hit));
 const bars = $('#vs-bars');
 function drawBars(v) {
 const at = x => ((x - v.lo) / (v.hi - v.lo)).toFixed(3);
@@ -2646,7 +3282,8 @@ function pick(id) {
 const v = VS[id];
 $$('#vs .vs-table tbody tr').forEach(r => { const on = r.dataset.vs === id; r.classList.toggle('is-on', on); r.querySelector('button').setAttribute('aria-pressed', String(on)); });
 stage.dataset.mode = v.mode;
-put($('#vs-num'), v.num);
+window.dispatchEvent(new Event('nevio-vs'));
+tween($('#vs-num'), v.num, 700, 0);
 $('#vs-unit').textContent = v.unit; $('#vs-what').textContent = v.what; $('#vs-note').textContent = v.note;
 if (v.mode === 'bars') drawBars(v);
 else {
@@ -2657,19 +3294,47 @@ fill(us, v.us); fill(th, v.th);
 $$('#vs .vs-table tbody tr').forEach(r => r.addEventListener('click', () => pick(r.dataset.vs)));
 fill(us, 89); fill(th, 81);
 if ('IntersectionObserver' in window) {
-const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vs.classList.add('is-in'); tween($('#vs-num'), VS[$('#vs .vs-table tr.is-on').dataset.vs].num, 900, 0); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
 io.observe(stage);
 } else vs.classList.add('is-in');
 })();
 (() => {
+const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+for (const d of $$('.faq-list details')) {
+const sum = d.querySelector('summary'), body = d.querySelector('p');
+let anim = null;
+sum.addEventListener('click', e => {
+if (reduce.matches || !d.animate) return;
+e.preventDefault();
+const opening = !d.open || d.classList.contains('closing');
+const start = d.offsetHeight; // read before stopping it, or it jumps
+if (anim) anim.cancel();
+d.style.overflow = 'hidden';
+let end;
+if (opening) { d.classList.remove('closing'); d.open = true; end = d.offsetHeight; }
+else { d.open = false; end = d.offsetHeight; d.open = true; d.classList.add('closing'); }
+anim = d.animate({ height: [`${start}px`, `${end}px`] }, { duration: opening ? 440 : 320, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' });
+if (opening && body) body.animate({ opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: 420, easing: EASE });
+anim.onfinish = () => { if (!opening) { d.open = false; d.classList.remove('closing'); } d.style.overflow = ''; anim = null; };
+anim.oncancel = () => { d.style.overflow = ''; };
+});
+}
 if (!('IntersectionObserver' in window)) return;
-if (!reduce.matches && document.body.animate) {
-const io = new IntersectionObserver(es => es.forEach(e => {
-if (!e.isIntersecting) return;
-io.unobserve(e.target);
-if (e.boundingClientRect.top > innerHeight * 0.5) e.target.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
-}));
-$$('main > section:not(.hero) .h2, main > section:not(.hero) .lead, .band-art img').forEach(el => io.observe(el));
+if (!reduce.matches) {
+const groups = [
+...$$('main section:not(.hero) .h2'), ...$$('main section:not(.hero) .sec-head .lead'),
+$$('.people li'), $$('.facts > div'), $$('.sheet > div'), $$('.honors li'), $$('.faq-list details'),
+...$$('.event, .limits, .form-card'),
+];
+const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (e.boundingClientRect.top < 0) e.target.classList.add('now'); e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '100000px 0px -10% 0px' });
+for (const g of groups) {
+(Array.isArray(g) ? g : [g]).forEach((el, i) => {
+if (!el || el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it be
+el.classList.add('rv');
+el.style.setProperty('--rd', `${Math.min(i, 6) * 70}ms`);
+rise.observe(el);
+});
+}
 }
 const tint = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) e.target.classList.toggle('live', e.isIntersecting); }), { rootMargin: '-30% 0px -30% 0px' });
 $$('.people .face, .event img').forEach(i => tint.observe(i));

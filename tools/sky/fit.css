@@ -1,4 +1,5 @@
-/* ----- Layout and sizes. Plain scrolling: nothing is pinned, nothing moves with the scroll, no section holds a guessed height. ----- */
+/* ----- Layout, sizes, and speed. What moves with the scroll is a finished layer (follow() in classic.html). Sections with no
+   scroll animation inside are skipped while far away, with heights measured on this very page (the end of sky.js). ----- */
 :root, html[data-theme="light"] { --max: var(--t-max); --head: 72px; --section: clamp(72px, 7vw, 112px); --cobalt-btn: #2A52B5; }
 html { scroll-padding-top: 88px; }
 body { overflow-x: clip; }
@@ -7,19 +8,41 @@ body { overflow-x: clip; }
 main > .has-wall { text-shadow: none; }
 .check input, html[data-theme="light"] .check input { accent-color: #2A52B5; width: 22px; height: 22px; }
 
-/* Front page: solid ink on a near-white wash; the painting starts below the words */
-.hero { min-height: 0; padding: clamp(40px, 6vw, 80px) 0 28px; overflow: clip; }
-.hero { background: linear-gradient(180deg, rgba(247, 250, 254, 0.94) 0, rgba(247, 250, 254, 0.94) 260px, rgba(247, 250, 254, 0) 560px); }
-.hero .sky { top: clamp(250px, 27vw, 420px); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); }
-.hero .sky::after { display: none; }
-.hero-head { justify-items: start; text-align: left; }
-.hero h1 { max-width: none; font-size: clamp(44px, 6.4vw, 92px); line-height: 1; letter-spacing: -0.045em; text-shadow: none; }
-.hero-head .hero-sub { max-width: 34em; margin: 20px 0 0; font-size: clamp(18px, 1.4vw, 20px); line-height: 1.55; color: #1C2A47; }
-.hero-head .actions { justify-content: flex-start; margin-top: 26px; }
-.hero-stage { margin-top: clamp(32px, 4vw, 56px); }
-.app { width: 100%; }
-.hero .hero-foot { align-items: flex-start; }
+.first-look :is(.specimens, .sites, .pnet, .evidence, .inside, .team, .pilot), .skip-far { content-visibility: auto; contain-intrinsic-size: auto var(--tall, 1500px); }
+main > .measuring { content-visibility: visible !important; }
+/* The comparison's dots, in rows */
+.vs-array { grid-template-columns: minmax(0, 1fr); }
+.vs-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: inherit; transition: opacity 420ms var(--ease), transform 420ms var(--ease); transition-delay: calc(var(--r) * 45ms); }
+
+/* Front page. Near-white behind the words, so they read over the painting; it clears as the lens opens */
+.hero { overflow: clip; }
+.hero:not(.hz-on) { min-height: 0; padding: clamp(40px, 6vw, 80px) 0 28px; }
+.hero.hz-on { margin-top: calc(-1 * var(--hh, 72px)); }
+.hero h1 { text-shadow: none; }
+.hero-head .hero-sub { max-width: 34em; font-size: clamp(18px, 1.4vw, 20px); line-height: 1.55; color: #1C2A47; }
+.hz-wash { position: absolute; z-index: -1; left: 50%; top: 50%; width: min(1240px, 118vw); height: 175%; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(247, 250, 254, 0.97) 0, rgba(247, 250, 254, 0.95) 58%, rgba(247, 250, 254, 0) 100%); pointer-events: none; }
 .hero .hero-foot p { padding: 6px 12px; background: rgba(247, 250, 254, 0.94); color: #1C2A47; }
+.hz-on .hz-hint { padding: 0 12px; }
+/* The lens: a round layer that grows, the night inside it held still */
+.hz-lens { display: none; }
+.hz-on .hz-lens { display: block; position: absolute; z-index: 3; border-radius: 50%; overflow: hidden; will-change: transform; pointer-events: none; transform: scale(0.12); }
+.hz-world { position: absolute; will-change: transform; background: #0E1B3D url(img/art/wall-iznik-night.webp) center / cover; }
+.hz-world::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% var(--cy, 64%), rgba(14, 27, 61, 0.35), rgba(14, 27, 61, 0.92) 70%); }
+.hz-on .hz-ring { z-index: 4; }
+.hz-on .hz-inside { position: absolute; z-index: 5; inset: 0; background: none; pointer-events: none; }
+.hz-on .hz-inside::before { display: none; }
+.hz-on.hz-open .hz-inside .app { pointer-events: auto; }
+.hz-on.hz-open .hero-head, .hz-on.hz-open .hero-foot { pointer-events: none; }
+.hz-on .hero-stage { will-change: transform, opacity; }
+.hz-disc img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.hz-shut .sky, .hz-shut .sky-color, .hz-shut .swarm, .hz-shut .hero-speed, .hz-shut .hero-head, .hz-shut .hz-ring { visibility: hidden; }
+.speed line, .burst line, .vs-lines line { opacity: inherit; }
+.burst, .vs-lines { opacity: 0; }
+/* The painting under the pointer: a soft round window that slides over it */
+.sky-color { inset: auto; left: 0; top: 0; width: 460px; height: 460px; overflow: hidden; opacity: 0; transition: opacity 500ms var(--ease); will-change: transform;
+  -webkit-mask: radial-gradient(closest-side, #000 68%, transparent); mask: radial-gradient(closest-side, #000 68%, transparent); }
+.sky-color > div { position: absolute; left: 0; top: 0; will-change: transform; }
+.lit .sky-color { opacity: 1; }
 
 /* On this page */
 .on-page { border-block: 1px solid var(--line); background: #F7FAFE; font-size: 15px; }
@@ -30,36 +53,47 @@ main > .has-wall { text-shadow: none; }
 @media (hover: hover) { .on-page a:hover { color: var(--cobalt); text-decoration: underline; text-underline-offset: 4px; } }
 
 /* Art behind a whole room is faint enough to read over */
-.wall img { opacity: 0.26; }
+.wall img { opacity: 0.34; }
 .inside .wall img { opacity: 0.2; }
-.band-art img { top: 0; height: 100%; transform: none; will-change: auto; }
-
-/* The case: photo beside its readout, steps by tap */
+/* The case */
 .case { padding-top: var(--section); }
-.scope { width: min(100%, 460px); }
+.scope-clip img, .scope-clip canvas { transform: none; }
+.scope-clip img { transition: filter 700ms var(--ease); }
+@media (min-width: 960px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) { html.js:not(.lite) .scope:not(.in-focus):not(.no-eye) .scope-clip img { filter: grayscale(0.45) brightness(1.04) contrast(0.96) blur(5px); } }
 .vec { border: 0; border-top: 1px solid var(--line); }
 .vec summary { min-height: 48px; padding: 8px 0; font-size: 15px; }
 .vec-head { margin: 0 0 8px; padding: 0; font-size: 14px; }
 .vec-cells { margin-bottom: 14px; }
+@media (min-width: 721px) { .vec { position: relative; } .vec > .vec-head { position: absolute; right: 0; top: 0; margin: 0; font-size: 13px; line-height: 22px; } .vec.fold > summary { line-height: 22px; margin-bottom: 8px; padding-top: 0; } .vec { border-top: 0; } }
 
 .pn-fold { border: 0; }
 .pn-fold summary { min-height: 44px; padding: 4px 0; font-size: 14px; }
 
-/* Three app screens side by side; a swipe row on phones */
-.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: 48px 0 0; padding: 0; list-style: none; }
-.shots figure { margin: 0 0 20px; }
-.shots img { display: block; width: min(100%, 280px); height: auto; border-radius: 26px; border: 8px solid #13265A; }
-.shots h3 { font-size: var(--fs-h3); line-height: 1.25; }
-.shots p { margin-top: 8px; max-width: 30em; color: var(--ink-2); }
+/* The app: one phone that steps through its screens on a computer, three screens on a tablet, a swipe row on a phone */
+@media (max-width: 959px) {
+  .how-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
+  .how-steps li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 0; border: 0; }
+  .how-steps .step-shot { order: -1; grid-column: 1; width: min(100%, 280px); margin: 0 0 10px !important; }
+  .how-steps .n { display: none; }
+  .how-steps p { grid-column: 1; }
+}
 
-/* Steps of a pilot: all shown, no line filling in */
+/* The line through a pilot's steps is moved by the scroll (sky.js); without that it is simply full */
 .run-steps { --p: 1; }
-.run-steps .run-n { opacity: 1; }
-.run-steps li, .run-steps li p { color: var(--ink); }
+.run-steps li p { color: var(--ink); }
+.run-steps li { color: var(--ink); }
 
-/* The painting fades at its edges; its label doesn't */
+/* The painting fades at its edges; its label doesn't. The painting drifts inside a fixed window */
 .band-art { -webkit-mask-image: none; mask-image: none; }
-.band-art img { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
+.band-in { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
+.band-art img { transform: none; will-change: auto; }
+html.js .band-art.unroll img, html.js .band-art.unroll.seen img { transform: none; transition: none; }
+/* What was already passed is finished, not replayed on the way back up */
+html.js .unroll.now, .words.now .w > span, .js .rv.now, .salon-wall.now .fw-frame { transition: none !important; }
+html.js .unroll.seen { clip-path: none; }
+/* An opening picture is clipped only while it opens: it goes from closed to whole, then the clip is dropped */
+html.js .unroll.seen:not(.now) { animation: unroll 1300ms var(--ease); }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* Parts that fold on phones are plain headings elsewhere */
 /* Room for the longest wording, so nothing below moves when the demo plays */
@@ -69,6 +103,8 @@ main > .has-wall { text-shadow: none; }
 .fold > summary { min-height: 0; padding: 0; cursor: default; pointer-events: none; }
 .fold > summary .plus { display: none; }
 .fold p, .pn-fold p { max-width: none; padding-bottom: 0; }
+/* The run button's place is kept until it is ready, so the page below never moves */
+html.js .hp-run[hidden] { display: inline-block !important; visibility: hidden; }
 /* While the layers run, the last scores step back until the new ones are in */
 .app-result:has(.hp-count:not(:empty)) :is(.hc-scores, .hc-verdict) { opacity: 0.35; }
 
@@ -81,7 +117,10 @@ main > .has-wall { text-shadow: none; }
 .ground { opacity: 0.88; }
 .fig-view figcaption { position: relative; padding: 1px 10px; background: #FFFFFF; border-radius: 4px; }
 
-/* The collection hangs still */
+/* The room label reads on light and dark rooms alike */
+.room-sign { padding: 12px 5px; background: rgba(247, 250, 254, 0.92); border-radius: 3px; }
+
+/* The collection drifts by the scroll (sky.js), and hangs still on phones and light devices */
 .fw { transform: none; will-change: auto; }
 
 /* Tablets: the front page window has two panes under the photo; the eight lesions stay small */
@@ -101,8 +140,10 @@ main > .has-wall { text-shadow: none; }
   :root, html[data-theme="light"] { --section: 72px; --head: 64px; }
   .h2 { font-size: 34px; line-height: 1.08; }
   .lead { font-size: 17px; line-height: 1.5; }
-  .hero { padding-top: 32px; }
-  .hero .sky { top: 330px; }
+  .hero:not(.hz-on) { padding-top: 32px; }
+  .hero .sky { top: 330px; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 180px, #000 80%, transparent 100%); }
+  .hero .sky::after, .hero-speed, .hz-wash { display: none; }
+  .hero { background: linear-gradient(180deg, rgba(247, 250, 254, 0.94) 0, rgba(247, 250, 254, 0.94) 260px, rgba(247, 250, 254, 0) 560px); }
   .app-body > div { padding: 16px; }
   .app-model .hp-layers, .app-model .hp-given + .hp-layers { display: none; }
   .band-art { display: none; } /* the same paintings hang in the collection */
@@ -120,9 +161,9 @@ main > .has-wall { text-shadow: none; }
   .case-note { display: none; }
   .case-card { padding: 16px 18px; gap: 14px; }
   .score .s-val { font-size: 28px; }
-  .shots { display: flex; gap: 16px; margin-top: 28px; margin-inline: calc(-1 * var(--side)); padding: 0 var(--side) 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); }
-  .shots li { flex: 0 0 min(62vw, 250px); scroll-snap-align: start; }
-  .shots img { width: 100%; border-width: 6px; border-radius: 22px; }
+  .how-steps { display: flex; gap: 16px; margin-inline: calc(-1 * var(--side)); padding: 0 var(--side) 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--side); }
+  .how-steps li { flex: 0 0 min(62vw, 250px); scroll-snap-align: start; }
+  .how-steps .step-shot { width: 100%; }
   .sites-grid { margin-top: 28px; gap: 20px; }
   .body-figs { width: min(100%, 230px); }
   .site-list { padding-block: 4px; }
@@ -193,3 +234,8 @@ main > .has-wall { text-shadow: none; }
   .fw-frame img, .fw-frame .fw-mask { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
 }
 @media (prefers-reduced-motion: reduce) { .recog-track { overflow: visible; } .recog-list { flex-shrink: 1; min-width: 0; flex-wrap: wrap; gap: 8px 28px; } .recog-list li { white-space: normal; } .recog-list li::after { display: none; } }
+
+/* Light mode (slow devices, phones): the same page without what follows the pointer */
+html.lite .band-art img, html.lite .fw, html.lite .tilt { transform: none !important; will-change: auto; }
+html.lite .band-art img { top: 0; height: 100%; }
+html.lite .sky-color, html.lite #swarm { display: none !important; }

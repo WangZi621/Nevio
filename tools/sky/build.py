@@ -21,7 +21,9 @@ def cut(start, end, new):
 
 # ---------- head ----------
 rep("var t=null;try{t=localStorage.getItem('nevio-theme-choice');}catch(e){}if(t==='light'||(t!=='dark'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.dataset.theme='light';",
-    "document.documentElement.dataset.theme='light';")
+    "document.documentElement.dataset.theme='light';"
+    # A plain visit from the top: sections far down wait, so the first screen shows sooner (sky.js holds their real heights right after).
+    "try{var nv=performance.getEntriesByType('navigation')[0];if(!location.hash&&nv&&nv.type==='navigate')document.documentElement.classList.add('first-look');}catch(e){}")
 s = re.sub(r'<meta name="theme-color" content="[^"]*">', '<meta name="theme-color" content="#FFFFFF">', s, count=1)
 s = s.replace('Nevio: know which skin lesions need a dermatologist first, over an illustrated skin cross-section"', 'Nevio: the headline Which lesion can\u2019t wait? over a Chinese ink landscape printed in cobalt"')
 rep('<meta name="robots" content="noindex">\n', '')  # the source is kept out of search; the home page is not
@@ -60,12 +62,20 @@ h1 = '<h1 id="hero-h">Look closer</h1>'
 sub = '<p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient\'s details, then suggests how soon to refer. The clinician decides.</p>'
 acts = re.search(r'<div class="actions">.*?</div>', old, re.S).group(0)
 HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
+ <div class="hz-stage">
   <div class="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio: 3/4)" srcset="img/art/shen-clouds-tall.webp"><img src="img/art/shen-clouds.webp" width="2600" height="1887" alt="" fetchpriority="high"></picture></div>
+  <div class="sky-color" aria-hidden="true"><div><img src="img/art/shen-clouds-color.webp" width="2600" height="1887" alt="" decoding="async"></div></div>
+  <canvas class="swarm" id="swarm" aria-hidden="true"></canvas>
+  <svg class="speed hero-speed" id="speed" viewBox="-320 -320 640 640" aria-hidden="true" focusable="false"></svg>
   <div class="wrap hero-head">
-    <h1 id="hero-h">Which lesion can\u2019t wait?</h1>
+    <i class="hz-wash" aria-hidden="true"></i>
+    <h1 id="hero-h"><span class="hz-l">Which lesion</span> <span class="hz-r">can\u2019t wait?</span></h1>
     <p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient\u2019s details, then suggests how soon to refer. The clinician decides.</p>
     {acts}
   </div>
+  <div class="hz-lens" id="hz-lens" aria-hidden="true"><div class="hz-world"><div class="hz-disc"><img src="img/eyes/lens-640.webp" width="640" height="640" alt="" loading="lazy"></div></div></div>
+  <div class="hz-ring" aria-hidden="true"></div>
+  <div class="hz-inside">
   <div class="wrap hero-stage">
     <figure class="app" id="hero-card" data-mode="details" data-tone="urgent">
       <div class="app-bar" aria-hidden="true"><i></i><i></i><i></i><span class="app-title"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Nevio</span><span class="app-case" id="hp-case">Sample ISIC_5700648</span></div>
@@ -106,11 +116,17 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
       </div>
     </figure>
   </div>
-  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt. Cleveland Museum of Art.</p></div>
+  </div>
+  <p class="hz-hint" aria-hidden="true">Scroll to look closer</p>
+  <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; under the pointer it shows its own ink. Cleveland Museum of Art.</p></div>
+ </div>
 </section>
 <nav class="on-page" aria-label="On this page"><div class="wrap"><span>On this page</span><a href="#case">The case</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a href="#team">Team</a><a href="#faq">FAQ</a></div></nav>'''
 s = s[:i] + HERO + s[j:]
 
+MARK_OLD = '<circle cx="24" cy="24" r="18.5" fill="none" style="stroke:var(--text)" stroke-width="3"/><path d="M10 28.5h28" style="stroke:var(--accent-text)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="19.5" r="4" style="fill:var(--text)"/>'
+MARK_NEW = '<circle cx="24" cy="24" r="22.5" style="fill:var(--cobalt)"/><circle cx="24" cy="24" r="18" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="26" cy="18.4" r="4.4" fill="#fff"/><path d="M11.5 27h21M17 31.5h19M14 36h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'
+rep(MARK_OLD, MARK_NEW, 1)  # the opening animation
 rep('<link rel="icon" href="img/mark.svg" type="image/svg+xml">', '<link rel="icon" href="img/sky/mark.svg" type="image/svg+xml">')
 
 # ---------- privacy: Hooke's microscope inside the room ----------
@@ -156,7 +172,7 @@ s = s[:i] + '''<figure class="plaque" data-room="XIII" data-medium="Porcelain">
 
 def band(before, art, w, h, label, room, medium):
     global s
-    rep(f'<section class="{before}"', f'''<figure class="band-art" aria-label="{label}" data-room="{room}" data-medium="{medium}"><img src="img/art/{art}" width="{w}" height="{h}" alt="" loading="lazy"><figcaption class="label"><span class="medium">Room {room} \u00b7 {medium}</span>{label}</figcaption></figure>
+    rep(f'<section class="{before}"', f'''<figure class="band-art" aria-label="{label}" data-room="{room}" data-medium="{medium}"><div class="band-in"><img src="img/art/{art}" width="{w}" height="{h}" alt="" loading="lazy"></div><figcaption class="label"><span class="medium">Room {room} \u00b7 {medium}</span>{label}</figcaption></figure>
 
 <section class="{before}"''')
 band('how', 'hiroshige-rain.webp', 2400, 1171, 'Night Rain at the Azuma Shrine, Utagawa Hiroshige, mid-1830s. Woodblock print, printed here in cobalt. Cleveland Museum of Art.', 'VI', 'Woodblock print')
@@ -168,6 +184,9 @@ for sec, room, medium in (('hero', 'I', 'Ink painting'), ('specimens', 'II', 'Cy
                           ('pnet', 'V', 'Jasperware'), ('how', 'VI', 'Woodblock print'), ('privacy', 'VII', 'Engraving'), ('evidence', 'VIII', 'Italian prints and drawings'),
                           ('inside', 'IX', 'Iznik tile'), ('team', 'X', 'Photograph'), ('runs', 'XI', 'Oil painting'), ('pilot', 'XII', 'Book engraving')):
     rep(f'<section class="{sec}"', f'<section data-room="{room}" data-medium="{medium}" class="{sec}"')
+# The room sign: which room of the museum of blue the visitor is standing in
+rep('<main id="main">', '<p class="room-sign" id="room-sign" aria-hidden="true"><b>I</b><span>Ink painting</span></p>\n<main id="main">')
+
 # ---------- the case: its readout is a mounted card, from the steps to the verdict ----------
 i = s.index('<div class="inputs"'); s = s[:i] + '<div class="case-card">\n          ' + s[i:]
 i = s.index('<div class="verdict"'); j = s.index('</div>', i) + len('</div>'); s = s[:j] + '\n          </div>' + s[j:]
@@ -224,6 +243,10 @@ for sec, art, w, h in (('specimens', 'wall-atkins', 1400, 2057), ('pnet', 'wall-
 for n in range(1, 6):
     rep(f'<span class="run-n">{n}</span>', f'<span class="run-n" style="--art:url(img/sky/phase-{n}.webp)"><span class="vh">Step {n}</span></span>')
 
+# ---------- the case: focus lines burst around the lens on every rescore ----------
+rep('<svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5">', '<svg class="burst" id="burst" viewBox="-100 -100 200 200" aria-hidden="true" focusable="false"></svg>\n            <svg viewBox="0 0 100 100" aria-hidden="true" data-ticks="44.5">')
+rep("    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }", "    window.dispatchEvent(new Event('nevio-rescore'));\n    sweep.animate([{ transform: 'translateX(0)', opacity: 1 }")
+
 # ---------- footer: the shared one, with this page's photo and art credits folded inside ----------
 ART = '''<p>Art in the public domain, some of it printed here in cobalt. Cleveland Museum of Art (CC0): Eug\u00e8ne Boudin, Seascape with Open Sky (1860); Anna Atkins, Scolopendrium Vulgare (1852 to 1854); Shen Zhou, The Thousand Acres of Clouds (after 1490); Utagawa Hiroshige, Night Rain at the Azuma Shrine (mid-1830s); Giovanni Domenico Tiepolo, Cupid in the Clouds with Attendant Cherubs (1757 or after); Tarocchi engraving, Urania (before 1467); Wall Tiles, Iznik (1600s); Charles Marville, Sky Study, Paris (1856 to 1857); Plate with Isle of the Immortals, Jingdezhen (1723 to 1735); anonymous cloud studies (1800s). Art Institute of Chicago (CC0): Wedgwood, Medallion with Sacrifice to Hygieia (late 18th century); J. M. W. Turner, Study of Clouds. Wikimedia Commons: Galileo, Sidereus Nuncius (1610); Robert Hooke, Micrographia (1665); Johannes Hevelius, Selenographia (1647); Sidney Hall, Urania\'s Mirror (1824).</p>'''
 FOLD = '    <details class="t-credits"><summary>Photo and art credits</summary>\n      ' + CREDITS + '\n      ' + ART + '\n    </details>\n'
@@ -233,11 +256,18 @@ rep(m.group(0), bottom(FOLD))
 s = re.sub(r"(<meta http-equiv=\"Content-Security-Policy\" content=\"[^\"]*?script-src )", r"\1'self' 'wasm-unsafe-eval' ", s, count=1)
 
 # ---------- scripts ----------
-rep('// ---- the hero window: tools/sky/sky.js goes here ----\n', open(SK + 'sky.js').read())
+rep('// ---- the moving parts: tools/sky/sky.js goes here ----\n', open(SK + 'sky.js').read())
 rep('const RAMP = [[0, [11, 28, 51]], [0.2, [20, 94, 120]], [0.42, [34, 181, 160]], [0.62, [125, 214, 106]], [0.82, [215, 242, 90]], [1, [255, 251, 214]]];',
     'const RAMP = [[0, [244, 248, 252]], [0.2, [210, 224, 244]], [0.42, [157, 185, 224]], [0.62, [92, 131, 200]], [0.82, [42, 82, 181]], [1, [30, 62, 142]]];')
 rep("LINE = '#D7F25A'", "LINE = '#2A52B5'")
 s = s.replace("D[k] = c[0] * w; D[k + 1] = c[1] * w; D[k + 2] = c[2] * w; D[k + 3] = 255;", "D[k] = 255 + (c[0] - 255) * w; D[k + 1] = 255 + (c[1] - 255) * w; D[k + 2] = 255 + (c[2] - 255) * w; D[k + 3] = 255;")
+# ---------- the matchup: focus lines burst behind the big figure on every pick ----------
+rep('<p class="vs-big"><b><span id="vs-num">', '<p class="vs-big"><b><svg class="vs-lines" id="vs-lines" viewBox="-100 -60 200 120" aria-hidden="true" focusable="false"></svg><span id="vs-num">')
+rep("    stage.dataset.mode = v.mode;\n", "    stage.dataset.mode = v.mode;\n    window.dispatchEvent(new Event('nevio-vs'));\n")
+
+m = re.search(r'<img src="img/art/shen-clouds-color\.webp"([^>]*)>', s)
+rep(m.group(0), '<img data-src="img/art/shen-clouds-color.webp"' + m.group(1) + '>')
+rep("// ---- the painting under the pointer:", "// The colour print loads only where a mouse can reveal it, after the page has loaded.\naddEventListener('load', () => { const c = document.querySelector('.sky-color img[data-src]'); if (c && fine.matches && !isLite()) setTimeout(() => { c.sizes = c.dataset.sizes; c.srcset = c.dataset.srcset; c.src = c.dataset.src; }, 400); }, { once: true });\n// ---- the painting under the pointer:")
 # ---------- big paintings: a 1600-wide copy for laptops and older screens ----------
 # The same picture at a third of the pixels to unpack and hold in memory. Larger and high-density screens
 # still get the full file. `sizes` follows how large each one is really drawn (cover crops included).

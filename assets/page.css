@@ -126,6 +126,13 @@ dl.qa dt { font-weight: 500; margin: 0 0 4px; }
 dl.qa dd { margin: 0 0 20px; }
 dl.qa dd:last-child { margin-bottom: 0; }
 
+/* The content rises in once on load */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  main > * { animation: rise 640ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+  main > :nth-child(2) { animation-delay: 40ms; } main > :nth-child(3) { animation-delay: 80ms; } main > :nth-child(4) { animation-delay: 120ms; }
+  main > :nth-child(5) { animation-delay: 160ms; } main > :nth-child(n+6) { animation-delay: 200ms; }
+}
 a, button, summary, label, select { -webkit-tap-highlight-color: transparent; }
 button, .btn { touch-action: manipulation; }
 /* =====================================================================

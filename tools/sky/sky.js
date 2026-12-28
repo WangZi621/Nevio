@@ -1,9 +1,95 @@
+// The page's moving parts. Anything that moves with the scroll goes through follow() (in classic.html), so the browser moves
+// finished layers by itself; anything that runs once is started by an observer. No effect measures the page while it scrolls.
+const hero = $('.hero');
+// Entrances: whatever is above the screen counts as seen, and is finished there and then, so nothing replays on the way up.
+const seenOnce = (els, run, below = '-12%') => {
+  if (!('IntersectionObserver' in window)) return els.forEach(e => run(e, true));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target, e.boundingClientRect.top < 0); } }), { rootMargin: `100000px 0px ${below} 0px` });
+  els.forEach(e => io.observe(e));
+};
+setTimeout(() => { // once the rest of the page script has run
+  // Paintings drift a little slower than the page
+  if (!isLite()) $$('.band-art').forEach(b => whenNear(b, () => follow(b, b.querySelector('img'), [{ transform: 'translateY(-7%)' }, { transform: 'translateY(7%)' }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h))));
+  // The privacy statement's words come into focus as it scrolls up
+  words.forEach((w, i) => { const n = words.length, a = 10 + (i / n) * 55, z = 10 + ((i + 1) / n) * 55;
+    follow(statement, w, [{ opacity: 0.16, filter: isLite() ? 'none' : 'blur(8px)' }, { opacity: 1, filter: isLite() ? 'none' : 'blur(0px)' }], `cover ${a}vh`, `cover ${z}vh`, (top, h, vh) => (vh - top - vh * a / 100) / (vh * (z - a) / 100)); });
+  // The line through a pilot's steps fills, and the case photo comes closer, with the scroll
+  follow(runSteps, runSteps, [{ transform: innerWidth > 900 ? 'scaleX(0)' : 'scaleY(0)' }, { transform: 'none' }], 'cover 15vh', 'cover 75vh', (top, h, vh) => (vh * 0.85 - top) / (vh * 0.6), '::after');
+  if (pinned.matches && !isLite()) $$('.scope-clip img, .scope-clip canvas').forEach(el => follow(caseTrack, el, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }], ...PINNED));
+}, 0);
+
+// ---- focus lines. They are drawn once, dealt into a few sheets, and a burst moves the sheets: moving every line by itself
+// made the browser lay out 160 of them again on every frame. ----
+function sheets(svg, many, count, line) {
+  const seed = many * 1.37, rnd = (i, k) => { const x = Math.sin(i * seed + k * 271.3) * 43758.5453; return x - Math.floor(x); };
+  const piles = Array.from({ length: count }, () => []);
+  for (let i = 0; i < many; i++) piles[i * 7 % count].push(line((i / many) * Math.PI * 2 + (rnd(i, 1) - 0.5) * 0.06, k => rnd(i, k)));
+  return piles.map((lines, i) => { const sheet = i ? svg.cloneNode(false) : svg; if (i) { sheet.removeAttribute('id'); svg.after(sheet); } sheet.innerHTML = lines.join(''); return sheet; });
+}
+const ray = (a, r1, r2, o, sx = 1, sy = 1) => `<line x1="${(Math.cos(a) * r2 * sx).toFixed(1)}" y1="${(Math.sin(a) * r2 * sy).toFixed(1)}" x2="${(Math.cos(a) * r1 * sx).toFixed(1)}" y2="${(Math.sin(a) * r1 * sy).toFixed(1)}" style="opacity:${o.toFixed(2)}"/>`;
+const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+// The front page's lines shoot in toward the lens once, as the page opens
+(() => {
+  const svg = $('#speed'); if (!svg) return;
+  const all = sheets(svg, 150, 4, (a, r) => ray(a, 113 + r(2) * 14, 158 + r(3) ** 0.7 * 92, 0.18 + r(4) * 0.62));
+  if (reduce.matches || !svg.animate) return;
+  all.forEach(x => { x.style.opacity = 0; });
+  window.addEventListener('nevio-entered', () => all.forEach((x, i) => { x.style.opacity = ''; x.animate([{ opacity: 0, scale: 1.7 }, { opacity: 1, scale: 1 }], { duration: 800, delay: 60 + i * 130, easing: OUT, fill: 'backwards' }); }), { once: true });
+})();
+// The case and the comparison: whenever a detail or a rival changes the figures, lines burst in and fade
+[['#burst', 'nevio-rescore', 90, (a, r) => ray(a, 48 + r(2) * 4, 60 + r(3) ** 0.8 * 26, 0.3 + r(4) * 0.6)],
+ ['#vs-lines', 'nevio-vs', 70, (a, r) => ray(a, 1 + r(2) * 0.12, 1.35 + r(3) ** 0.8 * 0.75, 0.35 + r(4) * 0.55, 44, 28)]].forEach(([id, event, many, line]) => {
+  const svg = $(id); if (!svg) return; const all = sheets(svg, many, 3, line);
+  window.addEventListener(event, () => {
+    if (reduce.matches || !svg.animate) return;
+    all.forEach((x, i) => x.animate([{ opacity: 0, scale: 1.14 }, { opacity: 1, scale: 1, offset: 0.3 }, { opacity: 0, scale: 0.98 }], { duration: 900, delay: i * 65, easing: OUT }));
+  });
+});
+
+// ---- the room sign: the page is a museum of blue, one tradition per room; the sign names the room in view ----
+(() => {
+  const sign = $('#room-sign'); if (!sign || !('IntersectionObserver' in window)) return;
+  const rooms = $$('[data-room]'), b = sign.querySelector('b'), span = sign.querySelector('span');
+  let current = '';
+  const show = el => {
+    const r = el.dataset.room; if (r === current) return; current = r;
+    b.textContent = r; span.textContent = el.dataset.medium;
+    sign.classList.remove('swap'); void sign.offsetWidth; sign.classList.add('swap');
+  };
+  // The room whose span crosses the middle of the screen is the one you are in.
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) show(e.target); }, { rootMargin: '-50% 0px -50% 0px' });
+  rooms.forEach(r => io.observe(r));
+  // The sign appears once the visitor has left the first room's doorway, and stays off over the footer.
+  const foot = $('.t-foot'), first = $('.hero'), seen = new Map();
+  const edge = new IntersectionObserver(es => { for (const e of es) seen.set(e.target, e.isIntersecting); sign.classList.toggle('on', !seen.get(first) && !seen.get(foot)); }, { rootMargin: '-40% 0px -15% 0px' });
+  edge.observe(first); if (foot) edge.observe(foot);
+})();
+
 // ---- the engravings far down the page load only when they come near (their masks are most of the weight) ----
 (() => {
   const art = $$('.plate-head > i, .fw-mask'); if (!art.length) return;
   if (!('IntersectionObserver' in window)) { art.forEach(a => a.classList.add('art-in')); return; }
   const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('art-in'); near.unobserve(e.target); } }), { rootMargin: '1400px 0px' });
   art.forEach(a => near.observe(a));
+})();
+
+// ---- art unrolls into view, headings rise word by word: each once, the first time it is seen ----
+(() => {
+  if (reduce.matches || !('IntersectionObserver' in window)) return;
+  const art = $$('.band-art, .plate-art, .plate-head, .plaque, .room, .medallion');
+  art.forEach(el => el.classList.add('unroll'));
+  // Split headings into words, only where a heading is plain text, so nothing inside it is lost.
+  const heads = $$('main h2').filter(h => [...h.childNodes].every(n => n.nodeType === 3));
+  heads.forEach(h => {
+    const words = h.textContent.trim().split(/\s+/); h.setAttribute('aria-label', h.textContent.trim()); h.textContent = '';
+    words.forEach((w, i) => {
+      const o = document.createElement('span'), inner = document.createElement('span');
+      o.className = 'w'; o.setAttribute('aria-hidden', 'true'); inner.textContent = w; inner.style.setProperty('--i', i);
+      o.appendChild(inner); h.appendChild(o); if (i < words.length - 1) h.appendChild(document.createTextNode(' '));
+    });
+    h.classList.add('words');
+  });
+  seenOnce([...art, ...heads], (el, above) => { if (above) el.classList.add('now'); el.classList.add('seen'); });
 })();
 
 // ---- the hero window: the patient network demo, small. Eight samples, photo only or with the patient's details,
@@ -32,15 +118,22 @@ setTimeout(() => {
     if (!dur || reduce.matches) { s.p = 1; paint(s); return res(); }
     setTimeout(() => { const t0 = performance.now(); const f = t => { s.p = Math.min(1, (t - t0) / dur); paint(s); if (s.p < 1) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); }, delay || 0);
   });
+  let shown = [0.82, 0.17, 0.02], anim = 0, finish = 0;
   let srT = 0;
-  const scores = (p, w) => {
-    const tone = TONE[w] || 'review';
+  const scores = (p, w, motion) => {
+    const tone = TONE[w] || 'review', from = shown.slice(); shown = p.slice();
     card.dataset.tone = tone; verdict.dataset.tone = tone;
-    word.textContent = w;
+    const changed = word.textContent !== w; word.textContent = w;
     // Screen readers hear the settled result once, not the numbers counting.
     clearTimeout(srT); srT = setTimeout(() => { const sr = $('#hp-sr'); if (sr) sr.textContent = `Melanoma ${Math.round(p[0] * 100)}%, benign ${Math.round(p[1] * 100)}%, other skin cancer ${Math.round(p[2] * 100)}%: ${w}.`; }, 1000);
     rows.forEach((li, i) => li.querySelector('.fill').style.setProperty('--v', p[i].toFixed(3)));
-    rows.forEach((li, i) => { li.querySelector('.hc-n').textContent = Math.round(p[i] * 100); });
+    cancelAnimationFrame(anim); clearTimeout(finish);
+    if (!motion) { rows.forEach((li, i) => { li.querySelector('.hc-n').textContent = Math.round(p[i] * 100); }); return; }
+    if (changed) { verdict.classList.remove('stamp'); void verdict.offsetWidth; verdict.classList.add('stamp'); }
+    const cells = rows.map(li => li.querySelector('.hc-n')), end = () => cells.forEach((el, i) => { setText(el, Math.round(p[i] * 100)); });
+    const t0 = performance.now();
+    const f = t => { const k = clamp((t - t0) / 800, 0, 1), e = 1 - Math.pow(1 - k, 3); if (k >= 1) return end(); cells.forEach((el, i) => { setText(el, Math.round((from[i] + (p[i] - from[i]) * e) * 100)); }); anim = requestAnimationFrame(f); };
+    anim = requestAnimationFrame(f); clearTimeout(finish); finish = setTimeout(() => { cancelAnimationFrame(anim); end(); }, 920);
   };
   let D = null, cur = '5700648', mode = 'details', run = 0, played = false;
   // Live: the real model, loaded once and run here. LIVE holds each sample's live outputs once computed.
@@ -85,7 +178,7 @@ setTimeout(() => {
     modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === next)));
     $('#hp-given').textContent = next === 'photo' ? 'Left blank' : given(id);
     const w = src ? src[next].w : SPECIMENS[id][next === 'photo' ? 'pt' : 'dt'], p = src ? src[next].p : SPECIMENS[id][next === 'photo' ? 'photo' : 'details'];
-    if (!motion) { L.forEach(k => sweep(k, k === 'img' ? r.img : st[k], 0)); scores(p, w); count.textContent = ''; return; }
+    if (!motion) { L.forEach(k => sweep(k, k === 'img' ? r.img : st[k], 0)); scores(p, w, false); count.textContent = ''; return; }
     if (how === 'add') {
       await sweep('img', r.img, cv.img.b ? 0 : 300);
       const seq = ['m1', 'm2', 'm3', 'h1', 'h2', 'h3'];
@@ -95,11 +188,11 @@ setTimeout(() => {
         await sweep(seq[i], st[seq[i]], 340, i === 3 ? 160 : 40);
       }
       if (my !== run) return;
-      count.textContent = ''; scores(p, w); return;
+      count.textContent = ''; scores(p, w, true); return;
     }
     count.textContent = '';
     await Promise.all(L.map(k => sweep(k, k === 'img' ? r.img : st[k], 420)));
-    if (my === run) scores(p, w);
+    if (my === run) scores(p, w, true);
   };
   modeBtns.forEach(b => b.addEventListener('click', () => { played = true; if (b.dataset.mode !== mode) show(cur, b.dataset.mode, b.dataset.mode === 'details' ? 'add' : 'quick'); }));
   // The sample picker: each sample shown as the model's map, never the photo.
@@ -117,6 +210,7 @@ setTimeout(() => {
     D = runs;
     size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
     const start = () => {
+      card.classList.add('up');
       // The real outputs, recorded from the same model, play at once for everyone. Running the model here takes a
       // download of about 35 MB and some seconds of work, so it waits to be asked (the button under the window).
       runBtn.hidden = false;
@@ -124,7 +218,192 @@ setTimeout(() => {
       show(cur, 'photo', 'instant');
       whenNear(card, () => setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1100), '-25% 0px -25% 0px');
     };
-    start();
-  }).catch(() => {});
+    const go = () => { if ($('.hero').classList.contains('hz-on')) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start(); };
+    if (document.documentElement.classList.contains('entered')) go(); else window.addEventListener('nevio-entered', go, { once: true });
+  }).catch(() => card.classList.add('up'));
 }, 0);
 
+// ---- the painting under the pointer: its own ink shows through the cobalt print, and loose ink swarms around the pointer ----
+setTimeout(() => {
+  const heroEl = $('.hz-stage') || $('.hero'), color = $('.sky-color'), cvs = $('#swarm'); if (!heroEl || !cvs) return;
+  if (!fine.matches || isLite()) return;
+  // Where the pointer rests, the print develops into the painting itself: a soft round window slides over it (moved, never redrawn).
+  let px = 0, py = 0, pend = 0, box = null; const under = color && color.firstElementChild;
+  const put = () => { pend = 0; if (!under) return; color.style.transform = `translate3d(${px - 230}px, ${py - 230}px, 0)`; under.style.transform = `translate3d(${230 - px}px, ${230 - py}px, 0)`; };
+  const aim = e => { px = e.clientX - box.left; py = e.clientY - box.top; if (!pend) pend = requestAnimationFrame(put); };
+  heroEl.addEventListener('pointerenter', e => { box = heroEl.getBoundingClientRect(); if (under) { under.style.width = box.width + 'px'; under.style.height = box.height + 'px'; } aim(e); heroEl.classList.add('lit'); });
+  heroEl.addEventListener('pointermove', e => { if (!box || isLite()) return; aim(e); }, { passive: true });
+  window.addEventListener('scroll', () => { if (heroEl.classList.contains('lit')) box = heroEl.getBoundingClientRect(); }, { passive: true });
+  heroEl.addEventListener('pointerleave', () => heroEl.classList.remove('lit'));
+  if (reduce.matches) return;
+  // Ink swarm: particles sit on the painting's own ink; the pointer lifts them into a swirl, and they settle back when it stops.
+  const art = $('.hero .sky img'), g = cvs.getContext('2d');
+  let P = [], W = 0, H = 0, mx = -9999, my = -9999, lastMove = 0, raf = 0;
+  const build = () => {
+    const r = heroEl.getBoundingClientRect(), d = Math.min(1.5, devicePixelRatio || 1); W = r.width; H = r.height;
+    cvs.width = Math.round(W * d); cvs.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
+    if (!art.naturalWidth) return;
+    const sw = 320, sh = Math.round(sw * art.naturalHeight / art.naturalWidth), off = document.createElement('canvas'); off.width = sw; off.height = sh;
+    const o = off.getContext('2d', { willReadFrequently: true }); o.drawImage(art, 0, 0, sw, sh);
+    let px; try { px = o.getImageData(0, 0, sw, sh).data; } catch (e) { return; }
+    const s = Math.max(W / sw, H / sh), ox = (W - sw * s) * 0.5, oy = (H - sh * s) * 0.45, pts = [];
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { const k = (y * sw + x) * 4, l = (px[k] + px[k + 1] + px[k + 2]) / 765; if (l < 0.58) pts.push([ox + x * s, oy + y * s]); }
+    let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    P = []; const N = Math.min(1800, pts.length);
+    for (let i = 0; i < N; i++) { const q = pts[Math.floor(rnd() * pts.length)], hx = q[0] + (rnd() - 0.5) * s, hy = q[1] + (rnd() - 0.5) * s; P.push({ hx, hy, x: hx, y: hy, vx: 0, vy: 0, k: 0.7 + rnd() * 0.6, sz: 0.8 + rnd() * 1.6 }); }
+  };
+  let wipe = null;
+  const step = t => {
+    raf = 0; if (wipe) g.clearRect(wipe[0] - 4, wipe[1] - 4, wipe[2] - wipe[0] + 8, wipe[3] - wipe[1] + 8); wipe = null;
+    const active = t - lastMove < 1400, R = 170; let moving = false;
+    g.fillStyle = '#1E3E8E';
+    for (const p of P) {
+      if (p.still && (!active || Math.abs(p.hx - mx) > R || Math.abs(p.hy - my) > R)) continue;
+      if (active) {
+        const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1;
+        if (d < R) { const f = (1 - d / R) * 1.4 * p.k; p.vx += (dx / d) * f * 0.6 + (-dy / d) * f * 1.6; p.vy += (dy / d) * f * 0.6 + (dx / d) * f * 1.6; }
+      }
+      p.vx += (p.hx - p.x) * 0.018; p.vy += (p.hy - p.y) * 0.018; p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx; p.y += p.vy;
+      const disp = Math.hypot(p.x - p.hx, p.y - p.hy);
+      p.still = !(disp > 0.4 || Math.abs(p.vx) + Math.abs(p.vy) > 0.05); if (!p.still) moving = true;
+      if (disp > 1.2) { g.globalAlpha = Math.min(0.9, disp / 26); g.fillRect(p.x, p.y, p.sz, p.sz); wipe = wipe ? [Math.min(wipe[0], p.x), Math.min(wipe[1], p.y), Math.max(wipe[2], p.x + p.sz), Math.max(wipe[3], p.y + p.sz)] : [p.x, p.y, p.x + p.sz, p.y + p.sz]; }
+    }
+    g.globalAlpha = 1;
+    if (active || moving) raf = requestAnimationFrame(step); else cvs.style.visibility = 'hidden';
+  };
+  heroEl.addEventListener('pointermove', e => { if (isLite()) return; if (!box) return; mx = e.clientX - box.left; my = e.clientY - box.top; lastMove = performance.now(); if (!raf) { cvs.style.visibility = 'visible'; raf = requestAnimationFrame(step); } }, { passive: true });
+  window.addEventListener('nevio-lite', () => { cancelAnimationFrame(raf); raf = 0; g.clearRect(0, 0, W, H); });
+  const go = () => build(); if (art.complete && art.naturalWidth) go(); else art.addEventListener('load', go, { once: true });
+  let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
+}, 0);
+
+// ---- anything that rises in shows at once when it takes keyboard focus ----
+document.addEventListener('focusin', e => { const rv = e.target.closest && e.target.closest('.rv'); if (rv) rv.classList.add('in'); });
+
+// ---- numbers count up the first time they are seen ----
+(() => {
+  if (reduce.matches || !('IntersectionObserver' in window)) return;
+  const els = $$('.pn-gain b, .facts dt').filter(el => /\d/.test(el.textContent));
+  const run = el => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let node, target = null;
+    while ((node = walker.nextNode())) if (/\d/.test(node.nodeValue)) { target = node; break; }
+    if (!target) return;
+    const final = target.nodeValue, m = final.match(/(\d[\d,]*\.?\d*)/); if (!m) return;
+    const num = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, t0 = performance.now(), D = 1200;
+    const tick = t => {
+      if (target.nodeValue !== last) return; // something else changed it; leave it
+      const f = clamp((t - t0) / D, 0, 1), e = 1 - Math.pow(1 - f, 3);
+      last = target.nodeValue = final.replace(m[1], (num * e).toFixed(dec));
+      if (f < 1) requestAnimationFrame(tick); else { target.nodeValue = final; if (region) region.removeAttribute('aria-busy'); }
+    };
+    const region = el.closest('[aria-live]'); if (region) region.setAttribute('aria-busy', 'true');
+    let last = target.nodeValue = final.replace(m[1], (0).toFixed(dec));
+    requestAnimationFrame(tick);
+  };
+  seenOnce(els, (el, above) => { if (!above) run(el); }, '-15%');
+})();
+
+// ---- prints and objects tilt a little toward the pointer ----
+(() => {
+  if (reduce.matches || !fine.matches) return;
+  $$('.plate-art img, .plaque img, .medallion, .people .face').forEach(el => {
+    el.classList.add('tilt');
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
+    el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+  });
+})();
+
+// ---- the collection: the works are hung once when the wall comes into view, then drift at their own pace as you scroll ----
+(() => {
+  const wall = $('.salon-wall'); if (!wall) return;
+  if (reduce.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }
+  seenOnce([wall], (el, above) => { if (above) el.classList.add('now'); el.classList.add('hung'); }, '-20%');
+  if (isLite() || innerWidth <= 1000) return;
+  const drift = [-0.07, 0.05, -0.03, 0.08, -0.05, 0.03];
+  whenNear(wall, () => $$('.fw').forEach((f, i) => { const d = drift[i % 6] * 700; follow(wall, f, [{ transform: `translateY(${d}px)` }, { transform: `translateY(${-d}px)` }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h)); }));
+})();
+
+
+// ---- the portal: scrolling the first screen goes through the lens. The headline parts, the lens grows until it
+// fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
+// The lens is a round layer that is scaled up, and the night inside it is scaled back down by the same amount, so it
+// looks like a growing opening. Nothing is redrawn on the way: every part is a finished layer the browser moves by itself.
+(() => {
+  const stage = $('.hz-stage'), lens = $('#hz-lens'); if (!hero || !stage || !lens) return;
+  const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), world = $('.hz-world'), disc = $('.hz-disc');
+  const box = $('.hz-inside .hero-stage'), ring = $('.hz-ring'), hint = $('.hz-hint'), foot = $('.hero-foot');
+  const soft = [$('.hero-head .hero-sub'), $('.hero-head .actions'), $('.hz-wash')];
+  // Decided once, at load, and never taken away while someone scrolls: removing it made the page jump.
+  const lightAtLoad = isLite() && document.documentElement.dataset.lite !== 'size';
+  const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && !lightAtLoad;
+  const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  let on = false, stops = [], key = '';
+  // Steps along a curve: many only where the curve bends (up to `end` of the scroll), then one last step.
+  const frames = (make, n, end) => [...Array.from({ length: n + 1 }, (_, k) => k / n * end), 1].map(p => ({ offset: p, ...make(p, ease(clamp(p / 0.55, 0, 1))) }));
+  const setup = () => {
+    const want = wideEnough();
+    if (want !== on) { on = want; key = ''; hero.classList.toggle('hz-on', on); if (!on) hero.classList.remove('hz-open'); }
+    if (!on) { stops.forEach(x => x()); stops = []; return; }
+    const W = document.documentElement.clientWidth, H = innerHeight, tall = box.offsetHeight, hb = $('.hz-on .hero-head').offsetTop + $('.hz-on .hero-head').offsetHeight, was = [W, H, tall, hb].join(); if (was === key) return; key = was;
+    stops.forEach(x => x()); stops = [];
+    const HH = $('.t-head').offsetHeight, fit = Math.min(1, (H - HH - 40) / Math.max(1, tall));
+    // The lens sits under the headline and its buttons, never over them; on short windows it shrinks to the room left.
+    const r0 = Math.max(48, Math.min(W * 0.09, 132, (H - hb - 64) / 2)), lo = hb + r0 + 28;
+    const cy = Math.round(Math.max(lo, Math.min(H - r0 - 64, Math.max(H * 0.6, lo)))), R = Math.ceil(Math.hypot(W, H) * 0.75);
+    hero.style.setProperty('--cy', cy + 'px'); hero.style.setProperty('--r0', r0 + 'px'); hero.style.setProperty('--hh', HH + 'px');
+    ring.style.width = r0 * 2 + 'px';
+    Object.assign(lens.style, { width: R * 2 + 'px', height: R * 2 + 'px', left: W / 2 - R + 'px', top: cy - R + 'px' });
+    Object.assign(world.style, { width: W + 'px', height: H + 'px', left: R - W / 2 + 'px', top: R - cy + 'px', transformOrigin: `${W / 2}px ${cy}px` });
+    const size = a => (r0 + (R - r0) * a) / R, tie = (el, make, n = 20, end = 0.55) => { if (el) stops.push(follow(hero, el, frames(make, n, end), ...PINNED)); };
+    tie(lens, (p, a) => ({ transform: `scale(${size(a).toFixed(5)})` }), 64);
+    tie(world, (p, a) => ({ transform: `scale(${(1 / size(a)).toFixed(5)})` }), 64);
+    tie(disc, (p, a) => ({ transform: `translate(-50%, -50%) scale(${(1 + a * 1.1).toFixed(4)})`, opacity: +(1 - clamp((p - 0.3) / 0.16, 0, 1)).toFixed(3) }));
+    tie(ring, (p, a) => ({ transform: `translate(-50%, -50%) scale(${(size(a) * R / r0).toFixed(4)})`, opacity: +Math.max(0, 1 - a * 1.6).toFixed(3) }), 48);
+    tie(L, (p, a) => ({ transform: `translateX(${(-55 * a).toFixed(2)}vw)` }));
+    tie(Rr, (p, a) => ({ transform: `translateX(${(55 * a).toFixed(2)}vw)` }));
+    soft.forEach(el => tie(el, (p, a) => ({ opacity: +Math.max(0, 1 - a * 2.4).toFixed(3) })));
+    const away = `translateY(70px) scale(${fit.toFixed(3)})`, here = `translateY(0px) scale(${fit.toFixed(3)})`;
+    if (box) stops.push(follow(hero, box, [{ offset: 0, opacity: 0, transform: away }, { offset: 0.42, opacity: 0, transform: away }, { offset: 0.62, opacity: 1, transform: here }, { offset: 1, opacity: 1, transform: here }], ...PINNED));
+    tie(hint, (p, a) => ({ opacity: +Math.max(0, 1 - a * 4).toFixed(3) }));
+    tie(foot, (p, a) => ({ opacity: +Math.max(0, 1 - a * 3).toFixed(3) }));
+  };
+  // Which side of the lens we are on: the front can be clicked before, the window after.
+  let b = { top: 0, h: 1 }, open = false, shut = false; measures.push(() => { b = spot(hero); });
+  scrollJobs.push((y, vh) => {
+    if (!on) return;
+    const p = clamp((y - b.top) / Math.max(1, b.h - vh), 0, 1), now = p > 0.45;
+    if (now !== open) { open = now; hero.classList.toggle('hz-open', now); }
+    if (p > 0.6 !== shut) { shut = p > 0.6; hero.classList.toggle('hz-shut', shut); }
+    if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
+  });
+  let wait = 0; const later = () => { clearTimeout(wait); wait = setTimeout(setup, 120); };
+  window.addEventListener('resize', later);
+  if ('ResizeObserver' in window) new ResizeObserver(later).observe(box);
+  if (reduce.addEventListener) reduce.addEventListener('change', setup);
+  setup(); document.fonts.ready.then(setup);
+  // Keyboard users who tab into the window are taken through the lens to it.
+  $('.hero-head').addEventListener('focusin', () => { if (on && hero.getBoundingClientRect().top < -4) scrollTo(0, hero.getBoundingClientRect().top + scrollY); });
+  win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.66) scrollTo(0, r.top + scrollY + span * 0.7); });
+})();
+
+// ---- sections far from the screen are skipped, with their real heights (measured here) held, so the page never changes
+// length. Never one that has a scroll animation inside (privacy, the pilot's steps, the collection, the pinned scenes):
+// Chrome then ignored the mouse wheel about half the time (Dec 28, 2026). ----
+(() => {
+  if (!CSS.supports('content-visibility', 'auto')) return;
+  const rooms = $$('.specimens, .sites, .pnet, .evidence, .inside, .team, .pilot'); let wide = 0, t = 0;
+  const show = () => rooms.forEach(r => r.classList.remove('skip-far'));
+  const soon = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 60));
+  // One section at a time, each in its own idle moment, so measuring is never felt
+  const hold = () => {
+    if (innerWidth === wide) return; const w = wide = innerWidth; let k = 0;
+    const next = () => {
+      const r = rooms[k++]; if (!r || w !== wide) { root.classList.remove('first-look'); return; }
+      r.classList.add('measuring'); const c = getComputedStyle(r), tall = r.getBoundingClientRect().height - parseFloat(c.borderTopWidth) - parseFloat(c.borderBottomWidth) - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom);
+      r.style.setProperty('--tall', tall + 'px'); r.classList.remove('measuring'); r.classList.add('skip-far'); soon(next);
+    };
+    next();
+  };
+  window.addEventListener('load', () => document.fonts.ready.then(() => soon(hold)));
+  window.addEventListener('resize', () => { if (innerWidth !== wide) { show(); clearTimeout(t); t = setTimeout(hold, 250); } });
+})();
