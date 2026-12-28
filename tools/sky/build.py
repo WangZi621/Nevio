@@ -259,7 +259,7 @@ cut('// ---- theme: follows the system setting', '// ---- specimens: pick one to
 rep("  document.documentElement.classList.add('entered');\n", "  document.documentElement.classList.add('entered');\n  window.dispatchEvent(new Event('nevio-entered'));\n")
 rep('const RAMP = [[0, [11, 28, 51]], [0.2, [20, 94, 120]], [0.42, [34, 181, 160]], [0.62, [125, 214, 106]], [0.82, [215, 242, 90]], [1, [255, 251, 214]]];',
     'const RAMP = [[0, [244, 248, 252]], [0.2, [210, 224, 244]], [0.42, [157, 185, 224]], [0.62, [92, 131, 200]], [0.82, [42, 82, 181]], [1, [30, 62, 142]]];')
-s = s.replace("g.fillStyle = '#D7F25A';", "g.fillStyle = '#2A52B5';")
+rep("LINE = '#D7F25A'", "LINE = '#2A52B5'")
 s = s.replace("D[k] = c[0] * w; D[k + 1] = c[1] * w; D[k + 2] = c[2] * w; D[k + 3] = 255;", "D[k] = 255 + (c[0] - 255) * w; D[k + 1] = 255 + (c[1] - 255) * w; D[k + 2] = 255 + (c[2] - 255) * w; D[k + 3] = 255;")
 s = s.replace("CHARS = ' .:-=+*#%@'", "CHARS = ' \u02d9\u00b7\u2219\u2022\u2726'")
 

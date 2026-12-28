@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-7FvP9gc+s/sItwJu1PUuIXjK14g+7qAQLoRfP1rofcQ=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-Grc75fQCRHggnkJyYp4jc3qDPaJ5CwaiiApI+Mbg2i4=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -2165,7 +2165,6 @@ const L = ['img', 'm1', 'm2', 'm3', 'h1', 'h2', 'h3'];
 const cv = {}; L.forEach(k => { cv[k] = { el: card.querySelector(`canvas[data-l="${k}"]`) }; });
 const rows = [...card.querySelectorAll('.hc-scores li')], word = $('#hp-word'), verdict = card.querySelector('.hc-verdict'), count = $('#hp-count');
 const modeBtns = [...card.querySelectorAll('.hc-seg button')], pick = $('#hp-pick'), map = $('#hp-map');
-const dec = s => Float32Array.from(s, ch => MAP_KEY.indexOf(ch) / 61);
 const given = id => {
 const pt = SPECIMENS[id].patient, bits = [pt.age, pt.sex, ((typeof SITE_WORDS !== 'undefined' && SITE_WORDS[pt.site]) || 'site not given').toLowerCase()];
 if (pt.diameterMm) bits.push(pt.diameterMm + ' mm');
@@ -2173,26 +2172,7 @@ if (pt.melanocytic === 'yes') bits.push('looks like a mole'); else if (pt.melano
 return bits.join(', ');
 };
 const dpr = () => Math.min(2, window.devicePixelRatio || 1);
-const strips = new WeakMap();
-const strip = (arr, W) => {
-let c = strips.get(arr); if (c && c.width === W) return c;
-c = document.createElement('canvas'); c.width = W; c.height = 1;
-const g = c.getContext('2d'), px = g.createImageData(W, 1), n = arr.length;
-for (let x = 0; x < W; x++) {
-const i0 = Math.floor(x * n / W), i1 = Math.max(i0 + 1, Math.ceil((x + 1) * n / W)); let v = 0;
-for (let i = i0; i < i1; i++) v = Math.max(v, arr[i] || 0);
-const [r, gg, b] = ramp(v); px.data.set([r | 0, gg | 0, b | 0, 255], x * 4);
-}
-g.putImageData(px, 0, 0); strips.set(arr, c); return c;
-};
-const paint = s => {
-if (!s.b) return;
-const g = s.g || (s.g = s.el.getContext('2d')), W = s.el.width, H = s.el.height, edge = s.p < 1 ? Math.round(s.p * W) : W;
-g.imageSmoothingEnabled = false;
-if (edge > 0) g.drawImage(strip(s.b, W), 0, 0, edge, 1, 0, 0, edge, H);
-if (edge < W) g.drawImage(strip(s.a || s.b, W), edge, 0, W - edge, 1, edge, 0, W - edge, H);
-if (s.p > 0 && s.p < 1) { g.fillStyle = '#1E3E8E'; g.fillRect(edge - dpr(), 0, Math.round(2 * dpr()), H); }
-};
+const paint = s => paintStrip(s.el, s, dpr(), '#1E3E8E');
 const size = () => L.forEach(k => { const s = cv[k], w = s.el.clientWidth, h = s.el.clientHeight; s.el.width = Math.max(1, Math.round(w * dpr())); s.el.height = Math.max(1, Math.round(h * dpr())); paint(s); });
 const sweep = (k, to, dur, delay) => new Promise(res => {
 const s = cv[k]; s.a = s.b || to; s.b = to; s.p = 0;
@@ -2282,10 +2262,8 @@ sheet.src = 'img/eyes/picks.webp';
 b.addEventListener('click', () => { played = true; show(b.dataset.id, 'photo', 'quick').then(() => setTimeout(() => { if (cur === b.dataset.id && mode === 'photo') show(cur, 'details', 'add'); }, 700)); });
 });
 setHead(cur);
-fetch('assets/patient-network.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
-D = {};
-const un = s => ({ m1: dec(s.m1), m2: dec(s.m2), m3: dec(s.m3), h1: dec(s.h1), h2: dec(s.h2), h3: dec(s.h3) });
-for (const [id, r] of Object.entries(j.runs)) D[id] = { img: dec(r.img), photo: un(r.photo), details: un(r.details) };
+layerRuns().then(runs => {
+D = runs;
 size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
 const start = () => {
 card.classList.add('up');
@@ -2533,6 +2511,31 @@ im.onload = () => { if (canvas._eye === mine) canvas.getContext('2d').drawImage(
 im.onerror = () => { if (canvas._eye === mine) draw(); };
 im.src = `img/eyes/${mode === 'light' ? 'case' : id}-${canvas.width}.webp`;
 }
+let runsAsked = null;
+const layerRuns = () => (runsAsked ||= fetch('assets/patient-network.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(j => {
+const dec = t => Float32Array.from(t, ch => MAP_KEY.indexOf(ch) / 61), D = {};
+const un = t => ({ m1: dec(t.m1), m2: dec(t.m2), m3: dec(t.m3), h1: dec(t.h1), h2: dec(t.h2), h3: dec(t.h3), meta: t.meta, p: t.p });
+for (const [id, r] of Object.entries(j.runs)) { let run; Object.defineProperty(D, id, { enumerable: true, get: () => (run ||= { img: dec(r.img), photo: un(r.photo), details: un(r.details) }) }); }
+return D;
+}).catch(e => { runsAsked = null; throw e; }));
+const strips = new WeakMap();
+function strip(arr, W, gap) {
+const n = arr.length, cells = n * 3 <= W; let c = strips.get(arr); if (c && c.width === W) return c;
+c = document.createElement('canvas'); c.width = W; c.height = 1;
+const g = c.getContext('2d'), px = g.createImageData(W, 1), put = (x, v) => { const [r, gg, b] = ramp(v); px.data.set([r | 0, gg | 0, b | 0, 255], x * 4); };
+if (cells) for (let i = 0, u = W / n; i < n; i++) for (let x = Math.round(i * u), e = Math.min(W, x + Math.max(1, Math.round(u) - gap)); x < e; x++) put(x, arr[i]);
+else for (let x = 0; x < W; x++) { const i0 = Math.floor(x * n / W), i1 = Math.max(i0 + 1, Math.ceil((x + 1) * n / W)); let v = 0; for (let i = i0; i < i1; i++) v = Math.max(v, arr[i] || 0); put(x, v); }
+g.putImageData(px, 0, 0); strips.set(arr, c); return c;
+}
+function paintStrip(cv, s, dpr, line) {
+if (!s.b) return;
+const g = cv.getContext('2d'), W = cv.width, H = cv.height, n = s.b.length, gap = Math.max(1, Math.round(dpr)), edge = s.p < 1 ? s.p * W : W;
+const at = n * 3 <= W ? Math.min(W, Math.round(Math.max(0, Math.ceil(edge * n / W - 0.5)) * W / n)) : Math.round(edge); // a cell turns as a whole
+g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false;
+if (at > 0) g.drawImage(strip(s.b, W, gap), 0, 0, at, 1, 0, 0, at, H);
+if (at < W) g.drawImage(strip(s.a || s.b, W, gap), at, 0, W - at, 1, at, 0, W - at, H);
+if (s.p > 0 && s.p < 1) { g.fillStyle = line; g.fillRect(Math.round(edge) - dpr, 0, Math.round(2 * dpr), H); }
+}
 function scanLut(v) {
 const st = [[0, [250, 252, 255]], [0.3, [222, 232, 246]], [0.6, [157, 185, 224]], [0.85, [60, 98, 180]], [1, [28, 42, 71]]];
 v = clamp(v, 0, 1);
@@ -2659,14 +2662,26 @@ const words = $$('.statement .w');
 const ruler = $('.ruler'), rulerMark = $('#ruler-mark'), rulerRead = $('#ruler-read');
 const navLinks = $$('#nav a'), navTargets = navLinks.map(a => document.querySelector(a.getAttribute('href')));
 const runSteps = $('#run-steps'), runItems = $$('#run-steps li');
-let ticking = false, moved = true, at = {};
+let ticking = false, moved = true; const at = {};
 const written = new Map(); // the last value written for each thing, so the same one is never written twice
 const write = (key, value, how) => { if (written.get(key) !== value) { written.set(key, value); how(value); } };
 const boxOf = el => { const r = el.getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; };
+const roomOf = el => el.closest('main > *') || el;
+function inside(el) {
+const room = roomOf(el); let own = null;
+return () => {
+const r = rooms.get(room) || (rooms.set(room, boxOf(room)), rooms.get(room));
+if (own && own.h0 === r.h) return { top: r.top + own.dy, h: own.h };
+if (el === room || r.top > scrollY + innerHeight * 1.5 || r.top + r.h < scrollY - innerHeight * 0.5) return r;
+const b = boxOf(el); own = { h0: r.h, dy: b.top - r.top, h: b.h }; return b;
+};
+}
+const rooms = new Map(), where = { scene: inside(caseTrack), how: inside(howTrack), words: inside(statement), runs: inside(runSteps) }, navWhere = navTargets.map(t => t && inside(t));
+let rulerOn = false;
 function measure() {
-moved = false;
-at = { max: Math.max(1, document.documentElement.scrollHeight - innerHeight), nav: navTargets.map(t => (t ? boxOf(t).top : Infinity)), ruler: ruler.offsetParent !== null || getComputedStyle(ruler).display !== 'none',
-scene: boxOf(caseTrack), how: boxOf(howTrack), words: boxOf(statement), runs: boxOf(runSteps) };
+moved = false; rooms.clear();
+rulerOn = getComputedStyle(ruler).display !== 'none';
+at.max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
 }
 const near = (b, y, vh) => b.top < y + vh * 1.2 && b.top + b.h > y - vh * 0.2;
 const through = (b, y, vh) => (b.h > vh ? clamp((y - b.top) / (b.h - vh), 0, 1) : 0);
@@ -2674,33 +2689,33 @@ function onScroll() {
 ticking = false;
 for (const job of scrollJobs) job();
 if (moved) measure();
-const y = scrollY, vh = innerHeight;
+const y = scrollY, vh = innerHeight, scene = where.scene(), how = where.how(), wordsAt = where.words(), runs = where.runs();
 write('head', y > 24, v => head.classList.toggle('is-solid', v));
-if (at.ruler) {
+if (rulerOn) {
 const p = clamp(y / at.max, 0, 1);
 write('ruler', p.toFixed(4), v => rulerMark.style.setProperty('--p', v));
 write('depth', (p * 2).toFixed(2) + ' mm', v => { rulerRead.textContent = v; });
 }
 let on = -1;
-at.nav.forEach((top, i) => { if (top - y < vh * 0.4) on = i; });
+navWhere.forEach((box, i) => { if (box && box().top - y < vh * 0.4) on = i; });
 write('nav', on, () => navLinks.forEach((a, i) => { if (i === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }));
 if (pinned.matches) {
-if (near(at.scene, y, vh)) {
-const cp = through(at.scene, y, vh);
+if (near(scene, y, vh)) {
+const cp = through(scene, y, vh);
 showStep(Math.min(STEPS.length - 1, Math.floor(cp * STEPS.length)));
 if (!reduce.matches && !isLite()) {
 write('zoom', (1 + cp * 0.16).toFixed(3), v => scope.style.setProperty('--zoom', v));
 write('blur', (Math.max(0, 1 - cp * 8) * 5).toFixed(1) + 'px', v => scope.style.setProperty('--blur', v));
 }
 }
-if (near(at.how, y, vh)) showHow(Math.min(2, Math.floor(through(at.how, y, vh) * 3)));
+if (near(how, y, vh)) showHow(Math.min(2, Math.floor(through(how, y, vh) * 3)));
 }
-if (near(at.words, y, vh)) {
-const sp = clamp((vh * 0.9 - (at.words.top - y)) / (vh * 0.55), 0, 1);
+if (near(wordsAt, y, vh)) {
+const sp = clamp((vh * 0.9 - (wordsAt.top - y)) / (vh * 0.55), 0, 1);
 words.forEach((w, i) => write(w, (0.16 + clamp(sp * words.length - i, 0, 1) * 0.84).toFixed(2), v => w.style.setProperty('--o', v)));
 }
-if (near(at.runs, y, vh)) {
-const p = clamp((vh * 0.85 - (at.runs.top - y)) / (vh * 0.6), 0, 1);
+if (near(runs, y, vh)) {
+const p = clamp((vh * 0.85 - (runs.top - y)) / (vh * 0.6), 0, 1);
 write('runs', p.toFixed(3), v => runSteps.style.setProperty('--p', v));
 runItems.forEach((li, i) => write(li, p >= (i + 0.5) / runItems.length || reduce.matches, v => li.classList.toggle('on', v)));
 }
@@ -2791,14 +2806,15 @@ const layerRow = $('#layer-row');
 layerRow.innerHTML = Object.keys(LAYERS).map(k => { const L = LAYERS[k];
 return `<li><div class="layer-maps" data-layer="${k}">${L.channels.map(c => `<canvas width="${L.W}" height="${L.W}" title="Map ${c + 1} of ${L.C}"></canvas>`).join('')}</div><h3>${LAYER_TEXT[k][0]}</h3><p><span class="dims">${L.C.toLocaleString('en-US')} maps, ${L.W} × ${L.H}</span><br>${LAYER_TEXT[k][1]}</p></li>`; }).join('') +
 `<li class="final"><div class="layer-maps"><canvas width="240" height="240" class="soft" id="layer-final"></canvas></div><h3>After attention</h3><p><span class="dims">12 × 12</span><br>The map shown on the case above, from the photo alone.</p></li>`;
+const INKS = Uint32Array.from({ length: 256 }, (_, v) => new Uint32Array(new Uint8ClampedArray([...ramp(v / 255), 255]).buffer)[0]); // one color per gray level
 for (const box of $$('.layer-maps[data-layer]')) {
 const key = box.dataset.layer, img = new Image();
 img.onload = () => {
 const S = LAYERS[key].W, off = document.createElement('canvas'); off.width = S * 4; off.height = S;
 const o = off.getContext('2d', { willReadFrequently: true }); o.drawImage(img, 0, 0);
 box.querySelectorAll('canvas').forEach((cv, i) => {
-const d = o.getImageData(i * S, 0, S, S), out = cv.getContext('2d').createImageData(S, S);
-for (let k = 0; k < S * S; k++) { const c = ramp(d.data[k * 4] / 255); out.data[k * 4] = c[0]; out.data[k * 4 + 1] = c[1]; out.data[k * 4 + 2] = c[2]; out.data[k * 4 + 3] = 255; }
+const d = o.getImageData(i * S, 0, S, S), out = cv.getContext('2d').createImageData(S, S), to = new Uint32Array(out.data.buffer);
+for (let k = 0; k < S * S; k++) to[k] = INKS[d.data[k * 4]];
 cv.getContext('2d').putImageData(out, 0, 0);
 });
 };
@@ -3131,7 +3147,6 @@ const cells = $$('#pn-cells li').sort((a, b) => a.dataset.i - b.dataset.i);
 const specName = id => $(`.spec[data-id="${id}"] figcaption span`).textContent.replace(' (the case below)', '');
 pick.innerHTML = ORDER.map(id => `<button type="button" data-id="${id}" aria-pressed="false"><img src="img/specimens/ISIC_${id}.webp" width="480" height="480" loading="lazy" alt=""></button>`).join('');
 $$('#pnet-pick button').forEach(b => b.setAttribute('aria-label', specName(b.dataset.id)));
-const dec = s => Float32Array.from(s, ch => MAP_KEY.indexOf(ch) / 61);
 const pct = v => Math.round(v * 100);
 const wordFor = (id, m) => SPECIMENS[id][m === 'photo' ? 'pt' : 'dt'];
 const given = id => {
@@ -3140,32 +3155,14 @@ if (pt.diameterMm) bits.push(pt.diameterMm + ' mm');
 if (pt.melanocytic === 'yes') bits.push('looks like a mole'); else if (pt.melanocytic === 'no') bits.push('doesn\'t look like a mole');
 return bits.join(', ');
 };
-const S = {};
+const S = {}, LINE = '#2A52B5';
 $$('#pnet [data-layer]').forEach(el => { S[el.dataset.layer] = { cv: el.querySelector('canvas') }; });
 S.cimg = { cv: $('#pn-cat [data-part="img"]') }; S.cpat = { cv: $('#pn-cat [data-part="pat"]') };
 const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 function size() {
 for (const s of Object.values(S)) { const w = s.cv.clientWidth, h = s.cv.clientHeight; s.cv.width = Math.max(1, Math.round(w * dpr())); s.cv.height = Math.max(1, Math.round(h * dpr())); paint(s); }
 }
-function paint(s) {
-if (!s.b) return;
-const g = s.cv.getContext('2d'), W = s.cv.width, H = s.cv.height, n = s.b.length, edge = s.p < 1 ? s.p * W : W;
-g.clearRect(0, 0, W, H);
-const col = (arr, x0, x1) => { let v = 0; for (let i = Math.floor(x0 * n / W); i < Math.max(Math.floor(x0 * n / W) + 1, Math.ceil(x1 * n / W)); i++) v = Math.max(v, arr[i] || 0); return v; };
-if (n * 3 <= W) {
-const u = W / n, gap = Math.max(1, Math.round(dpr()));
-for (let i = 0; i < n; i++) {
-const x = i * u, v = (x + u / 2 < edge ? s.b : s.a)[i], [r, gg, bb] = ramp(v);
-g.fillStyle = `rgb(${r | 0},${gg | 0},${bb | 0})`; g.fillRect(Math.round(x), 0, Math.max(1, Math.round(u) - gap), H);
-}
-} else {
-for (let x = 0; x < W; x++) {
-const v = col(x < edge ? s.b : s.a, x, x + 1), [r, gg, bb] = ramp(v);
-g.fillStyle = `rgb(${r | 0},${gg | 0},${bb | 0})`; g.fillRect(x, 0, 1, H);
-}
-}
-if (s.p > 0 && s.p < 1) { g.fillStyle = '#2A52B5'; g.fillRect(Math.round(edge) - dpr(), 0, Math.round(2 * dpr()), H); }
-}
+const paint = s => paintStrip(s.cv, s, dpr(), LINE);
 const sweep = (key, to) => { const s = S[key]; s.a = s.b || to; s.b = to; s.p = 0; return p => { s.p = p; paint(s); }; };
 const wide = window.matchMedia('(min-width: 1101px)');
 const W8 = {};
@@ -3290,10 +3287,8 @@ pick.addEventListener('click', e => { const b = e.target.closest('button'); if (
 let asked = false;
 function load() {
 if (asked) return; asked = true;
-fetch('assets/patient-network.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
-D = {};
-const un = s => ({ m1: dec(s.m1), m2: dec(s.m2), m3: dec(s.m3), h1: dec(s.h1), h2: dec(s.h2), h3: dec(s.h3), meta: s.meta, p: s.p });
-for (const [id, r] of Object.entries(j.runs)) D[id] = { img: dec(r.img), photo: un(r.photo), details: un(r.details) };
+layerRuns().then(runs => {
+D = runs;
 ready();
 if (seen) autoplay();
 }).catch(() => { asked = false; });

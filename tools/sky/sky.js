@@ -134,7 +134,6 @@ setTimeout(() => {
   const cv = {}; L.forEach(k => { cv[k] = { el: card.querySelector(`canvas[data-l="${k}"]`) }; });
   const rows = [...card.querySelectorAll('.hc-scores li')], word = $('#hp-word'), verdict = card.querySelector('.hc-verdict'), count = $('#hp-count');
   const modeBtns = [...card.querySelectorAll('.hc-seg button')], pick = $('#hp-pick'), map = $('#hp-map');
-  const dec = s => Float32Array.from(s, ch => MAP_KEY.indexOf(ch) / 61);
   const given = id => {
     const pt = SPECIMENS[id].patient, bits = [pt.age, pt.sex, ((typeof SITE_WORDS !== 'undefined' && SITE_WORDS[pt.site]) || 'site not given').toLowerCase()];
     if (pt.diameterMm) bits.push(pt.diameterMm + ' mm');
@@ -142,28 +141,7 @@ setTimeout(() => {
     return bits.join(', ');
   };
   const dpr = () => Math.min(2, window.devicePixelRatio || 1);
-  // Each layer's outputs as a strip one pixel tall, worked out once. A frame of the sweep then only lays two strips
-  // side by side; it used to work out every column of every layer again, for three seconds, on every visit.
-  const strips = new WeakMap();
-  const strip = (arr, W) => {
-    let c = strips.get(arr); if (c && c.width === W) return c;
-    c = document.createElement('canvas'); c.width = W; c.height = 1;
-    const g = c.getContext('2d'), px = g.createImageData(W, 1), n = arr.length;
-    for (let x = 0; x < W; x++) {
-      const i0 = Math.floor(x * n / W), i1 = Math.max(i0 + 1, Math.ceil((x + 1) * n / W)); let v = 0;
-      for (let i = i0; i < i1; i++) v = Math.max(v, arr[i] || 0);
-      const [r, gg, b] = ramp(v); px.data.set([r | 0, gg | 0, b | 0, 255], x * 4);
-    }
-    g.putImageData(px, 0, 0); strips.set(arr, c); return c;
-  };
-  const paint = s => {
-    if (!s.b) return;
-    const g = s.g || (s.g = s.el.getContext('2d')), W = s.el.width, H = s.el.height, edge = s.p < 1 ? Math.round(s.p * W) : W;
-    g.imageSmoothingEnabled = false;
-    if (edge > 0) g.drawImage(strip(s.b, W), 0, 0, edge, 1, 0, 0, edge, H);
-    if (edge < W) g.drawImage(strip(s.a || s.b, W), edge, 0, W - edge, 1, edge, 0, W - edge, H);
-    if (s.p > 0 && s.p < 1) { g.fillStyle = '#1E3E8E'; g.fillRect(edge - dpr(), 0, Math.round(2 * dpr()), H); }
-  };
+  const paint = s => paintStrip(s.el, s, dpr(), '#1E3E8E');
   const size = () => L.forEach(k => { const s = cv[k], w = s.el.clientWidth, h = s.el.clientHeight; s.el.width = Math.max(1, Math.round(w * dpr())); s.el.height = Math.max(1, Math.round(h * dpr())); paint(s); });
   const sweep = (k, to, dur, delay) => new Promise(res => {
     const s = cv[k]; s.a = s.b || to; s.b = to; s.p = 0;
@@ -257,10 +235,8 @@ setTimeout(() => {
     b.addEventListener('click', () => { played = true; show(b.dataset.id, 'photo', 'quick').then(() => setTimeout(() => { if (cur === b.dataset.id && mode === 'photo') show(cur, 'details', 'add'); }, 700)); });
   });
   setHead(cur);
-  fetch('assets/patient-network.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
-    D = {};
-    const un = s => ({ m1: dec(s.m1), m2: dec(s.m2), m3: dec(s.m3), h1: dec(s.h1), h2: dec(s.h2), h3: dec(s.h3) });
-    for (const [id, r] of Object.entries(j.runs)) D[id] = { img: dec(r.img), photo: un(r.photo), details: un(r.details) };
+  layerRuns().then(runs => {
+    D = runs;
     size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
     const start = () => {
       card.classList.add('up');
