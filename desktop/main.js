@@ -88,7 +88,9 @@ const PREFS = { contextIsolation: true, nodeIntegration: false, sandbox: true, s
 const external = url => {
   try {
     const u = new URL(url);
-    if (url === 'mailto:hello@nevio.systems' || (u.protocol === 'https:' && ['nevio.systems', 'www.nevio.systems', 'github.com'].includes(u.hostname))) shell.openExternal(url);
+    // an email to us, with a subject and text at most (the feedback form writes them)
+    const mail = u.protocol === 'mailto:' && u.pathname === 'hello@nevio.systems' && url.length < 2000 && [...u.searchParams.keys()].every(k => k === 'subject' || k === 'body');
+    if (mail || (u.protocol === 'https:' && ['nevio.systems', 'www.nevio.systems', 'github.com'].includes(u.hostname))) shell.openExternal(url);
   } catch { /* not an address */ }
 };
 const replaceOther = next => { const old = other; other = next; if (old && !old.isDestroyed()) old.destroy(); };

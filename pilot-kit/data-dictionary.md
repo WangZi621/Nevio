@@ -18,6 +18,7 @@ De-identification (HIPAA Safe Harbor): no names, dates of birth, record numbers,
 | `looks_like_mole` | `yes`, `no`, `unsure` | The clinician's impression. |
 | `diameter_mm` | 0.5 to 100 | Optional. |
 | `skin_type` | 1 to 6 | Fitzpatrick type. Optional. |
+| `family_history`, `sun_exposure`, `cream` | `yes`, `no` | The clinician's notes: a family history of melanoma, lots of sun exposure, cream on the spot. Empty means not asked. The model never learned from these and they don't affect its scores. Asked since December 28, 2026. |
 | `photo_source` | `dermatoscope`, `camera` | Whether the photo was taken through a dermatoscope or with an ordinary camera. Asked for every photo since December 23, 2026; empty before that. |
 | `photo_quality_ok` | `1`, `0` | Whether the photo passed every quality check. |
 | `photo_quality_override` | `1`, `0` | The photo failed a check and was used anyway. |
@@ -27,6 +28,7 @@ De-identification (HIPAA Safe Harbor): no names, dates of birth, record numbers,
 | `photo_only_melanoma`, `photo_only_other`, `photo_only_benign`, `photo_only_suggestion` | as above | The same from the photo alone, to see what the details changed. |
 | `clinician_first` | `urgent`, `review`, `routine` | The clinician's decision before seeing Nevio. |
 | `clinician_final` | `urgent`, `review`, `routine` | The clinician's final decision, which decided the patient's care. |
+| `next_step` | `biopsy`, `call`, `watch` | What the clinician chose to do next: biopsy here, call dermatology now, or watch it. Optional. The recheck date that goes with `watch` is a full date, so it stays on the device and is never exported. Asked since December 28, 2026. |
 | `derm_seen` | `pending`, `yes`, `no` | Whether a dermatologist has seen the lesion. |
 | `derm_urgency` | `urgent`, `review`, `routine` | How urgently the dermatologist thinks it needed seeing. |
 | `derm_diagnosis` | `melanoma`, `other`, `benign`, `unsure` | The dermatologist's clinical diagnosis. |

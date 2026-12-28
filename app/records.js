@@ -17,16 +17,21 @@ export const BIOPSY = [
   ['not_done', 'Not done'], ['pending', 'Waiting for the result'], ['melanoma', 'Melanoma'],
   ['bcc', 'Basal cell carcinoma'], ['scc', 'Squamous cell carcinoma'], ['other_cancer', 'Other skin cancer'], ['benign', 'Benign'],
 ];
+// What the clinician does next. Beside the final decision, never instead of it: Nevio still has three results.
+export const NEXT_STEPS = [['biopsy', 'Biopsy here'], ['call', 'Call dermatology now'], ['watch', 'Watch it']];
+// Questions the model was never trained on. Kept as notes for the clinician; they don't touch the scores.
+export const HISTORY = [['family_history', 'Family history of melanoma'], ['sun_exposure', 'Lots of sun exposure'], ['cream', 'Cream on the spot']];
 export const DERM_SEEN = [['pending', 'Not yet'], ['yes', 'Yes'], ['no', 'No, and not planned']];
 
 // The study export, in this order. data-dictionary.md in the pilot kit describes each column.
 export const COLUMNS = [
   'case_id', 'site', 'device', 'clinician', 'year', 'model',
   'age', 'sex', 'body_site', 'looks_like_mole', 'diameter_mm', 'skin_type',
+  'family_history', 'sun_exposure', 'cream',
   'photo_source', 'photo_quality_ok', 'photo_quality_override', 'sharpness', 'brightness', 'contrast',
   'nevio_melanoma', 'nevio_other', 'nevio_benign', 'nevio_suggestion',
   'photo_only_melanoma', 'photo_only_other', 'photo_only_benign', 'photo_only_suggestion',
-  'clinician_first', 'clinician_final',
+  'clinician_first', 'clinician_final', 'next_step',
   'derm_seen', 'derm_urgency', 'derm_diagnosis', 'biopsy',
 ];
 
@@ -36,6 +41,8 @@ const ENUMS = {
   looks_like_mole: ['', 'yes', 'no', 'unsure'],
   nevio_suggestion: LEVELS, photo_only_suggestion: ['', ...LEVELS],
   clinician_first: LEVELS, clinician_final: LEVELS,
+  next_step: ['', ...NEXT_STEPS.map(([v]) => v)],
+  family_history: ['', 'yes', 'no'], sun_exposure: ['', 'yes', 'no'], cream: ['', 'yes', 'no'],
   derm_seen: ['', ...DERM_SEEN.map(([v]) => v)],
   derm_urgency: ['', ...LEVELS],
   derm_diagnosis: ['', ...DIAGNOSES.map(([v]) => v)],
@@ -51,6 +58,16 @@ export const caseId = (site, device, seq) => `${site}-${device}-${String(seq).pa
 
 // ---------------------------------------------------------------- for hospital records (Epic and others)
 const labelOf = (list, v) => (list.find(([k]) => k === v) || [, ''])[1];
+// The recheck date is a calendar day ("2027-03-28"), kept on the device and never exported.
+export const DAY_RE = /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+export const dayText = (day, locale) => { if (!DAY_RE.test(day || '')) return ''; const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' }); };
+export const localDay = date => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+export const recheckOf = c => (c.next_step === 'watch' && DAY_RE.test(c.recheck || '') ? c.recheck : '');
+export const nextText = (c, locale) => [labelOf(NEXT_STEPS, c.next_step), recheckOf(c) ? `recheck by ${dayText(c.recheck, locale)}` : ''].filter(Boolean).join(', ');
+/** "Family history of melanoma: yes; Cream on the spot: no", or an empty string when nothing was asked. */
+export const historyText = c => HISTORY.filter(([k]) => c[k]).map(([k, l]) => `${l}: ${c[k]}`).join('; ');
+// A low result must never read as an all-clear, wherever it is copied, printed, or saved.
+export const NOT_CLEAR = 'This result does not rule out cancer. Nevio can miss one.';
 const percent = v => (Number.isFinite(v) ? Math.round(v * 100) : null);
 
 // Plain text to paste into a chart note. While clinics are only trying the app, it says TEST first.
@@ -65,7 +82,11 @@ export function chartNote(c) {
     c.photo_source ? `Photo: ${labelOf(PHOTO_SOURCES, c.photo_source).toLowerCase()}${c.photo_source === 'camera' ? '. Nevio is built for dermatoscope photos, so these scores are less reliable' : ''}` : null,
     `Nevio suggested: ${LEVEL_LABEL[c.nevio_suggestion] || ''}`,
     `Scores: melanoma ${percent(c.nevio_melanoma)}%, other skin cancer ${percent(c.nevio_other)}%, benign ${percent(c.nevio_benign)}% (an urgent referral is suggested at 27.8% melanoma or above)`,
+    c.nevio_suggestion === 'routine' ? NOT_CLEAR : null,
+    c.skin_type >= 5 ? 'Skin type V or VI: Nevio has very little data on darker skin, so these scores are less reliable' : null,
     `Clinician's decision: ${LEVEL_LABEL[c.clinician_final] || ''}`,
+    c.next_step ? `Next step: ${nextText(c, 'en-US')}` : null,
+    historyText(c) ? `Clinician's notes, not used in the score: ${historyText(c)}` : null,
     'Investigational research tool. Not cleared or approved by the FDA. Does not diagnose.',
   ].filter(Boolean).join('\n');
 }
@@ -91,7 +112,7 @@ export function fhirBundle(c, newId = () => crypto.randomUUID()) {
     code: { text: 'Nevio skin lesion triage score (investigational, test)' },
     ...(c.created ? { effectiveDateTime: c.created } : {}), ...(when ? { issued: when } : {}),
     result: scores.map(o => ({ reference: `urn:uuid:${o.id}` })),
-    conclusion: `Nevio suggested: ${LEVEL_LABEL[c.nevio_suggestion] || ''}. Clinician's decision: ${LEVEL_LABEL[c.clinician_final] || ''}. Test only, not for patient care.`,
+    conclusion: `Nevio suggested: ${LEVEL_LABEL[c.nevio_suggestion] || ''}.${c.nevio_suggestion === 'routine' ? ` ${NOT_CLEAR}` : ''} Clinician's decision: ${LEVEL_LABEL[c.clinician_final] || ''}. Test only, not for patient care.`,
   };
   const note = {
     resourceType: 'DocumentReference', id: newId(), meta: HTEST, identifier, status: 'current', docStatus: 'preliminary',
@@ -112,13 +133,14 @@ export function toRow(c) {
     age: Number.isFinite(c.age) ? (c.age >= 90 ? '90+' : String(c.age)) : '',
     sex: c.sex || '', body_site: c.body_site || '', looks_like_mole: c.looks_like_mole || '',
     diameter_mm: num(c.diameter_mm, 1), skin_type: Number.isFinite(c.skin_type) ? String(c.skin_type) : '',
+    family_history: c.family_history || '', sun_exposure: c.sun_exposure || '', cream: c.cream || '',
     photo_source: c.photo_source || '', photo_quality_ok: bool(c.photo_quality_ok), photo_quality_override: bool(c.photo_quality_override),
     sharpness: num(c.sharpness, 1), brightness: num(c.brightness, 1), contrast: num(c.contrast, 1),
     nevio_melanoma: num(c.nevio_melanoma, 4), nevio_other: num(c.nevio_other, 4), nevio_benign: num(c.nevio_benign, 4),
     nevio_suggestion: c.nevio_suggestion || '',
     photo_only_melanoma: num(c.photo_only_melanoma, 4), photo_only_other: num(c.photo_only_other, 4), photo_only_benign: num(c.photo_only_benign, 4),
     photo_only_suggestion: c.photo_only_suggestion || '',
-    clinician_first: c.clinician_first || '', clinician_final: c.clinician_final || '',
+    clinician_first: c.clinician_first || '', clinician_final: c.clinician_final || '', next_step: c.next_step || '',
     derm_seen: c.derm_seen || '', derm_urgency: c.derm_urgency || '', derm_diagnosis: c.derm_diagnosis || '', biopsy: c.biopsy || '',
   });
   return r;
@@ -187,7 +209,8 @@ export function fromRow(r) {
     year: /^\d{4}$/.test(r.year || '') ? r.year : '', model: (r.model || '').slice(0, 40),
     sex: r.sex || '', body_site: r.body_site || '', looks_like_mole: r.looks_like_mole || '',
     nevio_suggestion: r.nevio_suggestion, photo_only_suggestion: r.photo_only_suggestion || '',
-    clinician_first: r.clinician_first, clinician_final: r.clinician_final,
+    clinician_first: r.clinician_first, clinician_final: r.clinician_final, next_step: r.next_step || '',
+    family_history: r.family_history || '', sun_exposure: r.sun_exposure || '', cream: r.cream || '',
     derm_seen: r.derm_seen || '', derm_urgency: r.derm_urgency || '', derm_diagnosis: r.derm_diagnosis || '', biopsy: r.biopsy || '',
     photo_source: r.photo_source || '',
     photo_quality_ok: r.photo_quality_ok === '1' ? true : r.photo_quality_ok === '0' ? false : undefined,
@@ -222,6 +245,8 @@ export function fromBackup(r) {
     photo_source: pick('photo_source'), photo_quality_ok: typeof r.photo_quality_ok === 'boolean' ? r.photo_quality_ok : undefined, photo_quality_override: r.photo_quality_override === true,
     nevio_suggestion: r.nevio_suggestion, photo_only_suggestion: pick('photo_only_suggestion'),
     clinician_first: pick('clinician_first'), clinician_final: pick('clinician_final'),
+    next_step: pick('next_step'), recheck: pick('next_step') === 'watch' ? text(r.recheck, DAY_RE) : '',
+    family_history: pick('family_history'), sun_exposure: pick('sun_exposure'), cream: pick('cream'),
     derm_seen: pick('derm_seen'), derm_urgency: pick('derm_urgency'), derm_diagnosis: pick('derm_diagnosis'), biopsy: pick('biopsy'),
   };
   for (const k of ['nevio_melanoma', 'nevio_other', 'nevio_benign', 'photo_only_melanoma', 'photo_only_other', 'photo_only_benign']) c[k] = within(r[k], 0, 1);

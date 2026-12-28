@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { wilson, binary, weightedKappa, appropriate, truthOf, analyse, describe } from '../stats.js';
-import { toCsv, fromCsv, parseCsv, toRow, mergeCases, caseId, chartNote, fhirBundle, fromBackup, COLUMNS } from '../records.js';
+import { toCsv, fromCsv, parseCsv, toRow, mergeCases, caseId, chartNote, dayText, fhirBundle, fromBackup, COLUMNS } from '../records.js';
 
 const close = (a, b, eps = 1e-4) => assert.ok(Math.abs(a - b) < eps, `${a} is not close to ${b}`);
 
@@ -162,7 +162,8 @@ test('chart note and FHIR file: the result, marked as a test, with no patient id
 test('a backup keeps only what the app writes, in the shape it writes it', () => {
   const good = { case_id: 'S01-KV-0007', site: 'S01', device: 'KV', clinician: 'DL', created: '2026-12-22T21:00:00.000Z', age: 65, sex: 'female', body_site: 'head/neck',
     nevio_suggestion: 'urgent', nevio_melanoma: 0.8, clinician_first: 'review', clinician_final: 'urgent', photo_quality_ok: true, model: 'nevio-research-v3', app: '2026-12-22c' };
-  assert.deepEqual(fromBackup(good), { ...good, updated: '', year: '', looks_like_mole: '', photo_source: '', photo_only_suggestion: '', derm_seen: '', derm_urgency: '', derm_diagnosis: '', biopsy: '', photo_quality_override: false });
+  assert.deepEqual(fromBackup(good), { ...good, updated: '', year: '', looks_like_mole: '', photo_source: '', photo_only_suggestion: '', derm_seen: '', derm_urgency: '', derm_diagnosis: '', biopsy: '', photo_quality_override: false,
+    next_step: '', recheck: '', family_history: '', sun_exposure: '', cream: '' });
   const bad = fromBackup({ ...good, clinician: 'Jane Doe 215-555-0100', sex: 'Jane', age: '65', created: 'yesterday', model: 'John Smith', photo: 'data:image/png;base64,AAAA', clinician_final: { toString: 1 }, nevio_melanoma: 7 });
   assert.equal(bad.clinician, ''); assert.equal(bad.sex, ''); assert.equal(bad.created, ''); assert.equal(bad.model, ''); assert.equal(bad.clinician_final, '');
   assert.ok(!('age' in bad) && !('photo' in bad) && !('nevio_melanoma' in bad));
@@ -186,4 +187,31 @@ test('photos taken without a dermatoscope are kept apart, and say so in the char
   // an export made before the question existed still loads
   const old = toCsv([cases[0]]).split('\r\n').map(l => l.split(',').filter((_, i) => i !== COLUMNS.indexOf('photo_source')).join(',')).join('\r\n');
   assert.equal(fromCsv(old).cases[0].photo_source, '');
+});
+
+test('next step, recheck date, and notes: kept, copied to the chart, and exported without the date', () => {
+  const c = mk({ nevio_melanoma: 0.04, nevio_other: 0.1, nevio_benign: 0.86, skin_type: 5, next_step: 'watch', recheck: '2027-03-28', family_history: 'yes', cream: 'no' });
+  const note = chartNote(c);
+  assert.match(note, /Next step: Watch it, recheck by March 28, 2027/);
+  assert.match(note, /notes, not used in the score: Family history of melanoma: yes; Cream on the spot: no/);
+  assert.match(note, /does not rule out cancer/, 'a routine result never reads as an all-clear');
+  assert.match(note, /very little data on darker skin/);
+  assert.match(fhirBundle(c, () => 'id').entry[0].resource.conclusion, /Routine follow-up\. This result does not rule out cancer/);
+  assert.doesNotMatch(chartNote({ ...c, nevio_suggestion: 'urgent', skin_type: 2 }), /rule out|darker skin/);
+
+  const csv = toCsv([c]);
+  assert.ok(!csv.includes('2027-03-28') && !csv.includes('recheck'), 'the recheck date stays on the device');
+  const back = fromCsv(csv).cases[0];
+  assert.deepEqual([back.next_step, back.family_history, back.sun_exposure, back.cream], ['watch', 'yes', '', 'no']);
+  assert.equal(fromCsv(csv.replace(',watch,', ',cut it off,')).cases.length, 0, 'an unknown next step is refused');
+
+  assert.equal(fromBackup(c).recheck, '2027-03-28');
+  assert.equal(fromBackup({ ...c, recheck: 'Jane, March' }).recheck, '');
+  assert.equal(fromBackup({ ...c, next_step: 'biopsy' }).recheck, '', 'a recheck date belongs to watching');
+  assert.equal(fromBackup({ ...c, family_history: 'mother, Jane Doe' }).family_history, '');
+  assert.equal(dayText('2027-13-45'), '');
+
+  // a file from before these questions still loads
+  const old = toCsv([c]).split('\r\n').slice(0, 2).map(l => parseCsv(l)[0]), keep = COLUMNS.map((k, i) => (['next_step', 'family_history', 'sun_exposure', 'cream'].includes(k) ? -1 : i)).filter(i => i >= 0);
+  assert.equal(fromCsv(old.map(r => keep.map(i => r[i]).join(',')).join('\r\n')).cases[0].next_step, '');
 });

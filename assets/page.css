@@ -146,6 +146,10 @@ figcaption { font-size: 14px; color: var(--muted); }
 /* questions */
 .qa h3 { margin-top: 26px; }
 .qa p { margin-bottom: 0; }
+dl.qa { padding: 26px 30px; margin: 0 0 28px; }
+dl.qa dt { font-weight: 500; margin: 0 0 4px; }
+dl.qa dd { margin: 0 0 20px; }
+dl.qa dd:last-child { margin-bottom: 0; }
 
 /* footer */
 .foot { border-top: 1px solid var(--line); }

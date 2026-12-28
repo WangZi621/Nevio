@@ -3,17 +3,21 @@ import { DESKTOP, MODEL_URL, RUNTIME } from './config.js';
 import { $, h, daysAgo } from './ui.js';
 import { settings } from './state.js';
 import { cameraSupported, cameras, likelyScope } from './camera.js';
-import { LEVEL_LABEL } from './records.js';
+import { dayText, LEVEL_LABEL, localDay, recheckOf } from './records.js';
 import { truthOf } from './stats.js';
 import * as store from './store.js';
 
 export async function renderHome() {
   const all = await store.allCases();
-  const waiting = all.filter(c => !truthOf(c)).sort((a, b) => String(a.created).localeCompare(String(b.created)));
+  // Rechecks that are due come first, then the cases that have waited longest.
+  const today = localDay(new Date()), soon = localDay(new Date(Date.now() + 7 * 864e5));
+  const due = c => (recheckOf(c) && recheckOf(c) <= soon ? recheckOf(c) : '9');
+  const waiting = all.filter(c => !truthOf(c)).sort((a, b) => due(a).localeCompare(due(b)) || String(a.created).localeCompare(String(b.created)));
   $('#h-waiting').replaceChildren(...waiting.slice(0, 6).map(c => h('li', {},
     h('a', { href: `#/case/${c.case_id}`, text: c.case_id }),
     h('span', { class: `tag ${c.clinician_final}`, text: LEVEL_LABEL[c.clinician_final] || '' }),
-    h('span', { class: 'age', text: c.created ? daysAgo(c.created) : c.year || '' }),
+    recheckOf(c) ? h('span', { class: recheckOf(c) <= today ? 'age due' : 'age', text: recheckOf(c) < today ? `Recheck was due ${dayText(recheckOf(c))}` : recheckOf(c) === today ? 'Recheck today' : `Recheck by ${dayText(recheckOf(c))}` })
+      : h('span', { class: 'age', text: c.created ? daysAgo(c.created) : c.year || '' }),
   )), ...(waiting.length > 6 ? [h('li', {}, h('a', { href: '#/cases', text: `${waiting.length - 6} more in Cases` }))] : []));
   $('#h-waiting-empty').hidden = waiting.length > 0;
   const steps = [

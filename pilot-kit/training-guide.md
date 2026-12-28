@@ -21,12 +21,13 @@ About 30 minutes, at the setup visit. Run the practice case together before the 
 1. **Consent.** Only patients who agreed to take part, as the study's consent process says. Check the consent box.
 2. **Photo.** Choose **Take a photo** (a dermatoscope on a phone or tablet), **Use the dermatoscope** (one plugged in by USB), or **Choose a photo** (saved from the dermatoscope's own software). Through the dermatoscope, spot in the middle, polarized light on, lens flat on the skin, the round view filling the screen.
    - Say whether it was taken through a dermatoscope. Study photos should be: Nevio does worse on ordinary camera photos, warns about them beside the result, and counts them apart.
+   - New to a dermatoscope? The four-step picture guide on this screen shows how: wipe it clean, rest it flat with the light on, center the spot, hold still.
    - The app checks focus, exposure, contrast, and resolution. If a check fails, retake it. Use **Use this photo anyway** only when a retake isn't possible; it's recorded.
-3. **Details.** Age, sex, body site, whether it looks like a mole, diameter, skin type. All optional. **Never type a name, date of birth, or record number anywhere in the app.**
+3. **Details.** Age, sex, body site, whether it looks like a mole, diameter, skin type. All optional. Below them are three notes for you: family history of melanoma, lots of sun exposure, and any cream on the spot. The model never learned from those, so they don't change the score. **Never type a name, date of birth, or record number anywhere in the app.**
 4. **Your decision, before Nevio.** What you'd do without Nevio. Be honest: the study compares this with your final decision.
-5. **Nevio's suggestion.** Three scores and one suggestion, computed on the device. The line on the melanoma bar is the 27.8% cutoff. It also shows where the model looked on the photo (not an outline of the lesion) and how each detail moved the melanoma score.
-6. **Your final decision.** What you'll actually do. If you're concerned about a spot, refer it, whatever Nevio says.
-7. **Case ID.** Write it in the patient's record (for example, "Nevio study case S01-KV-0007"). Print the referral note if your site uses it.
+5. **Nevio's suggestion.** Three scores and one suggestion, computed on the device. The line on the melanoma bar is the 27.8% cutoff. Beside the heat map, a short "why" says which cutoff decided it, where the model looked, what the photo alone scored, and which details moved the score. It can't name features such as an uneven border, so look for those yourself. **A routine suggestion never means the spot is harmless.** For skin types V and VI, Nevio warns that it has very little data.
+6. **Your final decision.** What you'll actually do. If you're concerned about a spot, refer it, whatever Nevio says. You can add a next step: biopsy here, call dermatology now, or watch it with a recheck date. Nevio shows recheck dates on Home but can't remind anyone, so put them in your own recall list.
+7. **Case ID.** Write it in the patient's record (for example, "Nevio study case S01-KV-0007"). Then, if you want them: save the picture (photo beside heat map, with only the case ID), copy the chart note, or print the page for the patient. Delete the saved picture from the device once it's in the chart.
 
 ## When results come back
 
@@ -42,6 +43,10 @@ A case counts in the results once it has a biopsy result or the dermatologist's 
 Open **Data**, choose **Export for the study**, and send the file as your study agreement says. It holds no names, dates of birth, record numbers, or photos.
 
 Also choose **Back up this device** now and then, and keep that file at the clinic: it is a full copy, with dates, in case the browser's data is cleared. Don't send the backup to the Nevio team.
+
+## Tell us what you think
+
+Home has a two-minute feedback form, the same questions for everyone (`feedback-form.md`). It opens an email to us; the app sends nothing itself.
 
 ## Good to know
 

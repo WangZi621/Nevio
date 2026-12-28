@@ -4,7 +4,7 @@
 //
 // Change VERSION when any app file changes, so devices pick up the new files. The model cache has its
 // own name and only changes when the model does.
-const VERSION = 'nevio-pilot-2026-12-27a';
+const VERSION = 'nevio-pilot-2026-12-28a';
 const MODEL_CACHE = 'nevio-pilot-model-v3';
 const PHOTO_CACHE = 'nevio-pilot-photos-a'; // a new set of photos needs a new name
 const SESSION_CACHE = 'nevio-pilot-session', SIGNED_IN = '/app/__signed-in', OFFLINE_DAYS = 30;
@@ -12,11 +12,11 @@ const markSignedIn = async () => (await caches.open(SESSION_CACHE)).put(SIGNED_I
 const SHELL = [
   '/app/', '/app/index.html', '/app/app.css', '/app/app.js', '/app/config.js', '/app/ui.js', '/app/state.js', '/app/store.js', '/app/records.js', '/app/stats.js',
   '/app/home.js', '/app/new-case.js', '/app/cases.js', '/app/results.js', '/app/data.js', '/app/note.js', '/app/scope.js', '/app/camera.js', '/app/quality.js', '/app/body.js',
-  '/app/photo-test.js', '/app/photo-stats.js', '/app/photo-set.js', '/app/engine.js', '/app/engine-core.js', '/app/engine-worker.js', '/app/insight.js', '/app/network.js',
+  '/app/photo-test.js', '/app/photo-stats.js', '/app/photo-set.js', '/app/engine.js', '/app/engine-core.js', '/app/engine-worker.js', '/app/insight.js', '/app/explain.js', '/app/feedback.js', '/app/network.js',
   '/img/art/sky-ground.webp', '/img/art/boudin-sky-1600.webp', '/img/art/shen-clouds-1600.webp',
   '/app/manifest.webmanifest', '/img/pwa-192.png', '/img/pwa-512.png', '/img/pwa-maskable-512.png',
   '/assets/nevio-model.js', '/assets/fonts/host-grotesk-latin.woff2', '/assets/fonts/host-grotesk-latin-ext.woff2',
-  '/img/mark.svg', '/img/demo/ISIC_5700648.jpg',
+  '/img/mark.svg', '/img/demo/ISIC_5700648.jpg', '/img/specimens/ISIC_1464567.webp',
 ];
 // The photo test's photos: fetched when someone opens the test, not on every device. Written by tools/photo-test.
 const PHOTOS = [

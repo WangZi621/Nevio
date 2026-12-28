@@ -8,6 +8,7 @@
 //   Cases       every case on this device; open one to add the dermatologist's decision and biopsy
 //   Results     is Nevio working: this device's cases, plus any sites' export files loaded here
 //   Data        the monthly de-identified export, a full backup for the clinic, restore, erase
+//   Feedback    the same questions for every clinician, as an email they send themselves
 //   Photo test  do clinicians choose better after seeing Nevio's answer? (a trial run until an IRB approves it)
 //
 // This file starts the app and moves between screens; each screen has its own file (home, new-case, cases,
@@ -23,6 +24,9 @@ import { renderResults, wireResults } from './results.js';
 import { renderData, wireData } from './data.js';
 import { startCheck } from './scope.js';
 import { renderPhotoTest, wirePhotoTest } from './photo-test.js';
+import { renderFeedback, wireFeedback } from './feedback.js';
+import { DARK_SKIN } from './explain.js';
+import { printPatientPage } from './note.js';
 import * as store from './store.js';
 
 let view = ''; // the screen showing
@@ -57,7 +61,7 @@ async function boot() {
 }
 
 // ---------------------------------------------------------------- screens
-const TITLES = { setup: 'Set up', home: 'Home', scope: 'Dermatoscope', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help', 'photo-test': 'Photo test' };
+const TITLES = { setup: 'Set up', home: 'Home', scope: 'Dermatoscope', cases: 'Cases', new: 'New case', case: 'Case', results: 'Results', data: 'Data', help: 'Help', feedback: 'Feedback', 'photo-test': 'Photo test' };
 let skipReset = false;
 
 let turn = 0; // the latest screen change
@@ -77,6 +81,7 @@ async function route() {
     case 'data': renderData(); return show('data');
     case 'help': $('#versions').textContent = `App ${APP_VERSION}, model ${MODEL_NAME}, site ${settings.site}, device ${settings.device}.`; return show('help');
     case 'setup': return show('setup');
+    case 'feedback': renderFeedback(); return show('feedback');
     case 'photo-test': await renderPhotoTest(arg); if (!stale()) show('photo-test'); return;
     case 'scope': show('scope'); return startCheck();
     case 'cases': await renderCases(); if (!stale()) show('cases'); return;
@@ -90,7 +95,7 @@ function show(name) {
   const nav = $('#nav');
   nav.hidden = !settings;
   for (const a of $$('a', nav)) {
-    const on = a.dataset.nav === name || (name === 'case' && a.dataset.nav === 'cases') || (name === 'scope' && a.dataset.nav === 'home') || (name === 'photo-test' && a.dataset.nav === (PHOTO_TEST.open ? 'home' : 'help'));
+    const on = a.dataset.nav === name || (name === 'case' && a.dataset.nav === 'cases') || ((name === 'scope' || name === 'feedback') && a.dataset.nav === 'home') || (name === 'photo-test' && a.dataset.nav === (PHOTO_TEST.open ? 'home' : 'help'));
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   const chip = $('#site-chip');
@@ -136,13 +141,16 @@ function wire() {
   wireCases();
   wireResults();
   wirePhotoTest();
+  wireFeedback();
+  $('#help-skin').textContent = DARK_SKIN;
+  $('#help-patient').addEventListener('click', () => printPatientPage());
   wireData(() => { location.hash = '#/setup'; route(); });
   wireInstall(() => view);
   if (window.nevioDesktop && window.nevioDesktop.signOut) {
     $('#signout').hidden = false;
     $('#signout').addEventListener('click', () => window.nevioDesktop.signOut());
   }
-  window.addEventListener('afterprint', () => document.body.classList.remove('print-note'));
+  window.addEventListener('afterprint', () => document.body.classList.remove('print-note', 'print-handout'));
 }
 
 function deviceTag() {

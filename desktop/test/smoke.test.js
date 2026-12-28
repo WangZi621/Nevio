@@ -93,7 +93,7 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await page.locator('#result').waitFor({ state: 'visible', timeout: 90000 });
   assert.equal(await text(page, '#r-word'), 'Refer urgently');
   assert.equal(await text(page, '#r-bars .bar-row[data-k="0"] .v'), '82%');
-  assert.match(await text(page, '#r-photo-only'), /melanoma 6%, other skin cancer 75%, benign 18%/);
+  assert.match(await text(page, '#r-why'), /Melanoma 6%, other skin cancer 75%, benign 18%: Refer for review/);
   // where the model looked is drawn on the photo, and each detail is a real run of the model
   assert.ok(await page.evaluate(() => document.querySelector('#r-canvas').width > 0));
   await page.locator('#r-steps li').nth(3).waitFor({ timeout: 90000 });
@@ -144,6 +144,16 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   assert.match(clip, /TEST ONLY/);
   assert.match(clip, new RegExp(await text(page, '#saved-id')));
 
+  // the picture for the chart saves as a JPEG named for the case
+  const saved = path.join(profile, 'picture.jpg');
+  await app.evaluate(({ session }, to) => { session.defaultSession.once('will-download', (event, item) => { item.setSavePath(to); globalThis.savedAs = item.getFilename(); item.once('done', (e, state) => { globalThis.savedState = state; }); }); }, saved);
+  await page.locator('#saved-picture').click();
+  for (let i = 0; i < 50 && !(await app.evaluate(() => globalThis.savedState)); i++) await new Promise(done => setTimeout(done, 100));
+  assert.equal(await app.evaluate(() => globalThis.savedState), 'completed');
+  assert.match(await app.evaluate(() => globalThis.savedAs), /^nevio-S01-[A-Z]{2}-0001\.jpg$/);
+  assert.equal(fs.readFileSync(saved).subarray(0, 2).toString('hex'), 'ffd8');
+  assert.equal(fs.readFileSync(saved).includes('Exif'), false, 'nothing from the camera file comes along');
+
   // the clinic's own photo file, the site picked on the body map
   await page.locator('#saved-new').click();
   await page.locator('#c-consent').check();
@@ -165,6 +175,20 @@ test('signed in: practice case, a camera case, then offline and sign out', { tim
   await next(page);
   await page.locator('#saved').waitFor({ state: 'visible' });
   assert.match(await text(page, '#saved-id'), /^S01-[A-Z0-9]{2}-0002$/);
+
+  // the feedback form opens an email to us, and only to us
+  await app.evaluate(({ shell }) => { globalThis.opened = []; shell.openExternal = url => { globalThis.opened.push(url); return Promise.resolve(); }; });
+  await page.evaluate(() => { location.hash = '#/feedback'; });
+  for (const id of ['role', 'field', 'years', 'scope']) await page.locator(`#fb-${id}`).selectOption({ index: 1 });
+  for (const [k, v] of [['easy', 4], ['trust', 2], ['use', 'maybe']]) await page.locator(`label:has(input[name="fb-${k}"][value="${v}"])`).click();
+  await page.locator('#fb-missing').fill('Body map & zoom');
+  await page.evaluate(() => document.querySelector('#fb-form button[type="submit"]').click()); // Playwright's own click would wait for a page that never loads
+  await page.evaluate(() => { const a = document.createElement('a'); a.href = 'mailto:someone@example.com?subject=x'; document.body.append(a); a.click(); a.remove(); });
+  for (let i = 0; i < 30 && !(await app.evaluate(() => globalThis.opened.length)); i++) await new Promise(done => setTimeout(done, 100));
+  await new Promise(done => setTimeout(done, 300));
+  const mail = await app.evaluate(() => globalThis.opened);
+  assert.equal(mail.length, 1);
+  assert.match(decodeURIComponent(mail[0]), /^mailto:hello@nevio\.systems\?subject=Nevio feedback&body=Nevio feedback, form 1\n.*What's missing, or what would you change\? Body map & zoom\nSite S01/s);
 
   // home lists both as waiting for a result
   await page.evaluate(() => { location.hash = '#/home'; });

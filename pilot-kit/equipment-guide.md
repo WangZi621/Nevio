@@ -12,7 +12,7 @@ Before the setup visit, ask the clinic:
 2. How do you get photos from it today, if at all?
 3. What would you run Nevio on: a phone or tablet, or a computer?
 
-If theirs works in the check below, use it..
+If theirs works in the check below, use it.
 
 ## Which kind
 
@@ -46,6 +46,12 @@ This tells you the photo is usable. It does not tell you Nevio is accurate on th
 3. At the setup visit, watch each clinician take three photos that pass every check.
 
 **Cleaning.** Between people, clean the lens and faceplate the way the maker's instructions say. Put a copy of those instructions in the box. The clinic's own infection control rules come first.
+
+**Cost.** Nothing for the clinic: the loan is free for the study. If they want their own afterward, they buy it from its maker. Don't quote prices; they change, and they depend on the phone.
+
+**Swapping parts.** Clips, tips, batteries, and cables wear out. Replace them with the maker's own parts for that model, and note it on the device in the admin. A new phone usually needs only a new clip. A different lens, light, or dermatoscope changes the photos: test it again from the top of this page and record the date, so the study can tell the two apart.
+
+**New to it.** Most family doctors never trained on a dermatoscope. The app's photo step opens with a four-step picture guide. Go through it together, then have each clinician take three photos that pass.
 
 **Back from a clinic.** Mark it returned. It can't be lent again until someone has cleaned and tested it and set it to **Ready to lend**.
 

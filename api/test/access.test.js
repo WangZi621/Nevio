@@ -178,7 +178,7 @@ async function applicant() {
   globalThis.fetch = async (url, init) => String(url).includes('siteverify')
     ? new Response(JSON.stringify({ success: true, hostname: 'nevio.systems', action: 'pilot' }))
     : certFetch(url, init);
-  const pub = { MODE: 'public', DB: env.DB, ALLOWED_ORIGINS: SITE, IP_SALT: 's', TURNSTILE_SECRET: 't', TURNSTILE_ACTION: 'pilot', AUTO_ACCESS: 'on', AUTO_ACCESS_PER_DAY: '4', RATE_LIMIT_PER_HOUR: '100', POLICY_VERSION: '2026-12-22' };
+  const pub = { MODE: 'public', DB: env.DB, ALLOWED_ORIGINS: SITE, IP_SALT: 's', TURNSTILE_SECRET: 't', TURNSTILE_ACTION: 'pilot', AUTO_ACCESS: 'on', AUTO_ACCESS_PER_DAY: '4', RATE_LIMIT_PER_HOUR: '100', POLICY_VERSION: '2026-12-28' };
   let n = 0;
   const apply = async (over = {}, extra = {}) => {
     const body = { name: 'Dana Test', role: 'Physician', organization: 'Test Family Medicine', email: 'dana@testclinic.org', location: 'Exton, PA', consent_contact: true, turnstile: 'x', ...over };

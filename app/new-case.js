@@ -1,16 +1,17 @@
 // Recording a case: consent and photo (quality checked), details, the clinician's own decision, Nevio's
 // suggestion, the final decision, then a case ID. The practice case runs the same steps on a sample photo
 // and saves nothing.
-import { toTensor, triage, unsureNote } from '/assets/nevio-model.js';
+import { toTensor, triage } from '/assets/nevio-model.js';
 import { APP_VERSION, DESKTOP, MODEL_NAME, PRACTICE } from './config.js';
-import { $, $$, h, ask, label, pct, reduceMotion, screen } from './ui.js';
+import { $, $$, h, ask, download, facts, label, pct, reduceMotion, screen } from './ui.js';
 import { settings, changeSettings } from './state.js';
-import { caseId, LEVEL_LABEL, SITES } from './records.js';
+import { caseId, dayText, DAY_RE, HISTORY, LEVEL_LABEL, localDay, NEXT_STEPS, recheckOf, SITES } from './records.js';
 import { checkPhoto, trimBlack } from './quality.js';
 import { FRONT, BACK } from './body.js';
 import { camOff, wireScope } from './scope.js';
-import { copyNote, printNote } from './note.js';
-import { drawLook } from './insight.js';
+import { copyNote, printNote, printPatientPage } from './note.js';
+import { chartPicture, drawLook } from './insight.js';
+import { DARK_SKIN, isDark, skinMoved, whyRows } from './explain.js';
 import { connections as readConnections, networkPanel } from './network.js';
 import * as engine from './engine.js';
 import * as store from './store.js';
@@ -27,6 +28,11 @@ export const caseAddress = () => (W ? (W.practice ? 'practice' : 'new') : '');
 // ---------------------------------------------------------------- wiring
 export function wireCase({ onCameras }) {
   for (const [v, l] of SITES) $('#c-site').append(h('option', { value: v, text: l }));
+  for (const [k, l] of HISTORY) $('#c-history').append(h('label', { class: 'field' }, h('span', { text: l }), h('select', { id: `c-${k}` }, h('option', { value: '', text: 'Not asked' }), h('option', { value: 'yes', text: 'Yes' }), h('option', { value: 'no', text: 'No' }))));
+  for (const [v, l] of NEXT_STEPS) $('#c-next-row').append(h('label', { class: 'choice' }, h('input', { type: 'radio', name: 'next', value: v }), h('span', { text: l })));
+  wireNextStep();
+  // the photo guide stays open until this person closes it
+  $('#guide summary').addEventListener('click', () => { if (settings) changeSettings({ guideClosed: $('#guide').open }).catch(() => { /* asked again next time */ }); });
   const chosen = e => { const f = e.target.files[0]; e.target.value = ''; usePhoto(f); }; // cleared, so the same file can be chosen again
   $('#c-camera').addEventListener('change', chosen);
   // Dermatoscopes with their own software save a photo file: drag it onto the photo step, or copy and paste it.
@@ -88,6 +94,12 @@ export function wireCase({ onCameras }) {
   $('#back').addEventListener('click', () => goStep(W.step - 1));
   $('#saved-print').addEventListener('click', () => printNote(W.saved, $('#saved-photo').checked ? W.url : null));
   $('#saved-copy').addEventListener('click', () => copyNote(W.saved, $('#saved-copy-status')));
+  $('#saved-patient').addEventListener('click', () => printPatientPage(W.saved));
+  $('#saved-picture').addEventListener('click', () => $('#saved-pair').toBlob(b => {
+    if (!b) { $('#saved-copy-status').textContent = "The picture couldn't be made on this device."; return; }
+    download(`nevio-${W.saved.case_id}.jpg`, 'image/jpeg', b);
+    $('#saved-copy-status').textContent = "Saved to this device's downloads. Once it's in the chart, delete it there.";
+  }, 'image/jpeg', 0.92));
   // "New case" while already on #/new (say, right after saving one) changes no address, so start it here
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href="#/new"], a[href="#/practice"]');
@@ -112,6 +124,8 @@ export function startCase(practice) {
   $('#preview').hidden = true;
   $('#result').hidden = true;
   $('#scope-q').hidden = practice;
+  $('#guide').open = !practice && !(settings && settings.guideClosed);
+  showNextStep();
   $('#r-changes').hidden = true;
   $('#saved-photo').checked = false;
   $('#saved-copy-status').textContent = '';
@@ -149,6 +163,7 @@ function goStep(n, focus = true) {
   $('#next').textContent = n === 5 ? (W.practice ? 'Finish practice' : 'Save case') : 'Next';
   $('#next').disabled = n === 4 && !W.probs;
   if (n === 4) runNevio();
+  if (n === 5) showNextStep();
   if (n === 5) $('#first-was').textContent = `Your decision before Nevio: ${LEVEL_LABEL[W.first]}. Nevio suggested: ${LEVEL_LABEL[triage(W.probs, W.alts).level]}.`;
   if (focus) $(`.step[data-step="${n}"] h2`).focus();
 }
@@ -193,8 +208,15 @@ async function next() {
   if (n === 5) {
     const v = ($('input[name="final"]:checked') || {}).value;
     if (!v) return stepError(5, 'Choose your final decision.');
+    const step = ($('input[name="next"]:checked') || {}).value || '', day = $('#c-recheck').value;
+    if (step === 'watch') {
+      if (!DAY_RE.test(day)) return stepError(5, 'Set the date to recheck it by.');
+      if (day <= localDay(new Date())) return stepError(5, 'The recheck date has to be after today.');
+    }
     stepError(5);
     W.final = v;
+    W.next = step;
+    W.recheck = step === 'watch' ? day : '';
     return save();
   }
   goStep(n + 1);
@@ -261,6 +283,7 @@ async function usePhoto(file, { practice = false, scope = false } = {}) {
   $('#q-override').checked = false;
   W.override = false;
   for (const i of $$('input[name="scope"]')) i.checked = (scope || practice) && i.value === 'dermatoscope';
+  $('#guide').open = false;
   $('#preview').hidden = false;
 }
 
@@ -294,6 +317,33 @@ function readDetails() {
   const skin = Number.parseInt($('#c-skin').value, 10);
   if (skin >= 1 && skin <= 6) p.fitzpatrick = skin;
   return p;
+}
+
+// The questions the model never learned from: notes for the clinician, never part of what is scored.
+const readHistory = () => Object.fromEntries(HISTORY.map(([k]) => [k, $(`#c-${k}`).value]));
+
+// ---------------------------------------------------------------- the next step
+function wireNextStep() {
+  for (const i of $$('input[name="next"]')) i.addEventListener('change', () => { showNextStep(); if (i.checked && i.value === 'watch') $('#c-recheck').focus(); });
+  for (const i of $$('input[name="final"]')) i.addEventListener('change', showNextStep);
+  $('#c-next-clear').addEventListener('click', () => { for (const i of $$('input[name="next"]')) i.checked = false; showNextStep(); $('input[name="next"]').focus(); });
+  for (const b of $$('#c-recheck-row .chip')) b.addEventListener('click', () => {
+    const now = new Date(), d = new Date(now.getFullYear(), now.getMonth() + Number(b.dataset.months), 1);
+    d.setDate(Math.min(now.getDate(), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); // January 31 plus a month is the end of February
+    $('#c-recheck').value = localDay(d);
+    if (W) W.dirty = true;
+  });
+}
+function showNextStep() {
+  const step = ($('input[name="next"]:checked') || {}).value || '', final = ($('input[name="final"]:checked') || {}).value;
+  $('#c-next-clear').hidden = !step;
+  $('#c-recheck-row').hidden = step !== 'watch';
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  $('#c-recheck').min = localDay(tomorrow);
+  const nevio = W && W.probs ? triage(W.probs, W.alts).level : 'routine';
+  const refers = final && final !== 'routine' ? 'You chose to refer this spot' : nevio !== 'routine' ? 'Nevio suggested referring this spot' : '';
+  $('#c-watch-warn').hidden = step !== 'watch' || !refers;
+  $('#c-watch-warn').textContent = refers ? `${refers}. Watching it instead can delay finding a cancer.` : '';
 }
 
 // ---------------------------------------------------------------- Nevio
@@ -373,10 +423,12 @@ function renderScores() {
     fill.style.width = reduceMotion.matches ? `${v * 100}%` : '0%';
     if (!reduceMotion.matches) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = `${v * 100}%`; }));
   }
-  const po = W.photoOnly;
-  const note = unsureNote(t);
-  $('#r-photo-only').textContent = (note ? note + ' ' : '') + (!W.given ? 'No patient details were given, so this is from the photo alone.'
-    : `From the photo alone: melanoma ${pct(po[0])}, other skin cancer ${pct(po[2])}, benign ${pct(po[1])} (${LEVEL_LABEL[triage(po).level]}).`);
+  $('#r-benign').hidden = t.level !== 'routine';
+  $('#r-skin').hidden = !isDark(W.details.fitzpatrick);
+  $('#r-skin-why').textContent = DARK_SKIN;
+  $('#r-skin-moved').textContent = '';
+  showWhy(W);
+  showNotes(readHistory());
   W.seen = true;
   $$('input[name="first"]').forEach(i => { i.disabled = true; });
   $('#first-locked').hidden = false;
@@ -388,6 +440,19 @@ function renderScores() {
   drawResultPhoto();
   showNetwork(W);
   showSteps(W, t.level);
+}
+
+function showWhy(w) { $('#r-why').replaceChildren(...facts(whyRows(w))); }
+
+// What the clinician noted and the scores don't know.
+function showNotes(noted) {
+  const yes = HISTORY.filter(([k]) => noted[k] === 'yes').map(([k]) => k), box = $('#r-notes');
+  const risk = [yes.includes('family_history') && 'a family history of melanoma', yes.includes('sun_exposure') && 'lots of sun exposure'].filter(Boolean);
+  const lines = [];
+  if (risk.length) lines.push(`You noted ${risk.join(' and ')}. ${risk.length > 1 ? 'Both raise' : 'It raises'} the risk of melanoma, and Nevio's scores don't count ${risk.length > 1 ? 'them' : 'it'}.`);
+  if (yes.includes('cream')) lines.push('You noted cream on the spot. It can change how the spot looks in the photo. If you can, wipe it off and take another.');
+  box.hidden = !lines.length;
+  box.replaceChildren(...lines.flatMap((l, i) => (i ? [h('br'), l] : [l])));
 }
 
 // The details added one at a time, each a real run of the model. Shown after the scores, so it never
@@ -408,6 +473,8 @@ async function showSteps(w, level) {
   if (W !== w || w.probs !== probs) return;
   if (!w.steps || w.steps.length < 2) { box.hidden = true; return; }
   status.hidden = true;
+  showWhy(w); // now it can say which detail moved it most
+  if (isDark(w.details.fitzpatrick)) $('#r-skin-moved').textContent = skinMoved(w.steps);
   const short = { urgent: 'Urgent', review: 'Review', routine: 'Routine' };
   list.replaceChildren(...w.steps.map((s, i) => {
     const at = i === w.steps.length - 1 ? level : triage(s.probs).level;
@@ -434,7 +501,7 @@ async function save() {
       sharpness: q.metrics.sharpness, brightness: q.metrics.mean, contrast: q.metrics.contrast,
       nevio_melanoma: W.probs[0], nevio_benign: W.probs[1], nevio_other: W.probs[2], nevio_suggestion: t.level,
       photo_only_melanoma: W.photoOnly[0], photo_only_benign: W.photoOnly[1], photo_only_other: W.photoOnly[2], photo_only_suggestion: tp.level,
-      clinician_first: W.first, clinician_final: W.final,
+      clinician_first: W.first, clinician_final: W.final, next_step: W.next, recheck: W.recheck, ...readHistory(),
       derm_seen: 'pending', derm_urgency: '', derm_diagnosis: '', biopsy: '',
     };
   };
@@ -459,6 +526,10 @@ async function save() {
   $('#saved').hidden = false;
   $('#saved-title').textContent = W.practice ? 'Practice finished' : 'Case saved';
   $('#saved-id').textContent = W.practice ? 'PRACTICE' : rec.case_id;
+  chartPicture($('#saved-pair'), W.bitmap, W.map, rec.case_id);
+  const back = recheckOf(rec);
+  $('#saved-next').hidden = !back;
+  $('#saved-next').textContent = back ? `Recheck by ${dayText(back)}. ${W.practice ? 'With a real case, Nevio shows this on Home.' : "Nevio shows this on Home but can't remind anyone, so put it in your own recall list too."}` : '';
   $('#saved p').textContent = W.practice
     ? 'Nothing was saved. With your own photo, you get a case ID here and can come back to it.'
     : 'Keep this case ID if you want to add a result later.';

@@ -97,7 +97,7 @@
 
     <div class="home-cols">
       <section class="panel" aria-labelledby="h-wait">
-        <h2 id="h-wait">Waiting for results</h2>
+        <h2 id="h-wait">Waiting for a result or recheck</h2>
         <ul class="waiting" id="h-waiting"></ul>
         <p class="m" id="h-waiting-empty">Nothing is waiting. When a referral's result comes back, open the case and add it.</p>
       </section>
@@ -105,7 +105,7 @@
         <h2 id="h-pilot">Try it out</h2>
         <ul class="checklist" id="h-checklist"></ul>
         <p class="feedback" id="h-photo-test" hidden><a href="#/photo-test">Take the photo test</a>: judge photos before and after you see Nevio's answer.</p>
-        <p class="m feedback">Tried it? <a href="mailto:hello@nevio.systems">Tell us what you think</a></p>
+        <p class="m feedback">Tried it? <a href="#/feedback">Tell us what you think</a>, in two minutes.</p>
       </section>
     </div>
   </section>
@@ -180,6 +180,26 @@
           <div class="actions"><button class="btn" type="button" id="cam-shot">Capture</button><button class="btn ghost" type="button" id="cam-close">Close</button></div>
           <p class="m" id="cam-note" aria-live="polite">Plug the dermatoscope in by USB and switch it on. Nothing is kept until you capture, and the photo stays on this device.</p>
         </div>
+        <details class="guide" id="guide">
+          <summary>New to a dermatoscope? How to take a good photo</summary>
+          <ol class="guide-steps">
+            <li><svg viewBox="0 0 160 112" aria-hidden="true"><circle cx="62" cy="56" r="37"/><circle class="gl" cx="62" cy="56" r="27"/><path d="M44 49a20 20 0 0 1 13-12"/><path class="cl" d="M80 62c12-3 19-11 27-20 10 7 24 8 36 6-3 13-1 26 5 36-13 1-24 7-32 18-8-11-22-15-35-13 5-9 4-18-1-27z"/><path d="M107 42c0 13 3 25 9 34M116 76c10-3 20-3 32 8M116 76c-3 9-4 17 0 26"/></svg>
+              <b>Wipe it clean</b><span>The lens, and any cream or makeup on the skin.</span></li>
+            <li><svg viewBox="0 0 160 112" aria-hidden="true"><path class="sk" d="M4 84c26-3 40-1 48 0h56c12-1 30-3 48 0v24H4z"/><path class="le" d="M66 85c5 12 25 13 30 0z"/><path d="M58 6h46v15l7 9v43H51V30l7-9z"/><path class="fi" d="M45 74h72v8H45z"/><path class="ra" d="M64 60l9 23M98 60l-9 23M81 56v26"/><circle class="fi" cx="63" cy="56" r="3.4"/><circle class="fi" cx="99" cy="56" r="3.4"/></svg>
+              <b>Rest it flat, light on</b><span>Touch the skin lightly. Use the polarized light if it has one.</span></li>
+            <li><svg viewBox="0 0 160 112" aria-hidden="true"><circle class="gl" cx="80" cy="56" r="48"/><path class="le" d="M66 45c8-10 25-8 31 1 6 8 2 20-6 25-10 6-25 3-29-7-2-7-1-13 4-19z"/><path d="M80 8v10M80 94v10M32 56h10M118 56h10"/></svg>
+              <b>Center the spot</b><span>All of it in view, with a rim of normal skin around it.</span></li>
+            <li><svg viewBox="0 0 160 112" aria-hidden="true"><rect x="49" y="4" width="62" height="104" rx="8"/><circle class="gl" cx="80" cy="47" r="24"/><path class="le" d="M73 42c4-5 12-4 15 0 3 5 1 10-3 12-5 3-12 2-14-3-1-4 0-6 2-9z"/><path d="M58 30v-6h6M96 24h6v6M102 64v6h-6M64 70h-6v-6"/><circle class="fi" cx="80" cy="92" r="6.5"/></svg>
+              <b>Hold still, then take it</b><span>On a phone, tap the spot to focus first.</span></li>
+          </ol>
+          <ul class="guide-looks" aria-label="What a photo should look like">
+            <li><span class="th"><img src="/img/specimens/ISIC_1464567.webp" alt="" loading="lazy" width="120" height="120"></span><b class="ok">Good</b></li>
+            <li><span class="th"><img class="blur" src="/img/specimens/ISIC_1464567.webp" alt="" loading="lazy" width="120" height="120"></span><b>Blurred</b></li>
+            <li><span class="th"><img class="dark" src="/img/specimens/ISIC_1464567.webp" alt="" loading="lazy" width="120" height="120"></span><b>Too dark</b></li>
+            <li><span class="th"><img class="off" src="/img/specimens/ISIC_1464567.webp" alt="" loading="lazy" width="120" height="120"></span><b>Off center</b></li>
+          </ul>
+          <p class="m">Nevio checks focus, light, contrast, and size. It can't tell whether the spot is in the middle, so look before you go on.</p>
+        </details>
         <p class="m" id="photo-hint">You can also drag a photo here, or copy and paste it. The photo stays on this device and isn't saved with the case.</p>
         <figure class="preview" id="preview" hidden>
           <div class="zoom" id="zoom"><img id="c-img" alt="The photo for this case"></div>
@@ -215,6 +235,11 @@
             <label class="field"><span>Skin type</span><select id="c-skin"><option value="">Not given</option><option value="1">Fitzpatrick I</option><option value="2">Fitzpatrick II</option><option value="3">Fitzpatrick III</option><option value="4">Fitzpatrick IV</option><option value="5">Fitzpatrick V</option><option value="6">Fitzpatrick VI</option></select></label>
           </div>
         </div>
+        <fieldset class="notes-q">
+          <legend>Notes for you</legend>
+          <p class="m">Optional. Nevio never learned from these, so they don't change its score. They stay with the case and go in the chart note.</p>
+          <div class="grid" id="c-history"></div>
+        </fieldset>
         <p class="error" id="e-2" role="alert" hidden></p>
       </div>
 
@@ -240,40 +265,47 @@
         <div class="result" id="result" hidden>
           <p class="error" id="r-quality" role="alert" hidden></p>
           <p class="warn" id="r-scope" role="alert" hidden><b>Taken without a dermatoscope.</b> Nevio is built for dermatoscope photos, and in our tests it does worse on ordinary ones. Don't read much into these scores.</p>
+          <p class="warn" id="r-skin" role="alert" hidden><b>Very little data on skin like this.</b> <span id="r-skin-why"></span> <span id="r-skin-moved"></span> Rely on your own judgment more than these scores.</p>
           <div class="result-top">
-            <div class="r-main">
             <div class="verdict">
               <p class="suggestion" id="r-word"></p>
+              <p class="warn" id="r-benign" hidden><b>This doesn't mean it's harmless.</b> Nevio can score a cancer as benign. If the spot worries you, biopsy it or refer it, whatever the scores say.</p>
               <div class="bars" id="r-bars">
                 <div class="bar-row" data-k="0"><span>Melanoma</span><div class="track"><i class="fill"></i><b class="cut" title="27.8% cutoff"></b></div><span class="v"></span></div>
                 <div class="bar-row" data-k="2"><span>Other skin cancer</span><div class="track"><i class="fill"></i></div><span class="v"></span></div>
                 <div class="bar-row" data-k="1"><span>Benign</span><div class="track"><i class="fill"></i></div><span class="v"></span></div>
               </div>
-              <p class="m">The line on the melanoma bar is the 27.8% cutoff: at or above it, Nevio suggests an urgent referral.</p>
-              <p class="m" id="r-photo-only"></p>
+              <p class="noted" id="r-notes" hidden></p>
             </div>
             <figure class="look">
               <canvas id="r-canvas" role="img" aria-label="The photo, with where the model looked"></canvas>
               <div class="seg" role="group" aria-label="Photo view">
-                <button type="button" data-view="map" aria-pressed="true">Where Nevio looked</button>
-                <button type="button" data-view="photo" aria-pressed="false">Photo</button>
+              <button type="button" data-view="map" aria-pressed="true">Where Nevio looked</button>
+              <button type="button" data-view="photo" aria-pressed="false">Photo</button>
               </div>
               <figcaption class="m">Blue marks where the model's last layer put the most weight. It is not an outline of the lesion.</figcaption>
             </figure>
+            <div class="why">
+              <h3>Why Nevio said this</h3>
+              <dl id="r-why"></dl>
+              <p class="m">Nevio can't name what it saw, such as an uneven border or several colors, or say what's missing. It learned from photos and biopsy results, not from a list of features. Look for those yourself.</p>
             </div>
-            <figure class="net" id="r-net">
+            <div class="changes" id="r-changes" hidden>
+              <h3>How each detail moved the melanoma score</h3>
+              <p class="m" id="r-steps-status"></p>
+              <ol id="r-steps"></ol>
+              <p class="m">Added one at a time, from the top. The line is the 27.8% cutoff.</p>
+            </div>
+          </div>
+          <figure class="net" id="r-net">
+            <canvas id="n-canvas" tabindex="0" role="img" aria-describedby="n-read"></canvas>
+            <div>
               <h3>Inside the model, for this photo</h3>
-              <canvas id="n-canvas" tabindex="0" role="img" aria-describedby="n-read"></canvas>
               <p class="n-read" id="n-read" role="status">Pick any circle to see its number and what pushed it.</p>
-              <figcaption class="m"><span id="n-time"></span> Each circle is a real unit and its number. Only the strongest are drawn; the count at the side is the whole layer. Blue lines push up, gray lines pull down. Dashed details were left blank.</figcaption>
+              <p class="m"><span id="n-time"></span> Each circle is a real unit and its number. Only the strongest are drawn; the count at the side is the whole layer. Blue lines push up, gray lines pull down. Dashed details were left blank.</p>
               <button type="button" class="link" id="n-replay">Play it again</button>
-            </figure>
-          </div>
-          <div class="changes" id="r-changes" hidden>
-            <h3>How each detail moved the melanoma score</h3>
-            <p class="m" id="r-steps-status"></p>
-            <ol id="r-steps"></ol>
-          </div>
+            </div>
+          </figure>
           <p class="disclaim"><b>Not a diagnosis.</b> Nevio can miss cancer. In testing on archive photos of patients new to it, about 1 in 5 melanomas scored below the urgent cutoff. It has not been tested in a clinic yet. Don't rely on it for anyone's care. If a spot worries you, have a clinician look at it. Nevio scores any picture it's given, even one that isn't skin.</p>
         </div>
         <p class="error" id="e-4" role="alert" hidden></p>
@@ -289,6 +321,17 @@
           <label class="choice review"><input type="radio" name="final" value="review"> <span>Refer for review</span></label>
           <label class="choice routine"><input type="radio" name="final" value="routine"> <span>Routine follow-up</span></label>
         </fieldset>
+        <fieldset class="next-q" id="c-next">
+          <legend>Next step <em>(optional)</em></legend>
+          <div class="next-row" id="c-next-row"></div>
+          <button type="button" class="link" id="c-next-clear" hidden>Clear</button>
+          <div class="recheck" id="c-recheck-row" hidden>
+            <label class="field"><span>Recheck by</span><input type="date" id="c-recheck"></label>
+            <div class="chips" role="group" aria-label="Set the date"><button type="button" class="chip" data-months="1">1 month</button><button type="button" class="chip" data-months="3">3 months</button><button type="button" class="chip" data-months="6">6 months</button></div>
+            <p class="m">Nevio shows this date on Home but can't remind anyone. Put it in your own recall list too.</p>
+          </div>
+          <p class="warn" id="c-watch-warn" role="alert" hidden></p>
+        </fieldset>
         <p class="error" id="e-5" role="alert" hidden></p>
       </div>
 
@@ -303,14 +346,31 @@
       <h2 tabindex="-1" id="saved-title">Case saved</h2>
       <p>Keep this case ID if you want to add a result later.</p>
       <p class="case-id" id="saved-id"></p>
-      <label class="check"><input type="checkbox" id="saved-photo"> <span>Include the photo on the printout. Print now: Nevio doesn't keep photos.</span></label>
-      <div class="actions">
-        <button type="button" class="btn" id="saved-print">Print a summary</button>
-        <button type="button" class="btn ghost" id="saved-copy">Copy for the chart</button>
-        <a class="btn ghost" href="#/new" id="saved-new">Next case</a>
-        <a class="btn ghost" href="#/home" id="saved-done">Done</a>
+      <p class="saved-next" id="saved-next" hidden></p>
+      <div class="saved-cols">
+        <section aria-labelledby="h-sv1">
+          <h3 id="h-sv1">For the chart</h3>
+          <figure class="pair"><canvas id="saved-pair" role="img" aria-label="The photo beside where Nevio looked, with the case ID"></canvas></figure>
+          <p class="m">The picture has no name on it, only the case ID. Save it now if you want it: Nevio doesn't keep photos.</p>
+          <div class="actions">
+            <button type="button" class="btn" id="saved-picture">Save this picture</button>
+            <button type="button" class="btn ghost" id="saved-copy">Copy the chart note</button>
+            <button type="button" class="btn ghost" id="saved-print">Print a summary</button>
+          </div>
+          <label class="check"><input type="checkbox" id="saved-photo"> <span>Put the photo on the summary</span></label>
+          <div class="status" id="saved-copy-status" role="status"></div>
+        </section>
+        <section aria-labelledby="h-sv2">
+          <h3 id="h-sv2">For the patient</h3>
+          <p>One page in plain words: what Nevio does, that it can be wrong, and when to come back.</p>
+          <p class="m">Marked as a sample while Nevio is only being tried out.</p>
+          <div class="actions"><button type="button" class="btn ghost" id="saved-patient">Print the patient page</button></div>
+        </section>
       </div>
-      <div class="status" id="saved-copy-status" role="status"></div>
+      <div class="step-nav">
+        <a class="btn ghost" href="#/home" id="saved-done">Done</a>
+        <a class="btn" href="#/new" id="saved-new">Next case</a>
+      </div>
     </div>
   </section>
 
@@ -322,20 +382,22 @@
       <div class="panel">
         <ol class="timeline" id="case-timeline" aria-label="What happened"></ol>
         <dl class="facts" id="case-facts"></dl>
-        <div class="actions"><button type="button" class="btn ghost" id="case-print">Print a summary</button><button type="button" class="btn ghost" id="case-copy">Copy for the chart</button></div>
+        <div class="actions"><button type="button" class="btn ghost" id="case-print">Print a summary</button><button type="button" class="btn ghost" id="case-copy">Copy the chart note</button><button type="button" class="btn ghost" id="case-patient">Print the patient page</button></div>
         <div class="status" id="case-copy-status" role="status"></div>
         <p class="m"><button type="button" class="link" id="case-fhir">Download for hospital IT (FHIR)</button></p>
       </div>
       <div class="panel">
-        <h2>Outcome</h2>
-        <p class="m">Add these if you later learn what the lesion was.</p>
+        <h2>What happened next</h2>
+        <p class="m">Change the next step, or add what the lesion turned out to be.</p>
         <form id="outcome-form" class="stack" novalidate>
+          <label class="field"><span>Next step</span><select id="o-next"><option value="">Not recorded</option></select></label>
+          <label class="field" id="o-recheck-row" hidden><span>Recheck by</span><input type="date" id="o-recheck"></label>
           <label class="field"><span>Seen by a dermatologist</span><select id="o-seen"></select></label>
           <label class="field"><span>How urgently the dermatologist thinks it needed seeing</span><select id="o-urgency"><option value="">Not known yet</option><option value="urgent">Urgently</option><option value="review">Soon, for review</option><option value="routine">Routine, or no referral needed</option></select></label>
           <label class="field"><span>The dermatologist's diagnosis</span><select id="o-diag"><option value="">Not known yet</option></select></label>
           <label class="field"><span>Biopsy</span><select id="o-biopsy"><option value="">Not known yet</option></select></label>
           <p class="status" id="o-status" role="status"></p>
-          <button type="submit" class="btn">Save outcome</button>
+          <button type="submit" class="btn">Save</button>
         </form>
       </div>
     </div>
@@ -463,6 +525,20 @@
     </div>
   </section>
 
+  <!-- ============ Feedback ============ -->
+  <section class="view" id="v-feedback" hidden aria-labelledby="h-fb">
+    <h1 id="h-fb">Tell us what you think</h1>
+    <p class="lead">The same questions for everyone who tries Nevio. Say what's bad too: that's what we can fix.</p>
+    <form id="fb-form" class="panel" novalidate>
+      <div class="fb-questions" id="fb-questions"></div>
+      <label class="field"><span id="fb-missing-q">What's missing, or what would you change? <em>(optional)</em></span><textarea id="fb-missing" rows="4" maxlength="600" aria-describedby="fb-hint"></textarea></label>
+      <p class="m" id="fb-hint">Nothing about patients, please. Nevio sends nothing itself: this opens an email to us with your answers and your site code, and you press send.</p>
+      <p class="error" id="fb-error" role="alert" hidden></p>
+      <div class="actions"><button type="submit" class="btn">Email my answers</button><button type="button" class="btn ghost" id="fb-copy">Copy my answers</button></div>
+      <div class="status" id="fb-status" role="status"></div>
+    </form>
+  </section>
+
   <!-- ============ Data ============ -->
   <section class="view" id="v-data" hidden aria-labelledby="h-data">
     <h1 id="h-data">Data</h1>
@@ -499,9 +575,9 @@
         <li><b>Photo.</b> Confirm whoever is in it agreed, then photograph the lesion through the dermatoscope. Nevio checks focus, exposure, and contrast; retake the photo if a check fails.</li>
         <li><b>Details.</b> Age, sex, body site, and a few short answers. Leave out anything you don't know.</li>
         <li><b>Your decision.</b> Choose what you'd do without Nevio, before you see its suggestion.</li>
-        <li><b>Nevio.</b> Three scores and one suggestion, computed on this device, with the numbers inside the model, where it looked, and how each detail moved the melanoma score.</li>
-        <li><b>Final decision.</b> Choose what you'd do now. It can match your first choice or not.</li>
-        <li><b>Case ID.</b> Each saved case gets one. Print a summary if you like.</li>
+        <li><b>Nevio.</b> Three scores and one suggestion, computed on this device, with a short why, where it looked, how each detail moved the melanoma score, and the numbers inside the model.</li>
+        <li><b>Final decision.</b> Choose what you'd do now. It can match your first choice or not. You can add a next step: biopsy here, call dermatology now, or watch it with a recheck date.</li>
+        <li><b>Case ID.</b> Each saved case gets one. Save the photo and heat map as one picture, copy the chart note, or print a page for the patient.</li>
         <li><b>Outcome.</b> If you later learn what the lesion was, open the case and add it.</li>
         <li><b>Export.</b> Under Data you can export your cases and send them to us, if you want.</li>
       </ol>
@@ -520,14 +596,21 @@
     <div class="panel">
       <h2>What Nevio is, and its limits</h2>
       <p>An investigational research tool for skin lesion triage, in testing. It is not cleared or approved by the U.S. Food and Drug Administration, and it does not diagnose. This version is for trying it out, not for anyone's care. Using it with patients comes later, in an approved study.</p>
-      <p>It can miss cancer. Its testing so far used archive photos, not patients in a clinic. It was mostly trained on dermatoscope photos, and public image collections have few photos of darker skin. A routine suggestion never rules cancer out.</p>
+      <p>It can miss cancer. Its testing so far used archive photos, not patients in a clinic. It was mostly trained on dermatoscope photos. A routine suggestion never rules cancer out.</p>
+      <p><b>Darker skin.</b> <span id="help-skin"></span> So Nevio warns beside the result for types V and VI, and those scores deserve less trust.</p>
       <p class="caution">CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
     </div>
     <div class="panel">
       <h2>Epic and hospital records</h2>
-      <p><b>Chart note.</b> On a saved case, Copy for the chart puts a short note on the clipboard that pastes into Epic or any record system. Or print the summary, save it as a PDF, and attach it.</p>
+      <p><b>Chart note.</b> On a saved case, Copy the chart note puts a short note on the clipboard that pastes into Epic or any record system. Or print the summary, save it as a PDF, and attach it.</p>
+      <p><b>Picture.</b> Right after a case is saved, Save this picture makes one image of the photo beside the heat map, with only the case ID, to add to the chart. It goes to this device's downloads; delete it there once it's in the chart.</p>
       <p><b>Hospital IT.</b> Download for hospital IT saves a case as FHIR R4, the standard Epic uses to exchange data. It holds no patient name or record number.</p>
       <p>This test version doesn't connect to Epic by itself, and test results shouldn't go into a real patient's chart.</p>
+    </div>
+    <div class="panel">
+      <h2>Page for patients</h2>
+      <p>One page in plain words: what Nevio does, that it can be wrong, and when to come back. It's marked as a sample while clinics are only trying Nevio out. An ethics board has to approve what patients are given before any study.</p>
+      <div class="actions"><button type="button" class="btn ghost" id="help-patient">Print a blank one</button></div>
     </div>
     <div class="panel">
       <h2>Photo test</h2>
@@ -536,7 +619,7 @@
     </div>
     <div class="panel">
       <h2>Where the data goes</h2>
-      <p>Nowhere, unless your clinic sends the export. Photos are scored on this device and aren't kept. Cases are stored <span class="web-only">in this browser </span>on this device. The monthly export holds no names, dates of birth, record numbers, or photos.</p>
+      <p>Nowhere, unless your clinic sends the export. Photos are scored on this device and aren't kept, unless you save the picture yourself. Cases are stored <span class="web-only">in this browser </span>on this device. The monthly export holds no names, dates of birth, record numbers, or photos.</p>
     </div>
     <div class="panel web-only">
       <h2>Install</h2>
@@ -544,8 +627,8 @@
     </div>
     <div class="panel">
       <h2>Questions</h2>
-      <p>Write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>. Training guide: <a href="https://github.com/WangZi621/Nevio/tree/main/pilot-kit" rel="noopener">the pilot kit</a>.</p>
-      <p class="m">Paintings from the Cleveland Museum of Art open access collection (CC0). Body outlines from react-native-body-highlighter (MIT).</p>
+      <p><a href="#/feedback">Tell us what you think</a>, or write to <a href="mailto:hello@nevio.systems">hello@nevio.systems</a>. Training guide: <a href="https://github.com/WangZi621/Nevio/tree/main/pilot-kit" rel="noopener">the pilot kit</a>.</p>
+      <p class="m">Sample photos from the ISIC Archive: Memorial Sloan Kettering Cancer Center and Dr. Cristian Navarrete (CC BY). Paintings from the Cleveland Museum of Art open access collection (CC0). Body outlines from react-native-body-highlighter (MIT).</p>
       <p class="m" id="versions"></p>
     </div>
   </section>
@@ -568,6 +651,27 @@
   </div>
   <p class="note-scores" id="note-scores"></p>
   <p class="note-caution">From a test of Nevio, not part of anyone's care. Nevio is investigational, not cleared or approved by the FDA, and does not diagnose. CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
+</article>
+
+<!-- The page for the patient, plain words, one sheet. A sample until an ethics board approves it for a study. -->
+<article class="handout" id="handout" aria-hidden="true">
+  <p class="ho-sample">Sample. Nevio is still being tried out and isn't used for patients yet.</p>
+  <h1>Your skin check and Nevio</h1>
+  <h2>What Nevio does</h2>
+  <p>Nevio is a computer program that is being tested. It looks at a close-up photo of a spot on your skin and a few facts, such as your age. It scores how much the spot looks like melanoma, another skin cancer, or something harmless.</p>
+  <p>The scores are meant to help your clinician decide how soon a skin doctor should see the spot. <b>Your clinician decides your care, not Nevio.</b></p>
+  <h2>It can be wrong</h2>
+  <p>Nevio can miss a skin cancer. It can also flag a harmless spot. When it was tested on stored photos, about 1 in 5 melanomas scored too low for its most urgent warning. <b>A low score does not mean the spot is safe.</b></p>
+  <p>Nevio does not diagnose. The U.S. Food and Drug Administration has not cleared or approved it.</p>
+  <h2>When to come back</h2>
+  <p class="ho-date">Come back by <span id="ho-date"></span></p>
+  <p><b>Don't wait for that date.</b> Call the clinic soon if the spot:</p>
+  <ul><li>gets bigger, or changes shape or color</li><li>bleeds, crusts, itches, or hurts</li><li>is a sore that doesn't heal</li></ul>
+  <p>Call too if a new spot shows up that looks different from the rest, or if something about it just worries you.</p>
+  <p class="ho-date">Clinic phone <span></span></p>
+  <h2>Your photo</h2>
+  <p>Nevio runs on the clinic's own device and doesn't send your photo anywhere. Your clinic may keep a copy in your medical record.</p>
+  <p class="ho-foot"><span id="ho-case"></span>Nevio is investigational. CAUTION: Investigational device. Limited by Federal (or United States) law to investigational use.</p>
 </article>
 </body>
 </html>
