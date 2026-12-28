@@ -33,10 +33,11 @@ const L = require('./lib.js');
   await p.locator('#preview').waitFor({ timeout: 5000 }).catch(() => {}); L.check('paste works right after consent', await p.locator('#preview').isVisible());
   await p.check('#q-override'); await p.check('input[name="scope"][value="dermatoscope"]'); await L.toResult(p); L.check('failed photo check repeated beside the result', /failed a check/.test(await p.innerText('#r-quality')), await p.innerText('#r-quality'));
   // going by its name: a dermatoscope answers the question; a camera that could be the laptop's own is asked about
-  await p.addInitScript(() => { const list = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices); navigator.mediaDevices.enumerateDevices = async () => (await list()).map(d => (d.kind === 'videoinput' ? { deviceId: d.deviceId, groupId: d.groupId, kind: d.kind, label: localStorage.getItem('test-name') || d.label } : d)); });
+  await ctx.addInitScript(() => { const list = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices); navigator.mediaDevices.enumerateDevices = async () => (await list()).map(d => (d.kind === 'videoinput' ? { deviceId: d.deviceId, groupId: d.groupId, kind: d.kind, label: localStorage.getItem('test-name') || d.label } : d)); });
   for (const [name, want] of [['DermLite Webcam', 'dermatoscope'], ['USB2.0 HD UVC WebCam (13d3:5a01)', ''], ['Integrated Camera', '']]) {
-    await p.evaluate(n => localStorage.setItem('test-name', n), name); await p.goto(srv.url + '#/home'); await p.reload(); await p.locator('#v-home').waitFor(); await L.go(p, '#/new'); await p.click('#c-scope'); await p.waitForFunction(() => document.querySelector('#cam-video').videoWidth > 0); await p.locator('#cam-shot:enabled').click(); await p.locator('#preview').waitFor();
-    const got = await p.evaluate(() => (document.querySelector('input[name="scope"]:checked') || {}).value || ''); L.check(`"${name}": ${want ? 'taken as a dermatoscope' : 'asked about'}`, got === want, got);
+    // a fresh page each time: reloading over an open case asks "Leave this case?" mid-reload
+    await p.evaluate(n => localStorage.setItem('test-name', n), name); const q = await ctx.newPage(); q.on('dialog', d => d.accept().catch(() => {})); await q.goto(srv.url + '#/home'); await q.locator('#v-home').waitFor(); await L.go(q, '#/new'); await q.click('#c-scope'); await q.waitForFunction(() => document.querySelector('#cam-video').videoWidth > 0); await q.locator('#cam-shot:enabled').click(); await q.locator('#preview').waitFor();
+    const got = await q.evaluate(() => (document.querySelector('input[name="scope"]:checked') || {}).value || ''); await q.close(); L.check(`"${name}": ${want ? 'taken as a dermatoscope' : 'asked about'}`, got === want, got);
   }
   await b.close(); srv.close(); L.done();
 })().catch(e => { console.log('FAIL script:', e.message.split('\n')[0]); process.exit(1); });
