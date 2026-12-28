@@ -1,0 +1,60 @@
+# Nevio
+
+> Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. A clinician takes a dermoscopic photo of a skin lesion and enters up to 17 patient details. Nevio returns three scores (melanoma, other skin cancer, benign) and one suggestion: Refer urgently, Refer for review, or Routine follow-up. It runs on the clinic's own device, so photos never leave the room. It is not FDA-cleared, and it does not diagnose; the clinician decides.
+
+Nevio is based in Pennsylvania, USA. It offers free research pilots to primary care practices and community health centers in southeastern Pennsylvania, starting in 2027.
+
+## Results
+
+Nevio's newest model, v11, was scored on held-out patients (split by patient) in outside datasets. Retrospective tests, not a clinical study.
+
+- Against published AI on the same datasets (v11 on held-out halves, the published systems on whole datasets): melanoma AUC 0.92 on MIDAS dermatoscope photos, against 0.82 for ADAE, the ISIC 2020 winner; cancer AUC 0.92 on a Korean dataset, against 0.86 for Han et al. 2020; cancer AUC 0.79 on MIDAS camera photos, against 0.68 for ModelDerm.
+- Against dermatologists, at 80% specificity: with a dermatoscope v11 caught 81.9% of cancers (cancer AUC 0.881), about as often as the 78% reported for dermatologists in the MIDAS study. Across all MIDAS photos, ordinary camera photos included, 66.8% (cancer AUC 0.828), so camera photos still trail dermatologists.
+- Patient-data branch: v11 has a dedicated branch for the patient's details built into the network. On three outside test sets it beat the method the ISIC 2024 winners used (a separate gradient-boosted model on the image score plus patient details) on cancer AUC: 0.886 vs 0.814 on PAD-UFES-20, 0.922 vs 0.913 on a Korean dataset and 0.821 vs 0.787 on MIDAS, all significant, even with that method tuned on each test set.
+- Side by side (different photos and patients, not head-to-head): in Stanford's DDI study (Daneshjou et al., Science Advances 2022), three published skin AIs fell to AUC 0.56-0.67 on photos they never trained on; v11 scores 0.79 on MIDAS camera photos it never trained on. DermaSensor's DERM-SUCCESS study: 95.5% of skin cancers flagged, 20.7% of benign lesions cleared; v11 on Derm7pt's 599 lesions: 97.6% of cancers referred, 35.4% of benign cleared.
+- v11 is not yet packaged for the browser. The demo and research app run v3, described below.
+
+v3, the model in the demo and app:
+v3 was trained on 36,320 biopsy-confirmed ISIC images. Corrected in December 2026: the original random split of 9,080 test images shared lesions with training (58% of its dermatoscope images), so the first figures below are for the 1,473 test images whose patient and lesion appear nowhere in training. It is not a clinical study.
+
+- Melanoma AUC 0.900 on new patients (0.940 on the full test set).
+- Melanoma sensitivity 80.3% and specificity 80.8% at a 27.8% cutoff on new patients (90.0% and 81.5% on the full test set).
+- Three-class AUC 88.2% on new patients (93.2% on the full test set). This is an AUC, not accuracy. Three-class accuracy 72.8% (78.6%).
+- Model: an EfficientNet-B4 image branch plus a 17-feature patient branch, about 21 MB, running in the browser with ONNX Runtime Web, offline after the first load.
+- Classes: melanoma; other skin cancer (basal and squamous cell carcinoma); benign.
+
+Limits: the 27.8% cutoff was set on the same test images, so a fully separate test set comes next, then testing in clinics. Public skin image collections have few images of darker skin, and so does Nevio's data; testing on more skin tones is a main goal of the pilots.
+
+## The patient network
+
+Nevio's main idea is a dedicated network for the patient's details, built in beside the image network. In v3, the model in the demo and app, it turns age, sex, body site, lesion size, skin type, and whether the lesion looks like a mole into 17 numbers, then into 64 that join the image network's 1,792 before three combining layers produce the scores. Trained again from scratch without the patient network, under the same settings and data split, v3 reached a three-class AUC of 84.8% on the same 9,080 held-out images; with it, 93.2%. That 8.4-point gain needs care: in the ISIC Archive, "looks like a mole" follows the final diagnosis almost exactly and appears to carry most of it, and the full test set shares lesions with training. v11's patient-data branch results are listed under Results above.
+
+## A real case
+
+ISIC_5700648, a biopsy-confirmed melanoma in situ from the ISIC Archive (Memorial Sloan Kettering Cancer Center, CC BY 4.0). Photo only: 6% melanoma, 75% other skin cancer, 18% benign, Refer for review. With the details "looks like a mole," age 65, female, and head or neck: 82% melanoma, 2% other skin cancer, 17% benign, Refer urgently.
+
+## Recognition
+
+- First place in Computer Science at the 2026 Delaware Valley Science Fair.
+- Paper accepted to IEEE HealthCom 2026 and presented at the conference in New York, October 19 to 21, 2026.
+- Awards and funding from Thermo Fisher Scientific, Johnson & Johnson, and Merck.
+
+## Team
+
+Jason (CEO and CTO), Daisy (marketing and outreach), Kenny (COO), James (CFO).
+
+## Pages
+
+- [Nevio](https://nevio.systems/): a real case, the evidence, the team, and the pilot request form
+- [Try it live](https://nevio.systems/demo.html): the research model running in the browser on eight biopsy-confirmed ISIC photos, with optional patient details; sample photos only, no uploads
+- [How Nevio was built and tested](https://nevio.systems/research.html): the model, the data, the results with their limits, and real outputs on eight biopsy-confirmed images
+- [Free research pilot](https://nevio.systems/pilot.html): who can join, how a pilot runs, the pilot app (clinicians who apply with a work email can open it right away; patient use needs the study's ethics approval), what a clinic needs, and questions clinics ask
+- [Dermatoscopes and equipment](https://nevio.systems/hardware.html): why Nevio needs a dermatoscope, three ways to connect one, and the one we lend to pilot clinics
+- [About Nevio](https://nevio.systems/about.html): why it started, the team, and contacts
+- [Privacy notice](https://nevio.systems/privacy.html): what the pilot request form keeps and for how long
+
+## Contact
+
+- General, clinics, and press: hello@nevio.systems
+- Privacy: privacy@nevio.systems
+- Security: security@nevio.systems
