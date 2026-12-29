@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-qWxqC5gcsP3LSc5DidSsEUwxKZwtIXn/5q9C5dSvDHw=' 'sha256-V3Fmj8iHdxAnuvhb1FdgyfxM/yGS4vKX6AzuMuKVbWw=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-ivXDePI9YU0PH6XlTzE/bdl4+yvx6TTpgLRVDafdsZY=' 'sha256-uL50OmZ+iUY5XVfmqbea5rajNkpdakciIrNUPEucGgI=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -26,7 +26,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/host-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://nevio.systems/#org","name":"Nevio","url":"https://nevio.systems/","logo":"https://nevio.systems/img/logo-512.png","email":"hello@nevio.systems","description":"Nevio is a research-stage AI skin-lesion triage tool for primary care clinics. It reads a dermoscopic photo and up to 17 patient details and suggests how soon to refer. It is not FDA-cleared and does not diagnose.","address":{"@type":"PostalAddress","addressRegion":"PA","addressCountry":"US"},"award":["First place in Computer Science, 2026 Delaware Valley Science Fair","Paper accepted to IEEE HealthCom 2026","Awards and funding from Thermo Fisher Scientific, Johnson & Johnson, and Merck"],"knowsAbout":["Skin lesion triage","Dermoscopy","Melanoma","Basal cell carcinoma","Squamous cell carcinoma","Machine learning in medical imaging"]},{"@type":"WebSite","@id":"https://nevio.systems/#website","url":"https://nevio.systems/","name":"Nevio","publisher":{"@id":"https://nevio.systems/#org"},"inLanguage":"en"},{"@type":"WebPage","@id":"https://nevio.systems/#webpage","url":"https://nevio.systems/","name":"Nevio | AI skin lesion triage for primary care clinics","description":"Nevio's AI reads a dermoscopic photo and the patient's details, then suggests how soon to refer a skin spot. Runs on the clinic's device. Free research pilots.","isPartOf":{"@id":"https://nevio.systems/#website"},"about":{"@id":"https://nevio.systems/#org"},"primaryImageOfPage":"https://nevio.systems/img/og.jpg","inLanguage":"en","significantLink":["https://nevio.systems/research.html","https://nevio.systems/pilot.html","https://nevio.systems/about.html"]}]}</script>
-<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}document.documentElement.dataset.theme='light';try{var nv=performance.getEntriesByType('navigation')[0];if(!location.hash&&nv&&nv.type==='navigate')document.documentElement.classList.add('first-look');}catch(e){}document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
+<script>if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location.replace(window.location.href)}catch(e){}}document.documentElement.dataset.theme='light';document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.add('entered')},4500);</script>
 <style>
 @font-face { font-family: "Host Grotesk"; font-style: normal; font-weight: 300 800; font-display: swap; src: url("assets/fonts/host-grotesk-latin.woff2") format("woff2");
 unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -1180,8 +1180,6 @@ body { overflow-x: clip; }
 .ground { contain: strict; }
 main > .has-wall { text-shadow: none; }
 .check input, html[data-theme="light"] .check input { accent-color: #2A52B5; width: 22px; height: 22px; }
-.first-look :is(.specimens, .sites, .pnet, .evidence, .inside, .team, .pilot), .skip-far { content-visibility: auto; contain-intrinsic-size: auto var(--tall, 1500px); }
-main > .measuring { content-visibility: visible !important; }
 .vs-array { grid-template-columns: minmax(0, 1fr); }
 .vs-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: inherit; transition: opacity 420ms var(--ease), transform 420ms var(--ease); transition-delay: calc(var(--r) * 45ms); }
 .hero { overflow: clip; }
@@ -1242,9 +1240,9 @@ box-shadow: 0 0 0 calc(var(--u) * 7px) #FFFFFF, 0 0 0 calc(var(--u) * 8.5px) var
 .run-steps { --p: 1; }
 .run-steps li p { color: var(--ink); }
 .run-steps li { color: var(--ink); }
-.band-art { -webkit-mask-image: none; mask-image: none; }
-.band-in { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
-.band-art img { transform: none; will-change: auto; }
+.band-art { -webkit-mask-image: none; mask-image: none; overflow: visible; }
+.band-in { position: absolute; inset: 0; }
+.band-art img { top: 0; height: 100%; transform: none; will-change: auto; mix-blend-mode: normal; opacity: 0.96; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
 html.js .band-art.unroll img, html.js .band-art.unroll.seen img { transform: none; transition: none; }
 html.js .unroll.now, .words.now .w > span, .js .rv.now, .salon-wall.now .fw-frame { transition: none !important; }
 html.js .unroll.seen { clip-path: none; }
@@ -1276,6 +1274,17 @@ html.js .salon-wall:not(.hung) .fw-frame { opacity: 0; transform: translateY(22p
 html.js .salon-wall .fw-frame { transition: opacity 480ms ease-out, transform 820ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 400ms ease; transition-delay: calc(var(--i) * 32ms), calc(var(--i) * 32ms), 0ms; }
 .passing { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .words .w > span, .js .rv, html.js .app, html.js .salon-wall:not(.hung) .fw-frame { opacity: 1; transform: none; transition: none; } }
+.baked { filter: none !important; }
+.wall { -webkit-mask-image: none; mask-image: none; }
+.wall:not(.wall-pnet):not(.wall-inside) img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24%, #000 76%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 24%, #000 76%, transparent 100%); }
+.plate-art img { mix-blend-mode: normal; }
+.scope.fused .scope-eye { mix-blend-mode: normal; opacity: 1; }
+.scope.fused.no-eye .scope-eye { opacity: 0; }
+.scope.fused .scope-clip img { filter: none; }
+.spec:not(.has-lens) .spec-eye { -webkit-mask: none; mask: none; }
+.tilt:not(.on) { transform: none; }
+.js .statement .w { position: relative; opacity: 1; filter: none; }
+.statement .w::before { content: attr(data-t); position: absolute; left: 0; top: 0; color: transparent; text-shadow: 0 0 0.12em var(--ink); opacity: 0; pointer-events: none; }
 .fw { transform: none; will-change: auto; }
 @media (min-width: 721px) and (max-width: 1100px) {
 .app-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
@@ -2132,9 +2141,10 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 els.forEach(e => io.observe(e));
 };
 setTimeout(() => { // once the rest of the page script has run
-if (!isLite()) $$('.band-art').forEach(b => whenNear(b, () => follow(b, b.querySelector('img'), [{ transform: 'translateY(-7%)' }, { transform: 'translateY(7%)' }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h))));
-words.forEach((w, i) => { const n = words.length, a = 10 + (i / n) * 55, z = 10 + ((i + 1) / n) * 55;
-follow(statement, w, [{ opacity: 0.16, filter: isLite() ? 'none' : 'blur(8px)' }, { opacity: 1, filter: isLite() ? 'none' : 'blur(0px)' }], `cover ${a}vh`, `cover ${z}vh`, (top, h, vh) => (vh - top - vh * a / 100) / (vh * (z - a) / 100)); });
+if (!isLite()) $$('.band-art').forEach(b => whenNear(b, () => follow(b, b.querySelector('img'), [{ transform: 'translateY(-6%)' }, { transform: 'translateY(6%)' }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h))));
+words.forEach((w, i) => { const n = words.length, a = 10 + (i / n) * 55, z = 10 + ((i + 1) / n) * 55, range = [`cover ${a}vh`, `cover ${z}vh`, (top, h, vh) => (vh - top - vh * a / 100) / (vh * (z - a) / 100)];
+follow(statement, w.firstChild, [{ opacity: 0 }, { opacity: 0.2, offset: 0.4 }, { opacity: 1 }], ...range);
+follow(statement, w, [{ opacity: 0.3 }, { opacity: 0.5, offset: 0.45 }, { opacity: 0 }], ...range, '::before'); });
 follow(runSteps, runSteps, [{ transform: innerWidth > 900 ? 'scaleX(0)' : 'scaleY(0)' }, { transform: 'none' }], 'cover 15vh', 'cover 75vh', (top, h, vh) => (vh * 0.85 - top) / (vh * 0.6), '::after');
 if (pinned.matches && !isLite()) $$('.scope-clip img, .scope-clip canvas').forEach(el => follow(caseTrack, el, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }], ...PINNED));
 }, 0);
@@ -2266,7 +2276,7 @@ runBtn.addEventListener('click', () => beginLive());
 const sample = id => { const im = new Image(); im.src = `img/specimens/ISIC_${id}.webp`; return im; };
 const setHead = id => {
 $('#hp-name').textContent = NAMES[id][0]; $('#hp-bx').textContent = `Biopsy-confirmed ${NAMES[id][1]}, ISIC Archive`; $('#hp-case').textContent = `Sample ISIC_${id}`;
-showEye(() => sample(id), id, map, 'tint');
+showEye(() => sample(id), id, map, 'tint', () => bake(map, 'contrast(1.35) saturate(1.3)'));
 [...pick.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
 };
 const show = async (id, next, how) => {
@@ -2299,7 +2309,7 @@ if (my === run) scores(p, w, true);
 modeBtns.forEach(b => b.addEventListener('click', () => { played = true; if (b.dataset.mode !== mode) show(cur, b.dataset.mode, b.dataset.mode === 'details' ? 'add' : 'quick'); }));
 pick.innerHTML = ORDER.map(id => `<button type="button" data-id="${id}" aria-pressed="${id === cur}" aria-label="${NAMES[id][0]}"><canvas width="96" height="96"></canvas></button>`).join('');
 const sheet = new Image();
-sheet.onload = () => [...pick.children].forEach((b, i) => b.querySelector('canvas').getContext('2d').drawImage(sheet, i * 96, 0, 96, 96, 0, 0, 96, 96));
+sheet.onload = () => [...pick.children].forEach((b, i) => { const cv = b.querySelector('canvas'); cv.getContext('2d').drawImage(sheet, i * 96, 0, 96, 96, 0, 0, 96, 96); bake(cv, 'contrast(1.3) saturate(1.2)'); });
 sheet.onerror = () => [...pick.children].forEach(b => { const im = sample(b.dataset.id); im.onload = () => { try { paintEye(im, b.dataset.id, b.querySelector('canvas'), 'tint'); } catch (e) { /* no map */ } }; });
 sheet.src = 'img/eyes/picks.webp';
 [...pick.children].forEach(b => {
@@ -2400,8 +2410,8 @@ seenOnce(els, (el, above) => { if (!above) run(el); }, '-6%');
 if (reduce.matches || !fine.matches) return;
 $$('.plate-art img, .plaque img, .medallion, .people .face').forEach(el => {
 el.classList.add('tilt');
-el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
-el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+el.addEventListener('pointermove', e => { el.classList.add('on'); const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
+el.addEventListener('pointerleave', () => el.classList.remove('on'));
 });
 })();
 (() => {
@@ -2473,23 +2483,6 @@ if (reduce.addEventListener) reduce.addEventListener('change', setup);
 setup(); document.fonts.ready.then(setup);
 $('.hero-head').addEventListener('focusin', () => { if (on && hero.getBoundingClientRect().top < -4) scrollTo(0, hero.getBoundingClientRect().top + scrollY); });
 win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.74) scrollTo(0, r.top + scrollY + span * 0.8); });
-})();
-(() => {
-if (!CSS.supports('content-visibility', 'auto')) return;
-const rooms = $$('.specimens, .sites, .pnet, .evidence, .inside, .team, .pilot'); let wide = 0, t = 0;
-const show = () => rooms.forEach(r => r.classList.remove('skip-far'));
-const soon = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 60));
-const hold = () => {
-if (innerWidth === wide) return; const w = wide = innerWidth; let k = 0;
-const next = () => {
-const r = rooms[k++]; if (!r || w !== wide) { root.classList.remove('first-look'); return; }
-r.classList.add('measuring'); const c = getComputedStyle(r), tall = r.getBoundingClientRect().height - parseFloat(c.borderTopWidth) - parseFloat(c.borderBottomWidth) - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom);
-r.style.setProperty('--tall', tall + 'px'); r.classList.remove('measuring'); r.classList.add('skip-far'); soon(next);
-};
-next();
-};
-window.addEventListener('load', () => document.fonts.ready.then(() => soon(hold)));
-window.addEventListener('resize', () => { if (innerWidth !== wide) { show(); clearTimeout(t); t = setTimeout(hold, 250); } });
 })();
 window.addEventListener('load', () => {
 if (!('IntersectionObserver' in window) || (navigator.connection && navigator.connection.saveData)) return;
@@ -2585,14 +2578,19 @@ D[k] = D[k] + (215 - D[k]) * o; D[k + 1] = D[k + 1] + (242 - D[k + 1]) * o; D[k 
 }
 ctx.putImageData(out, 0, 0);
 }
-function showEye(img, id, canvas, mode) {
+function bake(cv, css) {
+const g = cv.getContext('2d'); if (!('filter' in g)) return;
+const c = document.createElement('canvas'), h = c.getContext('2d'); c.width = cv.width; c.height = cv.height; h.filter = css; h.drawImage(cv, 0, 0);
+g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 0, 0); cv.classList.add('baked');
+}
+function showEye(img, id, canvas, mode, then = () => {}) {
 const draw = () => {
-const photo = typeof img === 'function' ? img() : img, go = () => { try { paintEye(photo, id, canvas, mode); } catch (e) { /* no map */ } };
+const photo = typeof img === 'function' ? img() : img, go = () => { try { paintEye(photo, id, canvas, mode); then(); } catch (e) { /* no map */ } };
 if (photo.complete && photo.naturalWidth) go(); else photo.addEventListener('load', go, { once: true });
 };
 if (!EYES) return draw();
 const im = new Image(), mine = (canvas._eye = (canvas._eye || 0) + 1);
-im.onload = () => { if (canvas._eye === mine) canvas.getContext('2d').drawImage(im, 0, 0, canvas.width, canvas.height); };
+im.onload = () => { if (canvas._eye === mine) { canvas.getContext('2d').drawImage(im, 0, 0, canvas.width, canvas.height); then(); } };
 im.onerror = () => { if (canvas._eye === mine) draw(); };
 im.src = `img/eyes/${mode === 'light' ? 'case' : id}-${canvas.width}.webp`;
 }
@@ -2634,13 +2632,15 @@ const cv = document.createElement('canvas'); cv.className = 'spec-eye'; cv.width
 view.append(cv);
 whenNear(fig.closest('section'), () => showEye(img, fig.dataset.id, cv, 'tint'));
 const aim = e => { const r = view.getBoundingClientRect(); cv.style.setProperty('--mx', (e.clientX - r.left) + 'px'); cv.style.setProperty('--my', (e.clientY - r.top) + 'px'); };
-view.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { aim(e); fig.classList.add('is-lit'); } });
+let gone = 0; const lens = on => { clearTimeout(gone); if (on) fig.classList.add('has-lens'); else gone = setTimeout(() => { if (!fig.matches('.is-lit, .is-open')) fig.classList.remove('has-lens'); }, 560); };
+fig._lens = lens;
+view.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { aim(e); lens(true); fig.classList.add('is-lit'); } });
 view.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim(e); });
-view.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') fig.classList.remove('is-lit'); });
-view.addEventListener('click', e => { if (!fine.matches) { aim(e); fig.classList.toggle('is-open'); } });
+view.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { fig.classList.remove('is-lit'); lens(false); } });
+view.addEventListener('click', e => { if (!fine.matches) { aim(e); lens(true); lens(fig.classList.toggle('is-open')); } });
 }
 if ('IntersectionObserver' in window) {
-const mid = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) e.target.classList.toggle('is-open', e.isIntersecting); }), { rootMargin: '-40% 0px -40% 0px' });
+const mid = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) { if (e.isIntersecting) e.target._lens(true); e.target.classList.toggle('is-open', e.isIntersecting); e.target._lens(e.isIntersecting); } }), { rootMargin: '-40% 0px -40% 0px' });
 specs.forEach(f => mid.observe(f));
 }
 const VEC_NAMES = ['Sex is male', 'Age, scaled', 'Age under 35', 'Age 35 to 49', 'Age 50 to 64', 'Age 65 or older',
@@ -2662,7 +2662,16 @@ const STEPS = [
 const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict'), sweep = $('#scope-sweep');
 const stepBtns = $$('.inputs button'), eyeSwitch = $('#eye-switch');
 const caseImg = scope.querySelector('img');
-whenNear(caseImg.closest('section'), () => showEye(caseImg, '5700648', $('#scope-eye'), 'light'));
+const fuse = () => {
+const eye = $('#scope-eye'), g = eye.getContext('2d'); if (!('filter' in g)) return;
+caseImg.loading = 'eager'; (caseImg.decode ? caseImg.decode() : Promise.resolve()).then(() => {
+const N = 760, c = document.createElement('canvas'), h = c.getContext('2d'); c.width = c.height = N;
+h.filter = 'grayscale(0.45) brightness(1.04) contrast(0.96)'; h.drawImage(caseImg, 0, 0, N, N); h.filter = 'none';
+h.globalCompositeOperation = 'multiply'; h.globalAlpha = 0.9; h.drawImage(eye, 0, 0, N, N);
+eye.width = eye.height = N; g.drawImage(c, 0, 0); scope.classList.add('fused');
+}).catch(() => {});
+};
+whenNear(caseImg.closest('section'), () => showEye(caseImg, '5700648', $('#scope-eye'), 'light', fuse));
 eyeSwitch.addEventListener('click', () => {
 const on = eyeSwitch.getAttribute('aria-pressed') !== 'true';
 eyeSwitch.setAttribute('aria-pressed', String(on));
@@ -2671,7 +2680,7 @@ scope.classList.toggle('no-eye', !on);
 const vecCells = $('#vec-cells'), vecNow = $('#vec-now'), VEC_REST = vecNow.textContent;
 vecCells.innerHTML = VEC_NAMES.map(() => '<i></i>').join('');
 const cells = [...vecCells.children];
-let current = -1, prevStep = 0, vecHover = -1;
+let current = -1, prevStep = 0, vecHover = -1, landing = 0;
 const vecLabel = i => i < 0 ? VEC_REST : `${VEC_NAMES[i]}: ${VECS[Math.max(0, current)][i].toFixed(2)}`;
 cells.forEach((c, i) => {
 c.addEventListener('pointerenter', () => { vecHover = i; vecNow.textContent = vecLabel(i); });
@@ -2717,8 +2726,11 @@ window.dispatchEvent(new Event('nevio-rescore'));
 sweep.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${scope.querySelector('.scope-clip').offsetWidth}px)`, opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 640, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
 }
 const word = $('#v-word'), changed = word.textContent !== c.word;
+const land = () => {
 verdict.dataset.tone = c.tone; word.textContent = c.word; $('#v-why').textContent = c.why;
 if (!first && !reduce.matches && verdict.animate) (changed ? verdict : $('#v-why')).animate([{ opacity: 0.25, transform: changed ? 'translateY(5px)' : 'none' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+};
+clearTimeout(landing); if (first || !changed || reduce.matches) land(); else landing = setTimeout(land, 270);
 }
 const pinned = window.matchMedia('(min-width: 960px) and (min-height: 700px)');
 stepBtns.forEach((b, j) => b.addEventListener('click', () => {
@@ -2739,7 +2751,7 @@ howSteps.forEach((s, j) => s.classList.toggle('on', j === i));
 }
 const statement = $('[data-words]');
 statement.setAttribute('aria-label', statement.textContent);
-statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="w" data-t="${w}" aria-hidden="true"><span>${w}</span></span>`).join(' ');
 const words = $$('.statement .w');
 const runSteps = $('#run-steps'), runItems = $$('#run-steps li');
 const at = {}; let ticking = false, stale = true;
@@ -2835,6 +2847,7 @@ const layerRow = $('#layer-row');
 layerRow.innerHTML = Object.keys(LAYERS).map(k => { const L = LAYERS[k];
 return `<li><div class="layer-maps" data-layer="${k}">${L.channels.map(c => `<canvas width="${L.W}" height="${L.W}" title="Map ${c + 1} of ${L.C}"></canvas>`).join('')}</div><h3>${LAYER_TEXT[k][0]}</h3><p><span class="dims">${L.C.toLocaleString('en-US')} maps, ${L.W} × ${L.H}</span><br>${LAYER_TEXT[k][1]}</p></li>`; }).join('') +
 `<li class="final"><div class="layer-maps"><canvas width="240" height="240" class="soft" id="layer-final"></canvas></div><h3>After attention</h3><p><span class="dims">12 × 12</span><br>The map shown on the case above, from the photo alone.</p></li>`;
+const NIGHT = 'invert(1) hue-rotate(180deg) brightness(1.05)'; // the maps' colours in the dark room (as in sky.css)
 const INKS = Uint32Array.from({ length: 256 }, (_, v) => new Uint32Array(new Uint8ClampedArray([...ramp(v / 255), 255]).buffer)[0]); // one color per gray level
 for (const box of $$('.layer-maps[data-layer]')) {
 const key = box.dataset.layer, img = new Image();
@@ -2844,14 +2857,14 @@ const o = off.getContext('2d', { willReadFrequently: true }); o.drawImage(img, 0
 box.querySelectorAll('canvas').forEach((cv, i) => {
 const d = o.getImageData(i * S, 0, S, S), out = cv.getContext('2d').createImageData(S, S), to = new Uint32Array(out.data.buffer);
 for (let k = 0; k < S * S; k++) to[k] = INKS[d.data[k * 4]];
-cv.getContext('2d').putImageData(out, 0, 0);
+cv.getContext('2d').putImageData(out, 0, 0); bake(cv, NIGHT);
 });
 };
 whenNear($('#inside'), () => { img.src = `img/model/layer-${key}.png`; });
 }
 whenNear($('#inside'), () => { const cv = $('#layer-final'), N = 240, f = mapSampler('5700648'), g = cv.getContext('2d'), out = g.createImageData(N, N);
 for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = ramp(f(x / N, y / N)), k = (y * N + x) * 4; out.data[k] = c[0]; out.data[k + 1] = c[1]; out.data[k + 2] = c[2]; out.data[k + 3] = 255; }
-g.putImageData(out, 0, 0); });
+g.putImageData(out, 0, 0); bake(cv, NIGHT); });
 const layerTrack = $('#layer-track'), layerProg = $('#layer-prog');
 const syncLayer = () => layerProg.style.setProperty('--p', (0.1 + 0.9 * layerTrack.scrollLeft / Math.max(1, layerTrack.scrollWidth - layerTrack.clientWidth)).toFixed(3));
 layerTrack.addEventListener('scroll', syncLayer, { passive: true }); syncLayer();

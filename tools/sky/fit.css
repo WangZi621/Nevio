@@ -1,5 +1,6 @@
-/* ----- Layout, sizes, and speed. What moves with the scroll is a finished layer (follow() in classic.html). Sections with no
-   scroll animation inside are skipped while far away, with heights measured on this very page (the end of sky.js). ----- */
+/* ----- Layout, sizes, and speed. What moves with the scroll is a finished layer (follow() in classic.html). No section is skipped
+   with content-visibility: it made the page change length by 500 px in the first second, made Chrome ignore the wheel when a
+   scroll animation was inside, and by Dec 29, 2026 saved nothing measurable. ----- */
 :root, html[data-theme="light"] { --max: var(--t-max); --head: 72px; --section: clamp(72px, 7vw, 112px); --cobalt-btn: #2A52B5; }
 html { scroll-padding-top: 88px; }
 body { overflow-x: clip; }
@@ -8,8 +9,6 @@ body { overflow-x: clip; }
 main > .has-wall { text-shadow: none; }
 .check input, html[data-theme="light"] .check input { accent-color: #2A52B5; width: 22px; height: 22px; }
 
-.first-look :is(.specimens, .sites, .pnet, .evidence, .inside, .team, .pilot), .skip-far { content-visibility: auto; contain-intrinsic-size: auto var(--tall, 1500px); }
-main > .measuring { content-visibility: visible !important; }
 /* The comparison's dots, in rows */
 .vs-array { grid-template-columns: minmax(0, 1fr); }
 .vs-row { display: grid; grid-template-columns: repeat(10, 1fr); gap: inherit; transition: opacity 420ms var(--ease), transform 420ms var(--ease); transition-delay: calc(var(--r) * 45ms); }
@@ -88,9 +87,9 @@ main > .measuring { content-visibility: visible !important; }
 .run-steps li { color: var(--ink); }
 
 /* The painting fades at its edges; its label doesn't. The painting drifts inside a fixed window */
-.band-art { -webkit-mask-image: none; mask-image: none; }
-.band-in { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
-.band-art img { transform: none; will-change: auto; }
+.band-art { -webkit-mask-image: none; mask-image: none; overflow: visible; }
+.band-in { position: absolute; inset: 0; }
+.band-art img { top: 0; height: 100%; transform: none; will-change: auto; mix-blend-mode: normal; opacity: 0.96; -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
 html.js .band-art.unroll img, html.js .band-art.unroll.seen img { transform: none; transition: none; }
 /* What was already passed is finished, not replayed on the way back up */
 html.js .unroll.now, .words.now .w > span, .js .rv.now, .salon-wall.now .fw-frame { transition: none !important; }
@@ -136,6 +135,21 @@ html.js .salon-wall:not(.hung) .fw-frame { opacity: 0; transform: translateY(22p
 html.js .salon-wall .fw-frame { transition: opacity 480ms ease-out, transform 820ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 400ms ease; transition-delay: calc(var(--i) * 32ms), calc(var(--i) * 32ms), 0ms; }
 .passing { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .words .w > span, .js .rv, html.js .app, html.js .salon-wall:not(.hung) .fw-frame { opacity: 1; transform: none; transition: none; } }
+
+/* ----- Work done once, not on every frame. Each of these used to cost the graphics card an extra drawing round per frame
+   (5 to 18 of them, measured Dec 29, 2026): filters are drawn into the canvases (bake() in classic.html), soft edges belong to
+   the picture that moves instead of a mask around it, and nothing is blended with the page live. ----- */
+.baked { filter: none !important; }
+.wall { -webkit-mask-image: none; mask-image: none; }
+.wall:not(.wall-pnet):not(.wall-inside) img { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24%, #000 76%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 24%, #000 76%, transparent 100%); }
+.plate-art img { mix-blend-mode: normal; }
+.scope.fused .scope-eye { mix-blend-mode: normal; opacity: 1; }
+.scope.fused.no-eye .scope-eye { opacity: 0; }
+.scope.fused .scope-clip img { filter: none; }
+.spec:not(.has-lens) .spec-eye { -webkit-mask: none; mask: none; }
+.tilt:not(.on) { transform: none; }
+.js .statement .w { position: relative; opacity: 1; filter: none; }
+.statement .w::before { content: attr(data-t); position: absolute; left: 0; top: 0; color: transparent; text-shadow: 0 0 0.12em var(--ink); opacity: 0; pointer-events: none; }
 
 /* The collection drifts by the scroll (sky.js), and hangs still on phones and light devices */
 .fw { transform: none; will-change: auto; }

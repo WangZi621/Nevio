@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-db7ZlIGYqWW8QgahLI/tG7Iv8w+fExkZu2HGo7ITM8A=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Iw24w+qpRzB5k4e1N5wwQYF+xcBsOCHBUaU7P3pC1Uw=' 'sha256-c9tVC4QMdh8v44ICQnfZNbunOU6mqAxCw7RNpFeP3vg=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1456,14 +1456,21 @@ function paintEye(img, id, canvas, mode) {
 }
 // The same map, from a picture made beforehand (tools/sky/eyes.js); worked out here only if there is none. `img` is the
 // photo it belongs to: an image on the page, or a function that loads one.
-function showEye(img, id, canvas, mode) {
+// Draws a colour filter into a canvas once. Left as a CSS filter, every such canvas costs the graphics card an extra drawing
+// round on every frame (28 of them in the layer-by-layer room). Where a canvas can't do it, the CSS filter stays.
+function bake(cv, css) {
+  const g = cv.getContext('2d'); if (!('filter' in g)) return;
+  const c = document.createElement('canvas'), h = c.getContext('2d'); c.width = cv.width; c.height = cv.height; h.filter = css; h.drawImage(cv, 0, 0);
+  g.clearRect(0, 0, cv.width, cv.height); g.drawImage(c, 0, 0); cv.classList.add('baked');
+}
+function showEye(img, id, canvas, mode, then = () => {}) {
   const draw = () => {
-    const photo = typeof img === 'function' ? img() : img, go = () => { try { paintEye(photo, id, canvas, mode); } catch (e) { /* no map */ } };
+    const photo = typeof img === 'function' ? img() : img, go = () => { try { paintEye(photo, id, canvas, mode); then(); } catch (e) { /* no map */ } };
     if (photo.complete && photo.naturalWidth) go(); else photo.addEventListener('load', go, { once: true });
   };
   if (!EYES) return draw();
   const im = new Image(), mine = (canvas._eye = (canvas._eye || 0) + 1);
-  im.onload = () => { if (canvas._eye === mine) canvas.getContext('2d').drawImage(im, 0, 0, canvas.width, canvas.height); };
+  im.onload = () => { if (canvas._eye === mine) { canvas.getContext('2d').drawImage(im, 0, 0, canvas.width, canvas.height); then(); } };
   im.onerror = () => { if (canvas._eye === mine) draw(); };
   im.src = `img/eyes/${mode === 'light' ? 'case' : id}-${canvas.width}.webp`;
 }
@@ -1510,14 +1517,16 @@ for (const fig of specs) {
   view.append(cv);
   whenNear(fig.closest('section'), () => showEye(img, fig.dataset.id, cv, 'tint'));
   const aim = e => { const r = view.getBoundingClientRect(); cv.style.setProperty('--mx', (e.clientX - r.left) + 'px'); cv.style.setProperty('--my', (e.clientY - r.top) + 'px'); };
-  view.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { aim(e); fig.classList.add('is-lit'); } });
+  let gone = 0; const lens = on => { clearTimeout(gone); if (on) fig.classList.add('has-lens'); else gone = setTimeout(() => { if (!fig.matches('.is-lit, .is-open')) fig.classList.remove('has-lens'); }, 560); };
+  fig._lens = lens;
+  view.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { aim(e); lens(true); fig.classList.add('is-lit'); } });
   view.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim(e); });
-  view.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') fig.classList.remove('is-lit'); });
-  view.addEventListener('click', e => { if (!fine.matches) { aim(e); fig.classList.toggle('is-open'); } });
+  view.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { fig.classList.remove('is-lit'); lens(false); } });
+  view.addEventListener('click', e => { if (!fine.matches) { aim(e); lens(true); lens(fig.classList.toggle('is-open')); } });
 }
 if ('IntersectionObserver' in window) {
   // No pointer on touch screens: a spot develops while it sits in the middle of the screen.
-  const mid = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) e.target.classList.toggle('is-open', e.isIntersecting); }), { rootMargin: '-40% 0px -40% 0px' });
+  const mid = new IntersectionObserver(es => es.forEach(e => { if (!fine.matches) { if (e.isIntersecting) e.target._lens(true); e.target.classList.toggle('is-open', e.isIntersecting); e.target._lens(e.isIntersecting); } }), { rootMargin: '-40% 0px -40% 0px' });
   specs.forEach(f => mid.observe(f));
 }
 
@@ -1543,7 +1552,17 @@ const STEPS = [
 const caseTrack = $('[data-scene="case"]'), scope = $('#scope'), verdict = $('#verdict'), sweep = $('#scope-sweep');
 const stepBtns = $$('.inputs button'), eyeSwitch = $('#eye-switch');
 const caseImg = scope.querySelector('img');
-whenNear(caseImg.closest('section'), () => showEye(caseImg, '5700648', $('#scope-eye'), 'light'));
+// The photo and the model's map over it become one picture (the same mix the styles describe), so nothing is blended while it moves.
+const fuse = () => {
+  const eye = $('#scope-eye'), g = eye.getContext('2d'); if (!('filter' in g)) return;
+  caseImg.loading = 'eager'; (caseImg.decode ? caseImg.decode() : Promise.resolve()).then(() => {
+    const N = 760, c = document.createElement('canvas'), h = c.getContext('2d'); c.width = c.height = N;
+    h.filter = 'grayscale(0.45) brightness(1.04) contrast(0.96)'; h.drawImage(caseImg, 0, 0, N, N); h.filter = 'none';
+    h.globalCompositeOperation = 'multiply'; h.globalAlpha = 0.9; h.drawImage(eye, 0, 0, N, N);
+    eye.width = eye.height = N; g.drawImage(c, 0, 0); scope.classList.add('fused');
+  }).catch(() => {});
+};
+whenNear(caseImg.closest('section'), () => showEye(caseImg, '5700648', $('#scope-eye'), 'light', fuse));
 eyeSwitch.addEventListener('click', () => {
   const on = eyeSwitch.getAttribute('aria-pressed') !== 'true';
   eyeSwitch.setAttribute('aria-pressed', String(on));
@@ -1552,7 +1571,7 @@ eyeSwitch.addEventListener('click', () => {
 const vecCells = $('#vec-cells'), vecNow = $('#vec-now'), VEC_REST = vecNow.textContent;
 vecCells.innerHTML = VEC_NAMES.map(() => '<i></i>').join('');
 const cells = [...vecCells.children];
-let current = -1, prevStep = 0, vecHover = -1;
+let current = -1, prevStep = 0, vecHover = -1, landing = 0;
 const vecLabel = i => i < 0 ? VEC_REST : `${VEC_NAMES[i]}: ${VECS[Math.max(0, current)][i].toFixed(2)}`;
 cells.forEach((c, i) => {
   c.addEventListener('pointerenter', () => { vecHover = i; vecNow.textContent = vecLabel(i); });
@@ -1601,8 +1620,11 @@ function showStep(i) {
     sweep.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${scope.querySelector('.scope-clip').offsetWidth}px)`, opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 640, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
   }
   const word = $('#v-word'), changed = word.textContent !== c.word;
-  verdict.dataset.tone = c.tone; word.textContent = c.word; $('#v-why').textContent = c.why;
-  if (!first && !reduce.matches && verdict.animate) (changed ? verdict : $('#v-why')).animate([{ opacity: 0.25, transform: changed ? 'translateY(5px)' : 'none' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  const land = () => {
+    verdict.dataset.tone = c.tone; word.textContent = c.word; $('#v-why').textContent = c.why;
+    if (!first && !reduce.matches && verdict.animate) (changed ? verdict : $('#v-why')).animate([{ opacity: 0.25, transform: changed ? 'translateY(5px)' : 'none' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+  };
+  clearTimeout(landing); if (first || !changed || reduce.matches) land(); else landing = setTimeout(land, 270);
 }
 const pinned = window.matchMedia('(min-width: 960px) and (min-height: 700px)');
 stepBtns.forEach((b, j) => b.addEventListener('click', () => {
@@ -1627,7 +1649,7 @@ function showHow(i) {
 // ---- privacy statement: words come into focus as it scrolls up ----
 const statement = $('[data-words]');
 statement.setAttribute('aria-label', statement.textContent);
-statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="w" aria-hidden="true">${w}</span>`).join(' ');
+statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="w" data-t="${w}" aria-hidden="true"><span>${w}</span></span>`).join(' ');
 const words = $$('.statement .w');
 
 // ---- scrolling ----
@@ -1737,6 +1759,7 @@ const layerRow = $('#layer-row');
 layerRow.innerHTML = Object.keys(LAYERS).map(k => { const L = LAYERS[k];
   return `<li><div class="layer-maps" data-layer="${k}">${L.channels.map(c => `<canvas width="${L.W}" height="${L.W}" title="Map ${c + 1} of ${L.C}"></canvas>`).join('')}</div><h3>${LAYER_TEXT[k][0]}</h3><p><span class="dims">${L.C.toLocaleString('en-US')} maps, ${L.W} × ${L.H}</span><br>${LAYER_TEXT[k][1]}</p></li>`; }).join('') +
   `<li class="final"><div class="layer-maps"><canvas width="240" height="240" class="soft" id="layer-final"></canvas></div><h3>After attention</h3><p><span class="dims">12 × 12</span><br>The map shown on the case above, from the photo alone.</p></li>`;
+const NIGHT = 'invert(1) hue-rotate(180deg) brightness(1.05)'; // the maps' colours in the dark room (as in sky.css)
 const INKS = Uint32Array.from({ length: 256 }, (_, v) => new Uint32Array(new Uint8ClampedArray([...ramp(v / 255), 255]).buffer)[0]); // one color per gray level
 for (const box of $$('.layer-maps[data-layer]')) {
   const key = box.dataset.layer, img = new Image();
@@ -1746,14 +1769,14 @@ for (const box of $$('.layer-maps[data-layer]')) {
     box.querySelectorAll('canvas').forEach((cv, i) => {
       const d = o.getImageData(i * S, 0, S, S), out = cv.getContext('2d').createImageData(S, S), to = new Uint32Array(out.data.buffer);
       for (let k = 0; k < S * S; k++) to[k] = INKS[d.data[k * 4]];
-      cv.getContext('2d').putImageData(out, 0, 0);
+      cv.getContext('2d').putImageData(out, 0, 0); bake(cv, NIGHT);
     });
   };
   whenNear($('#inside'), () => { img.src = `img/model/layer-${key}.png`; });
 }
 whenNear($('#inside'), () => { const cv = $('#layer-final'), N = 240, f = mapSampler('5700648'), g = cv.getContext('2d'), out = g.createImageData(N, N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = ramp(f(x / N, y / N)), k = (y * N + x) * 4; out.data[k] = c[0]; out.data[k + 1] = c[1]; out.data[k + 2] = c[2]; out.data[k + 3] = 255; }
-  g.putImageData(out, 0, 0); });
+  g.putImageData(out, 0, 0); bake(cv, NIGHT); });
 const layerTrack = $('#layer-track'), layerProg = $('#layer-prog');
 const syncLayer = () => layerProg.style.setProperty('--p', (0.1 + 0.9 * layerTrack.scrollLeft / Math.max(1, layerTrack.scrollWidth - layerTrack.clientWidth)).toFixed(3));
 layerTrack.addEventListener('scroll', syncLayer, { passive: true }); syncLayer();

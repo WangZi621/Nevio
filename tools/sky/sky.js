@@ -9,10 +9,12 @@ const seenOnce = (els, run, below = '-3%') => {
 };
 setTimeout(() => { // once the rest of the page script has run
   // Paintings drift a little slower than the page
-  if (!isLite()) $$('.band-art').forEach(b => whenNear(b, () => follow(b, b.querySelector('img'), [{ transform: 'translateY(-7%)' }, { transform: 'translateY(7%)' }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h))));
+  if (!isLite()) $$('.band-art').forEach(b => whenNear(b, () => follow(b, b.querySelector('img'), [{ transform: 'translateY(-6%)' }, { transform: 'translateY(6%)' }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h))));
   // The privacy statement's words come into focus as it scrolls up
-  words.forEach((w, i) => { const n = words.length, a = 10 + (i / n) * 55, z = 10 + ((i + 1) / n) * 55;
-    follow(statement, w, [{ opacity: 0.16, filter: isLite() ? 'none' : 'blur(8px)' }, { opacity: 1, filter: isLite() ? 'none' : 'blur(0px)' }], `cover ${a}vh`, `cover ${z}vh`, (top, h, vh) => (vh - top - vh * a / 100) / (vh * (z - a) / 100)); });
+  words.forEach((w, i) => { const n = words.length, a = 10 + (i / n) * 55, z = 10 + ((i + 1) / n) * 55, range = [`cover ${a}vh`, `cover ${z}vh`, (top, h, vh) => (vh - top - vh * a / 100) / (vh * (z - a) / 100)];
+    // Out of focus is a second, blurred copy of the word, drawn once; the two change places. (A live blur cost a drawing round per word per frame.)
+    follow(statement, w.firstChild, [{ opacity: 0 }, { opacity: 0.2, offset: 0.4 }, { opacity: 1 }], ...range);
+    follow(statement, w, [{ opacity: 0.3 }, { opacity: 0.5, offset: 0.45 }, { opacity: 0 }], ...range, '::before'); });
   // The line through a pilot's steps fills, and the case photo comes closer, with the scroll
   follow(runSteps, runSteps, [{ transform: innerWidth > 900 ? 'scaleX(0)' : 'scaleY(0)' }, { transform: 'none' }], 'cover 15vh', 'cover 75vh', (top, h, vh) => (vh * 0.85 - top) / (vh * 0.6), '::after');
   if (pinned.matches && !isLite()) $$('.scope-clip img, .scope-clip canvas').forEach(el => follow(caseTrack, el, [{ transform: 'scale(1)' }, { transform: 'scale(1.16)' }], ...PINNED));
@@ -165,7 +167,7 @@ setTimeout(() => {
   const sample = id => { const im = new Image(); im.src = `img/specimens/ISIC_${id}.webp`; return im; };
   const setHead = id => {
     $('#hp-name').textContent = NAMES[id][0]; $('#hp-bx').textContent = `Biopsy-confirmed ${NAMES[id][1]}, ISIC Archive`; $('#hp-case').textContent = `Sample ISIC_${id}`;
-    showEye(() => sample(id), id, map, 'tint');
+    showEye(() => sample(id), id, map, 'tint', () => bake(map, 'contrast(1.35) saturate(1.3)'));
     [...pick.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
   };
   const show = async (id, next, how) => {
@@ -200,7 +202,7 @@ setTimeout(() => {
   pick.innerHTML = ORDER.map(id => `<button type="button" data-id="${id}" aria-pressed="${id === cur}" aria-label="${NAMES[id][0]}"><canvas width="96" height="96"></canvas></button>`).join('');
   // All eight thumbnails come in one small picture.
   const sheet = new Image();
-  sheet.onload = () => [...pick.children].forEach((b, i) => b.querySelector('canvas').getContext('2d').drawImage(sheet, i * 96, 0, 96, 96, 0, 0, 96, 96));
+  sheet.onload = () => [...pick.children].forEach((b, i) => { const cv = b.querySelector('canvas'); cv.getContext('2d').drawImage(sheet, i * 96, 0, 96, 96, 0, 0, 96, 96); bake(cv, 'contrast(1.3) saturate(1.2)'); });
   sheet.onerror = () => [...pick.children].forEach(b => { const im = sample(b.dataset.id); im.onload = () => { try { paintEye(im, b.dataset.id, b.querySelector('canvas'), 'tint'); } catch (e) { /* no map */ } }; });
   sheet.src = 'img/eyes/picks.webp';
   [...pick.children].forEach(b => {
@@ -312,8 +314,8 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   if (reduce.matches || !fine.matches) return;
   $$('.plate-art img, .plaque img, .medallion, .people .face').forEach(el => {
     el.classList.add('tilt');
-    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
-    el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg'); el.style.setProperty('--ty', '0deg'); });
+    el.addEventListener('pointermove', e => { el.classList.add('on'); const r = el.getBoundingClientRect(); el.style.setProperty('--tx', (((e.clientX - r.left) / r.width - 0.5) * 10).toFixed(2) + 'deg'); el.style.setProperty('--ty', (((e.clientY - r.top) / r.height - 0.5) * -10).toFixed(2) + 'deg'); });
+    el.addEventListener('pointerleave', () => el.classList.remove('on'));
   });
 })();
 
@@ -400,28 +402,6 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   // Keyboard users who tab into the window are taken through the lens to it.
   $('.hero-head').addEventListener('focusin', () => { if (on && hero.getBoundingClientRect().top < -4) scrollTo(0, hero.getBoundingClientRect().top + scrollY); });
   win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.74) scrollTo(0, r.top + scrollY + span * 0.8); });
-})();
-
-// ---- sections far from the screen are skipped, with their real heights (measured here) held, so the page never changes
-// length. Never one that has a scroll animation inside (privacy, the pilot's steps, the collection, the pinned scenes):
-// Chrome then ignored the mouse wheel about half the time (Dec 28, 2026). ----
-(() => {
-  if (!CSS.supports('content-visibility', 'auto')) return;
-  const rooms = $$('.specimens, .sites, .pnet, .evidence, .inside, .team, .pilot'); let wide = 0, t = 0;
-  const show = () => rooms.forEach(r => r.classList.remove('skip-far'));
-  const soon = f => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 60));
-  // One section at a time, each in its own idle moment, so measuring is never felt
-  const hold = () => {
-    if (innerWidth === wide) return; const w = wide = innerWidth; let k = 0;
-    const next = () => {
-      const r = rooms[k++]; if (!r || w !== wide) { root.classList.remove('first-look'); return; }
-      r.classList.add('measuring'); const c = getComputedStyle(r), tall = r.getBoundingClientRect().height - parseFloat(c.borderTopWidth) - parseFloat(c.borderBottomWidth) - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom);
-      r.style.setProperty('--tall', tall + 'px'); r.classList.remove('measuring'); r.classList.add('skip-far'); soon(next);
-    };
-    next();
-  };
-  window.addEventListener('load', () => document.fonts.ready.then(() => soon(hold)));
-  window.addEventListener('resize', () => { if (innerWidth !== wide) { show(); clearTimeout(t); t = setTimeout(hold, 250); } });
 })();
 
 // ---- pictures are fetched and unpacked well before they are needed, so none pops in late ----

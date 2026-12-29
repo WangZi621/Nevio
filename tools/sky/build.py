@@ -21,9 +21,7 @@ def cut(start, end, new):
 
 # ---------- head ----------
 rep("var t=null;try{t=localStorage.getItem('nevio-theme-choice');}catch(e){}if(t==='light'||(t!=='dark'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.dataset.theme='light';",
-    "document.documentElement.dataset.theme='light';"
-    # A plain visit from the top: sections far down wait, so the first screen shows sooner (sky.js holds their real heights right after).
-    "try{var nv=performance.getEntriesByType('navigation')[0];if(!location.hash&&nv&&nv.type==='navigate')document.documentElement.classList.add('first-look');}catch(e){}")
+    "document.documentElement.dataset.theme='light';")
 s = re.sub(r'<meta name="theme-color" content="[^"]*">', '<meta name="theme-color" content="#FFFFFF">', s, count=1)
 s = s.replace('Nevio: know which skin lesions need a dermatologist first, over an illustrated skin cross-section"', 'Nevio: the headline Which lesion can\u2019t wait? over a Chinese ink landscape printed in cobalt"')
 rep('<meta name="robots" content="noindex">\n', '')  # the source is kept out of search; the home page is not
