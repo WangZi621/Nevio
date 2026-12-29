@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-qWxqC5gcsP3LSc5DidSsEUwxKZwtIXn/5q9C5dSvDHw=' 'sha256-iaQGNWGYwsmQuJcraWoeFOFA3r1aYsMVmJlhyKPpHpU=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-qWxqC5gcsP3LSc5DidSsEUwxKZwtIXn/5q9C5dSvDHw=' 'sha256-V3Fmj8iHdxAnuvhb1FdgyfxM/yGS4vKX6AzuMuKVbWw=' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co https://nevio-api.nevio-health.workers.dev; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src https://challenges.cloudflare.com; worker-src 'self'; media-src 'none'; manifest-src 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nevio | AI skin lesion triage for primary care clinics</title>
@@ -1202,7 +1202,12 @@ main > .measuring { content-visibility: visible !important; }
 .hz-on.hz-open .hz-inside .app { pointer-events: auto; }
 .hz-on.hz-open .hero-head, .hz-on.hz-open .hero-foot { pointer-events: none; }
 .hz-on .hero-stage { will-change: transform, opacity; }
-.hz-disc img { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.hz-on .hz-disc { display: block; position: absolute; z-index: 6; left: 0; top: 0; aspect-ratio: auto; border-radius: 50%; pointer-events: none; will-change: transform; background: #F4F8FE; opacity: 1; transform: none;
+box-shadow: 0 0 0 calc(var(--u) * 7px) #FFFFFF, 0 0 0 calc(var(--u) * 8.5px) var(--cobalt), 0 0 0 calc(var(--u) * 12px) #FFFFFF, 0 0 0 calc(var(--u) * 13px) var(--cobalt); }
+.hz-disc > div { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; }
+.hz-disc img { display: block; width: 100%; height: 100%; will-change: transform; }
+.app.snap .fill { transition: none; }
+.hc-scores .fill { transition-duration: 750ms, 300ms; }
 .hz-shut .sky, .hz-shut .sky-color, .hz-shut .swarm, .hz-shut .hero-speed, .hz-shut .hero-head, .hz-shut .hz-ring { visibility: hidden; }
 .speed line, .burst line, .vs-lines line { opacity: inherit; }
 .burst, .vs-lines { opacity: 0; }
@@ -1220,8 +1225,6 @@ main > .measuring { content-visibility: visible !important; }
 .inside .wall img { opacity: 0.2; }
 .case { padding-top: var(--section); }
 .scope-clip img, .scope-clip canvas { transform: none; }
-.scope-clip img { transition: filter 700ms var(--ease); }
-@media (min-width: 960px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) { html.js:not(.lite) .scope:not(.in-focus):not(.no-eye) .scope-clip img { filter: grayscale(0.45) brightness(1.04) contrast(0.96) blur(5px); } }
 .vec { border: 0; border-top: 1px solid var(--line); }
 .vec summary { min-height: 48px; padding: 8px 0; font-size: 15px; }
 .vec-head { margin: 0 0 8px; padding: 0; font-size: 14px; }
@@ -1245,7 +1248,7 @@ main > .measuring { content-visibility: visible !important; }
 html.js .band-art.unroll img, html.js .band-art.unroll.seen img { transform: none; transition: none; }
 html.js .unroll.now, .words.now .w > span, .js .rv.now, .salon-wall.now .fw-frame { transition: none !important; }
 html.js .unroll.seen { clip-path: none; }
-html.js .unroll.seen:not(.now) { animation: unroll 1300ms var(--ease); }
+html.js .unroll.seen:not(.now) { animation: unroll 720ms cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 .pn-say { min-height: 5em; }
 #pn-given { min-height: 2.75em; }
@@ -1263,6 +1266,16 @@ html.js .hp-run[hidden] { display: inline-block !important; visibility: hidden; 
 .ground { opacity: 0.88; }
 .fig-view figcaption { position: relative; padding: 1px 10px; background: #FFFFFF; border-radius: 4px; }
 .room-sign { padding: 12px 5px; background: rgba(247, 250, 254, 0.92); border-radius: 3px; }
+.words .w { overflow: visible; padding: 0; margin: 0; }
+.words .w > span { opacity: 0; transform: translateY(0.38em); transition: opacity 420ms ease-out, transform 620ms cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(var(--i) * 26ms); }
+.words.seen .w > span { opacity: 1; transform: none; }
+.js .rv { transform: translateY(14px); transition: opacity 460ms ease-out, transform 620ms cubic-bezier(0.22, 1, 0.36, 1); }
+html.js .app { transform: translateY(28px); transition: opacity 500ms ease-out, transform 800ms cubic-bezier(0.22, 1, 0.36, 1); }
+html.js .app.up { transform: none; }
+html.js .salon-wall:not(.hung) .fw-frame { opacity: 0; transform: translateY(22px) rotate(calc((var(--i) - 6) * 0.22deg)); }
+html.js .salon-wall .fw-frame { transition: opacity 480ms ease-out, transform 820ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 400ms ease; transition-delay: calc(var(--i) * 32ms), calc(var(--i) * 32ms), 0ms; }
+.passing { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .words .w > span, .js .rv, html.js .app, html.js .salon-wall:not(.hung) .fw-frame { opacity: 1; transform: none; transition: none; } }
 .fw { transform: none; will-change: auto; }
 @media (min-width: 721px) and (max-width: 1100px) {
 .app-body { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
@@ -1492,7 +1505,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
         <a class="btn btn-ghost" href="demo.html">Try it live</a>
       </div>
   </div>
-  <div class="hz-lens" id="hz-lens" aria-hidden="true"><div class="hz-world"><div class="hz-disc"><img src="img/eyes/lens-640.webp" width="640" height="640" alt="" loading="lazy"></div></div></div>
+  <div class="hz-lens" id="hz-lens" aria-hidden="true"><div class="hz-world"></div></div>
   <div class="hz-ring" aria-hidden="true"></div>
   <div class="hz-inside">
   <div class="wrap hero-stage">
@@ -1536,6 +1549,7 @@ main:has(> .salon:last-child) + .t-foot, main:has(> .salon:last-child) ~ .t-foot
     </figure>
   </div>
   </div>
+  <div class="hz-disc" aria-hidden="true"><div><img src="img/eyes/lens-640.webp?v=2" width="640" height="640" alt="" fetchpriority="low"></div></div>
   <p class="hz-hint" aria-hidden="true">Scroll to look closer</p>
   <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I · Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; under the pointer it shows its own ink. Cleveland Museum of Art.</p></div>
  </div>
@@ -2035,20 +2049,8 @@ const isLite = () => root.classList.contains('lite');
 const q = /[?&]lite=([01])/.exec(location.search), cores = navigator.hardwareConcurrency || 8, mem = navigator.deviceMemory || 8;
 const saveData = !!(navigator.connection && navigator.connection.saveData);
 const pixels = innerWidth * innerHeight * Math.min(3, window.devicePixelRatio || 1) ** 2;
-const goLite = () => {
-let t = 0;
-const apply = () => { window.removeEventListener('scroll', later); if (!isLite()) { root.classList.add('lite'); root.dataset.lite = 'slow'; window.dispatchEvent(new Event('nevio-lite')); } };
-const later = () => { clearTimeout(t); t = setTimeout(apply, 400); };
-window.addEventListener('scroll', later, { passive: true });
-later();
-};
 const weak = cores <= 4 || mem <= 4 || saveData || !fine.matches || reduce.matches;
 if (q ? q[1] === '1' : (weak || pixels > 9e6 || innerWidth * innerHeight > 3.2e6)) { root.classList.add('lite'); root.dataset.lite = q ? 'forced' : weak ? 'device' : 'size'; }
-else if (!q) {
-let n = 0, last = 0, slow = 0, on = false;
-const tick = t => { if (last) { n++; if (t - last > 32) slow++; } last = t; if (n < 40) requestAnimationFrame(tick); else if (slow > 16) goLite(); };
-window.addEventListener('scroll', () => { if (!on) { on = true; requestAnimationFrame(tick); } }, { passive: true, once: true });
-}
 }
 if (innerWidth <= 720) $$('.fold, .pn-fold').forEach(d => { d.open = false; }); // long parts start folded on phones
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -2124,7 +2126,7 @@ return (a + (b - a) * ty) * edge;
 }
 const MAPS = {"5700648":[1200,1600,"Gree39qWtvZZixe956JNByVZrjj47evzGbgdqElpbttDld23nuBkmgsxii42eoomlpGwBha0esoxGZBSsub2bCoGKONrGppcouEpBImDyLvBvIwolsfpCDTYtqk74586fzTZsj8300248dnD"],"3099700":[1326,994,"a2001322221R311145bb65565568agxCk68aa9gFpADNFc5587QNZtBKvr212jDZzCqAHc617cZJMlAMAu427atZsKMTZq833adkDEPZJi9444a7foEwdd63gd6347755222jt9211222121"],"1464567":[1600,1600,"d3211101133Z2313125223433346aa561322357eskm72221468AFKzh722134eqZZZv7522248vOZVg9253226kzzje24ae1238c9b113cr32234a3302cg751023300146982012221124"],"9178598":[1600,1200,"a3011236ZZRZ330045eeZZJ322379qpwDFm19ggcqsSUxa10msosjADOB731dhmizjvvp65545aLAudg996711fJPpb8846611aEHukgffdc116fmgjplgif213655aff777433442398213"],"9154271":[1200,1600,"zc47ih413kKZdb36kk656hyw5525bea77bda557fktzqecb39bmCQZZNnfa3bctVZZZKpd8468mNPNwte840538vyqqf74313239fba954415435665448749c54313369bdegb300028gin"],"8821098":[960,720,"jea77erZZYCZ9b977eqZZJqh69858dfjfdba7879emjd6776766alAFn9443554eyNMz9422433eHLIk8422344dtzpb53224448cfc76332442386863433520024443221530012442111"],"6249262":[1200,1600,"ZwmGGaed7sRZvrwwvKgdkfPCcjbmFcRtaocd7ngPcSmkB6a2jeSkZskLam849rjZUuMfwk85djnCSTmJh5919cdebtqid711561ab5ha2380fb33cf51359gwq73bc743bEPNw7249612gSZ"],"6991057":[889,667,"42111212110B31123232110023b7b9451111234zyhp4a17121bxGZnH1a23255zZCZai552318bHZFZ2421132bmSZdb1310132bfef2723011236535221111112322121011111012210"]};
 const hero = $('.hero');
-const seenOnce = (els, run, below = '-12%') => {
+const seenOnce = (els, run, below = '-3%') => {
 if (!('IntersectionObserver' in window)) return els.forEach(e => run(e, true));
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target, e.boundingClientRect.top < 0); } }), { rootMargin: `100000px 0px ${below} 0px` });
 els.forEach(e => io.observe(e));
@@ -2177,7 +2179,7 @@ edge.observe(first); if (foot) edge.observe(foot);
 (() => {
 const art = $$('.plate-head > i, .fw-mask'); if (!art.length) return;
 if (!('IntersectionObserver' in window)) { art.forEach(a => a.classList.add('art-in')); return; }
-const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('art-in'); near.unobserve(e.target); } }), { rootMargin: '1400px 0px' });
+const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('art-in'); near.unobserve(e.target); } }), { rootMargin: '2600px 0px' });
 art.forEach(a => near.observe(a));
 })();
 (() => {
@@ -2270,6 +2272,7 @@ showEye(() => sample(id), id, map, 'tint');
 const show = async (id, next, how) => {
 if (!D) return; const my = ++run;
 if (liveState === 'ready' && !LIVE[id]) { try { await compute(id); } catch (e) {} if (my !== run) return; }
+card.classList.toggle('snap', how === 'instant');
 const src = LIVE[id], r = src ? { img: src.img } : D[id], st = src ? src[next] : r[next], motion = how !== 'instant' && !reduce.matches;
 if (src) captionLive(src);
 if (id !== cur || how === 'instant') { setHead(id); }
@@ -2306,14 +2309,17 @@ setHead(cur);
 layerRuns().then(runs => {
 D = runs;
 size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
+const lensed = () => hero.classList.contains('hz-on');
 const start = () => {
 card.classList.add('up');
 runBtn.hidden = false;
 if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
-show(cur, 'photo', 'instant');
-whenNear(card, () => setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1100), '-25% 0px -25% 0px');
+whenNear(card, () => setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, lensed() ? 350 : 900), '-25% 0px -25% 0px');
 };
-const go = () => { if ($('.hero').classList.contains('hz-on')) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start(); };
+const go = () => {
+if (!reduce.matches && !played) show(cur, 'photo', 'instant'); // photo only first, set before anyone sees it
+if (lensed()) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start();
+};
 if (document.documentElement.classList.contains('entered')) go(); else window.addEventListener('nevio-entered', go, { once: true });
 }).catch(() => card.classList.add('up'));
 }, 0);
@@ -2388,7 +2394,7 @@ const region = el.closest('[aria-live]'); if (region) region.setAttribute('aria-
 let last = target.nodeValue = final.replace(m[1], (0).toFixed(dec));
 requestAnimationFrame(tick);
 };
-seenOnce(els, (el, above) => { if (!above) run(el); }, '-15%');
+seenOnce(els, (el, above) => { if (!above) run(el); }, '-6%');
 })();
 (() => {
 if (reduce.matches || !fine.matches) return;
@@ -2401,54 +2407,64 @@ el.addEventListener('pointerleave', () => { el.style.setProperty('--tx', '0deg')
 (() => {
 const wall = $('.salon-wall'); if (!wall) return;
 if (reduce.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }
-seenOnce([wall], (el, above) => { if (above) el.classList.add('now'); el.classList.add('hung'); }, '-20%');
+seenOnce([wall], (el, above) => { if (above) el.classList.add('now'); el.classList.add('hung'); }, '-8%');
 if (isLite() || innerWidth <= 1000) return;
 const drift = [-0.07, 0.05, -0.03, 0.08, -0.05, 0.03];
 whenNear(wall, () => $$('.fw').forEach((f, i) => { const d = drift[i % 6] * 700; follow(wall, f, [{ transform: `translateY(${d}px)` }, { transform: `translateY(${-d}px)` }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h)); }));
 })();
 (() => {
 const stage = $('.hz-stage'), lens = $('#hz-lens'); if (!hero || !stage || !lens) return;
-const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), world = $('.hz-world'), disc = $('.hz-disc');
+const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), world = $('.hz-world'), disc = $('.hz-disc'), pic = $('.hz-disc img'), slot = $('#hp-map');
 const box = $('.hz-inside .hero-stage'), ring = $('.hz-ring'), hint = $('.hz-hint'), foot = $('.hero-foot');
 const soft = [$('.hero-head .hero-sub'), $('.hero-head .actions'), $('.hz-wash')];
 const lightAtLoad = isLite() && document.documentElement.dataset.lite !== 'size';
 const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && !lightAtLoad;
-const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const soften = t => t * t * (3 - 2 * t), glide = t => t * t * t * (t * (6 * t - 15) + 10), mix = (a, b, t) => a + (b - a) * t, grow = (a, b, t) => a * (b / a) ** t;
+const GROWN = 0.5, WINDOW = [0.5, 0.57], FLY = [0.5, 0.72], LANDED = 0.73; // shares of the scroll
 let on = false, stops = [], key = '';
-const frames = (make, n, end) => [...Array.from({ length: n + 1 }, (_, k) => k / n * end), 1].map(p => ({ offset: p, ...make(p, ease(clamp(p / 0.55, 0, 1))) }));
 const setup = () => {
 const want = wideEnough();
-if (want !== on) { on = want; key = ''; hero.classList.toggle('hz-on', on); if (!on) hero.classList.remove('hz-open'); }
+if (want !== on) { on = want; key = ''; hero.classList.toggle('hz-on', on); if (!on) hero.classList.remove('hz-open', 'hz-shut'); }
 if (!on) { stops.forEach(x => x()); stops = []; return; }
 const W = document.documentElement.clientWidth, H = innerHeight, tall = box.offsetHeight, hb = $('.hz-on .hero-head').offsetTop + $('.hz-on .hero-head').offsetHeight, was = [W, H, tall, hb].join(); if (was === key) return; key = was;
 stops.forEach(x => x()); stops = [];
 const HH = $('.t-head').offsetHeight, fit = Math.min(1, (H - HH - 40) / Math.max(1, tall));
 const r0 = Math.max(48, Math.min(W * 0.09, 132, (H - hb - 64) / 2)), lo = hb + r0 + 28;
-const cy = Math.round(Math.max(lo, Math.min(H - r0 - 64, Math.max(H * 0.6, lo)))), R = Math.ceil(Math.hypot(W, H) * 0.75);
+const cy = Math.round(Math.max(lo, Math.min(H - r0 - 64, Math.max(H * 0.6, lo)))), R = Math.ceil(Math.hypot(W / 2, Math.max(cy, H - cy)) * 1.03);
 hero.style.setProperty('--cy', cy + 'px'); hero.style.setProperty('--r0', r0 + 'px'); hero.style.setProperty('--hh', HH + 'px');
 ring.style.width = r0 * 2 + 'px';
 Object.assign(lens.style, { width: R * 2 + 'px', height: R * 2 + 'px', left: W / 2 - R + 'px', top: cy - R + 'px' });
 Object.assign(world.style, { width: W + 'px', height: H + 'px', left: R - W / 2 + 'px', top: R - cy + 'px', transformOrigin: `${W / 2}px ${cy}px` });
-const size = a => (r0 + (R - r0) * a) / R, tie = (el, make, n = 20, end = 0.55) => { if (el) stops.push(follow(hero, el, frames(make, n, end), ...PINNED)); };
-tie(lens, (p, a) => ({ transform: `scale(${size(a).toFixed(5)})` }), 64);
-tie(world, (p, a) => ({ transform: `scale(${(1 / size(a)).toFixed(5)})` }), 64);
-tie(disc, (p, a) => ({ transform: `translate(-50%, -50%) scale(${(1 + a * 1.1).toFixed(4)})`, opacity: +(1 - clamp((p - 0.3) / 0.16, 0, 1)).toFixed(3) }));
-tie(ring, (p, a) => ({ transform: `translate(-50%, -50%) scale(${(size(a) * R / r0).toFixed(4)})`, opacity: +Math.max(0, 1 - a * 1.6).toFixed(3) }), 48);
-tie(L, (p, a) => ({ transform: `translateX(${(-55 * a).toFixed(2)}vw)` }));
-tie(Rr, (p, a) => ({ transform: `translateX(${(55 * a).toFixed(2)}vw)` }));
-soft.forEach(el => tie(el, (p, a) => ({ opacity: +Math.max(0, 1 - a * 2.4).toFixed(3) })));
-const away = `translateY(70px) scale(${fit.toFixed(3)})`, here = `translateY(0px) scale(${fit.toFixed(3)})`;
-if (box) stops.push(follow(hero, box, [{ offset: 0, opacity: 0, transform: away }, { offset: 0.42, opacity: 0, transform: away }, { offset: 0.62, opacity: 1, transform: here }, { offset: 1, opacity: 1, transform: here }], ...PINNED));
-tie(hint, (p, a) => ({ opacity: +Math.max(0, 1 - a * 4).toFixed(3) }));
-tie(foot, (p, a) => ({ opacity: +Math.max(0, 1 - a * 3).toFixed(3) }));
+let ox = 0, oy = 0; for (let e = slot; e && e !== box; e = e.offsetParent) { ox += e.offsetLeft; oy += e.offsetTop; }
+let bx = 0, by = 0; for (let e = box; e && e !== stage; e = e.offsetParent) { bx += e.offsetLeft; by += e.offsetTop; }
+const half = slot.offsetWidth / 2, sr = half * fit, sx = bx + box.offsetWidth / 2 + (ox + half - box.offsetWidth / 2) * fit, sy = by + (oy + half) * fit;
+const big = Math.max(r0 * 1.6, Math.min(400, (H - HH) * 0.42)), size = Math.round(big * 2);
+Object.assign(disc.style, { width: size + 'px', height: size + 'px', marginLeft: -big + 'px', marginTop: -big + 'px' }); disc.style.setProperty('--u', (big / half).toFixed(4));
+const at = p => soften(clamp(p / GROWN, 0, 1)) * 0.4 + clamp(p / GROWN, 0, 1) * 0.6; // even, with a soft start and stop
+const tie = (el, make, from, to, n) => { if (el) stops.push(follow(hero, el, [0, ...Array.from({ length: n + 1 }, (_, k) => mix(from, to, k / n)), 1].filter((p, k, a) => !k || p > a[k - 1]).map(p => ({ offset: p, ...make(p) })), ...PINNED)); };
+const open = p => grow(r0, R, at(p)) / R;
+tie(lens, p => ({ transform: `scale(${open(p).toFixed(5)})` }), 0, GROWN, 56);
+tie(world, p => ({ transform: `scale(${(1 / open(p)).toFixed(5)})` }), 0, GROWN, 56);
+tie(ring, p => ({ transform: `translate(-50%, -50%) scale(${(open(p) * R / r0).toFixed(4)})`, opacity: +(1 - soften(clamp(p / 0.3, 0, 1))).toFixed(3) }), 0, GROWN, 40);
+const flown = p => glide(clamp((p - FLY[0]) / (FLY[1] - FLY[0]), 0, 1)), wide = p => grow(grow(r0, big, at(p)), sr, flown(p));
+tie(disc, p => ({ transform: `translate(${mix(W / 2, sx, flown(p)).toFixed(2)}px, ${mix(cy, sy, flown(p)).toFixed(2)}px) scale(${(wide(p) / big).toFixed(5)})` }), 0, FLY[1], 72);
+tie(pic, p => ({ transform: `scale(${grow(Math.max(1, 286 / r0), 1, at(p)).toFixed(4)})` }), 0, GROWN, 32);
+const part = p => 0.5 - Math.cos(Math.PI * clamp(p / GROWN, 0, 1)) / 2;
+tie(L, p => ({ transform: `translateX(${(-58 * part(p)).toFixed(2)}vw)` }), 0, GROWN, 24);
+tie(Rr, p => ({ transform: `translateX(${(58 * part(p)).toFixed(2)}vw)` }), 0, GROWN, 24);
+soft.forEach(el => tie(el, p => ({ opacity: +(1 - soften(clamp(p / 0.2, 0, 1))).toFixed(3) }), 0, 0.2, 10));
+[hint, foot].forEach(el => tie(el, p => ({ opacity: +(1 - soften(clamp(p / 0.12, 0, 1))).toFixed(3) }), 0, 0.12, 8));
+tie(box, p => { const w = soften(clamp((p - WINDOW[0]) / (WINDOW[1] - WINDOW[0]), 0, 1)), u = glide(clamp((p - WINDOW[0]) / 0.16, 0, 1)); return { opacity: +w.toFixed(3), transform: `translateY(${((1 - u) * 44).toFixed(1)}px) scale(${fit.toFixed(4)})` }; }, WINDOW[0], WINDOW[0] + 0.16, 20);
+stops.push(follow(hero, slot, [{ offset: 0, opacity: 0 }, { offset: LANDED - 0.001, opacity: 0 }, { offset: LANDED, opacity: 1 }, { offset: 1, opacity: 1 }], ...PINNED));
+stops.push(follow(hero, disc, [{ offset: 0, visibility: 'visible' }, { offset: LANDED + 0.012, visibility: 'visible' }, { offset: LANDED + 0.013, visibility: 'hidden' }, { offset: 1, visibility: 'hidden' }], ...PINNED));
 };
 let b = { top: 0, h: 1 }, open = false, shut = false; measures.push(() => { b = spot(hero); });
 scrollJobs.push((y, vh) => {
 if (!on) return;
-const p = clamp((y - b.top) / Math.max(1, b.h - vh), 0, 1), now = p > 0.45;
-if (now !== open) { open = now; hero.classList.toggle('hz-open', now); }
-if (p > 0.6 !== shut) { shut = p > 0.6; hero.classList.toggle('hz-shut', shut); }
-if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
+const p = clamp((y - b.top) / Math.max(1, b.h - vh), 0, 1);
+if (p > 0.62 !== open) { open = !open; hero.classList.toggle('hz-open', open); }
+if (p > 0.53 !== shut) { shut = !shut; hero.classList.toggle('hz-shut', shut); }
+if (p > LANDED && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
 });
 let wait = 0; const later = () => { clearTimeout(wait); wait = setTimeout(setup, 120); };
 window.addEventListener('resize', later);
@@ -2456,7 +2472,7 @@ if ('ResizeObserver' in window) new ResizeObserver(later).observe(box);
 if (reduce.addEventListener) reduce.addEventListener('change', setup);
 setup(); document.fonts.ready.then(setup);
 $('.hero-head').addEventListener('focusin', () => { if (on && hero.getBoundingClientRect().top < -4) scrollTo(0, hero.getBoundingClientRect().top + scrollY); });
-win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.66) scrollTo(0, r.top + scrollY + span * 0.7); });
+win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.74) scrollTo(0, r.top + scrollY + span * 0.8); });
 })();
 (() => {
 if (!CSS.supports('content-visibility', 'auto')) return;
@@ -2474,6 +2490,19 @@ next();
 };
 window.addEventListener('load', () => document.fonts.ready.then(() => soon(hold)));
 window.addEventListener('resize', () => { if (innerWidth !== wide) { show(); clearTimeout(t); t = setTimeout(hold, 250); } });
+})();
+window.addEventListener('load', () => {
+if (!('IntersectionObserver' in window) || (navigator.connection && navigator.connection.saveData)) return;
+const ready = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; ready.unobserve(e.target);
+e.target.querySelectorAll('img[loading="lazy"]').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); }), { rootMargin: '2600px 0px' });
+$$('main > *, .t-foot').forEach(el => ready.observe(el));
+});
+(() => {
+const spots = $$('.salon-wall, .spec-grid, .people, .event-grid'); let still = 0, moving = false;
+window.addEventListener('scroll', () => {
+if (!moving) { moving = true; spots.forEach(x => x.classList.add('passing')); }
+clearTimeout(still); still = setTimeout(() => { moving = false; spots.forEach(x => x.classList.remove('passing')); }, 140);
+}, { passive: true });
 })();
 const intro = $('#intro'), brandMark = $('.t-brand svg'), brandWord = $('.t-brand span');
 function enterHero() {
@@ -2642,7 +2671,7 @@ scope.classList.toggle('no-eye', !on);
 const vecCells = $('#vec-cells'), vecNow = $('#vec-now'), VEC_REST = vecNow.textContent;
 vecCells.innerHTML = VEC_NAMES.map(() => '<i></i>').join('');
 const cells = [...vecCells.children];
-let current = -1, prevStep = 0, vecHover = -1, swap = null;
+let current = -1, prevStep = 0, vecHover = -1;
 const vecLabel = i => i < 0 ? VEC_REST : `${VEC_NAMES[i]}: ${VECS[Math.max(0, current)][i].toFixed(2)}`;
 cells.forEach((c, i) => {
 c.addEventListener('pointerenter', () => { vecHover = i; vecNow.textContent = vecLabel(i); });
@@ -2687,13 +2716,9 @@ if (!first && !reduce.matches && sweep.animate) {
 window.dispatchEvent(new Event('nevio-rescore'));
 sweep.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${scope.querySelector('.scope-clip').offsetWidth}px)`, opacity: 1, offset: 0.9 }, { opacity: 0 }], { duration: 640, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
 }
-const apply = () => { verdict.dataset.tone = c.tone; $('#v-word').textContent = c.word; $('#v-why').textContent = c.why; };
-if (first || reduce.matches || !verdict.animate) apply();
-else {
-if (swap) swap.cancel();
-swap = verdict.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 120, easing: 'ease-in', fill: 'forwards' });
-swap.onfinish = () => { apply(); swap = verdict.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0)' }], { duration: 260, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'forwards' }); };
-}
+const word = $('#v-word'), changed = word.textContent !== c.word;
+verdict.dataset.tone = c.tone; word.textContent = c.word; $('#v-why').textContent = c.why;
+if (!first && !reduce.matches && verdict.animate) (changed ? verdict : $('#v-why')).animate([{ opacity: 0.25, transform: changed ? 'translateY(5px)' : 'none' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
 }
 const pinned = window.matchMedia('(min-width: 960px) and (min-height: 700px)');
 stepBtns.forEach((b, j) => b.addEventListener('click', () => {
@@ -2727,7 +2752,7 @@ ticking = false; if (stale) measure();
 const y = scrollY, vh = innerHeight;
 for (const job of scrollJobs) job(y, vh);
 if (pinned.matches) {
-if (near(at.scene, y, vh)) { const p = through(at.scene, y, vh); showStep(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length))); scope.classList.toggle('in-focus', p > 0.015); }
+if (near(at.scene, y, vh)) { const p = through(at.scene, y, vh); showStep(Math.min(STEPS.length - 1, Math.floor(p * STEPS.length))); }
 if (near(at.how, y, vh)) showHow(Math.min(2, Math.floor(through(at.how, y, vh) * 3)));
 }
 const n = reduce.matches ? runItems.length : Math.round(clamp((vh * 0.85 - (at.runs.top - y)) / (vh * 0.6), 0, 1) * runItems.length);
@@ -3326,12 +3351,12 @@ const groups = [
 $$('.people li'), $$('.facts > div'), $$('.sheet > div'), $$('.honors li'), $$('.faq-list details'),
 ...$$('.event, .limits, .form-card'),
 ];
-const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (e.boundingClientRect.top < 0) e.target.classList.add('now'); e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '100000px 0px -10% 0px' });
+const rise = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (e.boundingClientRect.top < 0) e.target.classList.add('now'); e.target.classList.add('in'); rise.unobserve(e.target); } }), { rootMargin: '100000px 0px -3% 0px' });
 for (const g of groups) {
 (Array.isArray(g) ? g : [g]).forEach((el, i) => {
 if (!el || el.getBoundingClientRect().top < innerHeight) return; // already on screen: leave it be
 el.classList.add('rv');
-el.style.setProperty('--rd', `${Math.min(i, 6) * 70}ms`);
+el.style.setProperty('--rd', `${Math.min(i, 6) * 40}ms`);
 rise.observe(el);
 });
 }

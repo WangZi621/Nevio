@@ -73,7 +73,7 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
     <p class="hero-sub">Most skin AI scores only the photo. Nevio adds a second neural network for the patient\u2019s details, then suggests how soon to refer. The clinician decides.</p>
     {acts}
   </div>
-  <div class="hz-lens" id="hz-lens" aria-hidden="true"><div class="hz-world"><div class="hz-disc"><img src="img/eyes/lens-640.webp" width="640" height="640" alt="" loading="lazy"></div></div></div>
+  <div class="hz-lens" id="hz-lens" aria-hidden="true"><div class="hz-world"></div></div>
   <div class="hz-ring" aria-hidden="true"></div>
   <div class="hz-inside">
   <div class="wrap hero-stage">
@@ -117,6 +117,7 @@ HERO = f'''<section class="hero" id="top" aria-labelledby="hero-h">
     </figure>
   </div>
   </div>
+  <div class="hz-disc" aria-hidden="true"><div><img src="img/eyes/lens-640.webp?v=2" width="640" height="640" alt="" fetchpriority="low"></div></div>
   <p class="hz-hint" aria-hidden="true">Scroll to look closer</p>
   <div class="wrap hero-foot"><p>Runs in your browser, with no uploads. Research stage, not FDA-cleared.</p><p class="label"><span class="medium">Room I \u00b7 Ink painting</span><b>The Thousand Acres of Clouds</b>, from Twelve Views of Tiger Hill, Shen Zhou, China, after 1490. Ink on paper, printed here in cobalt; under the pointer it shows its own ink. Cleveland Museum of Art.</p></div>
  </div>

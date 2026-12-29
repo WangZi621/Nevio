@@ -2,7 +2,7 @@
 // finished layers by itself; anything that runs once is started by an observer. No effect measures the page while it scrolls.
 const hero = $('.hero');
 // Entrances: whatever is above the screen counts as seen, and is finished there and then, so nothing replays on the way up.
-const seenOnce = (els, run, below = '-12%') => {
+const seenOnce = (els, run, below = '-3%') => {
   if (!('IntersectionObserver' in window)) return els.forEach(e => run(e, true));
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); run(e.target, e.boundingClientRect.top < 0); } }), { rootMargin: `100000px 0px ${below} 0px` });
   els.forEach(e => io.observe(e));
@@ -69,7 +69,7 @@ const OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 (() => {
   const art = $$('.plate-head > i, .fw-mask'); if (!art.length) return;
   if (!('IntersectionObserver' in window)) { art.forEach(a => a.classList.add('art-in')); return; }
-  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('art-in'); near.unobserve(e.target); } }), { rootMargin: '1400px 0px' });
+  const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('art-in'); near.unobserve(e.target); } }), { rootMargin: '2600px 0px' });
   art.forEach(a => near.observe(a));
 })();
 
@@ -171,6 +171,7 @@ setTimeout(() => {
   const show = async (id, next, how) => {
     if (!D) return; const my = ++run;
     if (liveState === 'ready' && !LIVE[id]) { try { await compute(id); } catch (e) {} if (my !== run) return; }
+    card.classList.toggle('snap', how === 'instant');
     const src = LIVE[id], r = src ? { img: src.img } : D[id], st = src ? src[next] : r[next], motion = how !== 'instant' && !reduce.matches;
     if (src) captionLive(src);
     if (id !== cur || how === 'instant') { setHead(id); }
@@ -209,16 +210,19 @@ setTimeout(() => {
   layerRuns().then(runs => {
     D = runs;
     size(); if (window.ResizeObserver) new ResizeObserver(size).observe($('#hp-layers'));
+    const lensed = () => hero.classList.contains('hz-on');
     const start = () => {
       card.classList.add('up');
       // The real outputs, recorded from the same model, play at once for everyone. Running the model here takes a
       // download of about 35 MB and some seconds of work, so it waits to be asked (the button under the window).
       runBtn.hidden = false;
       if (reduce.matches || played) { show(cur, 'details', 'instant'); return; }
-      show(cur, 'photo', 'instant');
-      whenNear(card, () => setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, 1100), '-25% 0px -25% 0px');
+      whenNear(card, () => setTimeout(() => { if (!played) show(cur, 'details', 'add'); }, lensed() ? 350 : 900), '-25% 0px -25% 0px');
     };
-    const go = () => { if ($('.hero').classList.contains('hz-on')) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start(); };
+    const go = () => {
+      if (!reduce.matches && !played) show(cur, 'photo', 'instant'); // photo only first, set before anyone sees it
+      if (lensed()) { card.classList.add('up'); if (window.__hzOpen) start(); else window.addEventListener('nevio-portal', start, { once: true }); } else start();
+    };
     if (document.documentElement.classList.contains('entered')) go(); else window.addEventListener('nevio-entered', go, { once: true });
   }).catch(() => card.classList.add('up'));
 }, 0);
@@ -300,7 +304,7 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
     let last = target.nodeValue = final.replace(m[1], (0).toFixed(dec));
     requestAnimationFrame(tick);
   };
-  seenOnce(els, (el, above) => { if (!above) run(el); }, '-15%');
+  seenOnce(els, (el, above) => { if (!above) run(el); }, '-6%');
 })();
 
 // ---- prints and objects tilt a little toward the pointer ----
@@ -317,64 +321,76 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
 (() => {
   const wall = $('.salon-wall'); if (!wall) return;
   if (reduce.matches || !('IntersectionObserver' in window)) { wall.classList.add('hung'); return; }
-  seenOnce([wall], (el, above) => { if (above) el.classList.add('now'); el.classList.add('hung'); }, '-20%');
+  seenOnce([wall], (el, above) => { if (above) el.classList.add('now'); el.classList.add('hung'); }, '-8%');
   if (isLite() || innerWidth <= 1000) return;
   const drift = [-0.07, 0.05, -0.03, 0.08, -0.05, 0.03];
   whenNear(wall, () => $$('.fw').forEach((f, i) => { const d = drift[i % 6] * 700; follow(wall, f, [{ transform: `translateY(${d}px)` }, { transform: `translateY(${-d}px)` }], 'cover 0%', 'cover 100%', (top, h, vh) => (vh - top) / (vh + h)); }));
 })();
 
 
-// ---- the portal: scrolling the first screen goes through the lens. The headline parts, the lens grows until it
-// fills the screen, and inside it the demo waits. Wide screens only; elsewhere the window sits below. ----
-// The lens is a round layer that is scaled up, and the night inside it is scaled back down by the same amount, so it
-// looks like a growing opening. Nothing is redrawn on the way: every part is a finished layer the browser moves by itself.
+// ---- the portal: scrolling the first screen goes through the lens. The headline parts, the opening grows until night fills
+// the screen, and the picture in the lens flies into its place in the demo window. Wide screens only. ----
+// Made to feel even: the opening grows by the same share for every turn of the wheel (about 27%, where it used to jump from 5%
+// to 79%), one picture stays whole from the first screen to the window instead of two half-transparent ones crossing, and the
+// window already shows the first result before it can be seen. Every part is a finished layer the browser moves by itself.
 (() => {
   const stage = $('.hz-stage'), lens = $('#hz-lens'); if (!hero || !stage || !lens) return;
-  const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), world = $('.hz-world'), disc = $('.hz-disc');
+  const L = $('.hz-l'), Rr = $('.hz-r'), win = $('#hero-card'), world = $('.hz-world'), disc = $('.hz-disc'), pic = $('.hz-disc img'), slot = $('#hp-map');
   const box = $('.hz-inside .hero-stage'), ring = $('.hz-ring'), hint = $('.hz-hint'), foot = $('.hero-foot');
   const soft = [$('.hero-head .hero-sub'), $('.hero-head .actions'), $('.hz-wash')];
   // Decided once, at load, and never taken away while someone scrolls: removing it made the page jump.
   const lightAtLoad = isLite() && document.documentElement.dataset.lite !== 'size';
   const wideEnough = () => innerWidth >= 900 && innerHeight >= 620 && !reduce.matches && !lightAtLoad;
-  const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const soften = t => t * t * (3 - 2 * t), glide = t => t * t * t * (t * (6 * t - 15) + 10), mix = (a, b, t) => a + (b - a) * t, grow = (a, b, t) => a * (b / a) ** t;
+  const GROWN = 0.5, WINDOW = [0.5, 0.57], FLY = [0.5, 0.72], LANDED = 0.73; // shares of the scroll
   let on = false, stops = [], key = '';
-  // Steps along a curve: many only where the curve bends (up to `end` of the scroll), then one last step.
-  const frames = (make, n, end) => [...Array.from({ length: n + 1 }, (_, k) => k / n * end), 1].map(p => ({ offset: p, ...make(p, ease(clamp(p / 0.55, 0, 1))) }));
   const setup = () => {
     const want = wideEnough();
-    if (want !== on) { on = want; key = ''; hero.classList.toggle('hz-on', on); if (!on) hero.classList.remove('hz-open'); }
+    if (want !== on) { on = want; key = ''; hero.classList.toggle('hz-on', on); if (!on) hero.classList.remove('hz-open', 'hz-shut'); }
     if (!on) { stops.forEach(x => x()); stops = []; return; }
     const W = document.documentElement.clientWidth, H = innerHeight, tall = box.offsetHeight, hb = $('.hz-on .hero-head').offsetTop + $('.hz-on .hero-head').offsetHeight, was = [W, H, tall, hb].join(); if (was === key) return; key = was;
     stops.forEach(x => x()); stops = [];
     const HH = $('.t-head').offsetHeight, fit = Math.min(1, (H - HH - 40) / Math.max(1, tall));
     // The lens sits under the headline and its buttons, never over them; on short windows it shrinks to the room left.
     const r0 = Math.max(48, Math.min(W * 0.09, 132, (H - hb - 64) / 2)), lo = hb + r0 + 28;
-    const cy = Math.round(Math.max(lo, Math.min(H - r0 - 64, Math.max(H * 0.6, lo)))), R = Math.ceil(Math.hypot(W, H) * 0.75);
+    const cy = Math.round(Math.max(lo, Math.min(H - r0 - 64, Math.max(H * 0.6, lo)))), R = Math.ceil(Math.hypot(W / 2, Math.max(cy, H - cy)) * 1.03);
     hero.style.setProperty('--cy', cy + 'px'); hero.style.setProperty('--r0', r0 + 'px'); hero.style.setProperty('--hh', HH + 'px');
     ring.style.width = r0 * 2 + 'px';
     Object.assign(lens.style, { width: R * 2 + 'px', height: R * 2 + 'px', left: W / 2 - R + 'px', top: cy - R + 'px' });
     Object.assign(world.style, { width: W + 'px', height: H + 'px', left: R - W / 2 + 'px', top: R - cy + 'px', transformOrigin: `${W / 2}px ${cy}px` });
-    const size = a => (r0 + (R - r0) * a) / R, tie = (el, make, n = 20, end = 0.55) => { if (el) stops.push(follow(hero, el, frames(make, n, end), ...PINNED)); };
-    tie(lens, (p, a) => ({ transform: `scale(${size(a).toFixed(5)})` }), 64);
-    tie(world, (p, a) => ({ transform: `scale(${(1 / size(a)).toFixed(5)})` }), 64);
-    tie(disc, (p, a) => ({ transform: `translate(-50%, -50%) scale(${(1 + a * 1.1).toFixed(4)})`, opacity: +(1 - clamp((p - 0.3) / 0.16, 0, 1)).toFixed(3) }));
-    tie(ring, (p, a) => ({ transform: `translate(-50%, -50%) scale(${(size(a) * R / r0).toFixed(4)})`, opacity: +Math.max(0, 1 - a * 1.6).toFixed(3) }), 48);
-    tie(L, (p, a) => ({ transform: `translateX(${(-55 * a).toFixed(2)}vw)` }));
-    tie(Rr, (p, a) => ({ transform: `translateX(${(55 * a).toFixed(2)}vw)` }));
-    soft.forEach(el => tie(el, (p, a) => ({ opacity: +Math.max(0, 1 - a * 2.4).toFixed(3) })));
-    const away = `translateY(70px) scale(${fit.toFixed(3)})`, here = `translateY(0px) scale(${fit.toFixed(3)})`;
-    if (box) stops.push(follow(hero, box, [{ offset: 0, opacity: 0, transform: away }, { offset: 0.42, opacity: 0, transform: away }, { offset: 0.62, opacity: 1, transform: here }, { offset: 1, opacity: 1, transform: here }], ...PINNED));
-    tie(hint, (p, a) => ({ opacity: +Math.max(0, 1 - a * 4).toFixed(3) }));
-    tie(foot, (p, a) => ({ opacity: +Math.max(0, 1 - a * 3).toFixed(3) }));
+    // Where the picture lands: its own place in the window, as the window will stand (scaled to fit about its top centre).
+    let ox = 0, oy = 0; for (let e = slot; e && e !== box; e = e.offsetParent) { ox += e.offsetLeft; oy += e.offsetTop; }
+    let bx = 0, by = 0; for (let e = box; e && e !== stage; e = e.offsetParent) { bx += e.offsetLeft; by += e.offsetTop; }
+    const half = slot.offsetWidth / 2, sr = half * fit, sx = bx + box.offsetWidth / 2 + (ox + half - box.offsetWidth / 2) * fit, sy = by + (oy + half) * fit;
+    const big = Math.max(r0 * 1.6, Math.min(400, (H - HH) * 0.42)), size = Math.round(big * 2);
+    Object.assign(disc.style, { width: size + 'px', height: size + 'px', marginLeft: -big + 'px', marginTop: -big + 'px' }); disc.style.setProperty('--u', (big / half).toFixed(4));
+    const at = p => soften(clamp(p / GROWN, 0, 1)) * 0.4 + clamp(p / GROWN, 0, 1) * 0.6; // even, with a soft start and stop
+    const tie = (el, make, from, to, n) => { if (el) stops.push(follow(hero, el, [0, ...Array.from({ length: n + 1 }, (_, k) => mix(from, to, k / n)), 1].filter((p, k, a) => !k || p > a[k - 1]).map(p => ({ offset: p, ...make(p) })), ...PINNED)); };
+    const open = p => grow(r0, R, at(p)) / R;
+    tie(lens, p => ({ transform: `scale(${open(p).toFixed(5)})` }), 0, GROWN, 56);
+    tie(world, p => ({ transform: `scale(${(1 / open(p)).toFixed(5)})` }), 0, GROWN, 56);
+    tie(ring, p => ({ transform: `translate(-50%, -50%) scale(${(open(p) * R / r0).toFixed(4)})`, opacity: +(1 - soften(clamp(p / 0.3, 0, 1))).toFixed(3) }), 0, GROWN, 40);
+    const flown = p => glide(clamp((p - FLY[0]) / (FLY[1] - FLY[0]), 0, 1)), wide = p => grow(grow(r0, big, at(p)), sr, flown(p));
+    tie(disc, p => ({ transform: `translate(${mix(W / 2, sx, flown(p)).toFixed(2)}px, ${mix(cy, sy, flown(p)).toFixed(2)}px) scale(${(wide(p) / big).toFixed(5)})` }), 0, FLY[1], 72);
+    tie(pic, p => ({ transform: `scale(${grow(Math.max(1, 286 / r0), 1, at(p)).toFixed(4)})` }), 0, GROWN, 32);
+    const part = p => 0.5 - Math.cos(Math.PI * clamp(p / GROWN, 0, 1)) / 2;
+    tie(L, p => ({ transform: `translateX(${(-58 * part(p)).toFixed(2)}vw)` }), 0, GROWN, 24);
+    tie(Rr, p => ({ transform: `translateX(${(58 * part(p)).toFixed(2)}vw)` }), 0, GROWN, 24);
+    soft.forEach(el => tie(el, p => ({ opacity: +(1 - soften(clamp(p / 0.2, 0, 1))).toFixed(3) }), 0, 0.2, 10));
+    [hint, foot].forEach(el => tie(el, p => ({ opacity: +(1 - soften(clamp(p / 0.12, 0, 1))).toFixed(3) }), 0, 0.12, 8));
+    tie(box, p => { const w = soften(clamp((p - WINDOW[0]) / (WINDOW[1] - WINDOW[0]), 0, 1)), u = glide(clamp((p - WINDOW[0]) / 0.16, 0, 1)); return { opacity: +w.toFixed(3), transform: `translateY(${((1 - u) * 44).toFixed(1)}px) scale(${fit.toFixed(4)})` }; }, WINDOW[0], WINDOW[0] + 0.16, 20);
+    // The window's own copy takes over in one step, in the very same place
+    stops.push(follow(hero, slot, [{ offset: 0, opacity: 0 }, { offset: LANDED - 0.001, opacity: 0 }, { offset: LANDED, opacity: 1 }, { offset: 1, opacity: 1 }], ...PINNED));
+    stops.push(follow(hero, disc, [{ offset: 0, visibility: 'visible' }, { offset: LANDED + 0.012, visibility: 'visible' }, { offset: LANDED + 0.013, visibility: 'hidden' }, { offset: 1, visibility: 'hidden' }], ...PINNED));
   };
   // Which side of the lens we are on: the front can be clicked before, the window after.
   let b = { top: 0, h: 1 }, open = false, shut = false; measures.push(() => { b = spot(hero); });
   scrollJobs.push((y, vh) => {
     if (!on) return;
-    const p = clamp((y - b.top) / Math.max(1, b.h - vh), 0, 1), now = p > 0.45;
-    if (now !== open) { open = now; hero.classList.toggle('hz-open', now); }
-    if (p > 0.6 !== shut) { shut = p > 0.6; hero.classList.toggle('hz-shut', shut); }
-    if (p > 0.55 && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
+    const p = clamp((y - b.top) / Math.max(1, b.h - vh), 0, 1);
+    if (p > 0.62 !== open) { open = !open; hero.classList.toggle('hz-open', open); }
+    if (p > 0.53 !== shut) { shut = !shut; hero.classList.toggle('hz-shut', shut); }
+    if (p > LANDED && !window.__hzOpen) { window.__hzOpen = true; window.dispatchEvent(new Event('nevio-portal')); }
   });
   let wait = 0; const later = () => { clearTimeout(wait); wait = setTimeout(setup, 120); };
   window.addEventListener('resize', later);
@@ -383,7 +399,7 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   setup(); document.fonts.ready.then(setup);
   // Keyboard users who tab into the window are taken through the lens to it.
   $('.hero-head').addEventListener('focusin', () => { if (on && hero.getBoundingClientRect().top < -4) scrollTo(0, hero.getBoundingClientRect().top + scrollY); });
-  win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.66) scrollTo(0, r.top + scrollY + span * 0.7); });
+  win.addEventListener('focusin', () => { if (!on) return; const r = hero.getBoundingClientRect(), span = Math.max(1, r.height - innerHeight); if (-r.top / span < 0.74) scrollTo(0, r.top + scrollY + span * 0.8); });
 })();
 
 // ---- sections far from the screen are skipped, with their real heights (measured here) held, so the page never changes
@@ -406,4 +422,21 @@ document.addEventListener('focusin', e => { const rv = e.target.closest && e.tar
   };
   window.addEventListener('load', () => document.fonts.ready.then(() => soon(hold)));
   window.addEventListener('resize', () => { if (innerWidth !== wide) { show(); clearTimeout(t); t = setTimeout(hold, 250); } });
+})();
+
+// ---- pictures are fetched and unpacked well before they are needed, so none pops in late ----
+window.addEventListener('load', () => {
+  if (!('IntersectionObserver' in window) || (navigator.connection && navigator.connection.saveData)) return;
+  const ready = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; ready.unobserve(e.target);
+    e.target.querySelectorAll('img[loading="lazy"]').forEach(im => { im.loading = 'eager'; if (im.decode) im.decode().catch(() => {}); }); }), { rootMargin: '2600px 0px' });
+  $$('main > *, .t-foot').forEach(el => ready.observe(el));
+});
+
+// ---- hover effects wait while the page is moving: pictures passing under a still pointer must not react ----
+(() => {
+  const spots = $$('.salon-wall, .spec-grid, .people, .event-grid'); let still = 0, moving = false;
+  window.addEventListener('scroll', () => {
+    if (!moving) { moving = true; spots.forEach(x => x.classList.add('passing')); }
+    clearTimeout(still); still = setTimeout(() => { moving = false; spots.forEach(x => x.classList.remove('passing')); }, 140);
+  }, { passive: true });
 })();
